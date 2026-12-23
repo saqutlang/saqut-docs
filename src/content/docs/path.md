@@ -1,7 +1,6 @@
 ---
 title: "path"
 description: "Work with file path texts."
-upcoming: true
 ---
 
 The `path` module works on the **text** of paths. It does not look at the disk.
@@ -30,4 +29,14 @@ int main() {
     print(separator());
     return 0;
 }
+```
+
+```text output
+photos/2026/cat.png
+photos/2026
+cat.png
+.png
+false
+photos/cat.png
+/
 ```

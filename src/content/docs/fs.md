@@ -1,7 +1,6 @@
 ---
 title: "fs"
 description: "Read, write and manage files and directories."
-upcoming: true
 ---
 
 The `fs` module works with files and directories. What can fail returns a [`Result`](/errors/).
@@ -14,18 +13,40 @@ The `fs` module works with files and directories. What can fail returns a [`Resu
 The first reads a whole file, the second `size` bytes from position `offset`; use it to read a very large file piece by piece. There are no open file handles. Both give bytes; [`utf8` or `latin1`](/encoding/) turn them into text. They fail when the file cannot be read.
 
 ```saqut title="read.sqt"
-import { readFile } from "fs";
-import { decode } from "utf8";
+import { readFile, writeFile } from "fs";
+import { encode, decode } from "utf8";
+
+Result<void> work() {
+    writeFile("notes.txt", encode("hello, file"))?;
+
+    let all : byte[] = readFile("notes.txt")?;
+    print(decode(all)?);
+
+    let offset : long = 7;
+    let part : byte[] = readFile("notes.txt", offset, 4)?;
+    print(decode(part)?);
+    return;
+}
 
 int main() {
-    let data : byte[] = readFile("notes.txt") catch e {
+    work() catch e {
+        print(e.message);
+    };
+    readFile("missing.txt") catch e {
         print(e.message);
         yield [];
     };
-    print(decode(data) ?? "not valid UTF-8");
     return 0;
 }
 ```
+
+```text output
+hello, file
+file
+readFile "missing.txt": No such file or directory
+```
+
+The offset is a `long`, so keep it in a `long` variable.
 
 ## Writing
 
@@ -38,28 +59,40 @@ int main() {
 
 Each fails when the operation cannot be done. `Result<void>` is a result that carries no value, only success or the error.
 
-```saqut title="write.sqt"
-import { writeFile, appendFile } from "fs";
-import { encode } from "utf8";
+In a function that returns `Result<void>`, `return;` means success. A call can handle the error as a statement: `f() catch e { ... };`. There is no value to replace, so `??` and `yield` are not used with it.
 
-Result<int> save() {
+```saqut title="write.sqt"
+import { writeFile, appendFile, createFile, readFile } from "fs";
+import { encode, decode } from "utf8";
+
+Result<void> save() {
     writeFile("log.txt", encode("first\n"))?;
     appendFile("log.txt", encode("second\n"))?;
-    return 0;
+    print(decode(readFile("log.txt")?)?);
+    return;
 }
 
 int main() {
-    let done : int = save() catch e {
+    save() catch e {
         print(e.message);
-        yield 1;
     };
-    return done;
+    createFile("log.txt") catch e {
+        print(e.message);
+    };
+    return 0;
 }
+```
+
+```text output
+first
+second
+
+createFile "log.txt": File exists
 ```
 
 ## Asking about a path
 
-- `bool existsFile(path : string)`<br />is there a file
+- `bool existsFile(path : string)`<br />is there a file or directory with this name
 - `bool isFile(path : string)`<br />is it a file
 - `bool isDirectory(path : string)`<br />is it a directory
 - `Result<bool> isEmpty(path : string)`<br />is the file or directory empty
@@ -69,16 +102,27 @@ int main() {
 The `bool` functions do not fail; the others fail when the path cannot be examined.
 
 ```saqut title="info.sqt"
-import { existsFile, isDirectory, fileSize } from "fs";
+import { writeFile, existsFile, isFile, isDirectory, fileSize } from "fs";
+import { encode } from "utf8";
 
 int main() {
+    writeFile("notes.txt", encode("12345")) catch e {
+        print(e.message);
+    };
     if (existsFile("notes.txt")) {
         let size : long = fileSize("notes.txt") ?? 0;
         print(size.toString());
     }
-    print(isDirectory("docs").toString());
+    print(isFile("notes.txt").toString());
+    print(isDirectory("notes.txt").toString());
     return 0;
 }
+```
+
+```text output
+5
+true
+false
 ```
 
 ## Directories
@@ -92,21 +136,43 @@ int main() {
 `rmdir` fails on a directory that is not empty.
 
 ```saqut title="dirs.sqt"
-import { mkdir, list, removeAll } from "fs";
+import { mkdir, writeFile, list, walk, rmdir, removeAll } from "fs";
+import { encode } from "utf8";
 
-Result<int> work() {
+Result<void> work() {
     mkdir("out")?;
-    let names : string[] = list(".")?;
-    print(names.length);
+    mkdir("out/images")?;
+    writeFile("out/a.txt", encode("a"))?;
+    writeFile("out/images/b.txt", encode("b"))?;
+
+    print(list("out")?.join(", "));
+    print(walk("out")?.join(", "));
+
+    rmdir("out") catch e {
+        print(e.message);
+    };
     removeAll("out")?;
-    return 0;
+    return;
 }
 
 int main() {
-    return work() ?? 1;
+    work() catch e {
+        print(e.message);
+    };
+    return 0;
 }
 ```
+
+```text output
+a.txt, images
+out/a.txt, out/images, out/images/b.txt
+rmdir "out": Directory not empty
+```
+
+`removeAll` deletes everything below the path without asking. Give it only a directory your program made.
 
 ## Limits on paths
 
 Linux allows 255 bytes for one name and 4096 for a whole path. A longer path makes `existsFile` give `false` and the others return an error. A path containing a zero byte is refused with an error.
+
+Next: a small program that keeps a [to-do list](/todo-list/) in a file.

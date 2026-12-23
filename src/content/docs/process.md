@@ -4,6 +4,8 @@ description: "The running program itself, other programs and signals."
 upcoming: true
 ---
 
+`exit` from this module already works today; the rest of the page does not yet.
+
 A **process** is a running program. The `process` module works with your own and starts others.
 
 ## Your own program

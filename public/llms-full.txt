@@ -1501,9 +1501,6 @@ The extension talks to `saqut lsp` (language server) and `saqut dap` (debugger).
 
 ## /encoding/
 
-> **This section arrives with alpha.1; the compiler does not have it yet.**
-
-
 Files and streams carry bytes. An **encoding** says which bytes stand for which letters. Both modules have the same two functions:
 
 - `byte[] encode(text : string)`<br />text to bytes
@@ -1526,7 +1523,46 @@ int main() {
 }
 ```
 
+```text output
+4
+kuş
+abc
+```
+
 The conversions `text as byte[]` and `bytes as string` exist today. `bytes as string` checks nothing; `utf8` `decode` reports invalid input.
+
+## When the bytes are wrong
+
+`decode` of `utf8` says where the problem starts (counting bytes from 0). Latin-1 has only 256 letters: its `encode` stops the program with a panic for a letter it does not have.
+
+```saqut title="bad.sqt"
+import { decode } from "utf8";
+
+int main() {
+    let text : string = decode([104 as byte, 255 as byte]) catch e {
+        print(e.message);
+        yield "";
+    };
+    return 0;
+}
+```
+
+```text output
+invalid UTF-8 at byte 1
+```
+
+```saqut title="panic.sqt"
+import { encode } from "latin1";
+
+int main() {
+    let data : byte[] = encode("kuş");
+    return 0;
+}
+```
+
+```text panic
+panic: character does not fit in Latin-1
+```
 
 ## /enums/
 
@@ -1732,6 +1768,33 @@ the text is not a valid number
 ```
 
 `int.parse(text)` is the safe way to read a number; `long`, `uint`, `ulong` and `byte` have it too.
+
+## When there is no value: Result<void>
+
+Some functions can fail but have nothing to give back, for example [writing a file](/fs/). Their type is `Result<void>`: `return;` is success. `?` passes the failure up, and `catch` handles it as a statement.
+
+```saqut title="void.sqt"
+Result<void> check(age : int) {
+    if (age < 0) {
+        return Error("age cannot be negative");
+    }
+    return;
+}
+
+int main() {
+    check(5) catch e {
+        print(e.message);
+    };
+    check(-1) catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text output
+age cannot be negative
+```
 
 ## panic
 
@@ -2069,9 +2132,6 @@ Next: [for..in](/for-in/).
 
 ## /fs/
 
-> **This section arrives with alpha.1; the compiler does not have it yet.**
-
-
 The `fs` module works with files and directories. What can fail returns a [`Result`](/errors/).
 
 ## Reading
@@ -2082,18 +2142,40 @@ The `fs` module works with files and directories. What can fail returns a [`Resu
 The first reads a whole file, the second `size` bytes from position `offset`; use it to read a very large file piece by piece. There are no open file handles. Both give bytes; [`utf8` or `latin1`](/encoding/) turn them into text. They fail when the file cannot be read.
 
 ```saqut title="read.sqt"
-import { readFile } from "fs";
-import { decode } from "utf8";
+import { readFile, writeFile } from "fs";
+import { encode, decode } from "utf8";
+
+Result<void> work() {
+    writeFile("notes.txt", encode("hello, file"))?;
+
+    let all : byte[] = readFile("notes.txt")?;
+    print(decode(all)?);
+
+    let offset : long = 7;
+    let part : byte[] = readFile("notes.txt", offset, 4)?;
+    print(decode(part)?);
+    return;
+}
 
 int main() {
-    let data : byte[] = readFile("notes.txt") catch e {
+    work() catch e {
+        print(e.message);
+    };
+    readFile("missing.txt") catch e {
         print(e.message);
         yield [];
     };
-    print(decode(data) ?? "not valid UTF-8");
     return 0;
 }
 ```
+
+```text output
+hello, file
+file
+readFile "missing.txt": No such file or directory
+```
+
+The offset is a `long`, so keep it in a `long` variable.
 
 ## Writing
 
@@ -2106,28 +2188,40 @@ int main() {
 
 Each fails when the operation cannot be done. `Result<void>` is a result that carries no value, only success or the error.
 
-```saqut title="write.sqt"
-import { writeFile, appendFile } from "fs";
-import { encode } from "utf8";
+In a function that returns `Result<void>`, `return;` means success. A call can handle the error as a statement: `f() catch e { ... };`. There is no value to replace, so `??` and `yield` are not used with it.
 
-Result<int> save() {
+```saqut title="write.sqt"
+import { writeFile, appendFile, createFile, readFile } from "fs";
+import { encode, decode } from "utf8";
+
+Result<void> save() {
     writeFile("log.txt", encode("first\n"))?;
     appendFile("log.txt", encode("second\n"))?;
-    return 0;
+    print(decode(readFile("log.txt")?)?);
+    return;
 }
 
 int main() {
-    let done : int = save() catch e {
+    save() catch e {
         print(e.message);
-        yield 1;
     };
-    return done;
+    createFile("log.txt") catch e {
+        print(e.message);
+    };
+    return 0;
 }
+```
+
+```text output
+first
+second
+
+createFile "log.txt": File exists
 ```
 
 ## Asking about a path
 
-- `bool existsFile(path : string)`<br />is there a file
+- `bool existsFile(path : string)`<br />is there a file or directory with this name
 - `bool isFile(path : string)`<br />is it a file
 - `bool isDirectory(path : string)`<br />is it a directory
 - `Result<bool> isEmpty(path : string)`<br />is the file or directory empty
@@ -2137,16 +2231,27 @@ int main() {
 The `bool` functions do not fail; the others fail when the path cannot be examined.
 
 ```saqut title="info.sqt"
-import { existsFile, isDirectory, fileSize } from "fs";
+import { writeFile, existsFile, isFile, isDirectory, fileSize } from "fs";
+import { encode } from "utf8";
 
 int main() {
+    writeFile("notes.txt", encode("12345")) catch e {
+        print(e.message);
+    };
     if (existsFile("notes.txt")) {
         let size : long = fileSize("notes.txt") ?? 0;
         print(size.toString());
     }
-    print(isDirectory("docs").toString());
+    print(isFile("notes.txt").toString());
+    print(isDirectory("notes.txt").toString());
     return 0;
 }
+```
+
+```text output
+5
+true
+false
 ```
 
 ## Directories
@@ -2160,24 +2265,46 @@ int main() {
 `rmdir` fails on a directory that is not empty.
 
 ```saqut title="dirs.sqt"
-import { mkdir, list, removeAll } from "fs";
+import { mkdir, writeFile, list, walk, rmdir, removeAll } from "fs";
+import { encode } from "utf8";
 
-Result<int> work() {
+Result<void> work() {
     mkdir("out")?;
-    let names : string[] = list(".")?;
-    print(names.length);
+    mkdir("out/images")?;
+    writeFile("out/a.txt", encode("a"))?;
+    writeFile("out/images/b.txt", encode("b"))?;
+
+    print(list("out")?.join(", "));
+    print(walk("out")?.join(", "));
+
+    rmdir("out") catch e {
+        print(e.message);
+    };
     removeAll("out")?;
-    return 0;
+    return;
 }
 
 int main() {
-    return work() ?? 1;
+    work() catch e {
+        print(e.message);
+    };
+    return 0;
 }
 ```
+
+```text output
+a.txt, images
+out/a.txt, out/images, out/images/b.txt
+rmdir "out": Directory not empty
+```
+
+`removeAll` deletes everything below the path without asking. Give it only a directory your program made.
 
 ## Limits on paths
 
 Linux allows 255 bytes for one name and 4096 for a whole path. A longer path makes `existsFile` give `false` and the others return an error. A path containing a zero byte is refused with an error.
+
+Next: a small program that keeps a [to-do list](/todo-list/) in a file.
 
 ## /functions/
 
@@ -2849,7 +2976,7 @@ Next: [conditions](/conditions/).
 
 ## /
 
-**saQut 2 is in beta.** The language core works and is tested, but details may still change. File and network access are not available yet.
+**saQut 2 is in beta.** The language core works and is tested, but details may still change. Network access is not available yet.
 
 ## A first program
 
@@ -4268,9 +4395,6 @@ int main() {
 
 ## /path/
 
-> **This section arrives with alpha.1; the compiler does not have it yet.**
-
-
 The `path` module works on the **text** of paths. It does not look at the disk.
 
 - `string join(parts : string[])`<br />joins parts into one path
@@ -4299,10 +4423,22 @@ int main() {
 }
 ```
 
+```text output
+photos/2026/cat.png
+photos/2026
+cat.png
+.png
+false
+photos/cat.png
+/
+```
+
 ## /process/
 
 > **This section arrives with alpha.1; the compiler does not have it yet.**
 
+
+`exit` from this module already works today; the rest of the page does not yet.
 
 A **process** is a running program. The `process` module works with your own and starts others.
 
@@ -4511,9 +4647,8 @@ saQut 2 is in beta. Pages marked **alpha.1** in the menu describe parts that the
 ## alpha.1
 
 - [The `saqut` command](/cli/)
-- [`fs`](/fs/), [`path`](/path/), [`stdin`, `stdout`, `stderr`](/standard-streams/), [`utf8`, `latin1`](/encoding/)
 - [`os`](/os/), [`sys`](/sys/), [`terminal`](/terminal/), [`time`](/time/), and `pow`, `floor`, `ceil`, `round`, `PI`, `E` in [`math`](/math/)
-- [`process`](/process/)
+- [`process`](/process/) (`exit` already works)
 
 ## Later
 
@@ -4826,9 +4961,6 @@ Next: [channels](/channels/).
 
 ## /standard-streams/
 
-> **This section arrives with alpha.1; the compiler does not have it yet.**
-
-
 A program receives text on its **standard input** and writes to **standard output**. Error messages go to **standard error**, so they can be separated from the results.
 
 ## stdin
@@ -4843,11 +4975,9 @@ import { readLine } from "stdin";
 Result<int> count() {
     let total : int = 0;
     while (true) {
-        let line : opt<string> = readLine()?;
-        if (line == null) {
-            break;
-        }
+        const line : string = readLine()? else { break; };
         total += 1;
+        print(total.toString() + ": " + line);
     }
     return total;
 }
@@ -4857,6 +4987,25 @@ int main() {
     return 0;
 }
 ```
+
+```text input
+apple
+pear
+```
+
+```text output
+1: apple
+2: pear
+2
+```
+
+The block marked "input" is what the program receives. To try it, pipe text into the program:
+
+```bash
+printf 'apple\npear\n' | saqut run lines.sqt
+```
+
+You can also type the lines yourself and end the input with Ctrl+D.
 
 ## stdout and stderr
 
@@ -4871,16 +5020,27 @@ Unlike `print`, `write` is called with exactly the text you give; put `\n` yours
 import { write } from "stdout";
 import { write as writeError } from "stderr";
 
-Result<int> report() {
+Result<void> report() {
     write("result: ")?;
     write("42\n")?;
     writeError("warning: example\n")?;
-    return 0;
+    return;
 }
 
 int main() {
-    return report() ?? 1;
+    report() catch e {
+        print(e.message);
+    };
+    return 0;
 }
+```
+
+```text output
+result: 42
+```
+
+```text stderr
+warning: example
 ```
 
 All of these fail when the stream cannot be read or written.
@@ -5796,6 +5956,208 @@ int main() {
 }
 ```
 
+## /todo-list/
+
+In this tutorial you write a program that remembers your tasks. They are kept in a file, so they are still there when you run it again. You will use [files](/fs/), [`utf8`](/encoding/), [standard input](/standard-streams/), [arrays](/arrays/) and [errors](/errors/).
+
+## Step 1: write a file and read it back
+
+A file holds bytes. `encode` turns text into bytes, and `decode` turns bytes back into text. Both reading and writing can fail, so they are inside a function that returns `Result<void>`, and each call ends with `?`.
+
+```saqut title="step1.sqt"
+import { writeFile, readFile } from "fs";
+import { encode, decode } from "utf8";
+
+Result<void> work() {
+    writeFile("todo.txt", encode("buy milk\ncall the school\n"))?;
+    print(decode(readFile("todo.txt")?)?);
+    return;
+}
+
+int main() {
+    work() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text output
+buy milk
+call the school
+
+```
+
+Each task is on its own line: `\n` is the end of a line.
+
+## Step 2: turn the file into a list
+
+In the program a list of tasks is a `string[]`. `load` reads the file and splits it into lines; when there is no file yet, the list is empty. `save` puts the lines together again and writes the file.
+
+```saqut title="step2.sqt"
+import { writeFile, readFile, existsFile } from "fs";
+import { encode, decode } from "utf8";
+
+Result<string[]> load(path : string) {
+    let tasks : string[] = [];
+    if (!existsFile(path)) {
+        return tasks;
+    }
+    let text : string = decode(readFile(path)?)?;
+    for (const line : string in text.split("\n")) {
+        if (line != "") {
+            tasks.push(line);
+        }
+    }
+    return tasks;
+}
+
+Result<void> save(path : string, tasks : string[]) {
+    let text : string = "";
+    for (const task : string in tasks) {
+        text = text + task + "\n";
+    }
+    writeFile(path, encode(text))?;
+    return;
+}
+
+Result<void> work() {
+    let tasks : string[] = load("todo.txt")?;
+    tasks.push("buy milk");
+    save("todo.txt", tasks)?;
+    print(load("todo.txt")?.length);
+    return;
+}
+
+int main() {
+    work() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text output
+1
+```
+
+If you run this program a second time, it prints `2`: the first task is still in the file.
+
+## Step 3: commands
+
+Now the program reads one command per line: `add <task>`, `list` or `remove <number>`. `readLine` gives `null` when the input ends, and the loop stops there. Run it, type the commands, and finish with Ctrl+D. The example below starts without a `todo.txt` file.
+
+```saqut title="todo.sqt"
+import { writeFile, readFile, existsFile } from "fs";
+import { readLine } from "stdin";
+import { encode, decode } from "utf8";
+
+Result<string[]> load(path : string) {
+    let tasks : string[] = [];
+    if (!existsFile(path)) {
+        return tasks;
+    }
+    let text : string = decode(readFile(path)?)?;
+    for (const line : string in text.split("\n")) {
+        if (line != "") {
+            tasks.push(line);
+        }
+    }
+    return tasks;
+}
+
+Result<void> save(path : string, tasks : string[]) {
+    let text : string = "";
+    for (const task : string in tasks) {
+        text = text + task + "\n";
+    }
+    writeFile(path, encode(text))?;
+    return;
+}
+
+void show(tasks : string[]) {
+    if (tasks.isEmpty()) {
+        print("nothing to do");
+    }
+    for (let i : int = 0; i < tasks.length; i += 1) {
+        print((i + 1).toString() + ". " + tasks[i]);
+    }
+}
+
+Result<void> run(path : string) {
+    let tasks : string[] = load(path)?;
+    while (true) {
+        const line : string = readLine()? else { break; };
+        if (line.startsWith("add ")) {
+            tasks.push(line.slice(4, line.length).trim());
+            save(path, tasks)?;
+        } else if (line == "list") {
+            show(tasks);
+        } else if (line.startsWith("remove ")) {
+            let number : int = int.parse(line.slice(7, line.length)) ?? 0;
+            if (number >= 1 && number <= tasks.length) {
+                print("removed: " + tasks.removeAt(number - 1));
+                save(path, tasks)?;
+            } else {
+                print("no such task");
+            }
+        } else {
+            print("commands: add <task>, list, remove <number>");
+        }
+    }
+    return;
+}
+
+int main() {
+    run("todo.txt") catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text input
+add buy milk
+add call the school
+list
+remove 1
+remove 9
+list
+hello
+```
+
+```text output
+1. buy milk
+2. call the school
+removed: buy milk
+no such task
+1. call the school
+commands: add <task>, list, remove <number>
+```
+
+`slice(4, line.length)` cuts off the word `add` and the space. `int.parse(...) ?? 0` turns a wrong number into 0, which is not a task number, so the program says so instead of stopping.
+
+## Common mistake
+
+Removing without checking the number. `tasks.removeAt(8)` on a list of two tasks stops the program with a [panic](/errors/#panic). Check the range first, as the program does.
+
+## Exercise
+
+Add a command `clear` that removes all tasks.
+
+<details>
+<summary>Answer</summary>
+
+Add this branch before the last `else`:
+
+```saqut fragment
+} else if (line == "clear") {
+    tasks.clear();
+    save(path, tasks)?;
+```
+
+</details>
+
 ## /type-casting/
 
 `as` makes a value of another type from a value. saQut converts only where you write `as`.
@@ -6158,7 +6520,8 @@ syntax is frozen.
 | VS Code extension, language server (`saqut lsp`), debugger (`saqut dap`) | Beta |
 | Standalone executables | Experimental |
 | Debug information for gdb and lldb | Experimental |
-| Calling C code, files and networking | Planned |
+| Files, paths, standard input and output, encodings | Beta |
+| Calling your own C code, networking | Planned |
 | Single-file installation | Planned |
 
 What the next release brings is on the [roadmap](/roadmap/).
@@ -7916,9 +8279,6 @@ Eklenti `saqut lsp` (dil sunucusu) ve `saqut dap` (hata ayıklayıcı) ile konu�
 
 ## /tr/encoding/
 
-> **Bu bölüm alpha.1 ile gelecek; derleyicide henüz yok.**
-
-
 Dosyalar ve akışlar bayt taşır. **Kodlama**, hangi baytların hangi harfe karşılık geldiğini söyler. İki modülde de aynı iki fonksiyon vardır:
 
 - `byte[] encode(text : string)`<br />metinden bayta
@@ -7941,7 +8301,46 @@ int main() {
 }
 ```
 
+```text output
+4
+kuş
+abc
+```
+
 `text as byte[]` ve `bytes as string` dönüşümleri bugün de vardır. `bytes as string` hiçbir şeyi denetlemez; `utf8` `decode` geçersiz girdiyi bildirir.
+
+## Baytlar hatalıysa
+
+`utf8` `decode` sorunun nerede başladığını söyler (baytlar 0'dan sayılır). Latin-1'de yalnız 256 harf vardır: onda olmayan bir harfte `encode` programı panic ile durdurur.
+
+```saqut title="bad.sqt"
+import { decode } from "utf8";
+
+int main() {
+    let text : string = decode([104 as byte, 255 as byte]) catch e {
+        print(e.message);
+        yield "";
+    };
+    return 0;
+}
+```
+
+```text output
+invalid UTF-8 at byte 1
+```
+
+```saqut title="panic.sqt"
+import { encode } from "latin1";
+
+int main() {
+    let data : byte[] = encode("kuş");
+    return 0;
+}
+```
+
+```text panic
+panic: character does not fit in Latin-1
+```
 
 ## /tr/enums/
 
@@ -8147,6 +8546,33 @@ the text is not a valid number
 ```
 
 `int.parse(text)` sayı okumanın güvenli yoludur; `long`, `uint`, `ulong` ve `byte` için de vardır.
+
+## Değer olmadığında: Result<void>
+
+Bazı fonksiyonlar başarısız olabilir ama geri verecek bir değerleri yoktur; [dosya yazmak](/tr/fs/) gibi. Tipleri `Result<void>` olur: `return;` başarıdır. `?` hatayı yukarı iletir, `catch` ise onu deyim olarak ele alır.
+
+```saqut title="void.sqt"
+Result<void> check(age : int) {
+    if (age < 0) {
+        return Error("age cannot be negative");
+    }
+    return;
+}
+
+int main() {
+    check(5) catch e {
+        print(e.message);
+    };
+    check(-1) catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text output
+age cannot be negative
+```
 
 ## panic
 
@@ -8484,9 +8910,6 @@ Sırada: [for..in](/tr/for-in/).
 
 ## /tr/fs/
 
-> **Bu bölüm alpha.1 ile gelecek; derleyicide henüz yok.**
-
-
 `fs` modülü dosya ve dizinlerle çalışır. Başarısız olabilen işlem [`Result`](/tr/errors/) döndürür.
 
 ## Okuma
@@ -8497,18 +8920,40 @@ Sırada: [for..in](/tr/for-in/).
 İlki dosyanın tamamını, ikincisi `offset` konumundan `size` bayt okur; çok büyük dosyayı parça parça okumak için bunu kullanın. Açık dosya tutamacı yoktur. İkisi de bayt verir; metne [`utf8` ya da `latin1`](/tr/encoding/) çevirir. Dosya okunamazsa hata döner.
 
 ```saqut title="read.sqt"
-import { readFile } from "fs";
-import { decode } from "utf8";
+import { readFile, writeFile } from "fs";
+import { encode, decode } from "utf8";
+
+Result<void> work() {
+    writeFile("notes.txt", encode("hello, file"))?;
+
+    let all : byte[] = readFile("notes.txt")?;
+    print(decode(all)?);
+
+    let offset : long = 7;
+    let part : byte[] = readFile("notes.txt", offset, 4)?;
+    print(decode(part)?);
+    return;
+}
 
 int main() {
-    let data : byte[] = readFile("notes.txt") catch e {
+    work() catch e {
+        print(e.message);
+    };
+    readFile("missing.txt") catch e {
         print(e.message);
         yield [];
     };
-    print(decode(data) ?? "not valid UTF-8");
     return 0;
 }
 ```
+
+```text output
+hello, file
+file
+readFile "missing.txt": No such file or directory
+```
+
+Konum `long` tipindedir; bu yüzden onu bir `long` değişkeninde tutun.
 
 ## Yazma
 
@@ -8521,28 +8966,40 @@ int main() {
 
 İşlem yapılamazsa hata döner. `Result<void>` değer taşımayan sonuçtur: yalnız başarı ya da hata.
 
-```saqut title="write.sqt"
-import { writeFile, appendFile } from "fs";
-import { encode } from "utf8";
+`Result<void>` döndüren bir fonksiyonda `return;` başarı demektir. Hata, çağrının yanında deyim olarak ele alınabilir: `f() catch e { ... };`. Yerine konacak bir değer olmadığı için `??` ve `yield` kullanılmaz.
 
-Result<int> save() {
+```saqut title="write.sqt"
+import { writeFile, appendFile, createFile, readFile } from "fs";
+import { encode, decode } from "utf8";
+
+Result<void> save() {
     writeFile("log.txt", encode("first\n"))?;
     appendFile("log.txt", encode("second\n"))?;
-    return 0;
+    print(decode(readFile("log.txt")?)?);
+    return;
 }
 
 int main() {
-    let done : int = save() catch e {
+    save() catch e {
         print(e.message);
-        yield 1;
     };
-    return done;
+    createFile("log.txt") catch e {
+        print(e.message);
+    };
+    return 0;
 }
+```
+
+```text output
+first
+second
+
+createFile "log.txt": File exists
 ```
 
 ## Bir yol hakkında soru sormak
 
-- `bool existsFile(path : string)`<br />dosya var mı
+- `bool existsFile(path : string)`<br />bu adda bir dosya ya da dizin var mı
 - `bool isFile(path : string)`<br />dosya mı
 - `bool isDirectory(path : string)`<br />dizin mi
 - `Result<bool> isEmpty(path : string)`<br />dosya ya da dizin boş mu
@@ -8552,16 +9009,27 @@ int main() {
 `bool` döndürenler hata vermez; diğerleri yol incelenemezse hata döner.
 
 ```saqut title="info.sqt"
-import { existsFile, isDirectory, fileSize } from "fs";
+import { writeFile, existsFile, isFile, isDirectory, fileSize } from "fs";
+import { encode } from "utf8";
 
 int main() {
+    writeFile("notes.txt", encode("12345")) catch e {
+        print(e.message);
+    };
     if (existsFile("notes.txt")) {
         let size : long = fileSize("notes.txt") ?? 0;
         print(size.toString());
     }
-    print(isDirectory("docs").toString());
+    print(isFile("notes.txt").toString());
+    print(isDirectory("notes.txt").toString());
     return 0;
 }
+```
+
+```text output
+5
+true
+false
 ```
 
 ## Dizinler
@@ -8575,24 +9043,46 @@ int main() {
 `rmdir` boş olmayan dizinde hata döner.
 
 ```saqut title="dirs.sqt"
-import { mkdir, list, removeAll } from "fs";
+import { mkdir, writeFile, list, walk, rmdir, removeAll } from "fs";
+import { encode } from "utf8";
 
-Result<int> work() {
+Result<void> work() {
     mkdir("out")?;
-    let names : string[] = list(".")?;
-    print(names.length);
+    mkdir("out/images")?;
+    writeFile("out/a.txt", encode("a"))?;
+    writeFile("out/images/b.txt", encode("b"))?;
+
+    print(list("out")?.join(", "));
+    print(walk("out")?.join(", "));
+
+    rmdir("out") catch e {
+        print(e.message);
+    };
     removeAll("out")?;
-    return 0;
+    return;
 }
 
 int main() {
-    return work() ?? 1;
+    work() catch e {
+        print(e.message);
+    };
+    return 0;
 }
 ```
+
+```text output
+a.txt, images
+out/a.txt, out/images, out/images/b.txt
+rmdir "out": Directory not empty
+```
+
+`removeAll` yolun altındaki her şeyi sormadan siler. Ona yalnız programınızın kendi oluşturduğu bir dizini verin.
 
 ## Yol sınırları
 
 Linux tek bir ad için 255, bütün yol için 4096 bayta izin verir. Daha uzun yolda `existsFile` `false` verir, diğerleri hata döndürür. İçinde sıfır baytı olan yol hatayla reddedilir.
+
+Sırada: [yapılacaklar listesini](/tr/todo-list/) dosyada tutan küçük bir program.
 
 ## /tr/functions/
 
@@ -9264,7 +9754,7 @@ Sırada: [koşullar](/tr/conditions/).
 
 ## /tr/
 
-**saQut 2 beta aşamasında.** Dilin çekirdeği çalışıyor ve test ediliyor, ama ayrıntılar değişebilir. Dosya ve ağ erişimi henüz yok.
+**saQut 2 beta aşamasında.** Dilin çekirdeği çalışıyor ve test ediliyor, ama ayrıntılar değişebilir. Ağ erişimi henüz yok.
 
 ## İlk program
 
@@ -10683,9 +11173,6 @@ int main() {
 
 ## /tr/path/
 
-> **Bu bölüm alpha.1 ile gelecek; derleyicide henüz yok.**
-
-
 `path` modülü yolların **metni** üzerinde çalışır. Diske bakmaz.
 
 - `string join(parts : string[])`<br />parçaları tek yolda birleştirir
@@ -10714,10 +11201,22 @@ int main() {
 }
 ```
 
+```text output
+photos/2026/cat.png
+photos/2026
+cat.png
+.png
+false
+photos/cat.png
+/
+```
+
 ## /tr/process/
 
 > **Bu bölüm alpha.1 ile gelecek; derleyicide henüz yok.**
 
+
+Bu modülden `exit` bugün çalışıyor; sayfanın geri kalanı henüz çalışmıyor.
 
 **Süreç**, çalışan bir programdır. `process` modülü kendi sürecinizle çalışır ve başkalarını başlatır.
 
@@ -10926,9 +11425,8 @@ saQut 2 beta aşamasında. Menüde **alpha.1** işaretli sayfalar derleyicide he
 ## alpha.1
 
 - [`saqut` komutu](/tr/cli/)
-- [`fs`](/tr/fs/), [`path`](/tr/path/), [`stdin`, `stdout`, `stderr`](/tr/standard-streams/), [`utf8`, `latin1`](/tr/encoding/)
 - [`os`](/tr/os/), [`sys`](/tr/sys/), [`terminal`](/tr/terminal/), [`time`](/tr/time/) ve [`math`](/tr/math/) içinde `pow`, `floor`, `ceil`, `round`, `PI`, `E`
-- [`process`](/tr/process/)
+- [`process`](/tr/process/) (`exit` bugün çalışıyor)
 
 ## Daha sonra
 
@@ -11241,9 +11739,6 @@ Sırada: [kanallar](/tr/channels/).
 
 ## /tr/standard-streams/
 
-> **Bu bölüm alpha.1 ile gelecek; derleyicide henüz yok.**
-
-
 Program metni **standart girdiden** alır ve **standart çıktıya** yazar. Hata iletileri sonuçlardan ayrılabilsin diye **standart hataya** gider.
 
 ## stdin
@@ -11258,11 +11753,9 @@ import { readLine } from "stdin";
 Result<int> count() {
     let total : int = 0;
     while (true) {
-        let line : opt<string> = readLine()?;
-        if (line == null) {
-            break;
-        }
+        const line : string = readLine()? else { break; };
         total += 1;
+        print(total.toString() + ": " + line);
     }
     return total;
 }
@@ -11272,6 +11765,25 @@ int main() {
     return 0;
 }
 ```
+
+```text input
+apple
+pear
+```
+
+```text output
+1: apple
+2: pear
+2
+```
+
+"input" ile gösterilen blok programa verilen girdidir. Denemek için metni programa yönlendirin:
+
+```bash
+printf 'apple\npear\n' | saqut run lines.sqt
+```
+
+Satırları elle yazıp girdiyi Ctrl+D ile de bitirebilirsiniz.
 
 ## stdout ve stderr
 
@@ -11286,16 +11798,27 @@ int main() {
 import { write } from "stdout";
 import { write as writeError } from "stderr";
 
-Result<int> report() {
+Result<void> report() {
     write("result: ")?;
     write("42\n")?;
     writeError("warning: example\n")?;
-    return 0;
+    return;
 }
 
 int main() {
-    return report() ?? 1;
+    report() catch e {
+        print(e.message);
+    };
+    return 0;
 }
+```
+
+```text output
+result: 42
+```
+
+```text stderr
+warning: example
 ```
 
 Akış okunamaz ya da yazılamazsa bunların hepsi hata döndürür.
@@ -12211,6 +12734,208 @@ int main() {
 }
 ```
 
+## /tr/todo-list/
+
+Bu uygulamada işlerinizi hatırlayan bir program yazacaksınız. İşler bir dosyada tutulur; programı yeniden çalıştırdığınızda yerindedirler. [Dosyaları](/tr/fs/), [`utf8`](/tr/encoding/), [standart girdiyi](/tr/standard-streams/), [dizileri](/tr/arrays/) ve [hataları](/tr/errors/) kullanacaksınız.
+
+## 1. adım: dosyaya yaz ve geri oku
+
+Dosyada bayt durur. `encode` metni bayta, `decode` baytı metne çevirir. Okuma da yazma da başarısız olabilir; bu yüzden `Result<void>` döndüren bir fonksiyonun içindedirler ve her çağrı `?` ile biter.
+
+```saqut title="step1.sqt"
+import { writeFile, readFile } from "fs";
+import { encode, decode } from "utf8";
+
+Result<void> work() {
+    writeFile("todo.txt", encode("buy milk\ncall the school\n"))?;
+    print(decode(readFile("todo.txt")?)?);
+    return;
+}
+
+int main() {
+    work() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text output
+buy milk
+call the school
+
+```
+
+Her iş kendi satırındadır: `\n` satır sonudur.
+
+## 2. adım: dosyayı listeye çevir
+
+Programda işlerin listesi bir `string[]` dizisidir. `load` dosyayı okuyup satırlara böler; dosya henüz yoksa liste boştur. `save` satırları yeniden birleştirip dosyaya yazar.
+
+```saqut title="step2.sqt"
+import { writeFile, readFile, existsFile } from "fs";
+import { encode, decode } from "utf8";
+
+Result<string[]> load(path : string) {
+    let tasks : string[] = [];
+    if (!existsFile(path)) {
+        return tasks;
+    }
+    let text : string = decode(readFile(path)?)?;
+    for (const line : string in text.split("\n")) {
+        if (line != "") {
+            tasks.push(line);
+        }
+    }
+    return tasks;
+}
+
+Result<void> save(path : string, tasks : string[]) {
+    let text : string = "";
+    for (const task : string in tasks) {
+        text = text + task + "\n";
+    }
+    writeFile(path, encode(text))?;
+    return;
+}
+
+Result<void> work() {
+    let tasks : string[] = load("todo.txt")?;
+    tasks.push("buy milk");
+    save("todo.txt", tasks)?;
+    print(load("todo.txt")?.length);
+    return;
+}
+
+int main() {
+    work() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text output
+1
+```
+
+Bu programı ikinci kez çalıştırırsanız `2` yazar: ilk iş hâlâ dosyadadır.
+
+## 3. adım: komutlar
+
+Şimdi program her satırda bir komut okuyor: `add <iş>`, `list` ya da `remove <numara>`. Girdi bitince `readLine` `null` verir ve döngü orada durur. Çalıştırın, komutları yazın ve Ctrl+D ile bitirin. Aşağıdaki örnek `todo.txt` dosyası yokken başlar.
+
+```saqut title="todo.sqt"
+import { writeFile, readFile, existsFile } from "fs";
+import { readLine } from "stdin";
+import { encode, decode } from "utf8";
+
+Result<string[]> load(path : string) {
+    let tasks : string[] = [];
+    if (!existsFile(path)) {
+        return tasks;
+    }
+    let text : string = decode(readFile(path)?)?;
+    for (const line : string in text.split("\n")) {
+        if (line != "") {
+            tasks.push(line);
+        }
+    }
+    return tasks;
+}
+
+Result<void> save(path : string, tasks : string[]) {
+    let text : string = "";
+    for (const task : string in tasks) {
+        text = text + task + "\n";
+    }
+    writeFile(path, encode(text))?;
+    return;
+}
+
+void show(tasks : string[]) {
+    if (tasks.isEmpty()) {
+        print("nothing to do");
+    }
+    for (let i : int = 0; i < tasks.length; i += 1) {
+        print((i + 1).toString() + ". " + tasks[i]);
+    }
+}
+
+Result<void> run(path : string) {
+    let tasks : string[] = load(path)?;
+    while (true) {
+        const line : string = readLine()? else { break; };
+        if (line.startsWith("add ")) {
+            tasks.push(line.slice(4, line.length).trim());
+            save(path, tasks)?;
+        } else if (line == "list") {
+            show(tasks);
+        } else if (line.startsWith("remove ")) {
+            let number : int = int.parse(line.slice(7, line.length)) ?? 0;
+            if (number >= 1 && number <= tasks.length) {
+                print("removed: " + tasks.removeAt(number - 1));
+                save(path, tasks)?;
+            } else {
+                print("no such task");
+            }
+        } else {
+            print("commands: add <task>, list, remove <number>");
+        }
+    }
+    return;
+}
+
+int main() {
+    run("todo.txt") catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text input
+add buy milk
+add call the school
+list
+remove 1
+remove 9
+list
+hello
+```
+
+```text output
+1. buy milk
+2. call the school
+removed: buy milk
+no such task
+1. call the school
+commands: add <task>, list, remove <number>
+```
+
+`slice(4, line.length)`, `add` sözcüğünü ve boşluğu keser. `int.parse(...) ?? 0` yanlış bir sayıyı 0 yapar; 0 bir iş numarası olmadığı için program durmaz, bunu söyler.
+
+## Sık yapılan yanlış
+
+Numarayı denetlemeden silmek. İki işlik bir listede `tasks.removeAt(8)` programı [panic](/tr/errors/#panic) ile durdurur. Programdaki gibi önce aralığı denetleyin.
+
+## Alıştırma
+
+Bütün işleri silen bir `clear` komutu ekleyin.
+
+<details>
+<summary>Cevap</summary>
+
+Son `else`'ten önce şu dalı ekleyin:
+
+```saqut fragment
+} else if (line == "clear") {
+    tasks.clear();
+    save(path, tasks)?;
+```
+
+</details>
+
 ## /tr/type-casting/
 
 `as`, bir değerden başka tipte bir değer üretir. saQut yalnız `as` yazdığınız yerde dönüştürme yapar.
@@ -12573,7 +13298,8 @@ sözdiziminin donduğu anlamına gelmez.
 | VS Code eklentisi, dil sunucusu (`saqut lsp`), hata ayıklayıcı (`saqut dap`) | Beta |
 | Tek başına çalışan yürütülebilir dosya | Deneysel |
 | gdb ve lldb için hata ayıklama bilgisi | Deneysel |
-| C kodu çağırma, dosya ve ağ erişimi | Planlanıyor |
+| Dosyalar, yollar, standart giriş ve çıkış, kodlamalar | Beta |
+| Kendi C kodunuzu çağırma, ağ erişimi | Planlanıyor |
 | Tek dosyalık kurulum | Planlanıyor |
 
 Sonraki sürümle gelecekler [yol haritasında](/tr/roadmap/).

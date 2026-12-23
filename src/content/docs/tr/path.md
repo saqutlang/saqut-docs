@@ -1,7 +1,6 @@
 ---
 title: "path"
 description: "Dosya yolu metinleriyle çalışın."
-upcoming: true
 ---
 
 `path` modülü yolların **metni** üzerinde çalışır. Diske bakmaz.
@@ -30,4 +29,14 @@ int main() {
     print(separator());
     return 0;
 }
+```
+
+```text output
+photos/2026/cat.png
+photos/2026
+cat.png
+.png
+false
+photos/cat.png
+/
 ```

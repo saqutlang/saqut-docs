@@ -80,6 +80,33 @@ the text is not a valid number
 
 `int.parse(text)` sayı okumanın güvenli yoludur; `long`, `uint`, `ulong` ve `byte` için de vardır.
 
+## Değer olmadığında: Result<void>
+
+Bazı fonksiyonlar başarısız olabilir ama geri verecek bir değerleri yoktur; [dosya yazmak](/tr/fs/) gibi. Tipleri `Result<void>` olur: `return;` başarıdır. `?` hatayı yukarı iletir, `catch` ise onu deyim olarak ele alır.
+
+```saqut title="void.sqt"
+Result<void> check(age : int) {
+    if (age < 0) {
+        return Error("age cannot be negative");
+    }
+    return;
+}
+
+int main() {
+    check(5) catch e {
+        print(e.message);
+    };
+    check(-1) catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text output
+age cannot be negative
+```
+
 ## panic
 
 Panic yakalanamaz; `try` yoktur. Program 101 çıkış koduyla biter. Önceden denetleyerek önleyin.

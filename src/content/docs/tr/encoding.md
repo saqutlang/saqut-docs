@@ -1,7 +1,6 @@
 ---
 title: "utf8 ve latin1"
 description: "Metni bayta, baytı metne çevirin."
-upcoming: true
 ---
 
 Dosyalar ve akışlar bayt taşır. **Kodlama**, hangi baytların hangi harfe karşılık geldiğini söyler. İki modülde de aynı iki fonksiyon vardır:
@@ -26,4 +25,43 @@ int main() {
 }
 ```
 
+```text output
+4
+kuş
+abc
+```
+
 `text as byte[]` ve `bytes as string` dönüşümleri bugün de vardır. `bytes as string` hiçbir şeyi denetlemez; `utf8` `decode` geçersiz girdiyi bildirir.
+
+## Baytlar hatalıysa
+
+`utf8` `decode` sorunun nerede başladığını söyler (baytlar 0'dan sayılır). Latin-1'de yalnız 256 harf vardır: onda olmayan bir harfte `encode` programı panic ile durdurur.
+
+```saqut title="bad.sqt"
+import { decode } from "utf8";
+
+int main() {
+    let text : string = decode([104 as byte, 255 as byte]) catch e {
+        print(e.message);
+        yield "";
+    };
+    return 0;
+}
+```
+
+```text output
+invalid UTF-8 at byte 1
+```
+
+```saqut title="panic.sqt"
+import { encode } from "latin1";
+
+int main() {
+    let data : byte[] = encode("kuş");
+    return 0;
+}
+```
+
+```text panic
+panic: character does not fit in Latin-1
+```

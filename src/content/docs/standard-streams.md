@@ -1,7 +1,6 @@
 ---
 title: "stdin, stdout and stderr"
 description: "Read the program's input and write to its output and error streams."
-upcoming: true
 ---
 
 A program receives text on its **standard input** and writes to **standard output**. Error messages go to **standard error**, so they can be separated from the results.
@@ -18,11 +17,9 @@ import { readLine } from "stdin";
 Result<int> count() {
     let total : int = 0;
     while (true) {
-        let line : opt<string> = readLine()?;
-        if (line == null) {
-            break;
-        }
+        const line : string = readLine()? else { break; };
         total += 1;
+        print(total.toString() + ": " + line);
     }
     return total;
 }
@@ -32,6 +29,25 @@ int main() {
     return 0;
 }
 ```
+
+```text input
+apple
+pear
+```
+
+```text output
+1: apple
+2: pear
+2
+```
+
+The block marked "input" is what the program receives. To try it, pipe text into the program:
+
+```bash
+printf 'apple\npear\n' | saqut run lines.sqt
+```
+
+You can also type the lines yourself and end the input with Ctrl+D.
 
 ## stdout and stderr
 
@@ -46,16 +62,27 @@ Unlike `print`, `write` is called with exactly the text you give; put `\n` yours
 import { write } from "stdout";
 import { write as writeError } from "stderr";
 
-Result<int> report() {
+Result<void> report() {
     write("result: ")?;
     write("42\n")?;
     writeError("warning: example\n")?;
-    return 0;
+    return;
 }
 
 int main() {
-    return report() ?? 1;
+    report() catch e {
+        print(e.message);
+    };
+    return 0;
 }
+```
+
+```text output
+result: 42
+```
+
+```text stderr
+warning: example
 ```
 
 All of these fail when the stream cannot be read or written.

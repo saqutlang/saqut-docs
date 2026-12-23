@@ -65,7 +65,7 @@ The sidebar in `astro.config.mjs` is the list of pages and their order. Each ent
 | Organizing Code | functions, arrays, strings, structs, enums, optional, errors, lambdas, classes, generics, modules |
 | Many Jobs at Once | threads, spawn, channels, on-message, sending-values, locks, thread-mistakes, memory |
 | Command Line | cli |
-| Standard Library | string-members, array-members, math, thread-module, memory-module, fs, path, standard-streams, encoding, os, sys, terminal, time, process |
+| Standard Library | string-members, array-members, math, thread-module, memory-module, fs, todo-list, path, standard-streams, encoding, os, sys, terminal, time, process |
 
 ## Code examples
 
@@ -78,6 +78,10 @@ python3 scripts/check-examples.py --saqut /path/to/saqut
 Pages are for a reader who is learning to program for the first time: what it is for,
 the smallest working example, line by line, a realistic example, a common mistake with the
 real message, an exercise with a hidden answer.
+
+Examples run in their own temporary directory and use relative paths only; `removeAll` only on a
+directory the example made. A `text input` block before the result is the standard input, a
+`text stderr` block after it is the expected standard error.
 
 A saQut block (tagged `saqut`) is followed by `text output`, `text error`
 or `text panic` with the expected result. The words `silent`, `fragment`,

@@ -80,6 +80,33 @@ the text is not a valid number
 
 `int.parse(text)` is the safe way to read a number; `long`, `uint`, `ulong` and `byte` have it too.
 
+## When there is no value: Result<void>
+
+Some functions can fail but have nothing to give back, for example [writing a file](/fs/). Their type is `Result<void>`: `return;` is success. `?` passes the failure up, and `catch` handles it as a statement.
+
+```saqut title="void.sqt"
+Result<void> check(age : int) {
+    if (age < 0) {
+        return Error("age cannot be negative");
+    }
+    return;
+}
+
+int main() {
+    check(5) catch e {
+        print(e.message);
+    };
+    check(-1) catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text output
+age cannot be negative
+```
+
 ## panic
 
 A panic cannot be caught; there is no `try`. The program ends with exit code 101. Prevent it by checking first.

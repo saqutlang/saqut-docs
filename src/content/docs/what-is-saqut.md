@@ -41,7 +41,8 @@ syntax is frozen.
 | VS Code extension, language server (`saqut lsp`), debugger (`saqut dap`) | Beta |
 | Standalone executables | Experimental |
 | Debug information for gdb and lldb | Experimental |
-| Calling C code, files and networking | Planned |
+| Files, paths, standard input and output, encodings | Beta |
+| Calling your own C code, networking | Planned |
 | Single-file installation | Planned |
 
 What the next release brings is on the [roadmap](/roadmap/).

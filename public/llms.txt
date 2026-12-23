@@ -57,6 +57,7 @@
 - [thread](https://saqut.com/thread-module/): Control how green threads wait and run.
 - [What Is a Thread](https://saqut.com/threads/): A thread is one line of work inside a program; a program can have several.
 - [time](https://saqut.com/time/): The clock time and measuring durations.
+- [Tutorial: a to-do list](https://saqut.com/todo-list/): Build a small program that keeps a to-do list in a file: add, list and remove.
 - [Type Conversion](https://saqut.com/type-casting/): The as operator turns a value of one type into another, only where you write it.
 - [Variables and Constants](https://saqut.com/variables/): A variable is a named place that holds a value; a constant is a name whose value is set once.
 - [What is saQut](https://saqut.com/what-is-saqut/): What saQut 2 is, what it gives you, and which parts work today.
@@ -117,6 +118,7 @@
 - [thread](https://saqut.com/tr/thread-module/): Green thread'lerin beklemesini ve çalışmasını yönetin.
 - [Thread Nedir](https://saqut.com/tr/threads/): Thread, programın içindeki tek bir iş akışıdır; bir programda birden çok olabilir.
 - [time](https://saqut.com/tr/time/): Saat ve süre ölçme.
+- [Uygulama: yapılacaklar listesi](https://saqut.com/tr/todo-list/): Yapılacaklar listesini dosyada tutan küçük bir program: ekle, listele, sil.
 - [Tip Dönüşümü](https://saqut.com/tr/type-casting/): as operatörü bir değeri başka bir tipe çevirir; yalnız sizin yazdığınız yerde.
 - [Değişkenler ve Sabitler](https://saqut.com/tr/variables/): Değişken bir değer tutan adlı bir yerdir; sabit, değeri bir kez verilen addır.
 - [saQut Nedir](https://saqut.com/tr/what-is-saqut/): saQut 2 nedir, size ne sunar ve bugün hangi parçaları çalışır.

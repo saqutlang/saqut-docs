@@ -9,6 +9,12 @@ expected result:
     ```text error      compile fails; every non-empty line appears in the message
     ```text panic      exit code 101 (or exit=N); every non-empty line appears in the message
 
+Each block runs in its own temporary directory, so examples may write files there. Two more
+fences belong to an example:
+
+    ```text input      before the result: the standard input of the program (else it is empty)
+    ```text stderr     after an `output` result: the exact standard error (else none)
+
 Words after the language on a saQut fence:
 
     title="x.sqt"      file name to run under (default main.sqt)
@@ -60,6 +66,8 @@ class Case:
     result: Block = None
     waiting_page: bool = False
     modules: list = field(default_factory=list)
+    stdin: str = ""
+    stderr: str = ""
 
 
 def parse_info(info):
@@ -121,7 +129,7 @@ def collect(docs):
         except ValueError as error:
             problems.append(str(error))
             continue
-        modules, waiting = [], None
+        modules, waiting, last = [], None, None
         upcoming = has_flag(text, "upcoming")
 
         def missing(case):
@@ -134,6 +142,18 @@ def collect(docs):
 
         for block in blocks:
             kinds = RESULT_KINDS & block.flags.keys()
+            if block.lang == "text" and "input" in block.flags:
+                if waiting is None:
+                    problems.append(f"{page}:{block.line}: input block without a saQut block before it")
+                else:
+                    waiting.stdin = block.code
+                continue
+            if block.lang == "text" and "stderr" in block.flags:
+                if last is None:
+                    problems.append(f"{page}:{block.line}: stderr block without an output block before it")
+                else:
+                    last.stderr, last = block.code, None
+                continue
             if block.lang == "text" and kinds:
                 if waiting is None:
                     problems.append(f"{page}:{block.line}: result block without a saQut block before it")
@@ -141,6 +161,7 @@ def collect(docs):
                     waiting.result = block
                     waiting.waiting_page = upcoming
                     cases.append(waiting)
+                    last = waiting if "output" in kinds else None
                     waiting = None
                 continue
             if waiting is not None:
@@ -150,6 +171,7 @@ def collect(docs):
                 problems.append(f"{page}:{block.line}: tag saQut code `saqut`, not `{block.lang}`")
             if block.lang != "saqut":
                 continue
+            last = None
             if "fragment" in block.flags:
                 fragments.append(f"{page}:{block.line}")
             elif "module" in block.flags:
@@ -180,7 +202,7 @@ def run(case, saqut, timeout):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(block.code, encoding="utf-8")
         try:
-            done = subprocess.run([saqut, "run", name], cwd=directory, capture_output=True, text=True,
+            done = subprocess.run([saqut, "run", name], cwd=directory, capture_output=True, text=True, input=case.stdin,
                                   errors="replace", timeout=timeout)
         except subprocess.TimeoutExpired:
             return f"{where}: did not finish in {timeout} s"
@@ -192,8 +214,8 @@ def run(case, saqut, timeout):
     if kind == "output":
         expected = case.result.code if case.result else ""
         code = int(case.block.flags.get("exit", 0))
-        if done.returncode != code or done.stdout != expected or done.stderr:
-            return f"{where}: expected exit code {code} and stdout {expected!r}, got\n{got}"
+        if done.returncode != code or done.stdout != expected or done.stderr != case.stderr:
+            return f"{where}: expected exit code {code} and stdout {expected!r} and stderr {case.stderr!r}, got\n{got}"
         return None
     # A panic in a spawned thread leaves the exit code of the program: the page says so with exit=N.
     panic_code = int(case.block.flags.get("exit", 101))

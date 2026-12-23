@@ -4,6 +4,8 @@ description: "Çalışan programın kendisi, diğer programlar ve sinyaller."
 upcoming: true
 ---
 
+Bu modülden `exit` bugün çalışıyor; sayfanın geri kalanı henüz çalışmıyor.
+
 **Süreç**, çalışan bir programdır. `process` modülü kendi sürecinizle çalışır ve başkalarını başlatır.
 
 ## Kendi programınız

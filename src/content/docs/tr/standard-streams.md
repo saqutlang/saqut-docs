@@ -1,7 +1,6 @@
 ---
 title: "stdin, stdout ve stderr"
 description: "Programın girdisini okuyun, çıktı ve hata akışlarına yazın."
-upcoming: true
 ---
 
 Program metni **standart girdiden** alır ve **standart çıktıya** yazar. Hata iletileri sonuçlardan ayrılabilsin diye **standart hataya** gider.
@@ -18,11 +17,9 @@ import { readLine } from "stdin";
 Result<int> count() {
     let total : int = 0;
     while (true) {
-        let line : opt<string> = readLine()?;
-        if (line == null) {
-            break;
-        }
+        const line : string = readLine()? else { break; };
         total += 1;
+        print(total.toString() + ": " + line);
     }
     return total;
 }
@@ -32,6 +29,25 @@ int main() {
     return 0;
 }
 ```
+
+```text input
+apple
+pear
+```
+
+```text output
+1: apple
+2: pear
+2
+```
+
+"input" ile gösterilen blok programa verilen girdidir. Denemek için metni programa yönlendirin:
+
+```bash
+printf 'apple\npear\n' | saqut run lines.sqt
+```
+
+Satırları elle yazıp girdiyi Ctrl+D ile de bitirebilirsiniz.
 
 ## stdout ve stderr
 
@@ -46,16 +62,27 @@ int main() {
 import { write } from "stdout";
 import { write as writeError } from "stderr";
 
-Result<int> report() {
+Result<void> report() {
     write("result: ")?;
     write("42\n")?;
     writeError("warning: example\n")?;
-    return 0;
+    return;
 }
 
 int main() {
-    return report() ?? 1;
+    report() catch e {
+        print(e.message);
+    };
+    return 0;
 }
+```
+
+```text output
+result: 42
+```
+
+```text stderr
+warning: example
 ```
 
 Akış okunamaz ya da yazılamazsa bunların hepsi hata döndürür.

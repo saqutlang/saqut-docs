@@ -1,7 +1,6 @@
 ---
 title: "utf8 and latin1"
 description: "Turn text into bytes and bytes into text."
-upcoming: true
 ---
 
 Files and streams carry bytes. An **encoding** says which bytes stand for which letters. Both modules have the same two functions:
@@ -26,4 +25,43 @@ int main() {
 }
 ```
 
+```text output
+4
+kuş
+abc
+```
+
 The conversions `text as byte[]` and `bytes as string` exist today. `bytes as string` checks nothing; `utf8` `decode` reports invalid input.
+
+## When the bytes are wrong
+
+`decode` of `utf8` says where the problem starts (counting bytes from 0). Latin-1 has only 256 letters: its `encode` stops the program with a panic for a letter it does not have.
+
+```saqut title="bad.sqt"
+import { decode } from "utf8";
+
+int main() {
+    let text : string = decode([104 as byte, 255 as byte]) catch e {
+        print(e.message);
+        yield "";
+    };
+    return 0;
+}
+```
+
+```text output
+invalid UTF-8 at byte 1
+```
+
+```saqut title="panic.sqt"
+import { encode } from "latin1";
+
+int main() {
+    let data : byte[] = encode("kuş");
+    return 0;
+}
+```
+
+```text panic
+panic: character does not fit in Latin-1
+```

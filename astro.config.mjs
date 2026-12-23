@@ -206,6 +206,7 @@ export default defineConfig({
 						page('thread-module', 'thread', 'thread'),
 						page('memory-module', 'memory', 'memory'),
 						page('fs', 'fs', 'fs'),
+						page('todo-list', 'Tutorial: To-Do List', 'Uygulama: Yapılacaklar'),
 						page('path', 'path', 'path'),
 						page('standard-streams', 'stdin, stdout, stderr', 'stdin, stdout, stderr'),
 						page('encoding', 'utf8, latin1', 'utf8, latin1'),
