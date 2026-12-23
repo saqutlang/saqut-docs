@@ -8,7 +8,6 @@ saQut 2 is in beta. Pages marked **alpha.1** in the menu describe parts that the
 ## alpha.1
 
 - [The `saqut` command](/cli/)
-- [`os`](/os/), [`sys`](/sys/), [`terminal`](/terminal/), [`time`](/time/), and `pow`, `floor`, `ceil`, `round`, `PI`, `E` in [`math`](/math/)
 - [`process`](/process/) (`exit` already works)
 
 ## Later

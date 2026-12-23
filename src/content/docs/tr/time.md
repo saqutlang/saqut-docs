@@ -1,7 +1,6 @@
 ---
 title: "time"
 description: "Saat ve süre ölçme."
-upcoming: true
 ---
 
 `time` modülünde iki saat vardır.
@@ -21,8 +20,19 @@ int main() {
         total += i as long;
     }
     let elapsed : long = monotonicNanos() - start;
-    print(elapsed.toString());
-    print(nowMillis().toString());
+    print(total.toString());
+    print((elapsed >= 0).toString());
+
+    let now : long = nowMillis();
+    print((now > 1700000000000).toString());
     return 0;
 }
 ```
+
+```text output
+499500
+true
+true
+```
+
+Sürelerin kendisi her çalıştırmada farklıdır. Döngünün kaç nanosaniye sürdüğünü `print(elapsed.toString());` gösterir. `nowMillis` 1970 yılının başından (UTC) sayar.

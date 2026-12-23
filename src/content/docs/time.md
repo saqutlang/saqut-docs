@@ -1,7 +1,6 @@
 ---
 title: "time"
 description: "The clock time and measuring durations."
-upcoming: true
 ---
 
 The `time` module has two clocks.
@@ -21,8 +20,19 @@ int main() {
         total += i as long;
     }
     let elapsed : long = monotonicNanos() - start;
-    print(elapsed.toString());
-    print(nowMillis().toString());
+    print(total.toString());
+    print((elapsed >= 0).toString());
+
+    let now : long = nowMillis();
+    print((now > 1700000000000).toString());
     return 0;
 }
 ```
+
+```text output
+499500
+true
+true
+```
+
+The times themselves differ on every run. `print(elapsed.toString());` shows how many nanoseconds the loop took. `nowMillis` counts from the start of 1970 (UTC).

@@ -1,7 +1,6 @@
 ---
 title: "os"
 description: "Bilgisayar ve belleği hakkında bilgi."
-upcoming: true
 ---
 
 `os` modülü programın çalıştığı makineyi anlatır.
@@ -17,16 +16,22 @@ upcoming: true
 Hiçbiri `Result` döndürmez; `osUser` ad yoksa `null` verir.
 
 ```saqut title="use.sqt"
-import { osName, osArch, osHostname, osUser, memoryTotal, memoryAvailable, processMemory } from "os";
+import { osName, osArch, memoryTotal, memoryAvailable, processMemory } from "os";
 
 int main() {
     print(osName());
     print(osArch());
-    print(osHostname());
-    print(osUser() ?? "unknown");
-    print(memoryTotal().toString());
-    print(memoryAvailable().toString());
-    print(processMemory().toString());
+    print((memoryAvailable() <= memoryTotal()).toString());
+    print((processMemory() > 0).toString());
     return 0;
 }
 ```
+
+```text output
+linux
+x86_64
+true
+true
+```
+
+Bellek miktarları makineden makineye ve çalıştırmadan çalıştırmaya değişir; bu yüzden örnek onları yalnız karşılaştırır. Bayt sayısını `print(memoryTotal().toString());` gösterir. `osHostname()` ve `osUser() ?? "unknown"` bilgisayarınızdaki adları verir.

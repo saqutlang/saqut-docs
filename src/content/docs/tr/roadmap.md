@@ -8,7 +8,6 @@ saQut 2 beta aşamasında. Menüde **alpha.1** işaretli sayfalar derleyicide he
 ## alpha.1
 
 - [`saqut` komutu](/tr/cli/)
-- [`os`](/tr/os/), [`sys`](/tr/sys/), [`terminal`](/tr/terminal/), [`time`](/tr/time/) ve [`math`](/tr/math/) içinde `pow`, `floor`, `ceil`, `round`, `PI`, `E`
 - [`process`](/tr/process/) (`exit` bugün çalışıyor)
 
 ## Daha sonra

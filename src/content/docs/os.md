@@ -1,7 +1,6 @@
 ---
 title: "os"
 description: "Information about the computer and its memory."
-upcoming: true
 ---
 
 The `os` module tells you about the machine the program runs on.
@@ -17,16 +16,22 @@ The `os` module tells you about the machine the program runs on.
 None of them returns a `Result`; `osUser` is `null` when there is no name.
 
 ```saqut title="use.sqt"
-import { osName, osArch, osHostname, osUser, memoryTotal, memoryAvailable, processMemory } from "os";
+import { osName, osArch, memoryTotal, memoryAvailable, processMemory } from "os";
 
 int main() {
     print(osName());
     print(osArch());
-    print(osHostname());
-    print(osUser() ?? "unknown");
-    print(memoryTotal().toString());
-    print(memoryAvailable().toString());
-    print(processMemory().toString());
+    print((memoryAvailable() <= memoryTotal()).toString());
+    print((processMemory() > 0).toString());
     return 0;
 }
 ```
+
+```text output
+linux
+x86_64
+true
+true
+```
+
+The amounts of memory differ from machine to machine and from run to run, so the example only compares them. `print(memoryTotal().toString());` shows the number of bytes. `osHostname()` and `osUser() ?? "unknown"` give the names on your computer.
