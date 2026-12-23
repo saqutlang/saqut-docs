@@ -29,6 +29,7 @@ saqut [komut] [dosya] [bayraklar]
 | `saqut bench app.sqt` | programı birkaç kez çalıştırıp ne kadar sürdüğünü gösterir |
 | `saqut ir app.sqt` | derleyicinin ürettiği kodu gösterir |
 | `saqut exec "3 + 4 * 2"` | komut satırına yazılan kodu çalıştırır |
+| `saqut docs` | bu belgeleri terminalde gösterir |
 | `saqut lsp`, `saqut dap` | bunları siz değil, [editörler](/tr/editor-setup/) kullanır |
 
 Aşağıdaki örnekler bu programı kullanır:
@@ -79,7 +80,7 @@ saqut build app.sqt -o app
 
 `-o` yeni dosyanın adını verir ve zorunludur. Yazılmazsa dosya üretilmez, hata verilir. Yeni dosya kendi başına çalışır; onu başlatmak için `saqut` gerekmez.
 
-`build` son adımda sisteminizdeki C++ derleyicisini (`c++` komutunu) kullanır, bu yüzden onun kurulu olması gerekir. `bench` için de öyledir.
+Bunun için C++ derleyicisi ya da başka bir araç kurmanız gerekmez; `build`'in ihtiyaç duyduğu her şey `saqut` ile birlikte gelir.
 
 ## Süreyi ölçmek
 
@@ -127,6 +128,23 @@ saqut exec 'import { readFile } from "fs"; readFile("app.sqt")?.length'
 Son satırın değeri yoksa, örneğin `print("merhaba")` ise, çıktıya bir şey eklenmez. Struct'lar ve nesneler yazılmaz.
 
 Metinde `return` varsa metin `main`'in içi gibi davranır: ekrana yalnız `print` yazar, `return` de çıkış kodunu verir. Metinde tanımladığınız bir fonksiyonun içindeki `return` sayılmaz.
+
+## Belgeleri okumak
+
+`docs` bu sayfaları terminalde açar; tarayıcı ya da internet gerekmez. Tek başına yazılırsa konuları listeler:
+
+```sh
+saqut docs
+```
+
+Bir konu yazarsanız o sayfayı, bir fonksiyon adı yazarsanız o fonksiyonun nasıl çağrıldığını ve ne yaptığını gösterir:
+
+```sh
+saqut docs fs
+saqut docs readFile
+```
+
+Büyük ve küçük harf fark etmez: `saqut docs readfile` aynı fonksiyonu bulur. `if` ya da `mutex` gibi dilin kendi sözcükleri de sayfalarına götürür. Metinler İngilizcedir.
 
 ## Üretilen kodu görmek
 
