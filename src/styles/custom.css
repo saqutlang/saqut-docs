@@ -142,3 +142,40 @@ nav.sidebar {
 	white-space: nowrap;
 	min-width: 0;
 }
+
+/* A sidebar row is one box from edge to edge: the whole row is highlighted and clickable, not only
+   its text (the theme makes the link as wide as its label). */
+.sidebar-content .entry-link {
+	width: 100%;
+}
+.sidebar-content .entry-link > .entry-link-inner {
+	width: auto;
+	/* half of the gap to the next row, so that no spot between two rows is dead */
+	inset: -2px 0;
+}
+@media (min-width: 64rem) {
+	.sidebar-content {
+		width: 100%;
+		padding-inline-end: calc(var(--spacing) * 2.5);
+	}
+}
+
+/* The theme sizes the colored words of a code line but not the spaces before them, so equally
+   indented lines did not line up. */
+.expressive-code .ec-line .code,
+.expressive-code .ec-line .code .indent {
+	font-size: 0.875rem;
+}
+.expressive-code .ec-line .code span:not([class]) {
+	font-size: inherit;
+}
+
+/* The theme's list of headings is wider than its place and ran out of the window: wrap instead. */
+.right-sidebar {
+	width: calc(var(--spacing) * 60);
+}
+.right-sidebar .right-sidebar-panel,
+.right-sidebar .right-sidebar-panel .sl-container {
+	width: 100%;
+	max-width: none;
+}
