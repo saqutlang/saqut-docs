@@ -136,3 +136,9 @@ nav.sidebar {
 .expressive-code .frame.is-terminal .header::before {
 	opacity: 0.35;
 }
+
+/* Tables of numbers: narrow columns, one line per language, scrolling sideways on a phone. */
+.sl-markdown-content .numbers :is(th, td) {
+	white-space: nowrap;
+	min-width: 0;
+}

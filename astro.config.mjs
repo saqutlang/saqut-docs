@@ -132,6 +132,7 @@ export default defineConfig({
 						page('getting-started', 'Installation', 'Kurulum'),
 						page('hello-world', 'First Program', 'İlk Program'),
 						page('editor-setup', 'Editor Setup', 'Editör Kurulumu'),
+						page('benchmarks', 'Benchmarks', 'Hız Karşılaştırması'),
 						page('roadmap', 'Roadmap', 'Yol Haritası'),
 					],
 				},

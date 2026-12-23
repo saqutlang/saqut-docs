@@ -8,6 +8,7 @@
 
 - [Arrays](https://saqut.com/array-members/): Every member of the array type.
 - [Arrays](https://saqut.com/arrays/): An array is an ordered list of values of one type.
+- [Benchmarks](https://saqut.com/benchmarks/): Ten small programs in saQut, C++, Rust, Go and Java: how fast each one runs, how it was measured, and the code.
 - [Bool](https://saqut.com/bool/): A bool holds one of two values, true or false.
 - [break and continue](https://saqut.com/break-continue/): break leaves a loop; continue skips to the next round.
 - [Channels](https://saqut.com/channels/): A channel is a queue that threads use to pass values to each other.
@@ -70,6 +71,7 @@
 
 - [Diziler](https://saqut.com/tr/array-members/): Dizi tipinin bütün üyeleri.
 - [Diziler](https://saqut.com/tr/arrays/): Dizi, aynı tipten değerlerin sıralı listesidir.
+- [Hız Karşılaştırması](https://saqut.com/tr/benchmarks/): saQut, C++, Rust, Go ve Java ile yazılmış on küçük program: her biri ne kadar hızlı, nasıl ölçüldü ve kodları.
 - [Bool](https://saqut.com/tr/bool/): bool iki değerden birini tutar: true ya da false.
 - [break ve continue](https://saqut.com/tr/break-continue/): break döngüden çıkar; continue sonraki tura atlar.
 - [Kanallar](https://saqut.com/tr/channels/): Kanal, thread'lerin birbirine değer verdiği bir kuyruktur.

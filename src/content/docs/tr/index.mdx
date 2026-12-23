@@ -27,7 +27,27 @@ hero:
       variant: minimal
 ---
 
-**saQut 2 beta aşamasında.** Dilin çekirdeği çalışıyor ve test ediliyor, ama ayrıntılar değişebilir. Linux x86-64 üzerinde çalışır. Ağ erişimi henüz yok.
+**saQut 2 beta aşamasında.** [**Go kadar hızlı. saQut 1'den 100 kata kadar hızlı.**](/tr/benchmarks/) Dilin çekirdeği çalışıyor ve test ediliyor, ama ayrıntılar değişebilir. Linux x86-64 üzerinde çalışır. Ağ erişimi henüz yok.
+
+## Hız
+
+C++ = %100. Büyük sayı daha hızlıdır: %50 C++'ın yarı hızı, %200 iki katı demektir.
+
+<div class="numbers">
+
+| Dil | fib | collatz | nqueens | mandelbrot | nbody | matmul | sieve | mergesort | hashmap | binarytrees |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| C++ | %100 | %100 | %100 | %100 | %100 | %100 | %100 | %100 | %100 | %100 |
+| Rust | %105 | %107 | %98 | %100 | %137 | %99 | %84 | %93 | %104 | %79 |
+| Go | %71 | %51 | %100 | %92 | %70 | %22 | %81 | %86 | %102 | %178 |
+| Java | %85 | %47 | %97 | %97 | %67 | %84 | %68 | %87 | %92 | %636 |
+| **saQut v2** | **%102** | **%105** | **%78** | **%94** | **%56** | **%17** | **%73** | **%74** | **%90** | **%157** |
+| saQut v1 (JIT) | %11 | %8,7 | %35 | %90 | %4,6 | %1,4 | %7,6 | %14 | %11 | %15 |
+| saQut v1 (VM) | %1,5 | %1,0 | %3,9 | %2,2 | %1,1 | %0,2 | %1,6 | %2,2 | %4,4 | %9,0 |
+
+</div>
+
+Intel Core i5-10200H üzerinde ölçüldü. Programlar, bilgisayar ve ayarlar için [benchmark sayfasına](/tr/benchmarks/) bakın.
 
 ## İlk program
 
@@ -46,6 +66,61 @@ Dosyayı kaydedip çalıştırın:
 
 ```sh
 saqut run hello.sqt
+```
+
+## Green thread'ler ve kanallar
+
+`spawn` bir fonksiyonu green thread üzerinde başlatır. Thread'ler kanallar üzerinden haberleşir. Thread desteği beta aşamasında.
+
+```saqut title="threads.sqt"
+void square(jobs : channel<int>, results : channel<int>) {
+    for (const n : int in jobs) {
+        results.send(n * n);
+    }
+}
+
+int main() {
+    let jobs : channel<int> = channel<int>(8);
+    let results : channel<int> = channel<int>(8);
+    for (let i : int = 0; i < 4; i += 1) {
+        spawn square(jobs, results);
+    }
+
+    for (let n : int = 1; n <= 8; n += 1) {
+        jobs.send(n);
+    }
+    jobs.close();
+
+    let total : int = 0;
+    for (let i : int = 0; i < 8; i += 1) {
+        total += results.receive() ?? 0;
+    }
+    print(total);
+    return 0;
+}
+```
+
+```text output
+204
+```
+
+## Derleme sırasında yakalanan bir hata
+
+Bir değeri göndermek onu alıcıya taşır. Gönderdikten sonra kullanan kod derlenmez.
+
+```saqut title="moved.sqt"
+int main() {
+    let numbers : channel<int[]> = channel<int[]>(1);
+    let list : int[] = [1, 2, 3];
+    numbers.send(list);
+    print(list.length);
+    return 0;
+}
+```
+
+```text error
+moved.sqt:5:11: error: `list` is used after it was moved by `send` [UseAfterMove]
+hint: write `copy` at the send to keep the value
 ```
 
 ## Struct'lar ve hatalar
@@ -116,61 +191,6 @@ int main() {
 
 ```text output
 2.25
-```
-
-## Green thread'ler ve kanallar
-
-`spawn` bir fonksiyonu green thread üzerinde başlatır. Thread'ler kanallar üzerinden haberleşir. Thread desteği beta aşamasında.
-
-```saqut title="threads.sqt"
-void square(jobs : channel<int>, results : channel<int>) {
-    for (const n : int in jobs) {
-        results.send(n * n);
-    }
-}
-
-int main() {
-    let jobs : channel<int> = channel<int>(8);
-    let results : channel<int> = channel<int>(8);
-    for (let i : int = 0; i < 4; i += 1) {
-        spawn square(jobs, results);
-    }
-
-    for (let n : int = 1; n <= 8; n += 1) {
-        jobs.send(n);
-    }
-    jobs.close();
-
-    let total : int = 0;
-    for (let i : int = 0; i < 8; i += 1) {
-        total += results.receive() ?? 0;
-    }
-    print(total);
-    return 0;
-}
-```
-
-```text output
-204
-```
-
-## Derleme sırasında yakalanan bir hata
-
-Bir değeri göndermek onu alıcıya taşır. Gönderdikten sonra kullanan kod derlenmez.
-
-```saqut title="moved.sqt"
-int main() {
-    let numbers : channel<int[]> = channel<int[]>(1);
-    let list : int[] = [1, 2, 3];
-    numbers.send(list);
-    print(list.length);
-    return 0;
-}
-```
-
-```text error
-moved.sqt:5:11: error: `list` is used after it was moved by `send` [UseAfterMove]
-hint: write `copy` at the send to keep the value
 ```
 
 ## Sırada ne var
