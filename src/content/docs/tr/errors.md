@@ -107,6 +107,42 @@ int main() {
 age cannot be negative
 ```
 
+## Yok sayılan Result
+
+`Result` değerine hiç bakılmayan bir çağrı yazılabilir, ama hata kaybolur. `save` başarısız olduğu halde bu program `done` yazar:
+
+```saqut title="warn.sqt"
+Result<void> save(age : int) {
+    if (age < 0) {
+        return Error("age cannot be negative");
+    }
+    return;
+}
+
+int main() {
+    save(-1);
+    print("done");
+    return 0;
+}
+```
+
+```text output
+done
+```
+
+`saqut check` ve editör bunun için uyarır:
+
+```sh
+saqut check warn.sqt
+```
+
+```text
+warn.sqt:9:5: warning: the `Result<void>` of this call is ignored: a failure would go unnoticed [IgnoredResult]
+  hint: handle the failure with `save(...) catch e { ... };` (`?` needs a function that returns a Result)
+```
+
+Uyarı programı durdurmaz. Hatayı `catch`, `?` ya da `??` ile ele alın.
+
 ## panic
 
 Panic yakalanamaz; `try` yoktur. Program 101 çıkış koduyla biter. Önceden denetleyerek önleyin.
@@ -168,7 +204,7 @@ hint: handle it here with `catch e { ... }` or `??`
 ```saqut title="ans.sqt"
 int main() {
     let texts : string[] = ["4", "x", "6"];
-    let total : int = 0;
+    let total = 0;
     for (const t : string in texts) {
         total += int.parse(t) ?? 0;
     }
