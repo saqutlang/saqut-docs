@@ -65,6 +65,8 @@ clang was chosen for C++ because saQut 2 and Rust also use LLVM. `-ffp-contract=
 - saQut, Rust, Go and Java check array indexes. C++ does not.
 - The measurement waited until other programs used less than half a core. Only `fib` on the saQut 1 VM went over that limit.
 
+The programs in all languages, the script that measures them and the raw results are in the [`benchmark` folder on GitHub](https://github.com/saqutlang/saqut/tree/v2/benchmark), so you can repeat the measurement on your own computer.
+
 The programs below are the saQut 2 versions with one round and without the lines that measure the time.
 
 ## fib: Recursive Fibonacci

@@ -65,6 +65,8 @@ C++ için clang seçildi, çünkü saQut 2 ve Rust da LLVM kullanır. `-ffp-cont
 - saQut, Rust, Go ve Java dizi indekslerini denetler. C++ denetlemez.
 - Ölçüm, öteki programların yarım çekirdekten az kullanmasını bekledi. Bu sınırı yalnız saQut 1 VM'deki `fib` aştı.
 
+Programların bütün dillerdeki hâli, ölçümü yapan betik ve ham sonuçlar [GitHub'daki `benchmark` klasöründedir](https://github.com/saqutlang/saqut/tree/v2/benchmark); ölçümü kendi bilgisayarınızda tekrarlayabilirsiniz.
+
 Aşağıdaki programlar saQut 2 sürümleridir; tek tur çalışırlar ve süreyi ölçen satırlar çıkarılmıştır.
 
 ## fib: Özyinelemeli Fibonacci
