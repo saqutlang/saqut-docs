@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build llms.txt, llms-full.txt, and copy .md files to dist/ with links rewritten for .md serving."""
-import os, re
+import os, re, shutil
 
 DOCS = "src/content/docs"
 SITE = "https://saqut.com"
@@ -98,7 +98,8 @@ print("Generating public/llms.txt ...")
 lines = []
 lines.append("# saQut Documentation")
 lines.append("")
-lines.append("> saQut is a statically typed systems language for Linux.")
+lines.append("> saQut is a statically typed systems programming language that runs on Linux x86-64. It has classes, generics, green threads and reference counting, and compiles to machine code through LLVM.")
+lines.append("> These pages describe saQut 2. Descriptions of a small procedural language with a bytecode virtual machine refer to saQut 1, which it replaces.")
 lines.append("> This file provides a structured index for LLMs. Full content: [llms-full.txt](llms-full.txt)")
 lines.append("")
 
@@ -182,5 +183,9 @@ for p in pages:
         fh.write("\n".join(out_lines))
 
     print(f"  {out_path}")
+
+# Astro copied public/ before this script ran: put the fresh files into dist/ as well.
+for name in ("llms.txt", "llms-full.txt"):
+    shutil.copyfile(os.path.join(PUBLIC, name), os.path.join(DIST, name))
 
 print("\nDone.")

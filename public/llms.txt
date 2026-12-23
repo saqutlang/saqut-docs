@@ -1,6 +1,7 @@
 # saQut Documentation
 
-> saQut is a statically typed systems language for Linux.
+> saQut is a statically typed systems programming language that runs on Linux x86-64. It has classes, generics, green threads and reference counting, and compiles to machine code through LLVM.
+> These pages describe saQut 2. Descriptions of a small procedural language with a bytecode virtual machine refer to saQut 1, which it replaces.
 > This file provides a structured index for LLMs. Full content: [llms-full.txt](llms-full.txt)
 
 ## English Pages
@@ -27,7 +28,7 @@
 - [Installation](https://saqut.com/getting-started/): Build saQut 2 from source on Linux x86-64 and run an example.
 - [First Program](https://saqut.com/hello-world/): Write, run and change a first saQut program.
 - [if and else](https://saqut.com/if-else/): if runs a block only when a condition is true.
-- [saQut: a statically typed systems language for Linux](https://saqut.com/): saQut is a statically typed language for Linux with classes, generics, automatic memory management and green threads, compiled to machine code through LLVM.
+- [saQut: A Statically Typed Systems Programming Language](https://saqut.com/): saQut is a statically typed systems programming language that runs on Linux. It has classes, generics and green threads, no GC, and compiles to machine code through LLVM.
 - [Lambdas](https://saqut.com/lambdas/): A lambda is a function without a name, written where it is passed.
 - [Locks and Atomics](https://saqut.com/locks/): Use mutex or atomic for data that several threads change.
 - [math](https://saqut.com/math/): Absolute value, smaller, larger, powers, rounding and square root.
@@ -88,7 +89,7 @@
 - [Kurulum](https://saqut.com/tr/getting-started/): saQut 2'yi Linux x86-64 üzerinde kaynaktan derleyin ve bir örnek çalıştırın.
 - [İlk Program](https://saqut.com/tr/hello-world/): İlk saQut programınızı yazın, çalıştırın ve değiştirin.
 - [if ve else](https://saqut.com/tr/if-else/): if, bir bloğu yalnız koşul doğruysa çalıştırır.
-- [saQut: Linux için statik tipli bir sistem dili](https://saqut.com/tr/): saQut; sınıfları, generic'leri, otomatik bellek yönetimi ve green thread'leri olan, LLVM ile makine koduna derlenen, Linux için statik tipli bir dildir.
+- [saQut: Statik Tipli Sistem Programlama Dili](https://saqut.com/tr/): saQut, Linux'ta çalışan statik tipli bir sistem programlama dilidir. Sınıflar, generic'ler ve green thread'ler içerir, GC kullanmaz, LLVM ile makine koduna derlenir.
 - [Lambda](https://saqut.com/tr/lambdas/): Lambda, verildiği yerde yazılan adsız bir fonksiyondur.
 - [Kilitler ve Atomikler](https://saqut.com/tr/locks/): Birden çok thread'in değiştirdiği veri için mutex ya da atomic kullanın.
 - [math](https://saqut.com/tr/math/): Mutlak değer, küçük, büyük, üs, yuvarlama ve karekök.

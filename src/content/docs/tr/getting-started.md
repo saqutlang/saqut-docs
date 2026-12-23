@@ -3,36 +3,44 @@ title: Kurulum
 description: saQut 2'yi Linux x86-64 üzerinde kaynaktan derleyin ve bir örnek çalıştırın.
 ---
 
-saQut 2 için henüz hazır paket yok, bu yüzden kaynaktan derlemeniz gerekiyor.
+saQut 2 bugün kaynaktan derlenerek kurulur; hazır paket henüz yok. Dört adım vardır. Uzun süren yalnız üçüncüsüdür ve onu bir kez yaparsınız.
 
-## Gereksinimler
+Linux x86-64 bir bilgisayar ve birkaç GB boş disk alanı gerekir.
 
-- Linux x86-64
-- Git
-- CMake 3.16 ya da daha yeni
-- Ninja
-- Python 3
-- C++20 destekleyen bir derleyici
-- zlib, zstd ve libxml2 geliştirme dosyaları
+## 1. Araçları kurun
 
 Ubuntu'da:
 
 ```sh
-sudo apt-get install ninja-build zlib1g-dev libzstd-dev libxml2-dev
+sudo apt-get install git cmake ninja-build python3 g++ zlib1g-dev libzstd-dev libxml2-dev
 ```
 
-## Derleme
+Başka bir dağıtımda aynı araçları kendi paket yöneticinizle kurun: Git, CMake (3.16 ya da yenisi), Ninja, Python 3, C++20 destekleyen bir derleyici ve zlib, zstd, libxml2 geliştirme dosyaları.
+
+## 2. Kodu indirin
 
 ```sh
 git clone -b v2 https://github.com/saqutlang/saqut.git
 cd saqut
+```
 
+Sonraki komutların hepsi bu klasörde çalıştırılır.
+
+## 3. LLVM'i derleyin (bir kez)
+
+```sh
 scripts/ci/build-llvm.sh
+```
 
+saQut makine kodunu LLVM ile üretir. Bu betik LLVM'i indirir, derler ve `llvm-install-shared/` klasörüne koyar. Bilgisayarınıza göre uzun sürebilir.
+
+## 4. saQut'u derleyin
+
+```sh
 ./build.sh
 ```
 
-`scripts/ci/build-llvm.sh` bir kez gerekir. LLVM'i indirip depo içindeki `llvm-install-shared/` klasörüne derler; uzun sürer ve çok disk yeri ister. `./build.sh` saQut'u `build/saqut` olarak derler. Her güncellemeden sonra yeniden çalıştırın; yalnız değişenler derlenir.
+Program `build/saqut` olarak hazırdır. saQut'u güncellemek için `git pull` ve ardından yine `./build.sh` çalıştırın; yalnız değişenler derlenir.
 
 ## Sonucu deneyin
 

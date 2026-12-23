@@ -3,36 +3,44 @@ title: Installation
 description: Build saQut 2 from source on Linux x86-64 and run an example.
 ---
 
-There are no prebuilt saQut 2 packages yet, so you build it from source.
+Today you install saQut 2 by building it from source; there is no prebuilt package yet. There are four steps. Only the third one takes long, and you do it once.
 
-## Requirements
+You need a Linux x86-64 computer and several GB of free disk space.
 
-- Linux x86-64
-- Git
-- CMake 3.16 or newer
-- Ninja
-- Python 3
-- A C++20 compiler
-- The development files of zlib, zstd and libxml2
+## 1. Install the tools
 
 On Ubuntu:
 
 ```sh
-sudo apt-get install ninja-build zlib1g-dev libzstd-dev libxml2-dev
+sudo apt-get install git cmake ninja-build python3 g++ zlib1g-dev libzstd-dev libxml2-dev
 ```
 
-## Build
+On another distribution, install the same tools with its package manager: Git, CMake (3.16 or newer), Ninja, Python 3, a C++20 compiler, and the development files of zlib, zstd and libxml2.
+
+## 2. Download the code
 
 ```sh
 git clone -b v2 https://github.com/saqutlang/saqut.git
 cd saqut
+```
 
+Run all the following commands in this folder.
+
+## 3. Build LLVM (once)
+
+```sh
 scripts/ci/build-llvm.sh
+```
 
+saQut produces machine code with LLVM. This script downloads LLVM, compiles it and puts it into `llvm-install-shared/`. It can take a long time, depending on your computer.
+
+## 4. Build saQut
+
+```sh
 ./build.sh
 ```
 
-`scripts/ci/build-llvm.sh` is needed once. It downloads and compiles LLVM into `llvm-install-shared/` inside the repository; this takes a long time and a lot of disk space. `./build.sh` builds saQut itself as `build/saqut`. Run it again after every update; only what changed is compiled.
+The program is ready as `build/saqut`. To update saQut, run `git pull` and then `./build.sh` again; only what changed is compiled.
 
 ## Check the result
 

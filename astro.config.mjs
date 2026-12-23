@@ -42,9 +42,21 @@ function page(slug, label, tr) {
 	};
 }
 
+// Addresses of the saQut 1 site that search engines know. Each becomes a small page that
+// forwards to the new address, so the web server needs no rules.
+const redirects = Object.fromEntries(
+	Object.entries(JSON.parse(readFileSync(new URL('./src/redirects.json', import.meta.url), 'utf8'))).flatMap(
+		([from, to]) => [
+			[`/${from}/`, `/${to}/`],
+			[`/tr/${from}/`, `/tr/${to}/`],
+		],
+	),
+);
+
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://saqut.com',
+	redirects,
 	integrations: [
 		sitemap(),
 		starlight({

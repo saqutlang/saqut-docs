@@ -67,6 +67,9 @@ The sidebar in `astro.config.mjs` is the list of pages and their order. Each ent
 | Command Line | cli |
 | Standard Library | string-members, array-members, math, thread-module, memory-module, fs, todo-list, path, standard-streams, encoding, os, sys, terminal, time, process |
 
+When a page is renamed or removed, add its old address to `src/redirects.json`, so that search
+results do not end in a 404.
+
 ## Code examples
 
 Every saQut block on a published page must compile:
