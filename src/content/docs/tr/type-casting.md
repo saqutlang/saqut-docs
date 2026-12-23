@@ -128,6 +128,31 @@ ff
 255
 ```
 
+## Metin ve baytlar
+
+`bytes as string` baytları UTF-8 metin sayar ve **denetlemez**: geçersiz baytlar string'in içine girer. Baytlar dışarıdan geliyorsa, örneğin bir dosyadan ya da başka bir programdan, [`utf8`](/tr/encoding/) modülünün denetleyen `decode` fonksiyonunu kullanın:
+
+```saqut title="bytes.sqt"
+import { decode } from "utf8";
+
+int main() {
+    let bytes : byte[] = [72, 105, 255];
+    let unchecked : string = bytes as string;
+    print(unchecked.byteLength);
+
+    let checked : string = decode(bytes) catch e {
+        print(e.message);
+        yield "";
+    };
+    return 0;
+}
+```
+
+```text output
+3
+invalid UTF-8 at byte 2
+```
+
 ## Sık yapılan yanlışlar
 
 Tam olarak sayı olmayan metin panic verir. Boşluk ve `+` kabul edilmez:
