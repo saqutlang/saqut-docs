@@ -7,7 +7,7 @@ description: "yield, değer olarak kullanılan if, switch ya da döngüden değe
 
 ```saqut title="first.sqt"
 int main() {
-    let n : int = 7;
+    let n = 7;
     let kind : string = if (n % 2 == 0) {
         yield "even";
     } else {
@@ -30,7 +30,7 @@ Döngüde her `yield` bir eleman ekler. Sonuç bir [dizidir](/tr/arrays/).
 
 ```saqut title="loop.sqt"
 int main() {
-    let squares : int[] = for (let i : int = 1; i <= 5; i += 1) {
+    let squares : int[] = for (let i = 1; i <= 5; i += 1) {
         yield i * i;
     };
     print(squares.toString());
@@ -69,7 +69,7 @@ int main() {
 
 ```saqut title="noelse.sqt"
 int main() {
-    let age : int = 12;
+    let age = 12;
     let ticket : opt<int> = if (age >= 18) {
         yield 100;
     };

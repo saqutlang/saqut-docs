@@ -7,7 +7,7 @@ description: "Kanal, thread'lerin birbirine değer verdiği bir kuyruktur."
 
 ```saqut title="first.sqt"
 void produce(numbers : channel<int>) {
-    for (let i : int = 1; i <= 3; i += 1) {
+    for (let i = 1; i <= 3; i += 1) {
         numbers.send(i * 10);
     }
     numbers.close();
@@ -141,7 +141,7 @@ wrong.sqt:3:12: error: argument 1 of `send`: expected int, found string [TypeMis
 
 ```saqut title="ans.sqt"
 void worker(n : int, out : channel<int>) {
-    for (let i : int = 1; i <= n; i += 1) {
+    for (let i = 1; i <= n; i += 1) {
         out.send(i);
     }
     out.close();
@@ -150,7 +150,7 @@ void worker(n : int, out : channel<int>) {
 int main() {
     let out : channel<int> = channel<int>(8);
     spawn worker(5, out);
-    let total : int = 0;
+    let total = 0;
     for (const v : int in out) {
         total += v;
     }

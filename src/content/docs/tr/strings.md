@@ -7,7 +7,7 @@ Bunlar bir [`string`](/tr/text/) üzerindeki işlemlerdir. Hiçbiri metni deği�
 
 ```saqut title="first.sqt"
 int main() {
-    let text : string = "  Hello, world  ";
+    let text = "  Hello, world  ";
     let clean : string = text.trim();
     print(clean);
     print(clean.length);
@@ -36,11 +36,11 @@ w
 
 ```saqut title="letters.sqt"
 int main() {
-    let word : string = "ışık";
+    let word = "ışık";
     for (const letter : string in word) {
         print(letter);
     }
-    for (let i : int = 0; i < word.length; i += 1) {
+    for (let i = 0; i < word.length; i += 1) {
         print(i.toString() + ": " + word.at(i));
     }
     print("merhaba".at(1));
@@ -66,7 +66,7 @@ e
 
 ```saqut title="search.sqt"
 int main() {
-    let file : string = "report.txt";
+    let file = "report.txt";
     print(file.endsWith(".txt").toString());
     print(file.startsWith("data").toString());
     print(file.contains("port").toString());
@@ -90,7 +90,7 @@ report.md
 
 ```saqut title="split.sqt"
 int main() {
-    let line : string = "red,green,blue";
+    let line = "red,green,blue";
     let colors : string[] = line.split(",");
     print(colors.length);
     print(colors[1]);
@@ -115,7 +115,7 @@ red and green and blue
 int main() {
     print(("apple" < "banana").toString());
     print(("Zoo" < "apple").toString());
-    let word : string = "kuş";
+    let word = "kuş";
     print(word.length);
     print(word.byteLength);
     return 0;
@@ -133,7 +133,7 @@ true
 
 ```saqut title="out.sqt"
 int main() {
-    let s : string = "abc";
+    let s = "abc";
     print(s.at(5));
     return 0;
 }
@@ -166,7 +166,7 @@ index.sqt:3:11: error: only an array can be indexed, found string [InvalidOperan
 
 ```saqut title="ans.sqt"
 int main() {
-    let sentence : string = "one two three";
+    let sentence = "one two three";
     print(sentence.split(" ").length);
     return 0;
 }

@@ -21,7 +21,7 @@ description: "string tipinin bütün üyeleri."
 
 ```saqut title="read.sqt"
 int main() {
-    let s : string = "  one,two  ";
+    let s = "  one,two  ";
     let t : string = s.trim();
     print(t);
     print(t.length);
@@ -55,7 +55,7 @@ int main() {
     print(parts.join("+"));
     print("aaa".replace("a", "b"));
     print("abc".split("").toString());
-    let n : int = 42;
+    let n = 42;
     print(n.toString());
     let r : Result<int> = int.parse("7");
     print(r ?? 0);

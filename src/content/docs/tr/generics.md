@@ -86,7 +86,7 @@ class Box<T> {
 
 int main() {
     let p : Pair<string, int> = {first = "age", second = 30};
-    let b : Box<int> = new Box(7);
+    let b = new Box(7);
     print(p.first);
     print(p.second);
     print(b.get());
@@ -127,7 +127,7 @@ Karşılaştırılabilen herhangi bir tip için, bir dizide verilen değere eşi
 
 ```saqut title="ans.sqt"
 int countEqual<T : Equatable>(items : T[], wanted : T) {
-    let found : int = 0;
+    let found = 0;
     for (const item : T in items) {
         if (item == wanted) {
             found += 1;

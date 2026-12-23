@@ -153,7 +153,7 @@ mixed.sqt:2:30: error: array element: expected int, found string [TypeMismatch]
 ```saqut title="ans.sqt"
 int main() {
     let grades : int[] = [70, 90, 80];
-    let total : int = 0;
+    let total = 0;
     for (const g : int in grades) {
         total += g;
     }

@@ -7,7 +7,7 @@ A **lambda** is a function without a name, written directly in a call. It lets o
 
 ```saqut title="first.sqt"
 int count(numbers : int[], check : bool(int)) {
-    let found : int = 0;
+    let found = 0;
     for (const n : int in numbers) {
         if (check(n)) {
             found += 1;
@@ -37,7 +37,7 @@ int main() {
 ```saqut title="members.sqt"
 int main() {
     let prices : int[] = [120, 40, 75];
-    let limit : int = 50;
+    let limit = 50;
 
     let expensive : int[] = prices.filter(bool(p : int) { return p > limit; });
     let doubled : int[] = prices.map(int(p : int) { return p * 2; });
@@ -60,7 +60,7 @@ The lambda can read the local variables around it, such as `limit`. It can also 
 
 ```saqut title="outer.sqt"
 int main() {
-    let total : int = 0;
+    let total = 0;
     let numbers : int[] = [1, 2, 3];
     numbers.forEach(void(n : int) {
         total += n;

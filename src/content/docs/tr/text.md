@@ -7,7 +7,7 @@ description: "string, çift tırnak arasında yazılan metni tutar."
 
 ```saqut title="first.sqt"
 int main() {
-    let name : string = "Ada";
+    let name = "Ada";
     let greeting : string = "Hello, " + name;
     print(greeting);
     print(greeting.length);
@@ -63,7 +63,7 @@ Sayıyı metne eklemek için önce sayıyı metne çevirin:
 
 ```saqut title="numbers.sqt"
 int main() {
-    let apples : int = 3;
+    let apples = 3;
     print("Apples: " + apples.toString());
     print("Apples: " + (apples as string));
     return 0;
@@ -101,8 +101,8 @@ Bir ad ile bir soyadı aralarında boşlukla birleştirin. Sonucu ve uzunluğunu
 
 ```saqut title="ans.sqt"
 int main() {
-    let first : string = "Grace";
-    let last : string = "Hopper";
+    let first = "Grace";
+    let last = "Hopper";
     let full : string = first + " " + last;
     print(full);
     print(full.length);

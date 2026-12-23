@@ -15,7 +15,7 @@ Program metni **standart girdiden** alır ve **standart çıktıya** yazar. Hata
 import { readLine } from "stdin";
 
 Result<int> count() {
-    let total : int = 0;
+    let total = 0;
     while (true) {
         const line : string = readLine()? else { break; };
         total += 1;

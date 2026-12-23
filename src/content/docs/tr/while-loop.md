@@ -7,7 +7,7 @@ description: "while, koşul doğru olduğu sürece bloğu yineler."
 
 ```saqut title="first.sqt"
 int main() {
-    let count : int = 1;
+    let count = 1;
     while (count <= 3) {
         print(count);
         count += 1;
@@ -36,8 +36,8 @@ Koşul en başta yanlışsa blok hiç çalışmaz. Blokta koşulu yanlış yapac
 
 ```saqut title="halve.sqt"
 int main() {
-    let number : int = 100;
-    let steps : int = 0;
+    let number = 100;
+    let steps = 0;
     while (number > 1) {
         number /= 2;
         steps += 1;
@@ -81,8 +81,8 @@ saQut'ta `do while` döngüsü yoktur. Bloğun en az bir kez çalışması için
 
 ```saqut title="ans.sqt"
 int main() {
-    let n : int = 10;
-    let total : int = 0;
+    let n = 10;
+    let total = 0;
     while (n > 0) {
         total += n;
         n -= 1;

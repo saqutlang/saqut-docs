@@ -36,8 +36,8 @@ Bir şey döndürmeyen fonksiyonun tipi `void`'dir. Fonksiyonlar dosyanın en ü
 
 ```saqut title="more.sqt"
 void line(symbol : string, count : int) {
-    let text : string = "";
-    for (let i : int = 0; i < count; i += 1) {
+    let text = "";
+    for (let i = 0; i < count; i += 1) {
         text += symbol;
     }
     print(text);
@@ -77,7 +77,7 @@ void change(n : int) {
 }
 
 int main() {
-    let x : int = 1;
+    let x = 1;
     change(x);
     print(x);
     return 0;
@@ -121,7 +121,7 @@ Derleyici parametre tipleri tam uyan fonksiyonu seçer.
 
 ```saqut title="variadic.sqt"
 int sum(...numbers : int[]) {
-    let total : int = 0;
+    let total = 0;
     for (const n : int in numbers) {
         total += n;
     }
