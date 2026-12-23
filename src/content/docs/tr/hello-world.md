@@ -1,89 +1,110 @@
 ---
-title: Merhaba Dünya
-description: İlk saQut programınızı yazın ve çalıştırın.
+title: İlk Program
+description: İlk saQut programınızı yazın, çalıştırın ve değiştirin.
 ---
-
-Bu sayfa ilk saQut programınızı yazmanızı, çalıştırmanızı ve anlamanızı
-sağlar. Derleyiciyi henüz kurmadıysanız önce [Hızlı Başlangıç](/tr/getting-started/)
-rehberini takip edin.
-
-## Yazın
 
 `hello.sqt` adında bir dosya oluşturun:
 
-```c
+```c title="hello.sqt"
 int main() {
-    print("Merhaba dünya!");
+    print("Hello, saQut");
     return 0;
 }
 ```
 
-Bu dört satır programın tamamıdır.
-
-## Her satır ne yapıyor
-
-```c
-int main() {
+```text output
+Hello, saQut
 ```
 
-`main` bir fonksiyondur. Her saQut programında bir tane bulunması zorunludur;
-program buradan çalışmaya başlar. `int` dönüş tipidir; `main` işletim
-sistemine bir tamsayı döndürür.
+Çalıştırın:
 
-```c
-    print("Merhaba dünya!");
-```
-
-`print()` terminale metin yazar. Argümanı olan `"Merhaba dünya!"` bir **metin
-sabitidir**; çift tırnak arasındaki karakter dizisi. Her ifade `;` ile sonlanır.
-
-```c
-    return 0;
-```
-
-`main`'den `0` döndürmek "her şey yolunda gitti" anlamına gelir. `{ }`
-işaretleri ifadeleri bir blok halinde gruplandırır.
-
-## Çalıştırın
-
-```bash
+```sh
 saqut run hello.sqt
 ```
 
-Kaynak koddan derlediyseniz komut `./build/saqut run hello.sqt` olacaktır.
+## Parçaları
 
-Çıktı:
+- `int main()` programın başladığı yerdir. Her programda bir `main` olmalıdır; kod bir fonksiyonun dışında duramaz.
+- `print` bir satır yazar. Bir `string` ya da `int` alır.
+- `return 0;` programı 0 çıkış koduyla bitirir. Değer döndürmeyen `void main()` de yazılabilir.
+- Komutlar `;` ile biter, bloklar `{ }` içine yazılır.
 
-```
-Merhaba dünya!
-```
+## Değişkenler ve döngü
 
-## Birkaç değişiklik deneyin
+Bir değişken `let` ya da `const`, bir ad, bir tip ve bir değerle tanımlanır. Tip her zaman yazılır.
 
-`print()` içindeki metni değiştirip tekrar çalıştırın:
-
-```c
+```c title="sum.sqt"
 int main() {
-    print("saQut'tan merhaba!");
+    const limit : int = 5;
+    let total : int = 0;
+    for (let i : int = 1; i <= limit; i += 1) {
+        total += i;
+    }
+    print(total);
     return 0;
 }
 ```
 
-İkinci bir `print()` ekleyin:
+```text output
+15
+```
 
-```c
+## Başka tipleri yazdırmak
+
+`print` bir `string` ya da `int` alır. Diğer değerler için `toString()` çağırın:
+
+```c title="values.sqt"
+void main() {
+    let ratio : double = 0.5;
+    let ready : bool = true;
+    let numbers : int[] = [1, 2, 3];
+    print(ratio.toString());
+    print(ready.toString());
+    print(numbers.toString());
+}
+```
+
+```text output
+0.5
+true
+[1, 2, 3]
+```
+
+## Derleyici programı reddettiğinde
+
+Tipler kendiliğinden değişmez. Bu program bir `int` değişkene metin atıyor:
+
+```c title="wrong.sqt"
 int main() {
-    print("Birinci satır");
-    print("İkinci satır");
+    let count : int = "three";
     return 0;
 }
 ```
 
-Her `print()` kendi satırına yazar.
+```text error
+wrong.sqt:2:23: error: cannot initialize int variable `count` with string [TypeMismatch]
+hint: convert explicitly with `as`
+```
 
-## Sıradaki adım
+Hiçbir şey çalışmaz. İleti dosyayı, satırı ve sütunu, çoğu zaman da bir ipucu verir.
 
-Artık bir programı çalıştırabildiğinize göre, veriyi saklamayı ve adlandırmayı
-[değişkenler](/tr/variables/) sayfasında öğrenin. Programın genel yapısını
-(fonksiyonlar, bloklar, giriş noktası) daha ayrıntılı öğrenmek isterseniz
-[Hızlı Başlangıç](/tr/getting-started/#program-yapisi) rehberine bakabilirsiniz.
+## Çalışan program panic verdiğinde
+
+Bazı yanlışlar ancak program çalışırken görülür:
+
+```c title="outside.sqt"
+int main() {
+    let numbers : int[] = [1, 2, 3];
+    let i : int = 3;
+    print(numbers[i]);
+    return 0;
+}
+```
+
+```text panic
+panic: array index out of bounds at outside.sqt:4:11
+```
+
+Panic programı 101 çıkış koduyla bitirir. Yakalanamaz.
+
+[saQut Nedir](/tr/what-is-saqut/) sayfası dilin parçalarını ve durumlarını listeliyor.

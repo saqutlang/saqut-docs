@@ -1,127 +1,59 @@
 ---
 title: saQut Nedir
-description: saQut'un ne olduğunu, kimler için tasarlandığını ve seni hangi yoldan başlaman gerektiğini öğren.
+description: saQut 2 nedir, size ne sunar ve bugün hangi parçaları çalışır.
 ---
 
-saQut, **derleyicisi cam kutu gibi açık** bir programlama dilidir. Çoğu
-derleyici kaynak kodu alır, çalıştırılabilir dosya verir; arada ne olduğunu
-göstermez. saQut ise **aradaki her adımı** ayrı bir komutla önüne serer:
-token'lar, AST (soyut söz dizimi ağacı), sembol tablosu, ara kod (IR).
+saQut, **Linux x86-64** için statik tipli, derlenen bir dildir. Kaynak dosyaları
+`.sqt` uzantılıdır. Derleyici bunları LLVM üzerinden makine koduna çevirir.
 
-Aynı çıktı iki kitleye hizmet eder: **kod yazmayı ilk kez öğrenen biri** ve
-**bir derleyicinin içeride nasıl çalıştığını okuyan bir geliştirici**.
-
----
-
-## saQut ne değildir
-
-saQut genel amaçlı bir dil olarak C, Go veya Rust ile rekabet etmek için
-tasarlanmadı ve büyük üretim sistemleri için tasarlanmadı. Amacı, bir programlama
-dilinin kaynak koddan çalıştırmaya kadar geçtiği **her adımı görünür** kılmaktır.
-Dil yüzeyi küçük ve sadedir; bu, tek bir kavramı öğrenirken akılda tutulması
-gereken istisna sayısını düşük tutar.
-
----
-
-## Kimler için
-
-Bu site üç farklı yol sunar. Kendine en uygun olandan başla.
-
-### 1. Programlamaya yeni başlıyorum
-
-Hiç kod yazmadıysan veya başka bir dilde temel bilgin varsa, **Başlangıç**
-bölümü tam sana göre. Adım adım ilerleyen bir sırayla:
-
-- Değişkenler, veri tipleri, operatörler
-- if/else, döngüler, fonksiyonlar
-- Diziler, metinler, struct (yapılar)
-
-Her konu küçük örneklerle anlatılır. Bir sonraki konuya geçmeden önce
-gördüğün her şeyi `saqut run` ile hemen çalıştırabilirsin.
-
-[Başlangıç yolunu takip et →](/tr/getting-started/)
-
-### 2. Dili kullanarak program yazacağım
-
-Programlama biliyorsun; saQut'un araçlarını ve kütüphanelerini öğrenmek
-istiyorsun. Bu yol sana:
-
-- Yerleşik fonksiyonlar (string, dizi, struct metodları)
-- Modül sistemi (`import` / `export`)
-- Hata yakalama (`try` / `catch` / `throw`)
-- Derleyici araçları (`saqut ast`, `saqut tokens`, `saqut ir`)
-- FFI (yabancı fonksiyon arayüzü): standart kütüphaneyi (`fs`, `sys`, `math`, `date`) programına açan küratörlü host-fonksiyon seam'i
-
-konularında rehberlik eder. Ayrıca editörüne nasıl söz dizimi vurgulama
-ekleyeceğini de anlatırız.
-
-[Yerleşik fonksiyonlarla başla →](/tr/builtin-functions/)
-
-### 3. Derleyicinin iç işleyişini merak ediyorum
-
-Bu dil senin için bir araçtan çok, **incelemek istediğin bir sistem**. O
-zaman doğrudan perde arkasına geç:
-
-- Derleyici araçları: `tokens`, `ast`, `symbols`, `ir` komutlarının her biri
-  ne üretir, nasıl yorumlanır
-- Optimizasyon: sabit katlama, ölü kod eleme, IR seviyesinde neler değişir
-- Çöp toplama (GC): mark-sweep algoritması, bellek modeli
-- Sanal makine (VM): bytecode komut seti, deterministik çalışma
-- MIR JIT ve gömülü AOT: ikinci çalıştırma yolu (MIR tabanlı). Deneysel bir JIT `--jit` ile hâlihazırda çalışıyor; gömülü AOT planlanmaktadır
-
-Bu bölümler dilin kendisinden çok **derleyicinin nasıl çalıştığını** anlatır.
-
-[Derleyici araçlarını incele →](/tr/compiler-tools/)
-
----
-
-## Dilin kısa bir özeti
-
-```c
-// Basit bir fonksiyon
-int kare(int x) {
-    return x * x;
-}
-
-// Diziler ve donguler
-int toplam(int[] sayilar) {
-    int sonuc = 0;
-    for (int i = 0; i < sayilar.length(); i = i + 1) {
-        sonuc = sonuc + sayilar[i];
-    }
-    return sonuc;
-}
-
+```c title="hello.sqt"
 int main() {
-    print(kare(5));              // 25
-    print(toplam([1, 2, 3]));   // 6
+    print("Hello, saQut");
     return 0;
 }
 ```
 
-- `int`, `float`, `bool`, `byte`, `string` temel tipler
-- `struct` ile kendi veri yapılarını oluşturabilirsin
-- Diziler (`int[]`) ve metinler (`string`) referans ile taşınır
-- Pointer (`&`, `*`) yok; `T?` ile isteğe bağlı null yapabilirsin
-- Sınıf (class), kalıtım, jenerik, otomatik tip çıkarımı yok
-- `import` / `export` ile modüllere bölebilirsin
+```text output
+Hello, saQut
+```
 
----
+## Dilde neler var
 
-## Ne zaman saQut, ne zaman başka bir dil
+- **Tipler:** struct'lar, tekli kalıtımlı sınıflar, interface'ler, enum'lar ve generic'ler.
+- **Açık dönüşüm:** bir değerin sayı tipi kendiliğinden değişmez; `as` yazarsınız.
+- **Boş değer:** yalnız `opt<T>` boş olabilir.
+- **Hatalar:** beklenen başarısızlıklar `Result<T>` değeridir. Sınır dışı indeks gibi bir yanlış, programı yakalanamayan bir panic ile durdurur.
+- **Bellek:** nesneleri referans sayımı serbest bırakır; yalnız birbirini gösteren nesneleri döngü toplayıcı temizler. `free` yazmazsınız.
+- **Eşzamanlılık:** `spawn` ile başlatılan green thread'ler, kanallar, `mutex` ve `atomic`. `async` ya da `await` yoktur.
 
-| Durum | Tavsiye |
+## Durum
+
+saQut 2 beta aşamasında. "Kararlı", yazılmış ve testlerle kapsanmış demektir;
+sözdiziminin donduğu anlamına gelmez.
+
+| Özellik | Durum |
 |---|---|
-| Programlamayı yeni öğreniyorum, derleyici kavramlarını da anlamak istiyorum | saQut |
-| Hızlıca bir betik yazıp işimi görmek istiyorum | Python, Node.js |
-| Bir web sunucusu veya API yazacağım | Go, Rust, C# |
-| Gömülü sistem veya işletim sistemi geliştireceğim | C, Rust |
-| Bir derleyicinin içinde neler döndüğünü adım adım görmek istiyorum | saQut |
-| Büyük ölçekli, ekip halinde geliştirilen bir proje | Git destekli herhangi bir ana dil |
+| Struct, sınıf, interface, enum, generic, lambda, modül | Kararlı |
+| `opt<T>`, `Result<T>`, sınır ve aritmetik denetimleri | Kararlı |
+| Döngü toplayıcılı referans sayımı, `weak<T>` | Kararlı |
+| Standart kütüphane: metin, dizi, matematik | Kararlı |
+| Green thread, kanal, `mutex`, `atomic` | Beta |
+| VS Code eklentisi (sözdizimi renklendirme) | Beta |
+| Tek başına çalışan yürütülebilir dosya | Deneysel |
+| gdb ve lldb için hata ayıklama bilgisi | Deneysel |
+| C kodu çağırma, dosya ve ağ erişimi | Planlanıyor |
+| Dil sunucusu ve hata ayıklayıcı bağlantısı | Planlanıyor |
+| Tek dosyalık kurulum | Planlanıyor |
 
-saQut **öğrenmek, öğretmek ve derleyiciyi sorgulamak** için tasarlandı.
-Üretim sistemleri için değil.
+Sonraki sürüm için planlanan modül ve tipler [alpha.1 ile gelecekler](/tr/coming-in-alpha-1/) sayfasında listeli.
 
----
+## saQut 1
 
-Hazırsan [Hızlı Başlangıç](/tr/getting-started/) ile devam et.
+1. sürüm farklı ve daha yalın bir dildir: onun için yazılan kod saQut 2 ile
+derlenmez.
+[`1.0.1` dalında](https://github.com/saqutlang/saqut/tree/1.0.1) duruyor; hazır
+derlemeleri [Releases](https://github.com/saqutlang/saqut/releases) sayfasında.
+
+## Lisans
+
+saQut 2 [MIT lisansı](https://github.com/saqutlang/saqut/blob/v2/LICENSE) ile yayımlanır.

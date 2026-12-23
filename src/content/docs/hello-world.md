@@ -1,88 +1,110 @@
 ---
-title: Hello World
-description: Write and run your first saQut program.
+title: First Program
+description: Write, run and change a first saQut program.
 ---
-
-This page walks you through writing, running, and understanding your first
-saQut program. If you haven't installed the compiler yet, follow the
-[Getting Started](/getting-started/) guide first.
-
-## Write it
 
 Create a file called `hello.sqt`:
 
-```c
+```c title="hello.sqt"
 int main() {
-    print("Hello, world!");
+    print("Hello, saQut");
     return 0;
 }
 ```
 
-Those four lines are the complete program.
-
-## What each line does
-
-```c
-int main() {
+```text output
+Hello, saQut
 ```
 
-`main` is a function. Every saQut program must have one; execution starts here.
-`int` is the return type: `main` gives back an integer to the operating system.
+Run it:
 
-```c
-    print("Hello, world!");
-```
-
-`print()` writes text to the terminal. The argument `"Hello, world!"` is a
-**string literal**, text between double quotes. Each statement ends with `;`.
-
-```c
-    return 0;
-```
-
-Returning `0` from `main` means "everything went fine." The `{ }` braces group
-statements into a block.
-
-## Run it
-
-```bash
+```sh
 saqut run hello.sqt
 ```
 
-If you built from source the command is `./build/saqut run hello.sqt`.
+## The parts
 
-Output:
+- `int main()` is where the program starts. Every program needs a `main`; code cannot stand outside a function.
+- `print` writes one line. It accepts a `string` or an `int`.
+- `return 0;` ends the program with exit code 0. `void main()` is also allowed, without a `return` value.
+- Statements end with `;`, and blocks are written in `{ }`.
 
-```
-Hello, world!
-```
+## Variables and a loop
 
-## Try a few variations
+A variable is declared with `let` or `const`, a name, a type and a value. The type is always written.
 
-Change the string inside `print()` and run again:
-
-```c
+```c title="sum.sqt"
 int main() {
-    print("Hello from saQut!");
+    const limit : int = 5;
+    let total : int = 0;
+    for (let i : int = 1; i <= limit; i += 1) {
+        total += i;
+    }
+    print(total);
     return 0;
 }
 ```
 
-Add a second `print()`:
+```text output
+15
+```
 
-```c
+## Printing other types
+
+`print` takes a `string` or an `int`. For other values, call `toString()`:
+
+```c title="values.sqt"
+void main() {
+    let ratio : double = 0.5;
+    let ready : bool = true;
+    let numbers : int[] = [1, 2, 3];
+    print(ratio.toString());
+    print(ready.toString());
+    print(numbers.toString());
+}
+```
+
+```text output
+0.5
+true
+[1, 2, 3]
+```
+
+## When the compiler rejects a program
+
+Types do not change on their own. This program assigns text to an `int`:
+
+```c title="wrong.sqt"
 int main() {
-    print("First line");
-    print("Second line");
+    let count : int = "three";
     return 0;
 }
 ```
 
-Each `print()` writes to its own line.
+```text error
+wrong.sqt:2:23: error: cannot initialize int variable `count` with string [TypeMismatch]
+hint: convert explicitly with `as`
+```
 
-## Next steps
+Nothing runs. The message gives the file, line and column, and often a hint.
 
-Now that you can run a program, learn how to store and name data with
-[variables](/variables/). If you want to understand the overall structure of a
-saQut program (functions, blocks, entry point), the [Getting
-Started](/getting-started/#program-structure) guide covers it in detail.
+## When a running program panics
+
+Some mistakes are only visible while the program runs:
+
+```c title="outside.sqt"
+int main() {
+    let numbers : int[] = [1, 2, 3];
+    let i : int = 3;
+    print(numbers[i]);
+    return 0;
+}
+```
+
+```text panic
+panic: array index out of bounds at outside.sqt:4:11
+```
+
+A panic ends the program with exit code 101. It cannot be caught.
+
+[What is saQut](/what-is-saqut/) lists the parts of the language and their status.

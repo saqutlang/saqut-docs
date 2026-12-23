@@ -1,27 +1,26 @@
 # saQut Documentation
 
-> saQut is a procedural programming language with an inspectable compiler pipeline.
+> saQut is a statically typed systems language for Linux.
 > This file provides a structured index for LLMs. Full content: [llms-full.txt](llms-full.txt)
 
 ## English Pages
 
 - [Coming in alpha.1](https://saqut.com/coming-in-alpha-1/): Parts of saQut 2 that are planned for alpha.1 and cannot be used yet.
-- [Getting Started](https://saqut.com/getting-started/): Install saQut, understand the supported platforms, and learn the structure of a saQut project.
-- [Hello World](https://saqut.com/hello-world/): Write and run your first saQut program.
-- [saQut: A Procedural Language with a Glass-Box Compiler](https://saqut.com/): A procedural language whose compiler is a glass box where every phase (tokens, AST, symbols, IR) is inspectable, pipeable, and machine-readable.
-- [What is saQut](https://saqut.com/what-is-saqut/): Learn what saQut is, who it is for, and which path to start with.
+- [Installation](https://saqut.com/getting-started/): Build saQut 2 from source on Linux x86-64 and run an example.
+- [First Program](https://saqut.com/hello-world/): Write, run and change a first saQut program.
+- [saQut: a statically typed systems language for Linux](https://saqut.com/): saQut is a statically typed language for Linux with classes, generics, automatic memory management and green threads, compiled to machine code through LLVM.
+- [What is saQut](https://saqut.com/what-is-saqut/): What saQut 2 is, what it gives you, and which parts work today.
 
 ## Turkish Pages
 
 - [alpha.1 ile gelecekler](https://saqut.com/tr/coming-in-alpha-1/): saQut 2'nin alpha.1 için planlanan ve henüz kullanılamayan parçaları.
-- [Hızlı Başlangıç](https://saqut.com/tr/getting-started/): saQut'u kurun, desteklenen platformları öğrenin ve proje yapısını kavrayın.
-- [Merhaba Dünya](https://saqut.com/tr/hello-world/): İlk saQut programınızı yazın ve çalıştırın.
-- [saQut: Cam Kutu Derleyicili Prosedürel Bir Dil](https://saqut.com/tr/): Derleyicisinin her aşaması (token, AST, sembol tablosu, IR) ayrı ayrı incelenebilen, dışa aktarılabilen ve başka araçlara bağlanabilen prosedürel bir programlama dili.
-- [saQut Nedir](https://saqut.com/tr/what-is-saqut/): saQut'un ne olduğunu, kimler için tasarlandığını ve seni hangi yoldan başlaman gerektiğini öğren.
+- [Kurulum](https://saqut.com/tr/getting-started/): saQut 2'yi Linux x86-64 üzerinde kaynaktan derleyin ve bir örnek çalıştırın.
+- [İlk Program](https://saqut.com/tr/hello-world/): İlk saQut programınızı yazın, çalıştırın ve değiştirin.
+- [saQut: Linux için statik tipli bir sistem dili](https://saqut.com/tr/): saQut; sınıfları, generic'leri, otomatik bellek yönetimi ve green thread'leri olan, LLVM ile makine koduna derlenen, Linux için statik tipli bir dildir.
+- [saQut Nedir](https://saqut.com/tr/what-is-saqut/): saQut 2 nedir, size ne sunar ve bugün hangi parçaları çalışır.
 
 ## Additional Resources
 
 - [GitHub Repository](https://github.com/saqutlang/saqut)
-- [Compiler Tools Documentation](https://saqut.com/compiler-tools/)
 - [Getting Started](https://saqut.com/getting-started/)
 - [llms.txt specification](https://llmstxt.org/)

@@ -1,6 +1,6 @@
 ---
-title: "saQut: A Procedural Language with a Glass-Box Compiler"
-description: A procedural language whose compiler is a glass box where every phase (tokens, AST, symbols, IR) is inspectable, pipeable, and machine-readable.
+title: "saQut: a statically typed systems language for Linux"
+description: saQut is a statically typed language for Linux with classes, generics, automatic memory management and green threads, compiled to machine code through LLVM.
 template: splash
 head:
   - tag: meta
@@ -9,477 +9,172 @@ head:
       content: website
 hero:
   title: saQut
-  tagline: "Write a program, then watch the compiler think. saQut is a procedural language whose compiler hides nothing: <em>every step from source to running code</em> is a command you can run, read and feed to your own tools."
+  tagline: A statically typed systems language for Linux, with classes, generics, automatic memory management and green threads. Programs are compiled to machine code through LLVM.
   image:
     file: ../../assets/hero.png
-    alt: An illustration of a developer handing a flowchart to the saQut mascot, a smiling rounded-square character labeled "sqt", next to icons for memory, storage, and network.
+    alt: An illustration of a developer handing a flowchart to the saQut mascot, a smiling rounded square labeled "sqt".
   actions:
-    - text: What is saQut?
-      link: /what-is-saqut/
-      icon: right-arrow
-      variant: primary
-    - text: Get Started
+    - text: Install
       link: /getting-started/
       icon: right-arrow
-      variant: minimal
-    - text: Built-in Functions
-      link: /builtin-functions/
-      icon: open-book
-      variant: minimal
+      variant: primary
+    - text: What is saQut?
+      link: /what-is-saqut/
+      variant: secondary
     - text: View on GitHub
       link: https://github.com/saqutlang/saqut
       icon: external
       variant: minimal
 ---
 
-import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+**saQut 2 is in beta.** The language core works and is tested, but details may still change. File and network access are not available yet.
 
-## A glass box, not a black box
+## A first program
 
-A typical compiler exposes only its source input and its final output; the
-stages in between are not observable. saQut exposes each stage as a separate
-command that produces a named, machine-readable result:
-
-```bash
-saqut tokens  hello.sqt     # token stream      (JSON)
-saqut ast     hello.sqt     # abstract syntax tree (JSON)
-saqut symbols hello.sqt     # symbol table      (JSON)
-saqut ir      hello.sqt     # 3-address IR
-saqut run     hello.sqt     # compile & execute
-```
-
-The language is deliberately small and C-flavoured. It exists to give the
-inspectable pipeline something to compile.
-
-### What ships in 1.0
-
-- **Bytecode VM:** the reference runtime. Your program is compiled to simple
-  instructions and run by a loop inside saQut. It is the backend every other
-  part is checked against: same input, same output, every time.
-- **JIT compiler (`--jit`):** translates the same instructions into native
-  machine code while the program starts. Loops and arithmetic run much faster.
-  It is experimental and must print exactly what the VM prints.
-- **Garbage collector (GC):** strings, arrays and structs are freed
-  automatically when nothing can reach them any more, cycles included. You
-  never write `free`; `--gc-stats` shows what was collected.
-- **LSP (Language Server):** the protocol editors use for "go to definition",
-  hover types, rename and live error squiggles. `saqut lsp` speaks it directly.
-- **DAP (Debug Adapter):** the protocol editors use for breakpoints and
-  step-by-step execution. `saqut dap` lets you pause a program and inspect its
-  variables.
-- **Catchable runtime errors:** division by zero, out-of-range index, null
-  access and stack overflow raise an error you can `catch`, with a code, a
-  message and a source location.
-- **Modules and a standard library:** split code across files with
-  `import` / `export`; reach files, paths, text encoding, dates, the terminal
-  and the process through `fs`, `path`, `utf8`, `date`, `sys` and friends.
-- **Machine-readable everything:** tokens, AST, symbols, IR and diagnostics
-  come out as JSON or JSONL, so scripts and CI can read what the compiler saw.
-
----
-
-## Your first program
-
-<Steps>
-
-1. **Write** a file called `hello.sqt`:
-
-   ```c
-   int main() {
-       print("Hello, saQut!");
-       return 0;
-   }
-   ```
-
-2. **Run** it (no `class` or boilerplate needed); execution starts at `main`:
-
-   ```bash
-   saqut run hello.sqt
-   ```
-
-3. **Look inside** at any stage you're curious about:
-
-   ```bash
-   saqut ast hello.sqt --json
-   ```
-
-</Steps>
-
-The [Getting Started](/getting-started/) guide covers building the compiler
-and writing longer programs.
-
----
-
-## A glimpse of the language
-
-Binary search over a sorted array. Each step halves the search range, so a
-10,000-element array is decided in at most 14 comparisons.
-
-```c
-int binarySearch(int[] values, int target) {
-    int low = 0;
-    int high = values.length() - 1;
-
-    while (low <= high) {
-        // (high - low) / 2 instead of (low + high) / 2:
-        // the second form can overflow int on a large array.
-        int mid = low + (high - low) / 2;
-
-        if (values[mid] == target) {
-            return mid;
-        }
-        if (values[mid] < target) {
-            low = mid + 1;
-        } else {
-            high = mid - 1;
-        }
-    }
-    return -1;   // not found
-}
-
+```c title="hello.sqt"
 int main() {
-    int[] sorted = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91];
-
-    print(binarySearch(sorted, 23));   // 5
-    print(binarySearch(sorted, 7));    // -1
+    print("Hello, saQut");
     return 0;
 }
 ```
 
-Functions, arrays, control flow, and `print()`. No mandatory scaffolding. The
-same program produces the same output on the VM and on the JIT.
-
----
-
-## How saQut is built
-
-<CardGrid stagger>
-  <Card title="Glass box pipeline" icon="open-book">
-    Tokens, AST, symbol table, and IR are each a named, machine-readable
-    output. Pipe `saqut ast` into your own tool, diff the optimized tree, or
-    build an LSP from `saqut symbols` alone.
-  </Card>
-  <Card title="Procedural and explicit" icon="pencil">
-    C-family syntax. No OOP, no generics, no hidden type coercion. Integer and
-    float mixing follows one stated rule. The compiler runs what you wrote.
-  </Card>
-  <Card title="Value and reference, no pointers" icon="setting">
-    Primitives (`int`, `float`, `bool`, `byte`) copy. Compounds (`string`,
-    `struct`, `array`) share by reference. There is no user-visible `&` or `*`.
-  </Card>
-  <Card title="Nullable is opt-in" icon="approve-check">
-    A value is non-null unless you declare it <code>T?</code>. The type checker
-    verifies that a non-null value cannot be null before you use it, so there is
-    no null check at run time.
-  </Card>
-  <Card title="Deterministic VM" icon="random">
-    The bytecode VM is the reference backend: the same input produces the same
-    output on every run. LLVM is intentionally not used. An experimental MIR JIT
-    runs via <code>--jit</code> and is required to match the VM byte for byte;
-    embedded-runtime AOT is planned next.
-  </Card>
-  <Card title="Catchable errors" icon="error">
-    <code>try</code> / <code>catch</code> / <code>throw</code> with struct-based
-    errors. Out-of-bounds access, divide-by-zero, and null derefs raise a
-    catchable error instead of terminating the program silently.
-  </Card>
-</CardGrid>
-
----
-
-## Start learning
-
-<CardGrid>
-  <LinkCard title="Data Types" href="/data-types/" description="int, float, bool, byte, string, struct, array, nullable, and the type-promotion rules." />
-  <LinkCard title="Operators" href="/operators/" description="Arithmetic, logic, bitwise, assignment, and the as cast, with a full precedence table." />
-  <LinkCard title="Built-in Functions" href="/builtin-functions/" description="Every string, array, and struct method explained from scratch with examples." />
-  <LinkCard title="Modules" href="/modules/" description="Split code across files with import / export, from a two-file program to dependency graphs." />
-  <LinkCard title="Error Handling" href="/error-handling/" description="Catch and throw runtime errors with try / catch / throw." />
-  <LinkCard title="Compiler Tools" href="/compiler-tools/" description="What tokens, AST, symbols, and IR are, and when to reach for each." />
-</CardGrid>
-
----
-
-## The pipeline, end to end
-
-```
-Source -> Tokenizer -> Parser -> AST -> Symbol Collector -> Type Checker
-  -> Optimizer (constant folding + DCE) -> IR Generator -> Bytecode VM -> output
+```text output
+Hello, saQut
 ```
 
-Each arrow corresponds to a CLI command you can run and inspect.
+Save the file and run it:
 
----
+```sh
+saqut run hello.sqt
+```
 
-## Changelog
+## Structs and errors
 
-### September 23, 2026 · 1.0.0 · Feedback MVP
+A function that can fail returns `Result<T>`. The caller has to deal with the error.
 
-- `34c22b5` | Programs that used to run with a silently wrong result now
-  stop with a clear error: missing operands (`5 +`), missing `;`, unknown
-  escapes like `"\x41"`, and the non-existent `>>>` operator.
-- `34c22b5` | Variables declared without a value start at a typed zero on
-  every loop iteration, on the VM and the JIT alike.
-- `34c22b5` | `%` works on `float` and `double`; compound assignments like
-  `d *= k` widen an `int` right-hand side correctly.
-- `34c22b5` | Endless recursion raises a catchable `E_STACK_OVERFLOW` instead
-  of hanging or crashing; the limit is set with `--max-call-depth=N`.
-- `34c22b5` | Accessing a field of a null struct raises a catchable `E_NULL`.
-- `34c22b5` | Modules have their own namespace: private names no longer clash
-  across files, `import { x as y }` works for source files, and a standard
-  library import is only visible in the file that imports it.
-- `34c22b5` | A decimal literal without context is a `double`, as documented.
-- `34c22b5` | The CLI rejects unknown options and stray arguments instead of
-  ignoring them; all runtime messages are in English.
-- `87068da` | `**` exponentiation, prefix `++x`, and `++`/`--` on every
-  numeric type, array element and struct field.
-- `100979f` | `byte` arithmetic wraps within 8 bits; an explicit `as byte`
-  cast still checks the range.
-- `1f4a119` | Optimization is on by default; `--dont-optimize` turns it off.
-- `b33d569` | One garbage collector shared by the VM and the JIT.
-- `2862123` | Strings use a single garbage-collected representation on both
-  backends.
-- `4ec9c2e` | Runtime values shrank from 112 to 40 bytes.
-- `0a0847d` | The JIT checks for errors only after instructions that can fail;
-  pure arithmetic became up to 57x faster than the VM.
-- `c54b157` | Array reads and writes in the JIT are direct memory accesses for
-  every packed element type.
-- `41efa5e` | New standard library modules: `path`, `utf8`, `process`,
-  `stdin`/`stdout`/`stderr`, `os` and `terminal`.
-- `651b04f` | `readFile` can read a slice of a file with `seek` and `size`.
-- `b7aa4d5` | Imports can be renamed: `import { readFile as load } from fs;`.
+```c title="users.sqt"
+struct User {
+    name : string;
+    age : int;
+}
 
-### August 24, 2026 · 0.9.4 · Errors Get Caught Now
+Result<int> parseAge(text : string) {
+    let age : int = int.parse(text)?;
+    if (age < 0) {
+        return Error("age cannot be negative");
+    }
+    return age;
+}
 
-- `a08c756` | `try` / `catch` / `throw` now work in the JIT backend with
-  the same output and exit code as the VM, including catchable runtime
-  errors like division by zero, failed casts, and out-of-range array
-  indexing. (The planned setjmp/longjmp design turned out to be
-  undefined behavior in a JIT; a per-instruction pending-error check is
-  used instead, and functions without a `try` still pay zero cost.)
-- `a68cad7` | Fixed a JIT garbage-collector bug: in recursive calls that
-  allocate, a live object could be swept and reused while still in use.
-  Shadow-stack frames now unwind properly per call.
-- `2095564` | The six test programs previously marked "JIT known broken"
-  are now required to match the VM byte for byte; parity is enforced
-  again in this area, with no exceptions.
-- `4568aac` | The capability (permission) system has been removed
-  (ADR-043): host calls are open by default, and file operations now
-  work identically in the JIT.
-- `5aeec2b` | String indexing and `length()` now count Unicode code
-  points instead of bytes.
-- `1cea6bf` | `upper()` and `lower()` now do real Unicode case mapping.
-- `4bc1b2b` | File contents can be handled as `byte[]` end to end.
-- `b2ed2f8` | 64-bit hex literals keep their exact bit pattern as
-  `longint` instead of being mangled.
-- `ec4174c` | An uninitialized `string` now starts as `""` instead of `0`:
-  local variables, struct fields, and globals alike.
-- `b9f5c62` | A struct field with an array type now starts as an empty
-  array, so `record.items.push(x)` works without assigning a value first.
-- `690025b` | A module-level `int?`, `string?`, or `longint?` you never
-  assigned now really reads as `null`. Before, `x == null` answered
-  false because the slot silently held `0`.
-- `2469bbf` | Ordering comparisons (`<`, `>`, `<=`, `>=`) on a nullable
-  value are now a compile error, same as arithmetic: pass the null gate
-  first (`if (x != null) { x < 26 }`). Equality (`==`, `!=`) is untouched.
-- `74296d6` | Using a built-in method without calling it (`s.length`
-  without parentheses) is now a compile error instead of silently
-  producing `0`.
-- `dd8a493` | Statements at module scope (`x = 5;` outside any function)
-  are now rejected with a clear error, as in C++; the top level only
-  accepts declarations.
-- `030f4bd` | Calling a function without its required arguments is now a
-  compile error; the language server also survives that input gracefully.
-- `907d904` | The JIT lowers hot array accesses to direct memory
-  operations and reuses compiled code, so array-heavy loops run faster.
-- `2645978` | The docs no longer advertise a `?:` ternary operator the
-  language never had.
-- `2d6395c` | `--help` now reads like a standard manual page, and
-  unimplemented commands were removed from the CLI entirely.
-- `ee102a3` | Fifteen error fixtures that existed on paper but were
-  never actually run are now wired into the test runner, so silent
-  failure classes get caught.
+int main() {
+    let users : User[] = [{name = "Ada", age = 36}, {name = "Linus", age = 21}];
+    for (const user : User in users) {
+        print(user.name + " " + user.age.toString());
+    }
 
-### August 1, 2026 · 0.9.2 · Learning to Measure Itself
+    let age : int = parseAge("-5") catch e {
+        print(e.message);
+        yield 0; // fallback value
+    };
+    print(age);
+    return 0;
+}
+```
 
-- `c2266ad` | An `int` or `longint` literal that does not fit the type is
-  now caught at compile time instead of silently wrapping to a different
-  value.
-- `d85c7ee` | `decimal` comparisons now agree with `decimal` arithmetic,
-  so money math finally adds up.
-- `fd7d082` | Self-referential structs like `Node { Node? next; }` now
-  compile, and `T?` fields start out as `null`.
-- `7c8f678` | The JIT and the VM now give the same answer for `decimal`
-  values and the same message for runtime errors.
-- `3261321` | The VM stopped doing debugger bookkeeping on every single
-  instruction, so programs run about 1.9x faster.
-- `f4a60c8` | The parser reads each token once instead of six times.
-- `1a096ee` | Source positions got three times smaller, so long file
-  paths no longer cost memory.
-- `76d2340` | `bench` now perturbs the program it measures by 1.4%
-  instead of 13%, and type checking shows up as its own stage.
-- `b576595` | Adds a harness that runs the same program through the AST,
-  IR, VM, and JIT and reports where they disagree.
+```text output
+Ada 36
+Linus 21
+age cannot be negative
+0
+```
 
-### July 29, 2026 · 0.9.0 · Say What You Mean
+## Classes and interfaces
 
-- `77e9276` | The parser now reports a clear error for a missing closing
-  `)`, `]`, or `}` in 25 different situations.
-- `a01f46e` | `run`, `check`, and `ir` now all return the same exit code
-  for the same kind of error, no matter which one you use.
-- `c7d1d94` | `exec` now reports parser errors instead of silently
-  continuing.
-- `fe90c0c` | `ast` and `symbols` now report parser errors the same way
-  `exec` and `run` do.
-- `74e01a5` | `saqut ir` now shows every instruction kind in its output.
-- `c43e830` | When a function ends without an explicit `return`, `saqut
-  ir` now shows that implicit return too.
-- `b48e0cf` | `saqut ir` now only prints color codes when the output goes
-  to a real terminal, keeping piped or redirected output clean.
-- `f7a32f9` | The compiler now correctly recognizes when every branch of
-  a `switch` returns a value.
-- `54881c8` | Indexing a non-array value with `[index]` is now rejected
-  at compile time.
-- `7f871b7` | Adds a differential test harness that automatically checks
-  the VM and JIT agree on every result.
-- `2f31cb2` | Makes `int32`, `longint64`, `float32`, and `double64` behave
-  identically on the VM and the JIT.
+```c title="shapes.sqt"
+interface Shape {
+    double area();
+}
 
-### July 16, 2026 · 0.8.0 🏆 · The Experimental JIT's First Breath
+class Square implements Shape {
+    private side : double;
 
-> 🏆 saQut's first official build happened here.
+    public Square(side : double) {
+        this.side = side;
+    }
 
-- `2b53460` | Ships the first version of the experimental MIR JIT
-  backend, enabled with the `--jit` flag.
-- `dcc8a04` | Full programs can now run end-to-end on the JIT backend.
-- `62651cf` | The JIT can now compile and run `float` values.
-- `24acdc7` | The JIT can now compile and run `string` values.
-- `748f992` | 32-bit `int` overflow now behaves identically on the VM and
-  the JIT (defined, two's-complement wraparound).
-- `574ce3f` | Adds the `saqut --version` flag and a static release build.
-- `879a85e` | `saqut run --profile` can now measure VM and JIT warmup and
-  run time separately.
+    public double area() {
+        return this.side * this.side;
+    }
+}
 
-### July 15, 2026 · 0.7.0 · The Language Opens Up To The Outside World
+int main() {
+    let shape : Shape = new Square(1.5);
+    print(shape.area().toString());
+    return 0;
+}
+```
 
-- `a785d2a` | Adds FFI (foreign function interface) support: the `ffi`
-  keyword lets the language declare and call functions provided by the
-  host.
-- `2259bfb` | Adds the `fs` module: read, write, check for, and remove
-  files.
-- `c3451f7` | Adds the `sys` module: generate random numbers, read
-  environment variables, sleep, and read command-line arguments.
-- `76c9bc6` | Adds the `date` type, which stores a UTC timestamp in
-  milliseconds.
-- `35790a2` | Adds the `math::PI` and `math::E` constants.
-- `5433cb3` | Adds the capability (permission) system for file, network, and
-  system access. With no `--allow` option all capabilities are enabled; when
-  present, `--allow fs,net,sys` acts as an explicit whitelist.
-- `1e0fbd3` | Adds `caps::drop` and `caps::has`: a running program can
-  voluntarily give up permissions or check which ones it currently has.
-- `04d90b5` | When a variable inside a block shadows one with the same
-  name from an outer scope, the compiler now resolves it to the correct
-  one.
+```text output
+2.25
+```
 
-### July 14, 2026 · 0.6.0 · Small, Sharp, And Deliberate
+## Green threads and channels
 
-- `7c5d90a` | The garbage collector (GC) now runs automatically once
-  memory use crosses a set threshold.
-- `587bb57` | Reworks how built-in functions are called: they can now be
-  called with dot syntax (`value.method()`) and are grouped into
-  namespaces.
-- `845588d` | Adds the `byte` type: an 8-bit unsigned value, 0-255.
+`spawn` starts a function on a green thread. Threads talk through channels. Threads are in beta.
 
-### July 13, 2026 · 0.5.0 · Debugging, Step By Step
+```c title="threads.sqt"
+void square(jobs : channel<int>, results : channel<int>) {
+    for (const n : int in jobs) {
+        results.send(n * n);
+    }
+}
 
-- `025a667` | Rewrites the debugging protocol (DAP) correctly: editors
-  can now step through a saQut program, pause it, and inspect variables.
-- `e4abc6f` | You can now actually pause a program while debugging it; it
-  waits without freezing (non-blocking).
-- `75e3dd1` | Stepping through code one line at a time now covers every
-  instruction and pauses on exactly the right line.
-- `d26575b` | Makes autocomplete in the editor more reliable.
-- `11af652` | You can now safely rename variables and functions from the
-  editor, and see parameter hints while calling a function.
-- `b9ca166` | When two modules import each other in a cycle, the compiler
-  now reports it as an `E_MODULE_CYCLE` error.
+int main() {
+    let jobs : channel<int> = channel<int>(8);
+    let results : channel<int> = channel<int>(8);
+    for (let i : int = 0; i < 4; i += 1) {
+        spawn square(jobs, results);
+    }
 
-### July 11, 2026 · 0.4.0 · The Editor Gets A Window In
+    for (let n : int = 1; n <= 8; n += 1) {
+        jobs.send(n);
+    }
+    jobs.close();
 
-- `ad45bd5` | Lays the groundwork for editor support: syntax highlighting
-  (a TextMate grammar), a language server (LSP), and a debugging protocol
-  (DAP) scaffold.
-- `b66226b` | The language server (LSP) can now compile the version of a
-  file currently open in the editor, without needing it saved to disk.
-- `f3a7853` | The language server now computes file positions
-  (line/column) far more reliably, including across multi-file projects.
-- `934a903` | Adds pastel coloring to the AST, symbol table, and IR
-  output.
-- `6651a91` | When a struct contains another struct as a field, all of
-  its nested fields are now set up automatically as soon as the variable
-  is declared.
-- `d6dd530` | Adds the `saqut bench` command.
-- `585b8eb` | Commits to a second execution backend: a MIR-based JIT and
-  an embedded-runtime AOT compiler.
+    let total : int = 0;
+    for (let i : int = 0; i < 8; i += 1) {
+        total += results.receive() ?? 0;
+    }
+    print(total);
+    return 0;
+}
+```
 
-### June 24, 2026 · 0.3.0 · The Language Learns To Split Itself
+```text output
+204
+```
 
-- `8136773` | Adds enum type support.
-- `2af0bce` | Adds the `decimal` type, fully supported by both the
-  compiler and the VM.
-- `878faa3` | Adds struct arrays (`Point[]`) and multi-dimensional
-  arrays.
-- `b9a6176` | Adds a built-in method system: `E::method(args)` syntax.
-- `4a84e59` | Adds a module system (import/export, multi-file builds) and
-  the `exec` command that goes with it.
-- `4a64812` | Tests the compiler against 37 real algorithms (sorting,
-  searching, and more).
+## A mistake caught at compile time
 
-### June 21, 2026 · 0.2.0 · Closing The Cracks
+Sending a value moves it to the receiver. Using it afterwards does not compile.
 
-- `060b4a0` | Adds a hint to every error message showing how to fix the
-  problem.
-- `53823f1` | Rebuilds the garbage collector (GC): memory is now cleaned
-  up the same way, every time, right when a function returns.
-- `50c2615` | Struct fields declared as nullable (`T?`) are now parsed
-  and typed correctly.
-- `d7872f7` | Translates every user-facing message from Turkish to
-  English.
-- `b8c2d95` | Constant folding now runs without crashing the compiler.
-- `3baa5e3` | A function that returns a struct now has its return type
-  recognized correctly.
-- `8545ce4` | Bitwise operators (`&`, `|`, `^`, `<<`, `>>`) are now fully
-  compiled to IR, with expanded test coverage.
+```c title="moved.sqt"
+int main() {
+    let numbers : channel<int[]> = channel<int[]>(1);
+    let list : int[] = [1, 2, 3];
+    numbers.send(list);
+    print(list.length);
+    return 0;
+}
+```
 
-### June 20, 2026 · 0.1.0 · A Language, Built From Zero
+```text error
+moved.sqt:5:11: error: `list` is used after it was moved by `send` [UseAfterMove]
+hint: write `copy` at the send to keep the value
+```
 
-- `2bf52f5` | Finishes the lexer/tokenizer, which turns source code into
-  tokens. This is the compiler's first stage.
-- `4839f37` | Completes the parser: expressions now build the correct
-  tree based on operator precedence.
-- `e488f29` | Runs `fibonacci.sqt` for the first time, through our own IR
-  generator and bytecode VM.
-- `d5a1b2c` | Adds the type system and the engine that produces error and
-  diagnostic messages.
-- `c8ee926` | Adds the symbol table: resolves variable and function
-  names, and tracks scopes and references.
-- `36ad5d0` | Adds the optimizer: computes constant expressions at
-  compile time (constant folding) and removes code that can never run
-  (dead-code elimination).
-- `b02a7da` | Adds string concatenation, try/catch/throw, and nullable
-  flow analysis.
-- `7b2258e` | Adds array support, backed by an object model the garbage
-  collector (GC) can manage.
-- `fab82ee` | Adds bitwise operators and IR generation for global
-  variables shared across a file.
+## Next
 
-[0.1.0 → 0.2.0](https://github.com/saqutlang/saqut/compare/0.1.0...0.2.0) ·
-[0.2.0 → 0.3.0](https://github.com/saqutlang/saqut/compare/0.2.0...0.3.0) ·
-[0.3.0 → 0.4.0](https://github.com/saqutlang/saqut/compare/0.3.0...0.4.0) ·
-[0.4.0 → 0.5.0](https://github.com/saqutlang/saqut/compare/0.4.0...0.5.0) ·
-[0.5.0 → 0.6.0](https://github.com/saqutlang/saqut/compare/0.5.0...0.6.0) ·
-[0.6.0 → 0.7.0](https://github.com/saqutlang/saqut/compare/0.6.0...0.7.0) ·
-[0.7.0 → 0.8.0](https://github.com/saqutlang/saqut/compare/0.7.0...0.8.0) ·
-[0.8.0 → 0.9.0](https://github.com/saqutlang/saqut/compare/0.8.0...v0.9.0) ·
-[0.9.0 → 0.9.4](https://github.com/saqutlang/saqut/compare/v0.9.0...v0.9.4) ·
-[0.9.4 → 1.0.0](https://github.com/saqutlang/saqut/compare/v0.9.4...v1.0.0)
+- [Install saQut](/getting-started/)
+- [Write your first program](/hello-world/)
+- [See what works today](/what-is-saqut/#status)

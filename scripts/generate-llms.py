@@ -61,7 +61,7 @@ for root, dirs, files in os.walk(DOCS):
 lines = []
 lines.append("# saQut Documentation")
 lines.append("")
-lines.append("> saQut is a procedural programming language with an inspectable compiler pipeline. This file provides a structured index for LLMs to understand the site's content at a glance.")
+lines.append("> saQut is a statically typed systems language for Linux. This file provides a structured index for LLMs to understand the site's content at a glance.")
 lines.append("")
 
 for label, lang in [("English Pages", "en"), ("Turkish Pages (Turkce Sayfalar)", "tr")]:
@@ -76,7 +76,6 @@ for label, lang in [("English Pages", "en"), ("Turkish Pages (Turkce Sayfalar)",
 lines.append("## Additional Resources")
 lines.append("")
 lines.append(f"- [GitHub Repository](https://github.com/saqutlang/saqut)")
-lines.append(f"- [Compiler Tools Documentation]({SITE}/compiler-tools/)")
 lines.append(f"- [Getting Started]({SITE}/getting-started/)")
 lines.append("- [llms.txt specification](https://llmstxt.org/)")
 

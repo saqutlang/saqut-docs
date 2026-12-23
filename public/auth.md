@@ -18,11 +18,7 @@ without authentication. If you need to interact with the saQut compiler
 programmatically, use the CLI directly:
 
 ```bash
-saqut tokens  file.sqt   # token stream (JSON)
-saqut ast     file.sqt   # abstract syntax tree (JSON)
-saqut symbols file.sqt   # symbol table (JSON)
-saqut ir      file.sqt   # 3-address IR
-saqut run     file.sqt   # compile & execute
+saqut run file.sqt   # compile and run
 ```
 
 ## Contact

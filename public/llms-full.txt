@@ -35,769 +35,379 @@ saqut run program.sqt
 
 ## /getting-started/
 
-This guide covers getting the compiler onto your machine, which platforms are
-supported, and the basic structure of a saQut project. To start writing code
-first, go to [Hello World](/hello-world/).
+There are no prebuilt saQut 2 packages yet, so you build it from source.
 
-## Get saQut
+## Requirements
 
-You have two options: build from source, or download a pre-built release.
+- Linux x86-64
+- Git
+- CMake 3.16 or newer
+- Ninja
+- Python 3
+- A C++20 compiler
 
-### 1. Download a release (recommended)
+## Build
 
-Pre-built binaries are available for the following platforms:
-
-| Platform | Architecture | Status |
-|---|---|---|
-| Linux (all distributions) | x86-64 | Supported |
-| Windows 11 | x86-64 | Supported |
-
-Grab the latest version from [GitHub Releases](https://github.com/saqutlang/saqut/releases).
-Extract the archive, then run the binary directly:
-
-```bash
-./saqut --help
-```
-
-No installer, no system-wide dependencies. The binary is self-contained.
-
-### 2. Build from source
-
-If you prefer to compile saQut yourself, you need **C++17**, **CMake >= 3.16**,
-and **Ninja**.
-
-```bash
-git clone https://github.com/saqutlang/saqut
+```sh
+git clone -b v2 https://github.com/saqutlang/saqut.git
 cd saqut
-cmake -B build -G Ninja
+
+scripts/ci/build-llvm.sh
+
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
-The binary lands at `build/saqut`.
+`scripts/ci/build-llvm.sh` is needed once. It downloads and compiles LLVM into
+`llvm-install-shared/` inside the repository. This takes a long time and a lot of
+disk space. The last two commands build saQut itself.
 
-```bash
-./build/saqut --help
+## Check the result
+
+From the repository directory, run one of the examples:
+
+```sh
+./build/saqut run examples/threads.sqt
 ```
 
-You should see a list of available commands.
+It prints:
 
-## Supported platforms
-
-saQut targets Linux x86-64 and Windows 11 x86-64. There is no platform-specific
-code in the compiler; it uses only standard C++17 and portable libraries. ARM
-(aarch64) and other architectures are planned for a later release but are not
-shipped yet. macOS is not a target and will not be supported.
-
-If you run into issues on an untested platform, [open an
-issue](https://github.com/saqutlang/saqut/issues) with your OS, architecture,
-and compiler version.
-
-## Program structure
-
-A saQut program is a list of **function definitions** and **global variable
-declarations**. There is no mandatory `class` or boilerplate; execution starts
-at a function called `main`.
-
-```c
-// Function definitions come first
-int greet(string name) {
-    print("Hello");
-    print(name);
-    return 0;
-}
-
-// Then the entry point
-int main() {
-    greet("saQut");
-    return 0;
-}
+```text
+204
 ```
 
-Each statement ends with `;`. Blocks are enclosed in `{ }`.
+The other pages write `saqut` for this `build/saqut` program. To type it the same
+way, define an alias in the repository directory:
 
-## The `print()` function
-
-`print()` is a built-in **host function**: it is implemented in C++ inside the
-compiler itself, not in saQut code. It accepts a single argument of any type
-and writes it to the terminal:
-
-```c
-print(42);           // integer
-print(3.14);         // float
-print("text");       // string
-print(true);         // boolean, outputs "1" or "0"
+```sh
+alias saqut="$PWD/build/saqut"
 ```
 
-## What's next?
+For the LLVM settings and for sanitizer builds, see
+[docs/BUILD.md](https://github.com/saqutlang/saqut/blob/v2/docs/BUILD.md)
+(in Turkish).
 
-- Write your [first program](/hello-world/) from scratch
-- Learn about [variables](/variables/) and how to store and name data
-- Explore [data types](/data-types/) to see what kinds of values exist
-- Try the interactive `saqut exec` command to experiment with expressions
+Next: [your first program](/hello-world/).
 
 ## /hello-world/
 
-This page walks you through writing, running, and understanding your first
-saQut program. If you haven't installed the compiler yet, follow the
-[Getting Started](/getting-started/) guide first.
-
-## Write it
-
 Create a file called `hello.sqt`:
 
-```c
+```c title="hello.sqt"
 int main() {
-    print("Hello, world!");
+    print("Hello, saQut");
     return 0;
 }
 ```
 
-Those four lines are the complete program.
-
-## What each line does
-
-```c
-int main() {
+```text output
+Hello, saQut
 ```
 
-`main` is a function. Every saQut program must have one; execution starts here.
-`int` is the return type: `main` gives back an integer to the operating system.
+Run it:
 
-```c
-    print("Hello, world!");
-```
-
-`print()` writes text to the terminal. The argument `"Hello, world!"` is a
-**string literal**, text between double quotes. Each statement ends with `;`.
-
-```c
-    return 0;
-```
-
-Returning `0` from `main` means "everything went fine." The `{ }` braces group
-statements into a block.
-
-## Run it
-
-```bash
+```sh
 saqut run hello.sqt
 ```
 
-If you built from source the command is `./build/saqut run hello.sqt`.
+## The parts
 
-Output:
+- `int main()` is where the program starts. Every program needs a `main`; code cannot stand outside a function.
+- `print` writes one line. It accepts a `string` or an `int`.
+- `return 0;` ends the program with exit code 0. `void main()` is also allowed, without a `return` value.
+- Statements end with `;`, and blocks are written in `{ }`.
 
-```
-Hello, world!
-```
+## Variables and a loop
 
-## Try a few variations
+A variable is declared with `let` or `const`, a name, a type and a value. The type is always written.
 
-Change the string inside `print()` and run again:
-
-```c
+```c title="sum.sqt"
 int main() {
-    print("Hello from saQut!");
+    const limit : int = 5;
+    let total : int = 0;
+    for (let i : int = 1; i <= limit; i += 1) {
+        total += i;
+    }
+    print(total);
     return 0;
 }
 ```
 
-Add a second `print()`:
+```text output
+15
+```
 
-```c
+## Printing other types
+
+`print` takes a `string` or an `int`. For other values, call `toString()`:
+
+```c title="values.sqt"
+void main() {
+    let ratio : double = 0.5;
+    let ready : bool = true;
+    let numbers : int[] = [1, 2, 3];
+    print(ratio.toString());
+    print(ready.toString());
+    print(numbers.toString());
+}
+```
+
+```text output
+0.5
+true
+[1, 2, 3]
+```
+
+## When the compiler rejects a program
+
+Types do not change on their own. This program assigns text to an `int`:
+
+```c title="wrong.sqt"
 int main() {
-    print("First line");
-    print("Second line");
+    let count : int = "three";
     return 0;
 }
 ```
 
-Each `print()` writes to its own line.
+```text error
+wrong.sqt:2:23: error: cannot initialize int variable `count` with string [TypeMismatch]
+hint: convert explicitly with `as`
+```
 
-## Next steps
+Nothing runs. The message gives the file, line and column, and often a hint.
 
-Now that you can run a program, learn how to store and name data with
-[variables](/variables/). If you want to understand the overall structure of a
-saQut program (functions, blocks, entry point), the [Getting
-Started](/getting-started/#program-structure) guide covers it in detail.
+## When a running program panics
+
+Some mistakes are only visible while the program runs:
+
+```c title="outside.sqt"
+int main() {
+    let numbers : int[] = [1, 2, 3];
+    let i : int = 3;
+    print(numbers[i]);
+    return 0;
+}
+```
+
+```text panic
+panic: array index out of bounds at outside.sqt:4:11
+```
+
+A panic ends the program with exit code 101. It cannot be caught.
+
+[What is saQut](/what-is-saqut/) lists the parts of the language and their status.
 
 ## /
 
-## A glass box, not a black box
+**saQut 2 is in beta.** The language core works and is tested, but details may still change. File and network access are not available yet.
 
-A typical compiler exposes only its source input and its final output; the
-stages in between are not observable. saQut exposes each stage as a separate
-command that produces a named, machine-readable result:
+## A first program
 
-```bash
-saqut tokens  hello.sqt     # token stream      (JSON)
-saqut ast     hello.sqt     # abstract syntax tree (JSON)
-saqut symbols hello.sqt     # symbol table      (JSON)
-saqut ir      hello.sqt     # 3-address IR
-saqut run     hello.sqt     # compile & execute
-```
-
-The language is deliberately small and C-flavoured. It exists to give the
-inspectable pipeline something to compile.
-
-### What ships in 1.0
-
-- **Bytecode VM:** the reference runtime. Your program is compiled to simple
-  instructions and run by a loop inside saQut. It is the backend every other
-  part is checked against: same input, same output, every time.
-- **JIT compiler (`--jit`):** translates the same instructions into native
-  machine code while the program starts. Loops and arithmetic run much faster.
-  It is experimental and must print exactly what the VM prints.
-- **Garbage collector (GC):** strings, arrays and structs are freed
-  automatically when nothing can reach them any more, cycles included. You
-  never write `free`; `--gc-stats` shows what was collected.
-- **LSP (Language Server):** the protocol editors use for "go to definition",
-  hover types, rename and live error squiggles. `saqut lsp` speaks it directly.
-- **DAP (Debug Adapter):** the protocol editors use for breakpoints and
-  step-by-step execution. `saqut dap` lets you pause a program and inspect its
-  variables.
-- **Catchable runtime errors:** division by zero, out-of-range index, null
-  access and stack overflow raise an error you can `catch`, with a code, a
-  message and a source location.
-- **Modules and a standard library:** split code across files with
-  `import` / `export`; reach files, paths, text encoding, dates, the terminal
-  and the process through `fs`, `path`, `utf8`, `date`, `sys` and friends.
-- **Machine-readable everything:** tokens, AST, symbols, IR and diagnostics
-  come out as JSON or JSONL, so scripts and CI can read what the compiler saw.
-
----
-
-## Your first program
-
-<Steps>
-
-1. **Write** a file called `hello.sqt`:
-
-   ```c
-   int main() {
-       print("Hello, saQut!");
-       return 0;
-   }
-   ```
-
-2. **Run** it (no `class` or boilerplate needed); execution starts at `main`:
-
-   ```bash
-   saqut run hello.sqt
-   ```
-
-3. **Look inside** at any stage you're curious about:
-
-   ```bash
-   saqut ast hello.sqt --json
-   ```
-
-</Steps>
-
-The [Getting Started](/getting-started/) guide covers building the compiler
-and writing longer programs.
-
----
-
-## A glimpse of the language
-
-Binary search over a sorted array. Each step halves the search range, so a
-10,000-element array is decided in at most 14 comparisons.
-
-```c
-int binarySearch(int[] values, int target) {
-    int low = 0;
-    int high = values.length() - 1;
-
-    while (low <= high) {
-        // (high - low) / 2 instead of (low + high) / 2:
-        // the second form can overflow int on a large array.
-        int mid = low + (high - low) / 2;
-
-        if (values[mid] == target) {
-            return mid;
-        }
-        if (values[mid] < target) {
-            low = mid + 1;
-        } else {
-            high = mid - 1;
-        }
-    }
-    return -1;   // not found
-}
-
+```c title="hello.sqt"
 int main() {
-    int[] sorted = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91];
-
-    print(binarySearch(sorted, 23));   // 5
-    print(binarySearch(sorted, 7));    // -1
+    print("Hello, saQut");
     return 0;
 }
 ```
 
-Functions, arrays, control flow, and `print()`. No mandatory scaffolding. The
-same program produces the same output on the VM and on the JIT.
-
----
-
-## How saQut is built
-
-<CardGrid stagger>
-  <Card title="Glass box pipeline" icon="open-book">
-    Tokens, AST, symbol table, and IR are each a named, machine-readable
-    output. Pipe `saqut ast` into your own tool, diff the optimized tree, or
-    build an LSP from `saqut symbols` alone.
-  </Card>
-  <Card title="Procedural and explicit" icon="pencil">
-    C-family syntax. No OOP, no generics, no hidden type coercion. Integer and
-    float mixing follows one stated rule. The compiler runs what you wrote.
-  </Card>
-  <Card title="Value and reference, no pointers" icon="setting">
-    Primitives (`int`, `float`, `bool`, `byte`) copy. Compounds (`string`,
-    `struct`, `array`) share by reference. There is no user-visible `&` or `*`.
-  </Card>
-  <Card title="Nullable is opt-in" icon="approve-check">
-    A value is non-null unless you declare it <code>T?</code>. The type checker
-    verifies that a non-null value cannot be null before you use it, so there is
-    no null check at run time.
-  </Card>
-  <Card title="Deterministic VM" icon="random">
-    The bytecode VM is the reference backend: the same input produces the same
-    output on every run. LLVM is intentionally not used. An experimental MIR JIT
-    runs via <code>--jit</code> and is required to match the VM byte for byte;
-    embedded-runtime AOT is planned next.
-  </Card>
-  <Card title="Catchable errors" icon="error">
-    <code>try</code> / <code>catch</code> / <code>throw</code> with struct-based
-    errors. Out-of-bounds access, divide-by-zero, and null derefs raise a
-    catchable error instead of terminating the program silently.
-  </Card>
-</CardGrid>
-
----
-
-## Start learning
-
-<CardGrid>
-  <LinkCard title="Data Types" href="/data-types/" description="int, float, bool, byte, string, struct, array, nullable, and the type-promotion rules." />
-  <LinkCard title="Operators" href="/operators/" description="Arithmetic, logic, bitwise, assignment, and the as cast, with a full precedence table." />
-  <LinkCard title="Built-in Functions" href="/builtin-functions/" description="Every string, array, and struct method explained from scratch with examples." />
-  <LinkCard title="Modules" href="/modules/" description="Split code across files with import / export, from a two-file program to dependency graphs." />
-  <LinkCard title="Error Handling" href="/error-handling/" description="Catch and throw runtime errors with try / catch / throw." />
-  <LinkCard title="Compiler Tools" href="/compiler-tools/" description="What tokens, AST, symbols, and IR are, and when to reach for each." />
-</CardGrid>
-
----
-
-## The pipeline, end to end
-
-```
-Source -> Tokenizer -> Parser -> AST -> Symbol Collector -> Type Checker
-  -> Optimizer (constant folding + DCE) -> IR Generator -> Bytecode VM -> output
+```text output
+Hello, saQut
 ```
 
-Each arrow corresponds to a CLI command you can run and inspect.
+Save the file and run it:
 
----
+```sh
+saqut run hello.sqt
+```
 
-## Changelog
+## Structs and errors
 
-### September 23, 2026 · 1.0.0 · Feedback MVP
+A function that can fail returns `Result<T>`. The caller has to deal with the error.
 
-- `34c22b5` | Programs that used to run with a silently wrong result now
-  stop with a clear error: missing operands (`5 +`), missing `;`, unknown
-  escapes like `"\x41"`, and the non-existent `>>>` operator.
-- `34c22b5` | Variables declared without a value start at a typed zero on
-  every loop iteration, on the VM and the JIT alike.
-- `34c22b5` | `%` works on `float` and `double`; compound assignments like
-  `d *= k` widen an `int` right-hand side correctly.
-- `34c22b5` | Endless recursion raises a catchable `E_STACK_OVERFLOW` instead
-  of hanging or crashing; the limit is set with `--max-call-depth=N`.
-- `34c22b5` | Accessing a field of a null struct raises a catchable `E_NULL`.
-- `34c22b5` | Modules have their own namespace: private names no longer clash
-  across files, `import { x as y }` works for source files, and a standard
-  library import is only visible in the file that imports it.
-- `34c22b5` | A decimal literal without context is a `double`, as documented.
-- `34c22b5` | The CLI rejects unknown options and stray arguments instead of
-  ignoring them; all runtime messages are in English.
-- `87068da` | `**` exponentiation, prefix `++x`, and `++`/`--` on every
-  numeric type, array element and struct field.
-- `100979f` | `byte` arithmetic wraps within 8 bits; an explicit `as byte`
-  cast still checks the range.
-- `1f4a119` | Optimization is on by default; `--dont-optimize` turns it off.
-- `b33d569` | One garbage collector shared by the VM and the JIT.
-- `2862123` | Strings use a single garbage-collected representation on both
-  backends.
-- `4ec9c2e` | Runtime values shrank from 112 to 40 bytes.
-- `0a0847d` | The JIT checks for errors only after instructions that can fail;
-  pure arithmetic became up to 57x faster than the VM.
-- `c54b157` | Array reads and writes in the JIT are direct memory accesses for
-  every packed element type.
-- `41efa5e` | New standard library modules: `path`, `utf8`, `process`,
-  `stdin`/`stdout`/`stderr`, `os` and `terminal`.
-- `651b04f` | `readFile` can read a slice of a file with `seek` and `size`.
-- `b7aa4d5` | Imports can be renamed: `import { readFile as load } from fs;`.
+```c title="users.sqt"
+struct User {
+    name : string;
+    age : int;
+}
 
-### August 24, 2026 · 0.9.4 · Errors Get Caught Now
+Result<int> parseAge(text : string) {
+    let age : int = int.parse(text)?;
+    if (age < 0) {
+        return Error("age cannot be negative");
+    }
+    return age;
+}
 
-- `a08c756` | `try` / `catch` / `throw` now work in the JIT backend with
-  the same output and exit code as the VM, including catchable runtime
-  errors like division by zero, failed casts, and out-of-range array
-  indexing. (The planned setjmp/longjmp design turned out to be
-  undefined behavior in a JIT; a per-instruction pending-error check is
-  used instead, and functions without a `try` still pay zero cost.)
-- `a68cad7` | Fixed a JIT garbage-collector bug: in recursive calls that
-  allocate, a live object could be swept and reused while still in use.
-  Shadow-stack frames now unwind properly per call.
-- `2095564` | The six test programs previously marked "JIT known broken"
-  are now required to match the VM byte for byte; parity is enforced
-  again in this area, with no exceptions.
-- `4568aac` | The capability (permission) system has been removed
-  (ADR-043): host calls are open by default, and file operations now
-  work identically in the JIT.
-- `5aeec2b` | String indexing and `length()` now count Unicode code
-  points instead of bytes.
-- `1cea6bf` | `upper()` and `lower()` now do real Unicode case mapping.
-- `4bc1b2b` | File contents can be handled as `byte[]` end to end.
-- `b2ed2f8` | 64-bit hex literals keep their exact bit pattern as
-  `longint` instead of being mangled.
-- `ec4174c` | An uninitialized `string` now starts as `""` instead of `0`:
-  local variables, struct fields, and globals alike.
-- `b9f5c62` | A struct field with an array type now starts as an empty
-  array, so `record.items.push(x)` works without assigning a value first.
-- `690025b` | A module-level `int?`, `string?`, or `longint?` you never
-  assigned now really reads as `null`. Before, `x == null` answered
-  false because the slot silently held `0`.
-- `2469bbf` | Ordering comparisons (`<`, `>`, `<=`, `>=`) on a nullable
-  value are now a compile error, same as arithmetic: pass the null gate
-  first (`if (x != null) { x < 26 }`). Equality (`==`, `!=`) is untouched.
-- `74296d6` | Using a built-in method without calling it (`s.length`
-  without parentheses) is now a compile error instead of silently
-  producing `0`.
-- `dd8a493` | Statements at module scope (`x = 5;` outside any function)
-  are now rejected with a clear error, as in C++; the top level only
-  accepts declarations.
-- `030f4bd` | Calling a function without its required arguments is now a
-  compile error; the language server also survives that input gracefully.
-- `907d904` | The JIT lowers hot array accesses to direct memory
-  operations and reuses compiled code, so array-heavy loops run faster.
-- `2645978` | The docs no longer advertise a `?:` ternary operator the
-  language never had.
-- `2d6395c` | `--help` now reads like a standard manual page, and
-  unimplemented commands were removed from the CLI entirely.
-- `ee102a3` | Fifteen error fixtures that existed on paper but were
-  never actually run are now wired into the test runner, so silent
-  failure classes get caught.
+int main() {
+    let users : User[] = [{name = "Ada", age = 36}, {name = "Linus", age = 21}];
+    for (const user : User in users) {
+        print(user.name + " " + user.age.toString());
+    }
 
-### August 1, 2026 · 0.9.2 · Learning to Measure Itself
+    let age : int = parseAge("-5") catch e {
+        print(e.message);
+        yield 0; // fallback value
+    };
+    print(age);
+    return 0;
+}
+```
 
-- `c2266ad` | An `int` or `longint` literal that does not fit the type is
-  now caught at compile time instead of silently wrapping to a different
-  value.
-- `d85c7ee` | `decimal` comparisons now agree with `decimal` arithmetic,
-  so money math finally adds up.
-- `fd7d082` | Self-referential structs like `Node { Node? next; }` now
-  compile, and `T?` fields start out as `null`.
-- `7c8f678` | The JIT and the VM now give the same answer for `decimal`
-  values and the same message for runtime errors.
-- `3261321` | The VM stopped doing debugger bookkeeping on every single
-  instruction, so programs run about 1.9x faster.
-- `f4a60c8` | The parser reads each token once instead of six times.
-- `1a096ee` | Source positions got three times smaller, so long file
-  paths no longer cost memory.
-- `76d2340` | `bench` now perturbs the program it measures by 1.4%
-  instead of 13%, and type checking shows up as its own stage.
-- `b576595` | Adds a harness that runs the same program through the AST,
-  IR, VM, and JIT and reports where they disagree.
+```text output
+Ada 36
+Linus 21
+age cannot be negative
+0
+```
 
-### July 29, 2026 · 0.9.0 · Say What You Mean
+## Classes and interfaces
 
-- `77e9276` | The parser now reports a clear error for a missing closing
-  `)`, `]`, or `}` in 25 different situations.
-- `a01f46e` | `run`, `check`, and `ir` now all return the same exit code
-  for the same kind of error, no matter which one you use.
-- `c7d1d94` | `exec` now reports parser errors instead of silently
-  continuing.
-- `fe90c0c` | `ast` and `symbols` now report parser errors the same way
-  `exec` and `run` do.
-- `74e01a5` | `saqut ir` now shows every instruction kind in its output.
-- `c43e830` | When a function ends without an explicit `return`, `saqut
-  ir` now shows that implicit return too.
-- `b48e0cf` | `saqut ir` now only prints color codes when the output goes
-  to a real terminal, keeping piped or redirected output clean.
-- `f7a32f9` | The compiler now correctly recognizes when every branch of
-  a `switch` returns a value.
-- `54881c8` | Indexing a non-array value with `[index]` is now rejected
-  at compile time.
-- `7f871b7` | Adds a differential test harness that automatically checks
-  the VM and JIT agree on every result.
-- `2f31cb2` | Makes `int32`, `longint64`, `float32`, and `double64` behave
-  identically on the VM and the JIT.
+```c title="shapes.sqt"
+interface Shape {
+    double area();
+}
 
-### July 16, 2026 · 0.8.0 🏆 · The Experimental JIT's First Breath
+class Square implements Shape {
+    private side : double;
 
-> 🏆 saQut's first official build happened here.
+    public Square(side : double) {
+        this.side = side;
+    }
 
-- `2b53460` | Ships the first version of the experimental MIR JIT
-  backend, enabled with the `--jit` flag.
-- `dcc8a04` | Full programs can now run end-to-end on the JIT backend.
-- `62651cf` | The JIT can now compile and run `float` values.
-- `24acdc7` | The JIT can now compile and run `string` values.
-- `748f992` | 32-bit `int` overflow now behaves identically on the VM and
-  the JIT (defined, two's-complement wraparound).
-- `574ce3f` | Adds the `saqut --version` flag and a static release build.
-- `879a85e` | `saqut run --profile` can now measure VM and JIT warmup and
-  run time separately.
+    public double area() {
+        return this.side * this.side;
+    }
+}
 
-### July 15, 2026 · 0.7.0 · The Language Opens Up To The Outside World
+int main() {
+    let shape : Shape = new Square(1.5);
+    print(shape.area().toString());
+    return 0;
+}
+```
 
-- `a785d2a` | Adds FFI (foreign function interface) support: the `ffi`
-  keyword lets the language declare and call functions provided by the
-  host.
-- `2259bfb` | Adds the `fs` module: read, write, check for, and remove
-  files.
-- `c3451f7` | Adds the `sys` module: generate random numbers, read
-  environment variables, sleep, and read command-line arguments.
-- `76c9bc6` | Adds the `date` type, which stores a UTC timestamp in
-  milliseconds.
-- `35790a2` | Adds the `math::PI` and `math::E` constants.
-- `5433cb3` | Adds the capability (permission) system for file, network, and
-  system access. With no `--allow` option all capabilities are enabled; when
-  present, `--allow fs,net,sys` acts as an explicit whitelist.
-- `1e0fbd3` | Adds `caps::drop` and `caps::has`: a running program can
-  voluntarily give up permissions or check which ones it currently has.
-- `04d90b5` | When a variable inside a block shadows one with the same
-  name from an outer scope, the compiler now resolves it to the correct
-  one.
+```text output
+2.25
+```
 
-### July 14, 2026 · 0.6.0 · Small, Sharp, And Deliberate
+## Green threads and channels
 
-- `7c5d90a` | The garbage collector (GC) now runs automatically once
-  memory use crosses a set threshold.
-- `587bb57` | Reworks how built-in functions are called: they can now be
-  called with dot syntax (`value.method()`) and are grouped into
-  namespaces.
-- `845588d` | Adds the `byte` type: an 8-bit unsigned value, 0-255.
+`spawn` starts a function on a green thread. Threads talk through channels. Threads are in beta.
 
-### July 13, 2026 · 0.5.0 · Debugging, Step By Step
+```c title="threads.sqt"
+void square(jobs : channel<int>, results : channel<int>) {
+    for (const n : int in jobs) {
+        results.send(n * n);
+    }
+}
 
-- `025a667` | Rewrites the debugging protocol (DAP) correctly: editors
-  can now step through a saQut program, pause it, and inspect variables.
-- `e4abc6f` | You can now actually pause a program while debugging it; it
-  waits without freezing (non-blocking).
-- `75e3dd1` | Stepping through code one line at a time now covers every
-  instruction and pauses on exactly the right line.
-- `d26575b` | Makes autocomplete in the editor more reliable.
-- `11af652` | You can now safely rename variables and functions from the
-  editor, and see parameter hints while calling a function.
-- `b9ca166` | When two modules import each other in a cycle, the compiler
-  now reports it as an `E_MODULE_CYCLE` error.
+int main() {
+    let jobs : channel<int> = channel<int>(8);
+    let results : channel<int> = channel<int>(8);
+    for (let i : int = 0; i < 4; i += 1) {
+        spawn square(jobs, results);
+    }
 
-### July 11, 2026 · 0.4.0 · The Editor Gets A Window In
+    for (let n : int = 1; n <= 8; n += 1) {
+        jobs.send(n);
+    }
+    jobs.close();
 
-- `ad45bd5` | Lays the groundwork for editor support: syntax highlighting
-  (a TextMate grammar), a language server (LSP), and a debugging protocol
-  (DAP) scaffold.
-- `b66226b` | The language server (LSP) can now compile the version of a
-  file currently open in the editor, without needing it saved to disk.
-- `f3a7853` | The language server now computes file positions
-  (line/column) far more reliably, including across multi-file projects.
-- `934a903` | Adds pastel coloring to the AST, symbol table, and IR
-  output.
-- `6651a91` | When a struct contains another struct as a field, all of
-  its nested fields are now set up automatically as soon as the variable
-  is declared.
-- `d6dd530` | Adds the `saqut bench` command.
-- `585b8eb` | Commits to a second execution backend: a MIR-based JIT and
-  an embedded-runtime AOT compiler.
+    let total : int = 0;
+    for (let i : int = 0; i < 8; i += 1) {
+        total += results.receive() ?? 0;
+    }
+    print(total);
+    return 0;
+}
+```
 
-### June 24, 2026 · 0.3.0 · The Language Learns To Split Itself
+```text output
+204
+```
 
-- `8136773` | Adds enum type support.
-- `2af0bce` | Adds the `decimal` type, fully supported by both the
-  compiler and the VM.
-- `878faa3` | Adds struct arrays (`Point[]`) and multi-dimensional
-  arrays.
-- `b9a6176` | Adds a built-in method system: `E::method(args)` syntax.
-- `4a84e59` | Adds a module system (import/export, multi-file builds) and
-  the `exec` command that goes with it.
-- `4a64812` | Tests the compiler against 37 real algorithms (sorting,
-  searching, and more).
+## A mistake caught at compile time
 
-### June 21, 2026 · 0.2.0 · Closing The Cracks
+Sending a value moves it to the receiver. Using it afterwards does not compile.
 
-- `060b4a0` | Adds a hint to every error message showing how to fix the
-  problem.
-- `53823f1` | Rebuilds the garbage collector (GC): memory is now cleaned
-  up the same way, every time, right when a function returns.
-- `50c2615` | Struct fields declared as nullable (`T?`) are now parsed
-  and typed correctly.
-- `d7872f7` | Translates every user-facing message from Turkish to
-  English.
-- `b8c2d95` | Constant folding now runs without crashing the compiler.
-- `3baa5e3` | A function that returns a struct now has its return type
-  recognized correctly.
-- `8545ce4` | Bitwise operators (`&`, `|`, `^`, `<<`, `>>`) are now fully
-  compiled to IR, with expanded test coverage.
+```c title="moved.sqt"
+int main() {
+    let numbers : channel<int[]> = channel<int[]>(1);
+    let list : int[] = [1, 2, 3];
+    numbers.send(list);
+    print(list.length);
+    return 0;
+}
+```
 
-### June 20, 2026 · 0.1.0 · A Language, Built From Zero
+```text error
+moved.sqt:5:11: error: `list` is used after it was moved by `send` [UseAfterMove]
+hint: write `copy` at the send to keep the value
+```
 
-- `2bf52f5` | Finishes the lexer/tokenizer, which turns source code into
-  tokens. This is the compiler's first stage.
-- `4839f37` | Completes the parser: expressions now build the correct
-  tree based on operator precedence.
-- `e488f29` | Runs `fibonacci.sqt` for the first time, through our own IR
-  generator and bytecode VM.
-- `d5a1b2c` | Adds the type system and the engine that produces error and
-  diagnostic messages.
-- `c8ee926` | Adds the symbol table: resolves variable and function
-  names, and tracks scopes and references.
-- `36ad5d0` | Adds the optimizer: computes constant expressions at
-  compile time (constant folding) and removes code that can never run
-  (dead-code elimination).
-- `b02a7da` | Adds string concatenation, try/catch/throw, and nullable
-  flow analysis.
-- `7b2258e` | Adds array support, backed by an object model the garbage
-  collector (GC) can manage.
-- `fab82ee` | Adds bitwise operators and IR generation for global
-  variables shared across a file.
+## Next
 
-[0.1.0 → 0.2.0](https://github.com/saqutlang/saqut/compare/0.1.0...0.2.0) ·
-[0.2.0 → 0.3.0](https://github.com/saqutlang/saqut/compare/0.2.0...0.3.0) ·
-[0.3.0 → 0.4.0](https://github.com/saqutlang/saqut/compare/0.3.0...0.4.0) ·
-[0.4.0 → 0.5.0](https://github.com/saqutlang/saqut/compare/0.4.0...0.5.0) ·
-[0.5.0 → 0.6.0](https://github.com/saqutlang/saqut/compare/0.5.0...0.6.0) ·
-[0.6.0 → 0.7.0](https://github.com/saqutlang/saqut/compare/0.6.0...0.7.0) ·
-[0.7.0 → 0.8.0](https://github.com/saqutlang/saqut/compare/0.7.0...0.8.0) ·
-[0.8.0 → 0.9.0](https://github.com/saqutlang/saqut/compare/0.8.0...v0.9.0) ·
-[0.9.0 → 0.9.4](https://github.com/saqutlang/saqut/compare/v0.9.0...v0.9.4) ·
-[0.9.4 → 1.0.0](https://github.com/saqutlang/saqut/compare/v0.9.4...v1.0.0)
+- [Install saQut](/getting-started/)
+- [Write your first program](/hello-world/)
+- [See what works today](/what-is-saqut/#status)
 
 ## /what-is-saqut/
 
-saQut is a programming language whose **compiler is a glass box**. Most
-compilers take source code in, give an executable out, and show nothing in
-between. saQut exposes **every internal stage** as a separate command: tokens,
-AST (abstract syntax tree), symbol table, and IR (intermediate representation).
+saQut is a statically typed, compiled language for **Linux x86-64**. Source files
+end in `.sqt`. The compiler turns them into machine code through LLVM.
 
-The same output serves two audiences: someone **learning to code for the first
-time** and a developer **reading how a compiler works internally**.
-
----
-
-## What saQut is not
-
-saQut was not designed to compete with C, Go, or Rust as a general-purpose
-language, and it is not intended for large production systems. Its purpose is
-to make **every step from source to execution visible**. The language surface
-is small and deliberate, which keeps the number of edge cases a reader has to
-hold in mind while learning one concept low.
-
----
-
-## Who it is for
-
-This site offers three paths. Pick the one that fits you best.
-
-### 1. I am new to programming
-
-If you have never written code, or you know the basics from another language,
-the **Getting Started** section is for you. It follows a step-by-step order:
-
-- Variables, data types, operators
-- if/else, loops, functions
-- Arrays, strings, structs
-
-Every topic comes with small examples. You can run everything with `saqut run`
-before moving to the next topic.
-
-[Follow the beginner path →](/getting-started/)
-
-### 2. I want to write programs with saQut
-
-You already know how to program. You want to learn saQut's tools and
-libraries. This path covers:
-
-- Built-in functions (string, array, and struct methods)
-- Module system (`import` / `export`)
-- Error handling (`try` / `catch` / `throw`)
-- Compiler tools (`saqut ast`, `saqut tokens`, `saqut ir`)
-- FFI (foreign function interface): the curated host-function seam that exposes the standard library (`fs`, `sys`, `math`, `date`) to your program
-
-It also shows how to add syntax highlighting and completion support to your
-editor.
-
-[Start with built-in functions →](/builtin-functions/)
-
-### 3. I want to understand how the compiler works
-
-You are less interested in the language as a tool and more interested in it
-as a **system to study**. Head straight for the internals:
-
-- Compiler tools: what each command (`tokens`, `ast`, `symbols`, `ir`)
-  produces and how to read the output
-- Optimization: constant folding, dead code elimination, what changes at the
-  IR level
-- Garbage collection: mark-sweep algorithm, memory model
-- Virtual machine: bytecode instruction set, deterministic execution
-- MIR JIT and embedded AOT: the second execution path (MIR-based). An experimental JIT already runs via `--jit`; embedded AOT is planned
-
-These sections explain the **compiler**, not just the language.
-
-[Explore the compiler tools →](/compiler-tools/)
-
----
-
-## The language at a glance
-
-```c
-// A simple function
-int square(int x) {
-    return x * x;
-}
-
-// Arrays and loops
-int sum(int[] numbers) {
-    int result = 0;
-    for (int i = 0; i < numbers.length(); i = i + 1) {
-        result = result + numbers[i];
-    }
-    return result;
-}
-
+```c title="hello.sqt"
 int main() {
-    print(square(5));           // 25
-    print(sum([1, 2, 3]));     // 6
+    print("Hello, saQut");
     return 0;
 }
 ```
 
-- `int`, `float`, `bool`, `byte`, `string` as primitive types
-- `struct` for custom data structures
-- Arrays (`int[]`) and strings (`string`) are passed by reference
-- No pointers (`&`, `*`); opt-in null with `T?`
-- No classes, inheritance, generics, or automatic type inference
-- `import` / `export` for splitting into modules
+```text output
+Hello, saQut
+```
 
----
+## What the language has
 
-## When to use saQut vs. another language
+- **Types:** structs, classes with single inheritance, interfaces, enums and generics.
+- **Explicit conversions:** a value does not change its numeric type on its own; you write `as`.
+- **Empty values:** only `opt<T>` can be empty.
+- **Errors:** expected failures are `Result<T>` values. A mistake such as an index out of range stops the program with a panic, which cannot be caught.
+- **Memory:** reference counting frees objects, and a cycle collector frees objects that only reference each other. You do not write `free`.
+- **Concurrency:** green threads started with `spawn`, channels, `mutex` and `atomic`. There is no `async` or `await`.
 
-| Situation | Recommendation |
+## Status
+
+saQut 2 is in beta. "Stable" means implemented and covered by tests, not that the
+syntax is frozen.
+
+| Feature | Status |
 |---|---|
-| I am learning to code and want to understand compiler concepts too | saQut |
-| I need a quick script to get something done | Python, Node.js |
-| I am building a web server or API | Go, Rust, C# |
-| I am working on embedded systems or an OS | C, Rust |
-| I want to see every step inside a compiler | saQut |
-| I am building a large-scale, team-developed project | Any mainstream language with Git support |
+| Structs, classes, interfaces, enums, generics, lambdas, modules | Stable |
+| `opt<T>`, `Result<T>`, bounds and arithmetic checks | Stable |
+| Reference counting with cycle collection, `weak<T>` | Stable |
+| Standard library: strings, arrays, math | Stable |
+| Green threads, channels, `mutex`, `atomic` | Beta |
+| VS Code extension (syntax highlighting) | Beta |
+| Standalone executables | Experimental |
+| Debug information for gdb and lldb | Experimental |
+| Calling C code, files and networking | Planned |
+| Language server and debugger integration | Planned |
+| Single-file installation | Planned |
 
-saQut is built for **learning, teaching, and querying the compiler**.
-It is not built for production systems.
+Modules and types planned for the next release are listed in [Coming in alpha.1](/coming-in-alpha-1/).
 
----
+## saQut 1
 
-Ready? Continue with [Getting Started](/getting-started/).
+Version 1 is a different, simpler language: code written for it does not compile
+with saQut 2. It stays on the
+[`1.0.1` branch](https://github.com/saqutlang/saqut/tree/1.0.1), with builds under
+[Releases](https://github.com/saqutlang/saqut/releases).
+
+## License
+
+saQut 2 is released under the
+[MIT license](https://github.com/saqutlang/saqut/blob/v2/LICENSE).
 
 ## /tr/coming-in-alpha-1/
 
@@ -836,786 +446,376 @@ saqut run program.sqt
 
 ## /tr/getting-started/
 
-Bu rehber, derleyiciyi edinmeyi, hangi platformların desteklendiğini ve bir
-saQut projesinin temel yapısını anlatır. Önce doğrudan kod yazmaya başlamak
-isterseniz [Merhaba Dünya](/tr/hello-world/) sayfasına gidin.
+saQut 2 için henüz hazır paket yok, bu yüzden kaynaktan derlemeniz gerekiyor.
 
-## saQut'u edinin
+## Gereksinimler
 
-İki seçeneğiniz var: kaynak koddan derleyebilir ya da hazır sürümü
-indirebilirsiniz.
+- Linux x86-64
+- Git
+- CMake 3.16 ya da daha yeni
+- Ninja
+- Python 3
+- C++20 destekleyen bir derleyici
 
-### 1. Hazır sürümü indirin (önerilen)
+## Derleme
 
-Aşağıdaki platformlar için önceden derlenmiş ikili dosyalar yayınlanmaktadır:
-
-| Platform | Mimari | Durum |
-|---|---|---|
-| Linux (tüm dağıtımlar) | x86-64 | Destekleniyor |
-| Windows 11 | x86-64 | Destekleniyor |
-
-[GitHub Releases](https://github.com/saqutlang/saqut/releases) sayfasından en
-son sürümü indirin. Arşivi açtıktan sonra ikili dosyayı doğrudan
-çalıştırabilirsiniz:
-
-```bash
-./saqut --help
-```
-
-Kurulum gerektirmez, sisteme bağımlılık eklemez. Tek başına çalışan bir
-ikili dosyadır.
-
-### 2. Kaynak koddan derleyin
-
-saQut'u kendiniz derlemek isterseniz **C++17**, **CMake >= 3.16** ve **Ninja**
-gereklidir.
-
-```bash
-git clone https://github.com/saqutlang/saqut
+```sh
+git clone -b v2 https://github.com/saqutlang/saqut.git
 cd saqut
-cmake -B build -G Ninja
+
+scripts/ci/build-llvm.sh
+
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
-Derlenen ikili dosya `build/saqut` altında oluşur.
+`scripts/ci/build-llvm.sh` yalnız bir kez gerekir. LLVM'i indirir ve deponun
+içindeki `llvm-install-shared/` dizinine derler. Bu uzun sürer ve çok disk alanı
+ister. Son iki komut saQut'un kendisini derler.
 
-```bash
-./build/saqut --help
+## Sonucu deneyin
+
+Depo dizininden örneklerden birini çalıştırın:
+
+```sh
+./build/saqut run examples/threads.sqt
 ```
 
-Kullanılabilir komutların listesini görmelisiniz.
+Çıktısı şudur:
 
-## Desteklenen platformlar
-
-saQut, Linux x86-64 ve Windows 11 x86-64 sistemlerini hedefler. Derleyici
-içinde platforma özgü kod bulunmaz; yalnızca standart C++17 ve taşınabilir
-kütüphaneler kullanılır. ARM (aarch64) ve diğer mimariler ileriki bir sürüm
-için planlanmaktadır ancak henüz yayınlanmamıştır. macOS bir hedef değildir
-ve desteklenmeyecektir.
-
-Test edilmemiş bir platformda sorunla karşılaşırsanız işletim sisteminizi,
-mimarinizi ve derleyici sürümünüzü belirterek [issue
-açabilirsiniz](https://github.com/saqutlang/saqut/issues).
-
-## Program yapısı
-
-Bir saQut programı, **fonksiyon tanımları** ve **global değişken
-bildirimlerinden** oluşan bir listedir. Zorunlu bir `class` ya da hazır kalıp
-kod yoktur; yürütme `main` adlı fonksiyondan başlar.
-
-```c
-// Önce fonksiyon tanımları gelir
-int selamla(string isim) {
-    print("Merhaba");
-    print(isim);
-    return 0;
-}
-
-// Ardından giriş noktası
-int main() {
-    selamla("saQut");
-    return 0;
-}
+```text
+204
 ```
 
-Her ifade `;` ile sonlanır. Bloklar `{ }` ile sarılır.
+Diğer sayfalarda `saqut` bu `build/saqut` programını anlatır. Aynı şekilde
+yazabilmek için depo dizininde bir takma ad tanımlayın:
 
-## `print()` fonksiyonu
-
-`print()` yerleşik bir **konak fonksiyondur**: saQut koduyla değil, bizzat
-derleyicinin içinde C++ ile gerçeklenmiştir. Herhangi bir türde tek bir
-argüman alır ve onu terminale yazar:
-
-```c
-print(42);           // tamsayı
-print(3.14);         // ondalıklı sayı
-print("metin");      // metin
-print(true);         // mantıksal, "1" ya da "0" çıktısı verir
+```sh
+alias saqut="$PWD/build/saqut"
 ```
 
-## Sırada ne var?
+LLVM ayarları ve sanitizer derlemeleri için
+[docs/BUILD.md](https://github.com/saqutlang/saqut/blob/v2/docs/BUILD.md)
+dosyasına bakın.
 
-- İlk programınızı sıfırdan yazın: [Merhaba Dünya](/tr/hello-world/)
-- Veriyi saklamayı ve adlandırmayı öğrenin: [değişkenler](/tr/variables/)
-- Hangi değer türlerinin bulunduğunu keşfedin: [veri türleri](/tr/data-types/)
-- İfadelerle denemeler yapmak için etkileşimli `saqut exec` komutunu deneyin
+Sırada: [ilk programınız](/tr/hello-world/).
 
 ## /tr/hello-world/
 
-Bu sayfa ilk saQut programınızı yazmanızı, çalıştırmanızı ve anlamanızı
-sağlar. Derleyiciyi henüz kurmadıysanız önce [Hızlı Başlangıç](/tr/getting-started/)
-rehberini takip edin.
-
-## Yazın
-
 `hello.sqt` adında bir dosya oluşturun:
 
-```c
+```c title="hello.sqt"
 int main() {
-    print("Merhaba dünya!");
+    print("Hello, saQut");
     return 0;
 }
 ```
 
-Bu dört satır programın tamamıdır.
-
-## Her satır ne yapıyor
-
-```c
-int main() {
+```text output
+Hello, saQut
 ```
 
-`main` bir fonksiyondur. Her saQut programında bir tane bulunması zorunludur;
-program buradan çalışmaya başlar. `int` dönüş tipidir; `main` işletim
-sistemine bir tamsayı döndürür.
+Çalıştırın:
 
-```c
-    print("Merhaba dünya!");
-```
-
-`print()` terminale metin yazar. Argümanı olan `"Merhaba dünya!"` bir **metin
-sabitidir**; çift tırnak arasındaki karakter dizisi. Her ifade `;` ile sonlanır.
-
-```c
-    return 0;
-```
-
-`main`'den `0` döndürmek "her şey yolunda gitti" anlamına gelir. `{ }`
-işaretleri ifadeleri bir blok halinde gruplandırır.
-
-## Çalıştırın
-
-```bash
+```sh
 saqut run hello.sqt
 ```
 
-Kaynak koddan derlediyseniz komut `./build/saqut run hello.sqt` olacaktır.
+## Parçaları
 
-Çıktı:
+- `int main()` programın başladığı yerdir. Her programda bir `main` olmalıdır; kod bir fonksiyonun dışında duramaz.
+- `print` bir satır yazar. Bir `string` ya da `int` alır.
+- `return 0;` programı 0 çıkış koduyla bitirir. Değer döndürmeyen `void main()` de yazılabilir.
+- Komutlar `;` ile biter, bloklar `{ }` içine yazılır.
 
-```
-Merhaba dünya!
-```
+## Değişkenler ve döngü
 
-## Birkaç değişiklik deneyin
+Bir değişken `let` ya da `const`, bir ad, bir tip ve bir değerle tanımlanır. Tip her zaman yazılır.
 
-`print()` içindeki metni değiştirip tekrar çalıştırın:
-
-```c
+```c title="sum.sqt"
 int main() {
-    print("saQut'tan merhaba!");
+    const limit : int = 5;
+    let total : int = 0;
+    for (let i : int = 1; i <= limit; i += 1) {
+        total += i;
+    }
+    print(total);
     return 0;
 }
 ```
 
-İkinci bir `print()` ekleyin:
+```text output
+15
+```
 
-```c
+## Başka tipleri yazdırmak
+
+`print` bir `string` ya da `int` alır. Diğer değerler için `toString()` çağırın:
+
+```c title="values.sqt"
+void main() {
+    let ratio : double = 0.5;
+    let ready : bool = true;
+    let numbers : int[] = [1, 2, 3];
+    print(ratio.toString());
+    print(ready.toString());
+    print(numbers.toString());
+}
+```
+
+```text output
+0.5
+true
+[1, 2, 3]
+```
+
+## Derleyici programı reddettiğinde
+
+Tipler kendiliğinden değişmez. Bu program bir `int` değişkene metin atıyor:
+
+```c title="wrong.sqt"
 int main() {
-    print("Birinci satır");
-    print("İkinci satır");
+    let count : int = "three";
     return 0;
 }
 ```
 
-Her `print()` kendi satırına yazar.
+```text error
+wrong.sqt:2:23: error: cannot initialize int variable `count` with string [TypeMismatch]
+hint: convert explicitly with `as`
+```
 
-## Sıradaki adım
+Hiçbir şey çalışmaz. İleti dosyayı, satırı ve sütunu, çoğu zaman da bir ipucu verir.
 
-Artık bir programı çalıştırabildiğinize göre, veriyi saklamayı ve adlandırmayı
-[değişkenler](/tr/variables/) sayfasında öğrenin. Programın genel yapısını
-(fonksiyonlar, bloklar, giriş noktası) daha ayrıntılı öğrenmek isterseniz
-[Hızlı Başlangıç](/tr/getting-started/#program-yapisi) rehberine bakabilirsiniz.
+## Çalışan program panic verdiğinde
+
+Bazı yanlışlar ancak program çalışırken görülür:
+
+```c title="outside.sqt"
+int main() {
+    let numbers : int[] = [1, 2, 3];
+    let i : int = 3;
+    print(numbers[i]);
+    return 0;
+}
+```
+
+```text panic
+panic: array index out of bounds at outside.sqt:4:11
+```
+
+Panic programı 101 çıkış koduyla bitirir. Yakalanamaz.
+
+[saQut Nedir](/tr/what-is-saqut/) sayfası dilin parçalarını ve durumlarını listeliyor.
 
 ## /tr/
 
-## Kara kutu değil, şeffaf kutu
+**saQut 2 beta aşamasında.** Dilin çekirdeği çalışıyor ve test ediliyor, ama ayrıntılar değişebilir. Dosya ve ağ erişimi henüz yok.
 
-Tipik bir derleyici yalnızca kaynak girdisini ve son çıktısını gösterir;
-aradaki aşamalar gözlemlenemez. saQut her aşamayı, isimlendirilmiş ve makinece
-okunabilir bir sonuç üreten ayrı bir komut olarak sunar:
+## İlk program
 
-```bash
-saqut tokens  hello.sqt     # token akışı        (JSON)
-saqut ast     hello.sqt     # soyut sözdizim ağacı (JSON)
-saqut symbols hello.sqt     # sembol tablosu       (JSON)
-saqut ir      hello.sqt     # 3 adresli ara kod
-saqut run     hello.sqt     # derle ve çalıştır
-```
-
-Dil bilinçli olarak küçük ve C benzeri tutuldu. Amacı, incelenebilir işlem
-zincirine derlenecek bir kaynak sağlamaktır.
-
-### 1.0 ile gelenler
-
-- **Bytecode VM:** referans çalışma ortamı. Programın basit komutlara
-  derlenir ve saQut içindeki bir döngü tarafından çalıştırılır. Diğer her
-  parça buna göre doğrulanır: aynı girdi, her seferinde aynı çıktı.
-- **JIT derleyici (`--jit`):** aynı komutları program başlarken doğrudan
-  makine koduna çevirir. Döngüler ve hesaplar çok daha hızlı çalışır. Deneysel
-  durumdadır ve VM ile birebir aynı çıktıyı vermek zorundadır.
-- **Çöp toplayıcı (GC):** hiçbir yerden erişilemeyen string, dizi ve struct'lar
-  (birbirini gösteren döngüler dahil) kendiliğinden serbest bırakılır. `free`
-  yazmazsın; `--gc-stats` neyin toplandığını gösterir.
-- **LSP (Dil Sunucusu):** editörlerin "tanıma git", tip ipucu, yeniden
-  adlandırma ve anlık hata çizgileri için kullandığı protokol. `saqut lsp` bunu
-  doğrudan konuşur.
-- **DAP (Hata Ayıklama Adaptörü):** editörlerin kesme noktası ve adım adım
-  çalıştırma için kullandığı protokol. `saqut dap` ile programı durdurup
-  değişkenlerine bakabilirsin.
-- **Yakalanabilir çalışma zamanı hataları:** sıfıra bölme, dizi sınırı aşımı,
-  null erişimi ve yığın taşması, kodu, mesajı ve kaynak konumu olan ve `catch`
-  ile yakalanabilen bir hata üretir.
-- **Modüller ve standart kütüphane:** kodu `import` / `export` ile dosyalara
-  böl; dosyalara, yollara, metin kodlamaya, tarihe, terminale ve sürece `fs`,
-  `path`, `utf8`, `date`, `sys` gibi modüllerle ulaş.
-- **Her şey makinece okunabilir:** token, AST, sembol, IR ve tanılar JSON ya da
-  JSONL olarak çıkar; betikler ve CI derleyicinin ne gördüğünü okuyabilir.
-
----
-
-## İlk programınız
-
-<Steps>
-
-1. `hello.sqt` adında bir dosya oluşturun:
-
-   ```c
-   int main() {
-       print("Merhaba saQut!");
-       return 0;
-   }
-   ```
-
-2. Çalıştırın (`class` veya hazır kalıp kod gerekmez; program `main` fonksiyonundan başlar):
-
-   ```bash
-   saqut run hello.sqt
-   ```
-
-3. Merak ettiğiniz herhangi bir aşamanın **içine bakın**:
-
-   ```bash
-   saqut ast hello.sqt --json
-   ```
-
-</Steps>
-
-[Başlangıç](/tr/getting-started/) rehberi derleyiciyi kurmayı ve daha uzun
-programlar yazmayı anlatır.
-
----
-
-## Kısa bir bakış
-
-Sıralı bir dizide ikili arama. Her adım arama aralığını yarıya indirir; bu
-yüzden 10.000 elemanlı bir dizi en fazla 14 karşılaştırmada sonuçlanır.
-
-```c
-int binarySearch(int[] values, int target) {
-    int low = 0;
-    int high = values.length() - 1;
-
-    while (low <= high) {
-        // (low + high) / 2 yerine (high - low) / 2:
-        // ilk biçim büyük dizilerde int taşmasına yol açabilir.
-        int mid = low + (high - low) / 2;
-
-        if (values[mid] == target) {
-            return mid;
-        }
-        if (values[mid] < target) {
-            low = mid + 1;
-        } else {
-            high = mid - 1;
-        }
-    }
-    return -1;   // bulunamadı
-}
-
+```c title="hello.sqt"
 int main() {
-    int[] sorted = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91];
-
-    print(binarySearch(sorted, 23));   // 5
-    print(binarySearch(sorted, 7));    // -1
+    print("Hello, saQut");
     return 0;
 }
 ```
 
-Fonksiyonlar, diziler, kontrol akışı ve `print()`. Zorunlu tören kodu yok. Aynı
-program VM'de ve JIT'te aynı çıktıyı üretir.
-
----
-
-## saQut nasıl kuruldu
-
-<CardGrid stagger>
-  <Card title="Şeffaf işlem zinciri" icon="open-book">
-    Token, AST, sembol tablosu ve ara kodun her biri isimlendirilmiş ve
-    makinece okunabilir bir çıktıdır. `saqut ast` çıktısını kendi aracınıza
-    yönlendirin, optimize edilmiş ağacı karşılaştırın ya da yalnızca
-    `saqut symbols` çıktısından bir LSP kurun.
-  </Card>
-  <Card title="Prosedürel ve açık" icon="pencil">
-    C ailesi sözdizimi. Nesne yönelimi yok, jenerik tip yok, gizli tip
-    dönüşümü yok. `int` ile `float` karıştığında belirtilmiş tek bir kural
-    geçerli. Derleyici yazdığınız şeyi çalıştırır.
-  </Card>
-  <Card title="Değer ve referans, işaretçi yok" icon="setting">
-    Temel tipler (`int`, `float`, `bool`, `byte`) kopyalanır. Bileşik tipler
-    (`string`, `struct`, `array`) referans ile paylaşılır. Programcının
-    görebileceği `&` veya `*` yoktur.
-  </Card>
-  <Card title="Nullable isteğe bağlıdır" icon="approve-check">
-    Bir değer, siz <code>T?</code> olarak bildirmedikçe null olamaz. Tip
-    denetleyici, null olamaz bir değerin null olamayacağını kullanımdan önce
-    doğrular; bu yüzden çalışma zamanında null denetimi yapılmaz.
-  </Card>
-  <Card title="Belirlenimci sanal makine" icon="random">
-    Referans arka uç bir bytecode sanal makinesidir: aynı girdi her çalıştırmada
-    aynı çıktıyı üretir. LLVM bilinçli olarak kullanılmaz. Deneysel bir MIR JIT
-    <code>--jit</code> ile çalışır ve VM ile bayt bayt eşleşmek zorundadır;
-    sırada gömülü çalışma zamanlı AOT var.
-  </Card>
-  <Card title="Yakalanabilir hatalar" icon="error">
-    <code>try</code> / <code>catch</code> / <code>throw</code> ile struct tabanlı
-    hata yönetimi. Sınır aşımı, sıfıra bölme ve null referans hataları programı
-    sessizce sonlandırmak yerine yakalanabilir bir hata fırlatır.
-  </Card>
-</CardGrid>
-
----
-
-## Öğrenmeye başlayın
-
-<CardGrid>
-  <LinkCard title="Veri Tipleri" href="/tr/data-types/" description="int, float, bool, byte, string, struct, array, nullable ve tip yükseltme kuralları." />
-  <LinkCard title="Operatörler" href="/tr/operators/" description="Aritmetik, mantıksal, bitsel, atama ve as dönüşümü; tam öncelik tablosuyla birlikte." />
-  <LinkCard title="Yerleşik Fonksiyonlar" href="/tr/builtin-functions/" description="Her string, array ve struct metodu örneklerle sıfırdan anlatılıyor." />
-  <LinkCard title="Modüller" href="/tr/modules/" description="Kodu import/export ile dosyalara bölün; iki dosyalı programdan bağımlılık çizgelerine kadar." />
-  <LinkCard title="Hata Yönetimi" href="/tr/error-handling/" description="try / catch / throw ile çalışma zamanı hatalarını yakalayın ve fırlatın." />
-  <LinkCard title="Derleyici Araçları" href="/tr/compiler-tools/" description="Token, AST, sembol ve IR nedir, her birine ne zaman başvurmalısınız." />
-</CardGrid>
-
----
-
-## İşlem zinciri, uçtan uca
-
-```
-Kaynak -> Sözcük Analizi -> Sözdizimi Analizi -> AST -> Sembol Toplama -> Tip Denetimi
-  -> Optimizasyon (sabit katlama + ölü kod temizliği) -> Ara Kod -> Bytecode VM -> çıktı
+```text output
+Hello, saQut
 ```
 
-Her ok, çalıştırıp inceleyebileceğiniz bir CLI komutuna karşılık gelir.
+Dosyayı kaydedip çalıştırın:
 
----
+```sh
+saqut run hello.sqt
+```
 
-## Sürüm günlüğü
+## Struct'lar ve hatalar
 
-### 23 Eylül 2026 · 1.0.0 · Geri Bildirim Sürümü
+Başarısız olabilen bir fonksiyon `Result<T>` döndürür. Çağıran taraf hatayı ele almak zorundadır.
 
-- `34c22b5` | Eskiden sessizce yanlış sonuçla çalışan programlar artık açık
-  bir hatayla duruyor: eksik operand (`5 +`), eksik `;`, `"\x41"` gibi
-  bilinmeyen kaçışlar ve dilde olmayan `>>>` operatörü.
-- `34c22b5` | Değer verilmeden bildirilen değişkenler her döngü turunda tipine
-  uygun sıfırla başlıyor; VM'de ve JIT'te aynı.
-- `34c22b5` | `%` artık `float` ve `double` üzerinde çalışıyor; `d *= k` gibi
-  bileşik atamalar `int` sağ tarafı doğru genişletiyor.
-- `34c22b5` | Sonsuz özyineleme askıda kalmak ya da çökmek yerine
-  yakalanabilir `E_STACK_OVERFLOW` veriyor; sınır `--max-call-depth=N` ile
-  ayarlanıyor.
-- `34c22b5` | Null bir struct'ın alanına erişmek yakalanabilir `E_NULL` veriyor.
-- `34c22b5` | Modüllerin kendi ad alanı var: özel adlar dosyalar arasında
-  çakışmıyor, `import { x as y }` kaynak dosyalarda çalışıyor ve standart
-  kütüphane importu yalnız onu yapan dosyada görünüyor.
-- `34c22b5` | Bağlamsız ondalık literal, belgelendiği gibi `double`.
-- `34c22b5` | CLI bilinmeyen seçenekleri ve fazladan argümanları yok saymak
-  yerine reddediyor; tüm çalışma zamanı mesajları İngilizce.
-- `87068da` | `**` üs alma, önek `++x` ve her sayısal tipte, dizi elemanında
-  ve struct alanında `++`/`--`.
-- `100979f` | `byte` aritmetiği 8 bit içinde sarıyor; açık `as byte` dönüşümü
-  aralığı hâlâ denetliyor.
-- `1f4a119` | Optimizasyon varsayılan olarak açık; `--dont-optimize` kapatıyor.
-- `b33d569` | VM ve JIT tek bir çöp toplayıcıyı paylaşıyor.
-- `2862123` | String'ler iki arka uçta da tek bir GC'li gösterim kullanıyor.
-- `4ec9c2e` | Çalışma zamanı değerleri 112 bayttan 40 bayta küçüldü.
-- `0a0847d` | JIT hata denetimini yalnız hata verebilen komutlardan sonra
-  yapıyor; saf hesaplama VM'e göre 57 kata kadar hızlandı.
-- `c54b157` | JIT'te dizi okuma ve yazma, her paketli eleman tipinde
-  doğrudan bellek erişimi.
-- `41efa5e` | Yeni standart kütüphane modülleri: `path`, `utf8`, `process`,
-  `stdin`/`stdout`/`stderr`, `os` ve `terminal`.
-- `651b04f` | `readFile`, `seek` ve `size` ile dosyanın bir parçasını okuyabiliyor.
-- `b7aa4d5` | Importlar yeniden adlandırılabiliyor: `import { readFile as oku } from fs;`.
+```c title="users.sqt"
+struct User {
+    name : string;
+    age : int;
+}
 
-### 24 Ağustos 2026 · 0.9.4 · Hatalar Artık Yakalanıyor
+Result<int> parseAge(text : string) {
+    let age : int = int.parse(text)?;
+    if (age < 0) {
+        return Error("age cannot be negative");
+    }
+    return age;
+}
 
-- `a08c756` | `try` / `catch` / `throw` artık JIT tarafında da çalışıyor:
-  VM ile aynı çıktı ve çıkış koduyla; sıfıra bölme, başarısız dönüşüm ve
-  dizi sınır aşımı gibi yakalanabilir çalışma zamanı hataları dahil.
-  (Planlanan setjmp/longjmp tasarımının bir JIT'te tanımsız davranış
-  olduğu ortaya çıktı; yerine talimat başına bekleyen-hata denetimi
-  getirildi ve `try` içermeyen fonksiyonlar hâlâ sıfır maliyet ödüyor.)
-- `a68cad7` | JIT çöp toplayıcısında bir hata düzeltildi: tahsis yapan
-  özyinelemeli çağrılarda canlı bir nesne kullanılmaktayken süpürülüp
-  yeniden kullanılabiliyordu. Gölge-yığın çerçeveleri artık çağrı başına
-  düzgün geri sarılıyor.
-- `2095564` | Daha önce "JIT'te bilinçli bozuk" işaretli altı test
-  programı artık VM ile bayt bayt eşleşmek zorunda; bu alanda parite
-  yeniden ve istisnasız zorunlu.
-- `4568aac` | Capability (izin) sistemi kaldırıldı (ADR-043): host
-  çağrıları varsayılan olarak açık ve dosya işlemleri JIT'te de aynı
-  şekilde çalışıyor.
-- `5aeec2b` | String indeksleme ve `length()` artık bayt değil Unicode
-  code point sayıyor.
-- `1cea6bf` | `upper()` ve `lower()` artık gerçek Unicode harf
-  dönüşümü yapıyor.
-- `4bc1b2b` | Dosya içerikleri uçtan uca `byte[]` olarak işlenebiliyor.
-- `b2ed2f8` | 64-bit hex sabitleri `longint` olarak tam bit desenini
-  koruyor.
-- `ec4174c` | Init'siz `string` artık `0` yerine `""` ile başlıyor; local
-  değişkenler, struct alanları ve globaller dahil.
-- `b9f5c62` | Dizi tipli struct alanları artık boş diziyle başlıyor:
-  önce değer atamaya gerek olmadan `record.items.push(x)` çalışıyor.
-- `690025b` | Hiç değer atanmamış modül-düzeyi `int?`, `string?` veya
-  `longint?` artık gerçekten `null` okunuyor. Önce `x == null` slot
-  sessizce `0` tuttuğu için false yanıtı veriyordu.
-- `2469bbf` | Nullable değerle sıralama karşılaştırmaları (`<`, `>`,
-  `<=`, `>=`) artık aritmetikteki gibi derleme hatası: önce null kapısından
-  geçin (`if (x != null) { x < 26 }`). Eşitlik (`==`, `!=`) değişmedi.
-- `74296d6` | Yerleşik metodu çağırmadan kullanmak (parantezsiz
-  `s.length`) artık sessizce `0` üretmek yerine derleme hatası.
-- `dd8a493` | Modül kapsamında statement'lar (`x = 5;` gibi, herhangi
-  bir fonksiyonun dışında) artık C++'daki gibi net bir hatayla
-  reddediliyor; en üst düzey yalnızca bildirim kabul ediyor.
-- `030f4bd` | Fonksiyonu zorunlu argümanları olmadan çağırmak artık
-  derleme hatası; dil sunucusu da bu girdiyi zarifçe atlatıyor.
-- `907d904` | JIT sıcak dizi erişimlerini doğrudan bellek işlemine
-  indiriyor ve derlenmiş kodu yeniden kullanıyor; dizi ağırlıklı
-  döngüler daha hızlı.
-- `2645978` | Belgeler, dilde hiç var olmamış `?:` üçlü operatörünü
-  artık varmış gibi tanıtmıyor.
-- `2d6395c` | `--help` artık standart bir kılavuz sayfası gibi okunuyor
-  ve uygulanmayan komutlar CLI'dan tamamen çıkarıldı.
-- `ee102a3` | Kağıt üzerinde var olup hiç koşulmayan on beş hata
-  fixture'ı test koşucusuna bağlandı; sessiz hata sınıfları artık
-  yakalanıyor.
+int main() {
+    let users : User[] = [{name = "Ada", age = 36}, {name = "Linus", age = 21}];
+    for (const user : User in users) {
+        print(user.name + " " + user.age.toString());
+    }
 
-### 1 Ağustos 2026 · 0.9.2 · Kendini Ölçmeyi Öğreniyor
+    let age : int = parseAge("-5") catch e {
+        print(e.message);
+        yield 0; // yedek değer
+    };
+    print(age);
+    return 0;
+}
+```
 
-- `c2266ad` | Tipine sığmayan bir `int` ya da `longint` sabiti artık
-  sessizce başka bir değere dönüşmek yerine derleme zamanında yakalanıyor.
-- `d85c7ee` | `decimal` karşılaştırmaları artık `decimal` aritmetiğiyle
-  aynı fikirde; para hesabı nihayet tutuyor.
-- `fd7d082` | `Node { Node? next; }` gibi kendine referans veren
-  struct'lar artık derleniyor ve `T?` alanlar `null` başlıyor.
-- `7c8f678` | JIT ve VM artık `decimal` değerlerde aynı cevabı, çalışma
-  zamanı hatalarında aynı mesajı veriyor.
-- `3261321` | VM her talimatta debugger defteri tutmayı bıraktı:
-  programlar yaklaşık 1.9 kat daha hızlı çalışıyor.
-- `f4a60c8` | Parser her token'ı altı kez yerine bir kez okuyor.
-- `1a096ee` | Kaynak konumları üçte bir boyutuna indi; uzun dosya yolları
-  artık bellekte yer kaplamıyor.
-- `76d2340` | `bench` ölçtüğü programı %13 yerine %1.4 oranında etkiliyor
-  ve tip denetimi kendi aşaması olarak görünüyor.
-- `b576595` | Aynı programı AST, IR, VM ve JIT üzerinden çalıştırıp nerede
-  anlaşamadıklarını raporlayan bir harness eklendi.
+```text output
+Ada 36
+Linus 21
+age cannot be negative
+0
+```
 
-### 29 Temmuz 2026 · 0.9.0 · Sözünde Durur
+## Sınıflar ve interface'ler
 
-- `77e9276` | Parser artık eksik kapanış parantezi, köşeli parantez ya da
-  süslü parantez gibi 25 farklı sözdizimi hatasını açık ve net bir hata
-  mesajıyla bildiriyor.
-- `a01f46e` | `run`, `check` ve `ir` komutlarının hepsi artık aynı türden
-  bir hata için aynı çıkış kodunu (exit code) veriyor; hangi komutu
-  kullandığın sonucu değiştirmiyor.
-- `c7d1d94` | `exec` komutu artık parser hatalarını gösteriyor.
-- `fe90c0c` | `ast` ve `symbols` komutları da parser hatalarını artık
-  `exec` ve `run` ile aynı şekilde raporluyor.
-- `74e01a5` | `saqut ir` komutu artık her IR talimat türünü çıktıda
-  gösteriyor.
-- `c43e830` | Bir fonksiyon açık bir `return` olmadan sona eriyorsa, `saqut
-  ir` bu örtük dönüşü de artık gösteriyor.
-- `b48e0cf` | `saqut ir` çıktısındaki renkler artık yalnızca gerçek bir
-  terminalde basılıyor; çıktı bir dosyaya veya başka bir programa
-  yönlendirildiğinde renk kodları karışmıyor.
-- `f7a32f9` | Bir `switch` ifadesinin tüm dalları `return` ediyorsa,
-  derleyici bunu artık doğru tespit ediyor.
-- `54881c8` | Dizi olmayan bir değere `[index]` ile erişmek artık derleme
-  zamanında hata veriyor.
-- `7f871b7` | VM ile JIT'in her sonuçta aynı şeyi ürettiğini otomatik
-  olarak doğrulayan bir test altyapısı kuruldu.
-- `2f31cb2` | `int32`, `longint64`, `float32` ve `double64` artık VM'de ve
-  JIT'te birebir aynı sonucu veriyor.
+```c title="shapes.sqt"
+interface Shape {
+    double area();
+}
 
-### 16 Temmuz 2026 · 0.8.0 🏆 · Deneysel JIT'in İlk Nefesi
+class Square implements Shape {
+    private side : double;
 
-> 🏆 saQut'un ilk resmi build'ini burada aldık.
+    public Square(side : double) {
+        this.side = side;
+    }
 
-- `2b53460` | Deneysel MIR JIT arka ucu geldi: `--jit` bayrağıyla
-  denenebiliyor.
-- `dcc8a04` | Artık tüm programlar `--jit` ile uçtan uca çalışabiliyor.
-- `62651cf` | JIT artık `float` değerlerini de derleyip çalıştırabiliyor.
-- `24acdc7` | JIT artık `string` değerlerini de derleyip çalıştırabiliyor.
-- `748f992` | 32-bit `int` taşması artık VM'de ve JIT'te birebir aynı
-  sonucu veriyor (tanımlı taşma davranışı: 2'nin tümleyeni).
-- `574ce3f` | `saqut --version` bayrağı ve statik release build geldi.
-- `879a85e` | `saqut run --profile` ile VM ve JIT'in ısınma ve çalışma
-  süreleri artık ayrı ayrı ölçülebiliyor.
+    public double area() {
+        return this.side * this.side;
+    }
+}
 
-### 15 Temmuz 2026 · 0.7.0 · Dil Dış Dünyaya Açılıyor
+int main() {
+    let shape : Shape = new Square(1.5);
+    print(shape.area().toString());
+    return 0;
+}
+```
 
-- `a785d2a` | FFI (yabancı fonksiyon arayüzü) desteği geldi: `ffi` anahtar
-  kelimesiyle dilin dışındaki (host) fonksiyonlar tanıtılıp doğrudan
-  çağrılabiliyor.
-- `2259bfb` | `fs` modülü geldi: dosya okuma, yazma, varlık kontrolü ve
-  silme.
-- `c3451f7` | `sys` modülü geldi: rastgele sayı üretme, ortam
-  değişkenlerini okuma, bekleme (sleep) ve komut satırı argümanlarına
-  erişim.
-- `76c9bc6` | `date` tipi geldi: UTC zaman damgasını milisaniye cinsinden
-  tutuyor.
-- `35790a2` | `math::PI` ve `math::E` sabitleri geldi.
-- `5433cb3` | İzin (capability) sistemi geldi: `--allow` verilmezse tüm
-  capability'ler açık; verildiğinde `--allow fs,net,sys` açık whitelist olur.
-- `1e0fbd3` | `caps::drop` ve `caps::has` geldi: çalışan bir program kendi
-  izinlerinden bilerek vazgeçebiliyor ya da hangi izinlere sahip olduğunu
-  sorgulayabiliyor.
-- `04d90b5` | Bir blok içinde, dıştaki bir değişkeni aynı isimle
-  gölgeleyen yeni bir değişken tanımlandığında, derleyici artık doğru
-  değişkene erişiyor.
+```text output
+2.25
+```
 
-### 14 Temmuz 2026 · 0.6.0 · Küçük Ama Keskin
+## Green thread'ler ve kanallar
 
-- `7c5d90a` | Çöp toplayıcı (GC) artık bellek kullanımı belirli bir eşiği
-  aştığında kendiliğinden çalışıyor.
-- `587bb57` | Yerleşik (builtin) fonksiyonların çağrılma şekli yenilendi:
-  artık `deger.metod()` gibi nokta ile çağrılabiliyor ve ad alanlarına
-  (namespace) ayrılıyor.
-- `845588d` | `byte` tipi geldi: 8-bit işaretsiz değer, 0-255.
+`spawn` bir fonksiyonu green thread üzerinde başlatır. Thread'ler kanallar üzerinden haberleşir. Thread desteği beta aşamasında.
 
-### 13 Temmuz 2026 · 0.5.0 · Adım Adım Hata Ayıklama
+```c title="threads.sqt"
+void square(jobs : channel<int>, results : channel<int>) {
+    for (const n : int in jobs) {
+        results.send(n * n);
+    }
+}
 
-- `025a667` | Hata ayıklama protokolü (DAP) baştan doğru şekilde yazıldı:
-  editörler artık bir saQut programını adım adım çalıştırıp
-  durdurabiliyor, değişkenleri inceleyebiliyor.
-- `e4abc6f` | Bir programı hata ayıklarken artık gerçekten
-  duraklatabiliyorsun; program dondurulmadan (non-blocking) bekletiliyor.
-- `75e3dd1` | Adım adım çalıştırma (step) artık her komutu kapsıyor ve
-  duraklama tam olarak doğru satırda gerçekleşiyor.
-- `d26575b` | Editördeki otomatik tamamlama (code completion) daha
-  güvenilir hale getirildi.
-- `11af652` | Editörden artık değişken/fonksiyon isimlerini güvenle
-  değiştirebiliyorsun (rename) ve bir fonksiyonu çağırırken parametre
-  ipuçlarını görebiliyorsun.
-- `b9ca166` | İki modül birbirini dolaylı olarak import ederse (döngüsel
-  bağımlılık), derleyici bunu artık `E_MODULE_CYCLE` hatasıyla
-  bildiriyor.
+int main() {
+    let jobs : channel<int> = channel<int>(8);
+    let results : channel<int> = channel<int>(8);
+    for (let i : int = 0; i < 4; i += 1) {
+        spawn square(jobs, results);
+    }
 
-### 11 Temmuz 2026 · 0.4.0 · Editör Artık İçeri Bakabiliyor
+    for (let n : int = 1; n <= 8; n += 1) {
+        jobs.send(n);
+    }
+    jobs.close();
 
-- `ad45bd5` | Editör desteğinin temelleri atıldı: sözdizimi vurgulama
-  (TextMate grameri), bir dil sunucusu (LSP) ve hata ayıklama protokolü
-  (DAP) iskeleti geldi.
-- `b66226b` | Dil sunucusu (LSP) artık bir dosyayı diske kaydetmeden,
-  editördeki anlık haliyle derleyebiliyor.
-- `f3a7853` | Dil sunucusu artık dosya içindeki konumları (satır/sütun)
-  çok daha güvenilir hesaplıyor, çok dosyalı projelerde de doğru
-  çalışıyor.
-- `934a903` | AST, sembol tablosu ve IR çıktılarına pastel renklendirme
-  eklendi.
-- `6651a91` | Bir struct başka bir struct'ı alan olarak içeriyorsa,
-  değişken tanımlanır tanımlanmaz iç içe geçmiş tüm alanlar da otomatik
-  olarak hazırlanıyor.
-- `d6dd530` | `saqut bench` komutu geldi.
-- `585b8eb` | İkinci bir çalıştırma arka ucu olarak MIR tabanlı bir JIT ve
-  gömülü çalışma zamanlı bir AOT derleyicisine karar verildi.
+    let total : int = 0;
+    for (let i : int = 0; i < 8; i += 1) {
+        total += results.receive() ?? 0;
+    }
+    print(total);
+    return 0;
+}
+```
 
-### 24 Haziran 2026 · 0.3.0 · Dil Parçalara Ayrılabiliyor
+```text output
+204
+```
 
-- `8136773` | enum tip desteği geldi.
-- `2af0bce` | `decimal` tipi geldi: derleyici ve sanal makine (VM) baştan
-  sona destekliyor.
-- `878faa3` | struct dizileri (`Point[]`) ve çok boyutlu diziler desteği
-  geldi.
-- `b9a6176` | built-in method sistemi geldi: `E::method(args)` sözdizimi.
-- `4a84e59` | Modül sistemi geldi (import/export, çok dosyalı derleme);
-  beraberinde `exec` komutu da geldi.
-- `4a64812` | Derleyici artık 37 gerçek algoritmaya (sıralama, arama ve
-  daha fazlası) karşı test ediliyor.
+## Derleme sırasında yakalanan bir hata
 
-### 21 Haziran 2026 · 0.2.0 · Çatlaklar Kapanıyor
+Bir değeri göndermek onu alıcıya taşır. Gönderdikten sonra kullanan kod derlenmez.
 
-- `060b4a0` | Her hata mesajına, sorunu nasıl çözebileceğini gösteren bir
-  ipucu eklendi.
-- `53823f1` | Çöp toplayıcı (GC) yenilendi: bellek artık bir fonksiyondan
-  çıkıldığı anda, her çalıştırmada aynı şekilde temizleniyor.
-- `50c2615` | Nullable (`T?`) olarak tanımlanan struct alanları artık
-  doğru ayrıştırılıyor ve tipleniyor.
-- `d7872f7` | Kullanıcıya görünen tüm mesajlar Türkçeden İngilizceye
-  çevrildi.
-- `b8c2d95` | Sabit katlama (constant folding) artık bellek çökmesine
-  (segfault) yol açmadan çalışıyor.
-- `3baa5e3` | Bir fonksiyon struct döndürüyorsa, dönüş tipi artık doğru
-  şekilde tanınıyor.
-- `8545ce4` | Bitsel operatörler (`&`, `|`, `^`, `<<`, `>>`) artık IR'a
-  tam olarak dönüştürülüyor, test kapsamı genişletildi.
+```c title="moved.sqt"
+int main() {
+    let numbers : channel<int[]> = channel<int[]>(1);
+    let list : int[] = [1, 2, 3];
+    numbers.send(list);
+    print(list.length);
+    return 0;
+}
+```
 
-### 20 Haziran 2026 · 0.1.0 · Sıfırdan Bir Dil Doğuyor
+```text error
+moved.sqt:5:11: error: `list` is used after it was moved by `send` [UseAfterMove]
+hint: write `copy` at the send to keep the value
+```
 
-- `2bf52f5` | Kaynak kodu token'lara ayıran lexer/tokenizer tamamlandı.
-  Derleyicinin ilk aşaması hazır.
-- `4839f37` | Sözdizimi çözümleyici (parser) tamamlandı: ifadeler artık
-  operatör önceliğine göre doğru bir ağaca (AST) dönüşüyor.
-- `e488f29` | `fibonacci.sqt`, kendi IR üreticimiz ve bytecode VM'imiz
-  üzerinden ilk kez çalıştı.
-- `d5a1b2c` | Tip sistemi ve hata/tanı mesajları üreten tanılama motoru
-  geldi.
-- `c8ee926` | Sembol tablosu geldi: değişken/fonksiyon isimlerini
-  çözümlüyor, kapsamları (scope) ve referansları takip ediyor.
-- `36ad5d0` | Optimize edici geldi: sabit ifadeleri derleme zamanında
-  hesaplıyor (sabit katlama) ve hiç çalışmayacak kodu siliyor (ölü kod
-  eleme).
-- `b02a7da` | string birleştirme, try/catch/throw ve nullable akış
-  analizi eklendi.
-- `7b2258e` | array desteği geldi: çöp toplayıcının (GC) yönetebileceği
-  bir nesne modeliyle.
-- `fab82ee` | Bitsel operatörler ve dosya genelinde paylaşılan (global)
-  değişkenler için IR üretimi eklendi.
+## Sırada ne var
 
-[0.1.0 → 0.2.0](https://github.com/saqutlang/saqut/compare/0.1.0...0.2.0) ·
-[0.2.0 → 0.3.0](https://github.com/saqutlang/saqut/compare/0.2.0...0.3.0) ·
-[0.3.0 → 0.4.0](https://github.com/saqutlang/saqut/compare/0.3.0...0.4.0) ·
-[0.4.0 → 0.5.0](https://github.com/saqutlang/saqut/compare/0.4.0...0.5.0) ·
-[0.5.0 → 0.6.0](https://github.com/saqutlang/saqut/compare/0.5.0...0.6.0) ·
-[0.6.0 → 0.7.0](https://github.com/saqutlang/saqut/compare/0.6.0...0.7.0) ·
-[0.7.0 → 0.8.0](https://github.com/saqutlang/saqut/compare/0.7.0...0.8.0) ·
-[0.8.0 → 0.9.0](https://github.com/saqutlang/saqut/compare/0.8.0...v0.9.0) ·
-[0.9.0 → 0.9.4](https://github.com/saqutlang/saqut/compare/v0.9.0...v0.9.4) ·
-[0.9.4 → 1.0.0](https://github.com/saqutlang/saqut/compare/v0.9.4...v1.0.0)
+- [saQut'u kurun](/tr/getting-started/)
+- [İlk programınızı yazın](/tr/hello-world/)
+- [Bugün nelerin çalıştığına bakın](/tr/what-is-saqut/#durum)
 
 ## /tr/what-is-saqut/
 
-saQut, **derleyicisi cam kutu gibi açık** bir programlama dilidir. Çoğu
-derleyici kaynak kodu alır, çalıştırılabilir dosya verir; arada ne olduğunu
-göstermez. saQut ise **aradaki her adımı** ayrı bir komutla önüne serer:
-token'lar, AST (soyut söz dizimi ağacı), sembol tablosu, ara kod (IR).
+saQut, **Linux x86-64** için statik tipli, derlenen bir dildir. Kaynak dosyaları
+`.sqt` uzantılıdır. Derleyici bunları LLVM üzerinden makine koduna çevirir.
 
-Aynı çıktı iki kitleye hizmet eder: **kod yazmayı ilk kez öğrenen biri** ve
-**bir derleyicinin içeride nasıl çalıştığını okuyan bir geliştirici**.
-
----
-
-## saQut ne değildir
-
-saQut genel amaçlı bir dil olarak C, Go veya Rust ile rekabet etmek için
-tasarlanmadı ve büyük üretim sistemleri için tasarlanmadı. Amacı, bir programlama
-dilinin kaynak koddan çalıştırmaya kadar geçtiği **her adımı görünür** kılmaktır.
-Dil yüzeyi küçük ve sadedir; bu, tek bir kavramı öğrenirken akılda tutulması
-gereken istisna sayısını düşük tutar.
-
----
-
-## Kimler için
-
-Bu site üç farklı yol sunar. Kendine en uygun olandan başla.
-
-### 1. Programlamaya yeni başlıyorum
-
-Hiç kod yazmadıysan veya başka bir dilde temel bilgin varsa, **Başlangıç**
-bölümü tam sana göre. Adım adım ilerleyen bir sırayla:
-
-- Değişkenler, veri tipleri, operatörler
-- if/else, döngüler, fonksiyonlar
-- Diziler, metinler, struct (yapılar)
-
-Her konu küçük örneklerle anlatılır. Bir sonraki konuya geçmeden önce
-gördüğün her şeyi `saqut run` ile hemen çalıştırabilirsin.
-
-[Başlangıç yolunu takip et →](/tr/getting-started/)
-
-### 2. Dili kullanarak program yazacağım
-
-Programlama biliyorsun; saQut'un araçlarını ve kütüphanelerini öğrenmek
-istiyorsun. Bu yol sana:
-
-- Yerleşik fonksiyonlar (string, dizi, struct metodları)
-- Modül sistemi (`import` / `export`)
-- Hata yakalama (`try` / `catch` / `throw`)
-- Derleyici araçları (`saqut ast`, `saqut tokens`, `saqut ir`)
-- FFI (yabancı fonksiyon arayüzü): standart kütüphaneyi (`fs`, `sys`, `math`, `date`) programına açan küratörlü host-fonksiyon seam'i
-
-konularında rehberlik eder. Ayrıca editörüne nasıl söz dizimi vurgulama
-ekleyeceğini de anlatırız.
-
-[Yerleşik fonksiyonlarla başla →](/tr/builtin-functions/)
-
-### 3. Derleyicinin iç işleyişini merak ediyorum
-
-Bu dil senin için bir araçtan çok, **incelemek istediğin bir sistem**. O
-zaman doğrudan perde arkasına geç:
-
-- Derleyici araçları: `tokens`, `ast`, `symbols`, `ir` komutlarının her biri
-  ne üretir, nasıl yorumlanır
-- Optimizasyon: sabit katlama, ölü kod eleme, IR seviyesinde neler değişir
-- Çöp toplama (GC): mark-sweep algoritması, bellek modeli
-- Sanal makine (VM): bytecode komut seti, deterministik çalışma
-- MIR JIT ve gömülü AOT: ikinci çalıştırma yolu (MIR tabanlı). Deneysel bir JIT `--jit` ile hâlihazırda çalışıyor; gömülü AOT planlanmaktadır
-
-Bu bölümler dilin kendisinden çok **derleyicinin nasıl çalıştığını** anlatır.
-
-[Derleyici araçlarını incele →](/tr/compiler-tools/)
-
----
-
-## Dilin kısa bir özeti
-
-```c
-// Basit bir fonksiyon
-int kare(int x) {
-    return x * x;
-}
-
-// Diziler ve donguler
-int toplam(int[] sayilar) {
-    int sonuc = 0;
-    for (int i = 0; i < sayilar.length(); i = i + 1) {
-        sonuc = sonuc + sayilar[i];
-    }
-    return sonuc;
-}
-
+```c title="hello.sqt"
 int main() {
-    print(kare(5));              // 25
-    print(toplam([1, 2, 3]));   // 6
+    print("Hello, saQut");
     return 0;
 }
 ```
 
-- `int`, `float`, `bool`, `byte`, `string` temel tipler
-- `struct` ile kendi veri yapılarını oluşturabilirsin
-- Diziler (`int[]`) ve metinler (`string`) referans ile taşınır
-- Pointer (`&`, `*`) yok; `T?` ile isteğe bağlı null yapabilirsin
-- Sınıf (class), kalıtım, jenerik, otomatik tip çıkarımı yok
-- `import` / `export` ile modüllere bölebilirsin
+```text output
+Hello, saQut
+```
 
----
+## Dilde neler var
 
-## Ne zaman saQut, ne zaman başka bir dil
+- **Tipler:** struct'lar, tekli kalıtımlı sınıflar, interface'ler, enum'lar ve generic'ler.
+- **Açık dönüşüm:** bir değerin sayı tipi kendiliğinden değişmez; `as` yazarsınız.
+- **Boş değer:** yalnız `opt<T>` boş olabilir.
+- **Hatalar:** beklenen başarısızlıklar `Result<T>` değeridir. Sınır dışı indeks gibi bir yanlış, programı yakalanamayan bir panic ile durdurur.
+- **Bellek:** nesneleri referans sayımı serbest bırakır; yalnız birbirini gösteren nesneleri döngü toplayıcı temizler. `free` yazmazsınız.
+- **Eşzamanlılık:** `spawn` ile başlatılan green thread'ler, kanallar, `mutex` ve `atomic`. `async` ya da `await` yoktur.
 
-| Durum | Tavsiye |
+## Durum
+
+saQut 2 beta aşamasında. "Kararlı", yazılmış ve testlerle kapsanmış demektir;
+sözdiziminin donduğu anlamına gelmez.
+
+| Özellik | Durum |
 |---|---|
-| Programlamayı yeni öğreniyorum, derleyici kavramlarını da anlamak istiyorum | saQut |
-| Hızlıca bir betik yazıp işimi görmek istiyorum | Python, Node.js |
-| Bir web sunucusu veya API yazacağım | Go, Rust, C# |
-| Gömülü sistem veya işletim sistemi geliştireceğim | C, Rust |
-| Bir derleyicinin içinde neler döndüğünü adım adım görmek istiyorum | saQut |
-| Büyük ölçekli, ekip halinde geliştirilen bir proje | Git destekli herhangi bir ana dil |
+| Struct, sınıf, interface, enum, generic, lambda, modül | Kararlı |
+| `opt<T>`, `Result<T>`, sınır ve aritmetik denetimleri | Kararlı |
+| Döngü toplayıcılı referans sayımı, `weak<T>` | Kararlı |
+| Standart kütüphane: metin, dizi, matematik | Kararlı |
+| Green thread, kanal, `mutex`, `atomic` | Beta |
+| VS Code eklentisi (sözdizimi renklendirme) | Beta |
+| Tek başına çalışan yürütülebilir dosya | Deneysel |
+| gdb ve lldb için hata ayıklama bilgisi | Deneysel |
+| C kodu çağırma, dosya ve ağ erişimi | Planlanıyor |
+| Dil sunucusu ve hata ayıklayıcı bağlantısı | Planlanıyor |
+| Tek dosyalık kurulum | Planlanıyor |
 
-saQut **öğrenmek, öğretmek ve derleyiciyi sorgulamak** için tasarlandı.
-Üretim sistemleri için değil.
+Sonraki sürüm için planlanan modül ve tipler [alpha.1 ile gelecekler](/tr/coming-in-alpha-1/) sayfasında listeli.
 
----
+## saQut 1
 
-Hazırsan [Hızlı Başlangıç](/tr/getting-started/) ile devam et.
+1. sürüm farklı ve daha yalın bir dildir: onun için yazılan kod saQut 2 ile
+derlenmez.
+[`1.0.1` dalında](https://github.com/saqutlang/saqut/tree/1.0.1) duruyor; hazır
+derlemeleri [Releases](https://github.com/saqutlang/saqut/releases) sayfasında.
+
+## Lisans
+
+saQut 2 [MIT lisansı](https://github.com/saqutlang/saqut/blob/v2/LICENSE) ile yayımlanır.
 

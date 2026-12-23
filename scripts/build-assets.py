@@ -93,7 +93,7 @@ print("Generating public/llms.txt ...")
 lines = []
 lines.append("# saQut Documentation")
 lines.append("")
-lines.append("> saQut is a procedural programming language with an inspectable compiler pipeline.")
+lines.append("> saQut is a statically typed systems language for Linux.")
 lines.append("> This file provides a structured index for LLMs. Full content: [llms-full.txt](llms-full.txt)")
 lines.append("")
 
@@ -109,7 +109,6 @@ for label, lang in [("English Pages", "en"), ("Turkish Pages", "tr")]:
 lines.append("## Additional Resources")
 lines.append("")
 lines.append(f"- [GitHub Repository](https://github.com/saqutlang/saqut)")
-lines.append(f"- [Compiler Tools Documentation]({SITE}/compiler-tools/)")
 lines.append(f"- [Getting Started]({SITE}/getting-started/)")
 lines.append("- [llms.txt specification](https://llmstxt.org/)")
 
