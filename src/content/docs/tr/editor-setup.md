@@ -24,8 +24,29 @@ code --install-extension saqut-lang-*.vsix
 | Yazarken hata gösterme | derleyicinin yazdığı iletilerin aynısı, örneğin aşağıdaki |
 | Tanıma git, üzerine gelince bilgi, kullanımlar, anahat | |
 | Tamamlama | `import` yolunun içinde de |
+| Otomatik import | başka modüldeki bir adı seçince `import` satırı eklenir |
+| Parametre gösterme | çağrı yazarken parametreleri gösterir |
+| Hızlı düzeltme | eksik `import` satırını yazar |
 | Run File | ▷ düğmesi dosyayı kaydedip uçbirimde çalıştırır |
 | Hata ayıklama | F5'e basın: kesme noktaları, adım adım ilerleme, değişkenler |
+
+### Otomatik import
+
+Bir fonksiyonun içinde `readF` yazın. Listede `readFile` çıkar; Enter'a basın. Ad tamamlanır ve dosyanın başına şu satır eklenir:
+
+```saqut fragment
+import { readFile } from "fs";
+```
+
+Standart modüllerde ve kendi dosyalarınızın `export` edilen adlarında çalışır.
+
+Bir adı içe aktarmadan yazdıysanız hata `import it: import { ... } from "...";` der (bunu içe aktar). İmleci üstüne getirip Ctrl+. ile hızlı düzeltmeyi seçin.
+
+### Parametre gösterme
+
+`readFile(` yazın; küçük bir kutu parametreleri ve dönüş tipini gösterir. Virgül yazdıkça sıradaki parametreyi işaretler.
+
+### Hatalar
 
 ```saqut title="bug.sqt"
 int main() {

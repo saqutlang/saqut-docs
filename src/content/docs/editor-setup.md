@@ -24,8 +24,29 @@ code --install-extension saqut-lang-*.vsix
 | Errors as you type | the same messages the compiler prints, such as the one below |
 | Go to definition, hover information, references, outline | |
 | Completion | also inside the path of an `import` |
+| Automatic import | choosing a name from another module adds the `import` line |
+| Parameter help | shows the parameters while you write a call |
+| Quick fix | writes a missing `import` |
 | Run File | the ▷ button saves the file and runs it in a terminal |
 | Debugging | press F5: breakpoints, stepping, variables |
+
+### Automatic import
+
+Type `readF` inside a function. The list offers `readFile`; press Enter. The name is completed and this line is added at the top of the file:
+
+```saqut fragment
+import { readFile } from "fs";
+```
+
+It works for standard modules and for the exported names of your own files.
+
+If you have already written a name without importing it, the error says `import it: import { ... } from "...";`. Put the cursor on it and press Ctrl+. to choose the quick fix.
+
+### Parameter help
+
+Type `readFile(` and a small box shows the parameters and the result type. As you type commas, it marks the parameter you are on.
+
+### Errors
 
 ```saqut title="bug.sqt"
 int main() {

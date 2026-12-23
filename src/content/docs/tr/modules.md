@@ -13,7 +13,7 @@ export struct Item {
     price : int;
 }
 
-export const taxPercent : int = 20;
+export const taxPercent = 20;
 
 export int withTax(price : int) {
     return price + price * taxPercent / 100;
@@ -107,6 +107,22 @@ int main() {
 private.sqt:1:10: error: `hidden` is not exported by secret.sqt [InvalidImport]
 hint: mark it with `export` in that file
 ```
+
+Bir adı içe aktarmadan kullanmak. Standart modüller için ileti eklenecek satırı söyler:
+
+```saqut title="nomath.sqt"
+int main() {
+    print(abs(-7));
+    return 0;
+}
+```
+
+```text error
+nomath.sqt:2:11: error: unknown function `abs` [UndefinedFunction]
+hint: import it: import { abs } from "math";
+```
+
+[Editörde](/tr/editor-setup/) aynı ipucu kendi dosyalarınız için de çıkar; hızlı düzeltme satırı sizin yerinize yazar.
 
 Her şeyi birden içe aktarma yoktur:
 
