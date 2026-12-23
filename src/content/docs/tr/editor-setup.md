@@ -7,14 +7,14 @@ Derleyici deposunda `editors/vscode/` altında bir VS Code eklentisi vardır. Be
 
 ## Kurulum
 
-1. [saQut'u derleyin](/tr/getting-started/) ve `saqut`'u `PATH`'e koyun ya da `saqut.path` ayarına tam yolunu yazın.
+1. [saQut'u](/tr/getting-started/) `./build.sh` ile derleyin.
 2. Depo dizininden eklentiyi derleyip kurun. Bu adım `npm` ve ağ bağlantısı ister:
 
 ```sh
 editors/vscode/build.sh --install
 ```
 
-3. Bir `.sqt` dosyası açın.
+3. Depo klasörünü VS Code'da açın, klasöre güvendiğinizi onaylayın ve bir `.sqt` dosyası açın. Eklenti, açılan klasördeki `build/saqut`'u kullanır. Başka bir klasörde saQut yazmak için `saqut.path` ayarına `build/saqut`'un tam yolunu verin.
 
 ## Neler yapar
 
@@ -23,7 +23,7 @@ editors/vscode/build.sh --install
 | Sözdizimi renklendirme | |
 | Yazarken hata gösterme | derleyicinin yazdığı iletilerin aynısı, örneğin aşağıdaki |
 | Tanıma git, üzerine gelince bilgi, kullanımlar, anahat | |
-| Tamamlama | |
+| Tamamlama | `import` yolunun içinde de |
 | Run File | ▷ düğmesi dosyayı kaydedip uçbirimde çalıştırır |
 | Hata ayıklama | F5'e basın: kesme noktaları, adım adım ilerleme, değişkenler |
 

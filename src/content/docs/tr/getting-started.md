@@ -29,13 +29,10 @@ cd saqut
 
 scripts/ci/build-llvm.sh
 
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
+./build.sh
 ```
 
-`scripts/ci/build-llvm.sh` yalnız bir kez gerekir. LLVM'i indirir ve deponun
-içindeki `llvm-install-shared/` dizinine derler. Bu uzun sürer ve çok disk alanı
-ister. Son iki komut saQut'un kendisini derler.
+`scripts/ci/build-llvm.sh` bir kez gerekir. LLVM'i indirip depo içindeki `llvm-install-shared/` klasörüne derler; uzun sürer ve çok disk yeri ister. `./build.sh` saQut'u `build/saqut` olarak derler. Her güncellemeden sonra yeniden çalıştırın; yalnız değişenler derlenir.
 
 ## Sonucu deneyin
 
@@ -57,6 +54,16 @@ yazabilmek için depo dizininde bir takma ad tanımlayın:
 ```sh
 alias saqut="$PWD/build/saqut"
 ```
+
+## VS Code
+
+Eklentiyi bir kez kurun (bu adım `npm` ve ağ bağlantısı ister):
+
+```sh
+editors/vscode/build.sh --install
+```
+
+Sonra depo klasörünü VS Code'da açın, klasöre güvendiğinizi onaylayın ve bir `.sqt` dosyası açın. Sağ üstteki ▷ düğmesi dosyayı çalıştırır. **F5** hata ayıklar: bir satır numarasının soluna tıklayıp kesme noktası koyun, F10 ve F11 ile ilerleyin. Gerisi [editör kurulumunda](/tr/editor-setup/).
 
 LLVM ayarları ve sanitizer derlemeleri için
 [docs/BUILD.md](https://github.com/saqutlang/saqut/blob/v2/docs/BUILD.md)

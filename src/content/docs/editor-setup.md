@@ -7,14 +7,14 @@ There is a VS Code extension in the compiler repository, in `editors/vscode/`. I
 
 ## Install
 
-1. [Build saQut](/getting-started/) and put `saqut` in your `PATH`, or give its full path in the `saqut.path` setting.
+1. [Build saQut](/getting-started/) with `./build.sh`.
 2. From the repository directory, build and install the extension. This step needs `npm` and a network connection:
 
 ```sh
 editors/vscode/build.sh --install
 ```
 
-3. Open a `.sqt` file.
+3. Open the repository folder in VS Code, trust it, and open a `.sqt` file. The extension uses `build/saqut` of the opened folder. To write saQut in another folder, set `saqut.path` to the full path of `build/saqut`.
 
 ## What it does
 
@@ -23,7 +23,7 @@ editors/vscode/build.sh --install
 | Syntax highlighting | |
 | Errors as you type | the same messages the compiler prints, such as the one below |
 | Go to definition, hover information, references, outline | |
-| Completion | |
+| Completion | also inside the path of an `import` |
 | Run File | the ▷ button saves the file and runs it in a terminal |
 | Debugging | press F5: breakpoints, stepping, variables |
 
