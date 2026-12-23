@@ -13,7 +13,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
     [
       '</.well-known/api-catalog>; rel="api-catalog"',
       '</auth.md>; rel="service-doc"',
-      '</.well-known/mcp/server-card.json>; rel="mcp-server-card"',
     ].join(", "),
   );
 

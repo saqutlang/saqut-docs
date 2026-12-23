@@ -47,13 +47,6 @@ syntax is frozen.
 
 Modules and types planned for the next release are listed in [Coming in alpha.1](/coming-in-alpha-1/).
 
-## saQut 1
-
-Version 1 is a different, simpler language: code written for it does not compile
-with saQut 2. It stays on the
-[`1.0.1` branch](https://github.com/saqutlang/saqut/tree/1.0.1), with builds under
-[Releases](https://github.com/saqutlang/saqut/releases).
-
 ## License
 
 saQut 2 is released under the

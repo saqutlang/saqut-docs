@@ -47,13 +47,6 @@ sözdiziminin donduğu anlamına gelmez.
 
 Sonraki sürüm için planlanan modül ve tipler [alpha.1 ile gelecekler](/tr/coming-in-alpha-1/) sayfasında listeli.
 
-## saQut 1
-
-1. sürüm farklı ve daha yalın bir dildir: onun için yazılan kod saQut 2 ile
-derlenmez.
-[`1.0.1` dalında](https://github.com/saqutlang/saqut/tree/1.0.1) duruyor; hazır
-derlemeleri [Releases](https://github.com/saqutlang/saqut/releases) sayfasında.
-
 ## Lisans
 
 saQut 2 [MIT lisansı](https://github.com/saqutlang/saqut/blob/v2/LICENSE) ile yayımlanır.

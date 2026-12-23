@@ -61,18 +61,6 @@ that adds, renames or removes a page.
 | hello-world | First Program / İlk Program |
 | coming-in-alpha-1 | Coming in alpha.1 / alpha.1 ile gelecekler |
 
-### Draft pages
-
-Pages with `draft: true` still describe saQut 1. They are not published, not in
-the sidebar and not checked. Do not copy a statement from them without running
-it. Remove the flag only after the page is rewritten:
-
-variables, data-types, nullable-types, operators, type-casting, if-else, switch,
-loops/for-loop, loops/while-loop, loops/do-while-loop, functions, structs,
-arrays, strings, enums, error-handling, modules, what-is-programming,
-tutorial-task-tracker, builtin-functions, stdlib-math, compiler-errors,
-garbage-collection, editor-setup.
-
 ## Code examples
 
 Every saQut block on a published page must compile:
