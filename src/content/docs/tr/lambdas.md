@@ -94,6 +94,50 @@ int main() {
 A
 ```
 
+## Her dönüş tipi
+
+Lambdanın dönüş tipi her tip olabilir: `int[](n : int) {...}`, `opt<int>() {...}`, `Result<int>(x : int) {...}` ya da `Result<void>() { return; }`. [`Result`](/tr/errors/) döndüren bir lambdanın içinde `?` ve `return Error("...")` fonksiyondaki gibi çalışır. Dışarıdaki fonksiyondan değil, lambdadan çıkarlar:
+
+```saqut title="result.sqt"
+Result<int> total(texts : string[], read : Result<int>(string)) {
+    let sum = 0;
+    for (const t : string in texts) {
+        sum += read(t)?;
+    }
+    return sum;
+}
+
+Result<int> prices(texts : string[]) {
+    return total(texts, Result<int>(t : string) {
+        let n : int = int.parse(t)?;
+        if (n < 0) {
+            return Error("a price cannot be negative");
+        }
+        return n;
+    });
+}
+
+int main() {
+    let good : int = prices(["4", "6"]) catch e {
+        print(e.message);
+        yield 0;
+    };
+    print(good);
+    let bad : int = prices(["4", "-6"]) catch e {
+        print(e.message);
+        yield 0;
+    };
+    return 0;
+}
+```
+
+```text output
+10
+a price cannot be negative
+```
+
+Burada `read(t)?`, lambdanın hatasını `total` fonksiyonunu çağırana iletir.
+
 ## Sınırlar
 
 Lambda yalnız bir çağrının argümanı olarak yazılır. Değişkende saklanamaz, `return` edilemez; adlı bir fonksiyon da onun yerine verilemez, bir lambdayla sarın.
