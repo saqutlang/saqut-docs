@@ -41,7 +41,7 @@ sözdiziminin donduğu anlamına gelmez.
 | VS Code eklentisi, dil sunucusu (`saqut lsp`), hata ayıklayıcı (`saqut dap`) | Beta |
 | Tek başına çalışan yürütülebilir dosya | Deneysel |
 | gdb ve lldb için hata ayıklama bilgisi | Deneysel |
-| Dosyalar, yollar, standart giriş ve çıkış, kodlamalar, sistem bilgisi, zaman | Beta |
+| Dosyalar, yollar, standart giriş ve çıkış, kodlamalar, sistem bilgisi, zaman, başka programlar ve sinyaller | Beta |
 | Kendi C kodunuzu çağırma, ağ erişimi | Planlanıyor |
 | Tek dosyalık kurulum | Planlanıyor |
 

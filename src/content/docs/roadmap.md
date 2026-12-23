@@ -8,7 +8,6 @@ saQut 2 is in beta. Pages marked **alpha.1** in the menu describe parts that the
 ## alpha.1
 
 - [The `saqut` command](/cli/)
-- [`process`](/process/) (`exit` already works)
 
 ## Later
 

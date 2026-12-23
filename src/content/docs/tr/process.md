@@ -1,39 +1,60 @@
 ---
 title: "process"
-description: "Çalışan programın kendisi, diğer programlar ve sinyaller."
-upcoming: true
+description: "Çalışan programın kendisi, başka programlar ve sinyaller."
 ---
 
-Bu modülden `exit` bugün çalışıyor; sayfanın geri kalanı henüz çalışmıyor.
-
-**Süreç**, çalışan bir programdır. `process` modülü kendi sürecinizle çalışır ve başkalarını başlatır.
+**Süreç** (process) çalışan bir programdır. `process` modülü kendi programınızla ilgilenir ve başka programlar başlatır.
 
 ## Kendi programınız
 
-- `void exit(code : int)`<br />programı bu kodla hemen bitirir
+- `void exit(code : int)`<br />programı hemen bu kodla bitirir
 - `int pid()`<br />süreç numarası
-- `Result<string> cwd()`<br />bulunulan dizin
-- `Result<void> chdir(path : string)`<br />dizini değiştirir
+- `Result<string> cwd()`<br />çalışma dizini
+- `Result<void> chdir(path : string)`<br />onu programın bütün thread'leri için değiştirir
 
-`exit` çıktıyı boşaltır ve hemen bitirir; thread'leri beklemez. `cwd` ve `chdir`, dizin okunamaz ya da içine girilemezse hata döner.
+`cwd` ve `chdir`, dizin okunamaz ya da içine girilemezse hata döner.
 
 ```saqut title="basic.sqt"
-import { exit, pid, cwd, chdir } from "process";
+import { pid, cwd, chdir } from "process";
+import { mkdir } from "fs";
+import { basename } from "path";
 
-Result<int> work() {
-    print(pid());
-    print(cwd()?);
-    chdir("/tmp")?;
-    print(cwd()?);
-    return 0;
+Result<void> work() {
+    print((pid() > 0).toString());
+    mkdir("demo")?;
+    chdir("demo")?;
+    print(basename(cwd()?));
+    return;
 }
 
 int main() {
-    if ((work() ?? 1) != 0) {
-        exit(1);
-    }
+    work() catch e {
+        print(e.message);
+    };
     return 0;
 }
+```
+
+```text output
+true
+demo
+```
+
+`exit` yazdırılanları gönderir ve hemen bitirir; diğer thread'leri beklemez.
+
+```saqut title="leave.sqt" exit=3
+import { exit } from "process";
+
+int main() {
+    print("before");
+    exit(3);
+    print("after");
+    return 0;
+}
+```
+
+```text output
+before
 ```
 
 ## Başka bir program çalıştırmak
@@ -42,73 +63,156 @@ int main() {
 - `Result<ExecResult> exec(program : string, args : string[], input : byte[])`
 - `struct ExecResult { code : int; output : byte[]; errorOutput : byte[]; }`
 
-`exec` programı `PATH`'te arar ve bitene kadar bekler. Kabuk **açmaz**: her argüman yazıldığı gibi ulaşır; dosya adındaki boşluk ya da `;` komuta dönüşemez. Sonuç yalnız program başlatılamazsa hatadır. Sıfırdan farklı `code` hata değildir. Büyük girdide `input` alan biçimi kullanın; yazmayı ve okumayı birlikte yürütür.
+`exec` programı `PATH`'te arar ve bitene kadar bekler.
+
+- Kabuk (shell) **açmaz**. Her argüman yazıldığı gibi gider; boşluk, `*` ya da `;` bir komuta dönüşemez.
+- 0'dan farklı çıkış kodu hata **değildir**; onu `code` alanından okuyun. Programı bir sinyal bitirdiyse `code`, 128 artı sinyal numarasıdır.
+- Sonuç yalnız program çalıştırılamazsa hatadır.
+- `input` verilmezse çocuk program `/dev/null` okur: girdiyi baştan bitmiş bulur.
 
 ```saqut title="exec.sqt"
 import { exec, ExecResult } from "process";
+import { encode } from "utf8";
 
-Result<int> status() {
-    let r : ExecResult = exec("git", ["status"])?;
-    print(r.output as string);
-    print(r.code);
-    return r.code;
+Result<void> work() {
+    let hello : ExecResult = exec("echo", ["a b", "; ls", "*"])?;
+    print((hello.output as string).trim());
+
+    let failed : ExecResult = exec("sh", ["-c", "echo problem >&2; exit 3"])?;
+    print(failed.code);
+    print((failed.errorOutput as string).trim());
+
+    let none : string[] = [];
+    let sorted : ExecResult = exec("sort", none, encode("pear\napple\n"))?;
+    print((sorted.output as string).trim());
+
+    exec("no-such-program", none)?;
+    return;
 }
 
 int main() {
-    return status() ?? 1;
+    work() catch e {
+        print(e.message);
+    };
+    return 0;
 }
 ```
 
-## Çıktıyı program çalışırken okumak
+```text output
+a b ; ls *
+3
+problem
+apple
+pear
+exec "no-such-program": No such file or directory
+```
+
+## Çalışırken çıktıyı okumak
 
 - `Result<Process> startProcess(program : string, args : string[])`
 
-Bir `Process`'te şunlar vardır:
+Öteki program çalışırken geri döner. Bir `Process`'te şunlar vardır:
 
 | Üye | Nedir |
 |---|---|
 | `output`, `errorOutput` | `channel<byte[]>`: programın yazdıkları |
-| `input.write(data)`, `input.close()` | programın girdisine gönderir |
-| `wait()` | çıkış kodu; program sinyalle ölmüşse 128 artı sinyal numarası |
-| `kill()` | kesin olarak durdurur (`SIGKILL`) |
+| `input.write(data)` | girdisine bayt gönderir; `Result<void>` |
+| `input.close()` | girdisini bitirir |
+| `wait()` | `Result<int>`: çıkış kodu; sinyalle bittiyse 128 artı sinyal numarası |
+| `kill()` | onu kesin durdurur (`SIGKILL`) |
 
-Çıktıyı okumazsanız öteki program bekler; bellek büyümez. Başlattığınız program sizinki bitince de çalışmayı sürdürür; durmasını istiyorsanız `kill` çağırın. Hiçbir şey kendiliğinden kapanmaz.
+- Çıktı satır satır değil, **parça parça** gelir. Bir parçada birkaç satır ya da yarım satır olabilir; satırlara bölmeden önce parçaları birleştirin.
+- Her şeyi yazınca `input.close()` çağırın. `sort` gibi bir program girdisinin bitmesini bekler.
+- Çıktıyı okumazsanız öteki program bekler; bellek büyümez.
 
 ```saqut title="stream.sqt"
 import { startProcess, Process } from "process";
+import { encode } from "utf8";
 
-Result<int> ping() {
-    let p : Process = startProcess("ping", ["-c", "3", "localhost"])?;
-    for (const part : byte[] in p.output) {
-        print(part as string);
+Result<void> work() {
+    let none : string[] = [];
+    let sorter : Process = startProcess("sort", none)?;
+    sorter.input.write(encode("pear\n"))?;
+    sorter.input.write(encode("apple\n"))?;
+    sorter.input.close();
+
+    let text : string = "";
+    for (const part : byte[] in sorter.output) {
+        text = text + (part as string);
     }
-    let code : int = p.wait()?;
-    return code;
+    print(text.trim());
+    print(sorter.wait()?);
+    return;
 }
 
 int main() {
-    return ping() ?? 1;
+    work() catch e {
+        print(e.message);
+    };
+    return 0;
 }
+```
+
+```text output
+apple
+pear
+0
+```
+
+Başlatılan program sizinki bitince de çalışmayı sürdürür. Durmasını istiyorsanız `kill` çağırın.
+
+```saqut title="stop.sqt"
+import { startProcess, Process } from "process";
+
+Result<void> work() {
+    let sleeper : Process = startProcess("sleep", ["30"])?;
+    sleeper.kill();
+    print(sleeper.wait()?);
+    return;
+}
+
+int main() {
+    work() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text output
+137
 ```
 
 ## Sinyaller
 
 - `Result<channel<int>> signals(numbers : int[])`
 
-**Sinyal**, işletim sisteminin gönderdiği bir iletidir; örneğin `Ctrl+C` (numarası 2). `signals` bunları bir kanaldan verir.
+**Sinyal**, işletim sisteminden gelen bir mesajdır; `Ctrl+C`'nin gönderdiği gibi (numarası 2). `signals([2])` çağrıldıktan sonra `Ctrl+C` artık programı bitirmez: kanal kapatılana kadar kanala 2 sayısı gelir.
 
 ```saqut title="signal.sqt"
-import { signals } from "process";
+import { signals, exec, pid, ExecResult } from "process";
 
-Result<int> waitForCtrlC() {
+Result<void> work() {
     let interrupts : channel<int> = signals([2])?;
-    print("press Ctrl+C");
-    let number : int = interrupts.receive() ?? 0;
-    print(number);
-    return 0;
+
+    // Here the program sends the signal to itself; Ctrl+C sends the same one.
+    let sent : ExecResult = exec("kill", ["-s", "INT", pid() as string])?;
+
+    print(interrupts.receive() ?? -1);
+    interrupts.close();
+    return;
 }
 
 int main() {
-    return waitForCtrlC() ?? 1;
+    work() catch e {
+        print(e.message);
+    };
+    return 0;
 }
 ```
+
+```text output
+2
+```
+
+Klavyeyle denemek için `exec` satırını silin, programı çalıştırın ve `Ctrl+C`'ye basın.

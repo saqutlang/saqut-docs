@@ -8,7 +8,6 @@ saQut 2 beta aşamasında. Menüde **alpha.1** işaretli sayfalar derleyicide he
 ## alpha.1
 
 - [`saqut` komutu](/tr/cli/)
-- [`process`](/tr/process/) (`exit` bugün çalışıyor)
 
 ## Daha sonra
 
