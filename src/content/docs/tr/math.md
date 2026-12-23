@@ -29,7 +29,7 @@ int main() {
 | `int`, `long`, `double` için `abs(n)` | işaretsiz değer |
 | `int`, `long`, `double` için `min(a, b)` | küçük olan |
 | `int`, `long`, `double` için `max(a, b)` | büyük olan |
-| `double sqrt(n : double)` | karekök; negatif sayıda sayı değil (`-nan` yazılır) |
+| `double sqrt(n : double)` | karekök; negatif sayıda sonuç sayı değildir (NaN) |
 | `double pow(base : double, exponent : double)` | `base` üssü `exponent` |
 | `double floor(n : double)` | aşağıdaki ilk tam sayı |
 | `double ceil(n : double)` | yukarıdaki ilk tam sayı |

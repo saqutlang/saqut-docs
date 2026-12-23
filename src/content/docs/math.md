@@ -29,7 +29,7 @@ int main() {
 | `abs(n)` for `int`, `long`, `double` | the value without its sign |
 | `min(a, b)` for `int`, `long`, `double` | the smaller one |
 | `max(a, b)` for `int`, `long`, `double` | the larger one |
-| `double sqrt(n : double)` | the square root; not a number for a negative number (printed as `-nan`) |
+| `double sqrt(n : double)` | the square root; the result is not a number (NaN) for a negative number |
 | `double pow(base : double, exponent : double)` | `base` to the power `exponent` |
 | `double floor(n : double)` | the next whole number down |
 | `double ceil(n : double)` | the next whole number up |
