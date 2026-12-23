@@ -281,7 +281,7 @@ Compute the average of the grades 70, 90 and 80.
 ```saqut title="ans.sqt"
 int main() {
     let grades : int[] = [70, 90, 80];
-    let total : int = 0;
+    let total = 0;
     for (const g : int in grades) {
         total += g;
     }
@@ -968,7 +968,7 @@ A `bool` holds one of two values: `true` or `false`. It is the answer to a yes o
 
 ```saqut title="first.sqt"
 int main() {
-    let age : int = 20;
+    let age = 20;
     let adult : bool = age >= 18;
     print(adult.toString());
     print((age == 21).toString());
@@ -997,8 +997,8 @@ false
 
 ```saqut title="compare.sqt"
 int main() {
-    let stock : int = 0;
-    let ordered : bool = false;
+    let stock = 0;
+    let ordered = false;
 
     let empty : bool = stock == 0;
     let mustOrder : bool = empty && !ordered;
@@ -1041,7 +1041,7 @@ Store in a `bool` whether 14 is even. A number is even when the remainder of div
 
 ```saqut title="ans.sqt"
 int main() {
-    let number : int = 14;
+    let number = 14;
     let even : bool = number % 2 == 0;
     print(even.toString());
     return 0;
@@ -1062,7 +1062,7 @@ Next: [text](/text/).
 
 ```saqut title="first.sqt"
 int main() {
-    for (let i : int = 1; i <= 10; i += 1) {
+    for (let i = 1; i <= 10; i += 1) {
         if (i == 2) {
             continue;
         }
@@ -1087,8 +1087,8 @@ int main() {
 
 ```saqut title="search.sqt"
 int main() {
-    let attempts : int = 0;
-    let number : int = 1;
+    let attempts = 0;
+    let number = 1;
     while (true) {
         number *= 3;
         attempts += 1;
@@ -1113,8 +1113,8 @@ Both act on the closest loop only:
 
 ```saqut title="nested.sqt"
 int main() {
-    for (let a : int = 1; a <= 2; a += 1) {
-        for (let b : int = 1; b <= 5; b += 1) {
+    for (let a = 1; a <= 2; a += 1) {
+        for (let b = 1; b <= 5; b += 1) {
             if (b == 3) {
                 break;
             }
@@ -1155,7 +1155,7 @@ Add only the numbers that are not negative in `[3, -1, 4, -5, 6]`.
 ```saqut title="ans.sqt"
 int main() {
     let numbers : int[] = [3, -1, 4, -5, 6];
-    let total : int = 0;
+    let total = 0;
     for (const n : int in numbers) {
         if (n < 0) {
             continue;
@@ -1181,7 +1181,7 @@ A **channel** is a queue between threads: one side puts values in, another takes
 
 ```saqut title="first.sqt"
 void produce(numbers : channel<int>) {
-    for (let i : int = 1; i <= 3; i += 1) {
+    for (let i = 1; i <= 3; i += 1) {
         numbers.send(i * 10);
     }
     numbers.close();
@@ -1315,7 +1315,7 @@ Start a thread that sends 1 to 5 and closes the channel; add the values in `main
 
 ```saqut title="ans.sqt"
 void worker(n : int, out : channel<int>) {
-    for (let i : int = 1; i <= n; i += 1) {
+    for (let i = 1; i <= n; i += 1) {
         out.send(i);
     }
     out.close();
@@ -1324,7 +1324,7 @@ void worker(n : int, out : channel<int>) {
 int main() {
     let out : channel<int> = channel<int>(8);
     spawn worker(5, out);
-    let total : int = 0;
+    let total = 0;
     for (const v : int in out) {
         total += v;
     }
@@ -1359,7 +1359,7 @@ class Counter {
 }
 
 int main() {
-    let c : Counter = new Counter();
+    let c = new Counter();
     c.add();
     c.add();
     print(c.get());
@@ -1376,7 +1376,7 @@ int main() {
 - `private value : int = 0;` is a field only the class itself can use. `0` is its starting value.
 - `public` members can be used from outside.
 - `this` is the object the method was called on; a field is always written `this.value`.
-- `new Counter()` makes an object.
+- `new Counter()` makes an object. The line already names the class, so `let c = new Counter();` needs no `: Counter`. Write the type when it differs, as in `let a : Animal = new Dog("Rex");` below.
 
 ## Constructor
 
@@ -1406,7 +1406,7 @@ class Account {
 }
 
 int main() {
-    let a : Account = new Account("Ada", 100);
+    let a = new Account("Ada", 100);
     print(a.withdraw(30).toString());
     print(a.withdraw(500).toString());
     print(a.left());
@@ -1568,6 +1568,65 @@ missing.sqt:5:1: error: `Square` does not implement `Shape.area` [TypeMismatch]
 hint: add a public method with the same signature
 ```
 
+A constructor marked `private` can be used only inside its class, and one marked `protected` also by child classes. saQut has no `static` members yet, so for now no object can be made from a class with a `private` constructor:
+
+```saqut title="settings.sqt"
+class Settings {
+    private Settings() {
+    }
+}
+
+int main() {
+    let s = new Settings();
+    return 0;
+}
+```
+
+```text error
+settings.sqt:7:13: error: the constructor of `Settings` is private [InvalidOperandType]
+```
+
+There are no `static` members: a word such as `static` is reserved.
+
+```saqut title="static.sqt"
+class Counter {
+    static int next() {
+        return 1;
+    }
+}
+
+int main() {
+    return 0;
+}
+```
+
+```text error
+static.sqt:2:5: error: `static` is reserved and not supported yet; the construct is skipped [UnsupportedSyntax]
+hint: there are no static members: instead of a static method write a function at file level (outside the class), instead of a static field a file-level `let` or `const`
+```
+
+Instead of a static method, write a function outside the class; instead of a static field, a `let` or `const` at the top of the file:
+
+```saqut title="nostatic.sqt"
+let count = 0;
+
+int next() {
+    count += 1;
+    return count;
+}
+
+int main() {
+    print(next());
+    print(next());
+    return 0;
+}
+```
+
+```text output
+1
+2
+```
+
 ## Exercise
 
 Write a lamp that turns on and off each time it is pressed.
@@ -1589,7 +1648,7 @@ class Lamp {
 }
 
 int main() {
-    let lamp : Lamp = new Lamp();
+    let lamp = new Lamp();
     lamp.press();
     print(lamp.isOn().toString());
     lamp.press();
@@ -1646,8 +1705,8 @@ int square(x : int) {
 }
 
 int main() {
-    let total : int = 0;
-    for (let i : int = 1; i <= 10; i += 1) {
+    let total = 0;
+    for (let i = 1; i <= 10; i += 1) {
         total += square(i);
     }
     print(total);
@@ -1703,6 +1762,77 @@ app.sqt: 10 runs at -O3
 
 The program runs 10 times. `min` is the shortest run, `max` the longest, and `median` the one in the middle. Your numbers will differ. Compiling is not part of the time, and what the program prints is not shown. If the program ends with an exit code other than 0, nothing is measured.
 
+## Find where the time goes
+
+`--profile` adds a second report: which kind of work and which functions take the time. Take this program:
+
+```saqut title="work.sqt"
+int countLetters(text : string) {
+    let found = 0;
+    for (const c : string in text) {
+        if (c == "a") {
+            found += 1;
+        }
+    }
+    return found;
+}
+
+int main() {
+    let total = 0;
+    for (let i = 0; i < 300000; i += 1) {
+        let line : string = "item " + i.toString() + " banana";
+        total += countLetters(line);
+    }
+    print(total);
+    return 0;
+}
+```
+
+```text output
+900000
+```
+
+```sh
+saqut bench work.sqt --profile
+```
+
+```text
+work.sqt: 10 runs at -O3
+  min     157.0 ms
+  median  160.1 ms
+  max     183.2 ms
+
+  compile 77.7 ms
+
+  where the time goes
+    release              44%
+    allocation           31%
+    string compare        8%
+    string concat         2%
+    conversions (as)      2%
+    your code            13%
+
+  functions
+    countLetters         85%   work.sqt:1
+    main                 15%   work.sqt:11
+```
+
+Your numbers will differ.
+
+- `compile` is the time to compile the program before it can run.
+- **where the time goes** splits the processor time by kind of work. `your code` is the statements you wrote; `allocation` is getting memory and `release` is giving it back; `string compare` and `string concat` are `==` and `+` on texts.
+- **functions** lists the functions that take the most time, with the line where each one starts.
+
+Here most of the time goes to making and freeing strings, so making fewer strings is the way to make this program faster.
+
+The percentages are **processor time**. Time spent waiting, in `sleep`, on a channel or on a lock, does not use the processor and is **not shown**.
+
+A program that finishes almost at once gives the measurement too little to work with:
+
+```text
+  too few samples (0) to say where the time goes: the program uses very little CPU time
+```
+
 ## Run code from the command line
 
 `exec` runs the text you give it. When the text has no `return`, the value of the last line is printed:
@@ -1718,7 +1848,7 @@ saqut exec "3 + 4 * 2"
 A `for` that [yields](/yield/) gives an array:
 
 ```sh
-saqut exec 'for (let i : int = 0; i < 5; i += 1) { yield i * i; }'
+saqut exec 'for (let i = 0; i < 5; i += 1) { yield i * i; }'
 ```
 
 ```text
@@ -1778,6 +1908,7 @@ With `--asm` you see the instructions of the processor instead. A method is writ
 | `-O0`, `-O1`, `-O2`, `-O3` | how much to optimize; `-O3` is the default |
 | `--fn <name>` | only this function (`ir`) |
 | `--asm` | processor instructions (`ir`) |
+| `--profile` | where the time goes (`bench`) |
 | `--debug` | debug information and extra checks while running |
 | `--` | what follows goes to your program |
 | `--help`, `--version` | the help text, the version |
@@ -1831,8 +1962,8 @@ Three operators build one condition out of several.
 
 ```saqut title="first.sqt"
 int main() {
-    let age : int = 25;
-    let hasTicket : bool = true;
+    let age = 25;
+    let hasTicket = true;
     if (age >= 18 && hasTicket) {
         print("come in");
     }
@@ -1854,8 +1985,8 @@ come in
 
 ```saqut title="all.sqt"
 int main() {
-    let day : int = 6;
-    let holiday : bool = false;
+    let day = 6;
+    let holiday = false;
 
     let weekend : bool = day == 6 || day == 7;
     let working : bool = !(weekend || holiday);
@@ -1877,8 +2008,8 @@ false
 
 ```saqut title="short.sqt"
 int main() {
-    let people : int = 0;
-    let cake : int = 12;
+    let people = 0;
+    let cake = 12;
     if (people != 0 && cake / people >= 2) {
         print("two slices each");
     } else {
@@ -1900,7 +2031,7 @@ If `people` is 0, the division is never done. In the other order the program wou
 
 ```saqut title="leap.sqt"
 int main() {
-    let year : int = 2000;
+    let year = 2000;
     let leap : bool = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
     if (leap) {
         print("leap year");
@@ -1941,7 +2072,7 @@ Print a message if a number is divisible by both 3 and 5.
 
 ```saqut title="ans.sqt"
 int main() {
-    let number : int = 30;
+    let number = 30;
     if (number % 3 == 0 && number % 5 == 0) {
         print("divisible by both");
     }
@@ -1999,6 +2130,10 @@ Izmir
 There is no separate type for a single character: one letter is a `string` of length 1.
 
 Later pages add types built from these: [arrays](/arrays/), [structs](/structs/), [enums](/enums/) and [classes](/classes/).
+
+## Leaving the type out
+
+The examples on this page write every type so that you can see it. When the first value shows the type on the same line, you may leave it out: `let age = 30;` is an `int`, `let city = "Izmir";` is a `string`. A `uint`, `long`, `ulong`, `byte` or `decimal` has to be written. [Variables](/variables/) gives the full rule.
 
 ## Common mistake
 
@@ -2304,8 +2439,29 @@ code --install-extension saqut-lang-*.vsix
 | Errors as you type | the same messages the compiler prints, such as the one below |
 | Go to definition, hover information, references, outline | |
 | Completion | also inside the path of an `import` |
+| Automatic import | choosing a name from another module adds the `import` line |
+| Parameter help | shows the parameters while you write a call |
+| Quick fix | writes a missing `import` |
 | Run File | the ▷ button saves the file and runs it in a terminal |
 | Debugging | press F5: breakpoints, stepping, variables |
+
+### Automatic import
+
+Type `readF` inside a function. The list offers `readFile`; press Enter. The name is completed and this line is added at the top of the file:
+
+```saqut fragment
+import { readFile } from "fs";
+```
+
+It works for standard modules and for the exported names of your own files.
+
+If you have already written a name without importing it, the error says `import it: import { ... } from "...";`. Put the cursor on it and press Ctrl+. to choose the quick fix.
+
+### Parameter help
+
+Type `readFile(` and a small box shows the parameters and the result type. As you type commas, it marks the parameter you are on.
+
+### Errors
 
 ```saqut title="bug.sqt"
 int main() {
@@ -2620,6 +2776,42 @@ int main() {
 age cannot be negative
 ```
 
+## Ignoring a Result
+
+A call whose `Result` nobody looks at is allowed, but the failure is lost. This program prints `done` although `save` failed:
+
+```saqut title="warn.sqt"
+Result<void> save(age : int) {
+    if (age < 0) {
+        return Error("age cannot be negative");
+    }
+    return;
+}
+
+int main() {
+    save(-1);
+    print("done");
+    return 0;
+}
+```
+
+```text output
+done
+```
+
+`saqut check` and the editor warn about it:
+
+```sh
+saqut check warn.sqt
+```
+
+```text
+warn.sqt:9:5: warning: the `Result<void>` of this call is ignored: a failure would go unnoticed [IgnoredResult]
+  hint: handle the failure with `save(...) catch e { ... };` (`?` needs a function that returns a Result)
+```
+
+A warning does not stop the program. Handle the error with `catch`, `?` or `??`.
+
 ## panic
 
 A panic cannot be caught; there is no `try`. The program ends with exit code 101. Prevent it by checking first.
@@ -2681,7 +2873,7 @@ Add the numbers in `["4", "x", "6"]`, counting texts that are not numbers as 0.
 ```saqut title="ans.sqt"
 int main() {
     let texts : string[] = ["4", "x", "6"];
-    let total : int = 0;
+    let total = 0;
     for (const t : string in texts) {
         total += int.parse(t) ?? 0;
     }
@@ -2720,14 +2912,14 @@ fig
 
 ## Line by line
 
-`for (const fruit : string in fruits)` reads: for each `fruit`, a `string`, in `fruits`. The type has to be the element type of the array. Use `let` instead of `const` if you want to change the local name; the array stays as it is.
+`for (const fruit : string in fruits)` reads: for each `fruit`, a `string`, in `fruits`. The type has to be the element type of the array, and it is always written here. Use `let` instead of `const` if you want to change the local name; the array stays as it is.
 
 ## Examples
 
 ```saqut title="total.sqt"
 int main() {
     let prices : int[] = [12, 30, 7];
-    let total : int = 0;
+    let total = 0;
     for (const price : int in prices) {
         total += price;
     }
@@ -2845,7 +3037,7 @@ Next: [break and continue](/break-continue/).
 
 ```saqut title="first.sqt"
 int main() {
-    for (let i : int = 1; i <= 3; i += 1) {
+    for (let i = 1; i <= 3; i += 1) {
         print(i);
     }
     return 0;
@@ -2860,19 +3052,21 @@ int main() {
 
 ## Line by line
 
-`for (let i : int = 1; i <= 3; i += 1)` has three parts, separated by `;`:
+`for (let i = 1; i <= 3; i += 1)` has three parts, separated by `;`:
 
 | Part | Runs |
 |---|---|
-| `let i : int = 1` | once, before the loop |
+| `let i = 1` | once, before the loop |
 | `i <= 3` | before every round; the loop ends when it is false |
 | `i += 1` | after every round |
+
+`i` starts as the whole number `1`, so it is an `int`. You may also write `let i : int = 1`.
 
 ## Examples
 
 ```saqut title="table.sqt"
 int main() {
-    for (let i : int = 1; i <= 5; i += 1) {
+    for (let i = 1; i <= 5; i += 1) {
         print("7 x " + i.toString() + " = " + (7 * i).toString());
     }
     return 0;
@@ -2891,9 +3085,9 @@ A loop inside a loop runs completely for every round of the outer one:
 
 ```saqut title="nested.sqt"
 int main() {
-    for (let row : int = 1; row <= 3; row += 1) {
-        let line : string = "";
-        for (let col : int = 1; col <= row; col += 1) {
+    for (let row = 1; row <= 3; row += 1) {
+        let line = "";
+        for (let col = 1; col <= row; col += 1) {
             line += "*";
         }
         print(line);
@@ -2934,7 +3128,7 @@ Print the even numbers from 10 down to 0.
 
 ```saqut title="ans.sqt"
 int main() {
-    for (let i : int = 10; i >= 0; i -= 2) {
+    for (let i = 10; i >= 0; i -= 2) {
         print(i);
     }
     return 0;
@@ -3165,8 +3359,8 @@ A function that gives nothing back has the type `void`. Functions are written at
 
 ```saqut title="more.sqt"
 void line(symbol : string, count : int) {
-    let text : string = "";
-    for (let i : int = 0; i < count; i += 1) {
+    let text = "";
+    for (let i = 0; i < count; i += 1) {
         text += symbol;
     }
     print(text);
@@ -3206,7 +3400,7 @@ void change(n : int) {
 }
 
 int main() {
-    let x : int = 1;
+    let x = 1;
     change(x);
     print(x);
     return 0;
@@ -3250,7 +3444,7 @@ A last parameter written `...name : T[]` collects the arguments into an array. A
 
 ```saqut title="variadic.sqt"
 int sum(...numbers : int[]) {
-    let total : int = 0;
+    let total = 0;
     for (const n : int in numbers) {
         total += n;
     }
@@ -3421,7 +3615,7 @@ class Box<T> {
 
 int main() {
     let p : Pair<string, int> = {first = "age", second = 30};
-    let b : Box<int> = new Box(7);
+    let b = new Box(7);
     print(p.first);
     print(p.second);
     print(b.get());
@@ -3462,7 +3656,7 @@ Count how many elements of an array equal a given value, for any type that can b
 
 ```saqut title="ans.sqt"
 int countEqual<T : Equatable>(items : T[], wanted : T) {
-    let found : int = 0;
+    let found = 0;
     for (const item : T in items) {
         if (item == wanted) {
             found += 1;
@@ -3581,13 +3775,13 @@ saqut run hello.sqt
 
 ## Variables and a loop
 
-A variable is declared with `let` or `const`, a name, a type and a value. The type is always written.
+A variable is declared with `let` or `const`, a name and a value. Its type, the kind of value it holds, is written after the name. Here `0` and `5` show that they are whole numbers, so the type is left out. See [variables](/variables/).
 
 ```saqut title="sum.sqt"
 int main() {
-    const limit : int = 5;
-    let total : int = 0;
-    for (let i : int = 1; i <= limit; i += 1) {
+    const limit = 5;
+    let total = 0;
+    for (let i = 1; i <= limit; i += 1) {
         total += i;
     }
     print(total);
@@ -3605,8 +3799,8 @@ int main() {
 
 ```saqut title="values.sqt"
 void main() {
-    let ratio : double = 0.5;
-    let ready : bool = true;
+    let ratio = 0.5;
+    let ready = true;
     let numbers : int[] = [1, 2, 3];
     print(ratio.toString());
     print(ready.toString());
@@ -3645,7 +3839,7 @@ Some mistakes are only visible while the program runs:
 ```saqut title="outside.sqt"
 int main() {
     let numbers : int[] = [1, 2, 3];
-    let i : int = 3;
+    let i = 3;
     print(numbers[i]);
     return 0;
 }
@@ -3665,7 +3859,7 @@ Next: [what is a program](/program/). [What is saQut](/what-is-saqut/) lists the
 
 ```saqut title="first.sqt"
 int main() {
-    let temperature : int = 31;
+    let temperature = 31;
     if (temperature > 30) {
         print("It is hot");
     }
@@ -3691,7 +3885,7 @@ Done
 
 ```saqut title="chain.sqt"
 int main() {
-    let score : int = 72;
+    let score = 72;
     if (score >= 85) {
         print("excellent");
     } else if (score >= 50) {
@@ -3715,8 +3909,8 @@ A variable declared inside a block exists only until its `}`.
 
 ```saqut title="value.sqt"
 int main() {
-    let price : int = 200;
-    let member : bool = true;
+    let price = 200;
+    let member = true;
     let discount : int = if (member) {
         yield price / 10;
     } else {
@@ -3777,7 +3971,7 @@ Print whether a number is positive, negative or zero.
 
 ```saqut title="ans.sqt"
 int main() {
-    let number : int = -4;
+    let number = -4;
     if (number > 0) {
         print("positive");
     } else if (number < 0) {
@@ -3977,7 +4171,7 @@ A **lambda** is a function without a name, written directly in a call. It lets o
 
 ```saqut title="first.sqt"
 int count(numbers : int[], check : bool(int)) {
-    let found : int = 0;
+    let found = 0;
     for (const n : int in numbers) {
         if (check(n)) {
             found += 1;
@@ -4007,7 +4201,7 @@ int main() {
 ```saqut title="members.sqt"
 int main() {
     let prices : int[] = [120, 40, 75];
-    let limit : int = 50;
+    let limit = 50;
 
     let expensive : int[] = prices.filter(bool(p : int) { return p > limit; });
     let doubled : int[] = prices.map(int(p : int) { return p * 2; });
@@ -4030,7 +4224,7 @@ The lambda can read the local variables around it, such as `limit`. It can also 
 
 ```saqut title="outer.sqt"
 int main() {
-    let total : int = 0;
+    let total = 0;
     let numbers : int[] = [1, 2, 3];
     numbers.forEach(void(n : int) {
         total += n;
@@ -4122,7 +4316,7 @@ struct Total {
 }
 
 void add(total : mutex<Total>, done : channel<bool>) {
-    for (let i : int = 0; i < 1000; i += 1) {
+    for (let i = 0; i < 1000; i += 1) {
         lock (total as t) {
             t.value += 1;
         }
@@ -4133,10 +4327,10 @@ void add(total : mutex<Total>, done : channel<bool>) {
 int main() {
     let total : mutex<Total> = mutex<Total>({value = 0});
     let done : channel<bool> = channel<bool>(4);
-    for (let i : int = 0; i < 4; i += 1) {
+    for (let i = 0; i < 4; i += 1) {
         spawn add(total, done);
     }
-    for (let i : int = 0; i < 4; i += 1) {
+    for (let i = 0; i < 4; i += 1) {
         let ok : bool = done.receive() ?? false;
     }
     lock (total as t) {
@@ -4162,7 +4356,7 @@ An **atomic** is a single value whose operations cannot be interrupted. It is fo
 
 ```saqut title="atomic.sqt"
 void visit(counter : atomic<int>, done : channel<bool>) {
-    for (let i : int = 0; i < 1000; i += 1) {
+    for (let i = 0; i < 1000; i += 1) {
         counter.add(1);
     }
     done.send(true);
@@ -4173,7 +4367,7 @@ int main() {
     let done : channel<bool> = channel<bool>(2);
     spawn visit(counter, done);
     spawn visit(counter, done);
-    for (let i : int = 0; i < 2; i += 1) {
+    for (let i = 0; i < 2; i += 1) {
         let ok : bool = done.receive() ?? false;
     }
     print(counter.get());
@@ -4297,7 +4491,7 @@ int main() {
     print(round(2.5).toString());
     print(round(-2.5).toString());
 
-    let radius : double = 2.0;
+    let radius = 2.0;
     print((PI * pow(radius, 2.0)).toString());
     return 0;
 }
@@ -4341,7 +4535,7 @@ class Node {
 }
 
 void makeSelf() {
-    let n : Node = new Node();
+    let n = new Node();
     n.next = n;
 }
 
@@ -4414,8 +4608,8 @@ class Node {
 }
 
 void makeRing() {
-    let a : Node = new Node();
-    let b : Node = new Node();
+    let a = new Node();
+    let b = new Node();
     a.next = b;
     b.next = a;
 }
@@ -4501,7 +4695,7 @@ export struct Item {
     price : int;
 }
 
-export const taxPercent : int = 20;
+export const taxPercent = 20;
 
 export int withTax(price : int) {
     return price + price * taxPercent / 100;
@@ -4595,6 +4789,22 @@ int main() {
 private.sqt:1:10: error: `hidden` is not exported by secret.sqt [InvalidImport]
 hint: mark it with `export` in that file
 ```
+
+Using a name without importing it. For standard modules the message says which line to add:
+
+```saqut title="nomath.sqt"
+int main() {
+    print(abs(-7));
+    return 0;
+}
+```
+
+```text error
+nomath.sqt:2:11: error: unknown function `abs` [UndefinedFunction]
+hint: import it: import { abs } from "math";
+```
+
+In the [editor](/editor-setup/) the same hint also covers your own files, and a quick fix writes the line for you.
 
 There is no `import` of everything:
 
@@ -4723,7 +4933,7 @@ hint: use a wider type or `as`
 
 ## Which type does a written number have?
 
-The number takes its type from the place it is written in: `let x : long = 5;` makes `5` a `long`. With nothing to decide it, a whole number is an `int` and a number with a point is a `double`. A number can also be written in hexadecimal, such as `0xff`.
+The number takes its type from the place it is written in: `let x : long = 5;` makes `5` a `long`. With nothing to decide it, a whole number is an `int` and a number with a point is a `double`. So `let x = 5;` is an `int`; for a `long` you write the type. A number can also be written in hexadecimal, such as `0xff`.
 
 ## Different number types do not mix
 
@@ -4831,7 +5041,7 @@ void producer(orders : channel<int>) {
 
 int main() {
     let orders : channel<int> = channel<int>(8);
-    let total : int = 0;
+    let total = 0;
 
     orders.onMessage(void(amount : int) {
         total += amount;
@@ -4868,7 +5078,7 @@ void send(c : channel<string>, text : string) {
 
 int main() {
     let news : channel<string> = channel<string>(1);
-    let count : int = 0;
+    let count = 0;
     news.onMessage(void(text : string) {
         count += 1;
         print(count.toString() + ": " + text);
@@ -4891,7 +5101,7 @@ Send the numbers 1 to 3 from a thread and print the square of each with `onMessa
 
 ```saqut title="ans.sqt"
 void producer(c : channel<int>) {
-    for (let i : int = 1; i <= 3; i += 1) {
+    for (let i = 1; i <= 3; i += 1) {
         c.send(i);
     }
     c.close();
@@ -4984,7 +5194,7 @@ int main() {
 
 ```saqut title="clock.sqt"
 int main() {
-    const totalSeconds : int = 3725;
+    const totalSeconds = 3725;
     let hours : int = totalSeconds / 3600;
     let minutes : int = totalSeconds % 3600 / 60;
     let seconds : int = totalSeconds % 60;
@@ -5073,7 +5283,7 @@ Print the last digit and the first digit of the number 4729.
 
 ```saqut title="ans.sqt"
 int main() {
-    const number : int = 4729;
+    const number = 4729;
     print(number % 10);
     print(number / 1000);
     return 0;
@@ -5450,7 +5660,7 @@ Result<void> work() {
     sorter.input.write(encode("apple\n"))?;
     sorter.input.close();
 
-    let text : string = "";
+    let text = "";
     for (const part : byte[] in sorter.output) {
         text = text + (part as string);
     }
@@ -5849,11 +6059,11 @@ void square(n : int, results : channel<int>) {
 
 int main() {
     let results : channel<int> = channel<int>(3);
-    for (let i : int = 1; i <= 3; i += 1) {
+    for (let i = 1; i <= 3; i += 1) {
         spawn square(i, results);
     }
-    let total : int = 0;
-    for (let i : int = 0; i < 3; i += 1) {
+    let total = 0;
+    for (let i = 0; i < 3; i += 1) {
         total += results.receive() ?? 0;
     }
     print(total);
@@ -5864,6 +6074,41 @@ int main() {
 ```text output
 14
 ```
+
+## Passing a value you just received
+
+The value taken out of a `Result` or an `opt`, here with `catch`, is yours, so you can give it to a thread without writing `copy`:
+
+```saqut title="conn.sqt"
+struct Conn {
+    id : int;
+}
+
+Result<Conn> accept(id : int) {
+    return {id = id};
+}
+
+void serve(c : Conn, done : channel<bool>) {
+    print(c.id);
+    done.send(true);
+}
+
+int main() {
+    let done : channel<bool> = channel<bool>(1);
+    let c : Conn = accept(7) catch e {
+        yield {id = 0};
+    };
+    spawn serve(c, done);
+    let ok : bool = done.receive() ?? false;
+    return 0;
+}
+```
+
+```text output
+7
+```
+
+Afterwards `c` belongs to the new thread and cannot be used in `main`. [Sending values](/sending-values/) explains this.
 
 ## Waiting for time
 
@@ -5951,7 +6196,7 @@ A program receives text on its **standard input** and writes to **standard outpu
 import { readLine } from "stdin";
 
 Result<int> count() {
-    let total : int = 0;
+    let total = 0;
     while (true) {
         const line : string = readLine()? else { break; };
         total += 1;
@@ -6043,7 +6288,7 @@ All members of `string`. Positions count letters (code points) from 0. No member
 
 ```saqut title="read.sqt"
 int main() {
-    let s : string = "  one,two  ";
+    let s = "  one,two  ";
     let t : string = s.trim();
     print(t);
     print(t.length);
@@ -6077,7 +6322,7 @@ int main() {
     print(parts.join("+"));
     print("aaa".replace("a", "b"));
     print("abc".split("").toString());
-    let n : int = 42;
+    let n = 42;
     print(n.toString());
     let r : Result<int> = int.parse("7");
     print(r ?? 0);
@@ -6108,7 +6353,7 @@ These are the operations on a [`string`](/text/). None of them changes the strin
 
 ```saqut title="first.sqt"
 int main() {
-    let text : string = "  Hello, world  ";
+    let text = "  Hello, world  ";
     let clean : string = text.trim();
     print(clean);
     print(clean.length);
@@ -6137,11 +6382,11 @@ There are two ways. When you only need the letters, use `for .. in`. When you al
 
 ```saqut title="letters.sqt"
 int main() {
-    let word : string = "ışık";
+    let word = "ışık";
     for (const letter : string in word) {
         print(letter);
     }
-    for (let i : int = 0; i < word.length; i += 1) {
+    for (let i = 0; i < word.length; i += 1) {
         print(i.toString() + ": " + word.at(i));
     }
     print("merhaba".at(1));
@@ -6167,7 +6412,7 @@ e
 
 ```saqut title="search.sqt"
 int main() {
-    let file : string = "report.txt";
+    let file = "report.txt";
     print(file.endsWith(".txt").toString());
     print(file.startsWith("data").toString());
     print(file.contains("port").toString());
@@ -6191,7 +6436,7 @@ report.md
 
 ```saqut title="split.sqt"
 int main() {
-    let line : string = "red,green,blue";
+    let line = "red,green,blue";
     let colors : string[] = line.split(",");
     print(colors.length);
     print(colors[1]);
@@ -6216,7 +6461,7 @@ red and green and blue
 int main() {
     print(("apple" < "banana").toString());
     print(("Zoo" < "apple").toString());
-    let word : string = "kuş";
+    let word = "kuş";
     print(word.length);
     print(word.byteLength);
     return 0;
@@ -6234,7 +6479,7 @@ true
 
 ```saqut title="out.sqt"
 int main() {
-    let s : string = "abc";
+    let s = "abc";
     print(s.at(5));
     return 0;
 }
@@ -6267,7 +6512,7 @@ Count the words in `"one two three"`.
 
 ```saqut title="ans.sqt"
 int main() {
-    let sentence : string = "one two three";
+    let sentence = "one two three";
     print(sentence.split(" ").length);
     return 0;
 }
@@ -6320,7 +6565,7 @@ struct Item {
 }
 
 int total(items : Item[]) {
-    let sum : int = 0;
+    let sum = 0;
     for (const item : Item in items) {
         sum += item.price;
     }
@@ -6441,7 +6686,7 @@ Next: [enums](/enums/).
 
 ```saqut title="first.sqt"
 int main() {
-    let day : int = 3;
+    let day = 3;
     switch (day) {
         case 1:
             print("Monday");
@@ -6472,7 +6717,7 @@ Separate them with commas. `switch` works with whole numbers, text and [enums](/
 
 ```saqut title="several.sqt"
 int main() {
-    let month : string = "July";
+    let month = "July";
     switch (month) {
         case "December", "January", "February":
             print("winter");
@@ -6493,7 +6738,7 @@ summer
 
 ```saqut title="value.sqt"
 int main() {
-    let size : string = "M";
+    let size = "M";
     let price : int = switch (size) {
         case "S": yield 80;
         case "M": yield 90;
@@ -6557,7 +6802,7 @@ Given an operator as text (`+`, `-` or `*`), compute it on 6 and 7.
 
 ```saqut title="ans.sqt"
 int main() {
-    let op : string = "*";
+    let op = "*";
     let result : int = switch (op) {
         case "+": yield 6 + 7;
         case "-": yield 6 - 7;
@@ -6650,7 +6895,7 @@ A `string` holds text. Text written in the code goes between double quotes.
 
 ```saqut title="first.sqt"
 int main() {
-    let name : string = "Ada";
+    let name = "Ada";
     let greeting : string = "Hello, " + name;
     print(greeting);
     print(greeting.length);
@@ -6706,7 +6951,7 @@ To join a number to text, turn the number into text first:
 
 ```saqut title="numbers.sqt"
 int main() {
-    let apples : int = 3;
+    let apples = 3;
     print("Apples: " + apples.toString());
     print("Apples: " + (apples as string));
     return 0;
@@ -6744,8 +6989,8 @@ Join a first name and a last name with a space between them. Print the result an
 
 ```saqut title="ans.sqt"
 int main() {
-    let first : string = "Grace";
-    let last : string = "Hopper";
+    let first = "Grace";
+    let last = "Hopper";
     let full : string = first + " " + last;
     print(full);
     print(full.length);
@@ -7099,7 +7344,7 @@ import { nowMillis, monotonicNanos } from "time";
 int main() {
     let start : long = monotonicNanos();
     let total : long = 0;
-    for (let i : int = 0; i < 1000; i += 1) {
+    for (let i = 0; i < 1000; i += 1) {
         total += i as long;
     }
     let elapsed : long = monotonicNanos() - start;
@@ -7177,7 +7422,7 @@ Result<string[]> load(path : string) {
 }
 
 Result<void> save(path : string, tasks : string[]) {
-    let text : string = "";
+    let text = "";
     for (const task : string in tasks) {
         text = text + task + "\n";
     }
@@ -7231,7 +7476,7 @@ Result<string[]> load(path : string) {
 }
 
 Result<void> save(path : string, tasks : string[]) {
-    let text : string = "";
+    let text = "";
     for (const task : string in tasks) {
         text = text + task + "\n";
     }
@@ -7243,7 +7488,7 @@ void show(tasks : string[]) {
     if (tasks.isEmpty()) {
         print("nothing to do");
     }
-    for (let i : int = 0; i < tasks.length; i += 1) {
+    for (let i = 0; i < tasks.length; i += 1) {
         print((i + 1).toString() + ". " + tasks[i]);
     }
 }
@@ -7449,6 +7694,31 @@ ff
 255
 ```
 
+## Text and bytes
+
+`bytes as string` treats the bytes as UTF-8 text and does **not** check them: invalid bytes end up inside the string. When the bytes come from outside, such as a file or another program, use `decode` from [`utf8`](/encoding/), which checks:
+
+```saqut title="bytes.sqt"
+import { decode } from "utf8";
+
+int main() {
+    let bytes : byte[] = [72, 105, 255];
+    let unchecked : string = bytes as string;
+    print(unchecked.byteLength);
+
+    let checked : string = decode(bytes) catch e {
+        print(e.message);
+        yield "";
+    };
+    return 0;
+}
+```
+
+```text output
+3
+invalid UTF-8 at byte 2
+```
+
 ## Common mistakes
 
 Text that is not exactly a number causes a panic. Spaces and `+` are not accepted:
@@ -7508,7 +7778,7 @@ A **variable** is a name for a value, so that you can use the value later and ch
 
 ```saqut title="first.sqt"
 int main() {
-    let score : int = 10;
+    let score = 10;
     print(score);
     score = 25;
     print(score);
@@ -7523,14 +7793,15 @@ int main() {
 
 ## Line by line
 
-`let score : int = 10;` has four parts:
+`let score = 10;` has three parts:
 
 | Part | Meaning |
 |---|---|
 | `let` | a new variable begins |
 | `score` | its name |
-| `: int` | its **type**, the kind of value it holds; `int` is a whole number |
 | `= 10` | its first value |
+
+Every variable also has a **type**, the kind of value it holds. `10` is a whole number, so the type of `score` is `int`. It stays `int` for good.
 
 `score = 25;` puts a new value in the same variable. `=` means "put the value on the right into the name on the left", not "is equal to".
 
@@ -7540,8 +7811,8 @@ int main() {
 
 ```saqut title="shop.sqt"
 int main() {
-    const price : int = 40;
-    let count : int = 3;
+    const price = 40;
+    let count = 3;
     let total : int = price * count;
     print(total);
 
@@ -7562,7 +7833,7 @@ Several names can be declared in one statement:
 
 ```saqut title="blockscope.sqt"
 int main() {
-    let width : int = 4, height : int = 5;
+    let width = 4, height = 5;
     let area : int = width * height;
     print(area);
     return 0;
@@ -7573,13 +7844,51 @@ int main() {
 20
 ```
 
+## When to write the type
+
+You write the type after the name, as in `let score : int = 10;`. You may leave it out only when the first value shows it on the same line:
+
+| First value | Type |
+|---|---|
+| `true`, `false` | `bool` |
+| a whole number: `10`, `-3`, `0xff` | `int` |
+| a number with a point: `2.5` | `double` |
+| text: `"Ada"` | `string` |
+| `new Counter()` | `Counter`, see [classes](/classes/) |
+
+In every other case the type is required: the result of a function call or of a calculation, another variable, an array, a [struct](/structs/) and `null`. It is also required for the parameters of a function, its result, the fields of a struct or class and the loop variable of [`for..in`](/for-in/).
+
+```saqut title="typed.sqt"
+int twice(n : int) {
+    return n * 2;
+}
+
+int main() {
+    let name : string = "Ada";
+    let score : int = twice(5);
+    let prices : int[] = [3, 4];
+    print(name);
+    print(score);
+    print(prices.length);
+    return 0;
+}
+```
+
+```text output
+Ada
+10
+2
+```
+
+Writing the type is never wrong. Write it when it helps the reader, or when you want another type, such as `let big : long = 10;`.
+
 ## Common mistakes
 
 Changing a constant:
 
 ```saqut title="constw.sqt"
 int main() {
-    const limit : int = 10;
+    const limit = 10;
     limit = 11;
     return 0;
 }
@@ -7590,18 +7899,36 @@ constw.sqt:3:5: error: cannot assign to `limit`: it is declared const [AssignToC
 hint: declare it with `let` if it has to change
 ```
 
-Leaving out the type:
+Leaving out the type where the line does not show it:
 
 ```saqut title="notype.sqt"
+int twice(n : int) {
+    return n * 2;
+}
+
 int main() {
-    let score = 10;
+    let score = twice(5);
     return 0;
 }
 ```
 
 ```text error
-notype.sqt:2:9: error: `score` has no type (there is no type inference) [MissingTypeAnnotation]
-hint: `score : type`
+notype.sqt:6:9: error: `score` has no type: only a literal or `new T(...)` lets you leave it out [MissingTypeAnnotation]
+hint: write `score : int`
+```
+
+A whole number too large for `int`. Write the type, here `long`:
+
+```saqut title="big.sqt"
+int main() {
+    let people = 3000000000;
+    return 0;
+}
+```
+
+```text error
+big.sqt:2:18: error: the literal 3000000000 does not fit int [LiteralOutOfRange]
+hint: write the type: `let people : long = ...`
 ```
 
 Using a name before it is declared:
@@ -7609,7 +7936,7 @@ Using a name before it is declared:
 ```saqut title="noname.sqt"
 int main() {
     print(score);
-    let score : int = 10;
+    let score = 10;
     return 0;
 }
 ```
@@ -7627,8 +7954,8 @@ You have 100 coins and buy two loaves of bread that cost 15 each. Print what is 
 
 ```saqut title="ans.sqt"
 int main() {
-    let money : int = 100;
-    const bread : int = 15;
+    let money = 100;
+    const bread = 15;
     money -= bread;
     money -= bread;
     print(money);
@@ -7701,7 +8028,7 @@ A **loop** repeats a block. `while` repeats it as long as its condition is true.
 
 ```saqut title="first.sqt"
 int main() {
-    let count : int = 1;
+    let count = 1;
     while (count <= 3) {
         print(count);
         count += 1;
@@ -7730,8 +8057,8 @@ If the condition is false at the start, the block never runs. If nothing in the 
 
 ```saqut title="halve.sqt"
 int main() {
-    let number : int = 100;
-    let steps : int = 0;
+    let number = 100;
+    let steps = 0;
     while (number > 1) {
         number /= 2;
         steps += 1;
@@ -7775,8 +8102,8 @@ Add the numbers from 1 to 10.
 
 ```saqut title="ans.sqt"
 int main() {
-    let n : int = 10;
-    let total : int = 0;
+    let n = 10;
+    let total = 0;
     while (n > 0) {
         total += n;
         n -= 1;
@@ -7800,7 +8127,7 @@ Next: [for loop](/for-loop/).
 
 ```saqut title="first.sqt"
 int main() {
-    let n : int = 7;
+    let n = 7;
     let kind : string = if (n % 2 == 0) {
         yield "even";
     } else {
@@ -7823,7 +8150,7 @@ In a loop, every `yield` adds one element. The result is an [array](/arrays/).
 
 ```saqut title="loop.sqt"
 int main() {
-    let squares : int[] = for (let i : int = 1; i <= 5; i += 1) {
+    let squares : int[] = for (let i = 1; i <= 5; i += 1) {
         yield i * i;
     };
     print(squares.toString());
@@ -7862,7 +8189,7 @@ An `if` without `else` may have no value, so its type is [`opt<T>`](/optional/),
 
 ```saqut title="noelse.sqt"
 int main() {
-    let age : int = 12;
+    let age = 12;
     let ticket : opt<int> = if (age >= 18) {
         yield 100;
     };
@@ -8223,7 +8550,7 @@ mixed.sqt:2:30: error: array element: expected int, found string [TypeMismatch]
 ```saqut title="ans.sqt"
 int main() {
     let grades : int[] = [70, 90, 80];
-    let total : int = 0;
+    let total = 0;
     for (const g : int in grades) {
         total += g;
     }
@@ -8910,7 +9237,7 @@ int main() {
 
 ```saqut title="first.sqt"
 int main() {
-    let age : int = 20;
+    let age = 20;
     let adult : bool = age >= 18;
     print(adult.toString());
     print((age == 21).toString());
@@ -8939,8 +9266,8 @@ false
 
 ```saqut title="compare.sqt"
 int main() {
-    let stock : int = 0;
-    let ordered : bool = false;
+    let stock = 0;
+    let ordered = false;
 
     let empty : bool = stock == 0;
     let mustOrder : bool = empty && !ordered;
@@ -8983,7 +9310,7 @@ hint: convert explicitly with `as`
 
 ```saqut title="ans.sqt"
 int main() {
-    let number : int = 14;
+    let number = 14;
     let even : bool = number % 2 == 0;
     print(even.toString());
     return 0;
@@ -9004,7 +9331,7 @@ Sırada: [metin](/tr/text/).
 
 ```saqut title="first.sqt"
 int main() {
-    for (let i : int = 1; i <= 10; i += 1) {
+    for (let i = 1; i <= 10; i += 1) {
         if (i == 2) {
             continue;
         }
@@ -9029,8 +9356,8 @@ int main() {
 
 ```saqut title="search.sqt"
 int main() {
-    let attempts : int = 0;
-    let number : int = 1;
+    let attempts = 0;
+    let number = 1;
     while (true) {
         number *= 3;
         attempts += 1;
@@ -9055,8 +9382,8 @@ int main() {
 
 ```saqut title="nested.sqt"
 int main() {
-    for (let a : int = 1; a <= 2; a += 1) {
-        for (let b : int = 1; b <= 5; b += 1) {
+    for (let a = 1; a <= 2; a += 1) {
+        for (let b = 1; b <= 5; b += 1) {
             if (b == 3) {
                 break;
             }
@@ -9097,7 +9424,7 @@ outside.sqt:2:5: error: `break` is only allowed inside a loop [JumpOutsideLoop]
 ```saqut title="ans.sqt"
 int main() {
     let numbers : int[] = [3, -1, 4, -5, 6];
-    let total : int = 0;
+    let total = 0;
     for (const n : int in numbers) {
         if (n < 0) {
             continue;
@@ -9123,7 +9450,7 @@ Sırada: [yield](/tr/yield/).
 
 ```saqut title="first.sqt"
 void produce(numbers : channel<int>) {
-    for (let i : int = 1; i <= 3; i += 1) {
+    for (let i = 1; i <= 3; i += 1) {
         numbers.send(i * 10);
     }
     numbers.close();
@@ -9257,7 +9584,7 @@ wrong.sqt:3:12: error: argument 1 of `send`: expected int, found string [TypeMis
 
 ```saqut title="ans.sqt"
 void worker(n : int, out : channel<int>) {
-    for (let i : int = 1; i <= n; i += 1) {
+    for (let i = 1; i <= n; i += 1) {
         out.send(i);
     }
     out.close();
@@ -9266,7 +9593,7 @@ void worker(n : int, out : channel<int>) {
 int main() {
     let out : channel<int> = channel<int>(8);
     spawn worker(5, out);
-    let total : int = 0;
+    let total = 0;
     for (const v : int in out) {
         total += v;
     }
@@ -9301,7 +9628,7 @@ class Counter {
 }
 
 int main() {
-    let c : Counter = new Counter();
+    let c = new Counter();
     c.add();
     c.add();
     print(c.get());
@@ -9318,7 +9645,7 @@ int main() {
 - `private value : int = 0;` yalnız sınıfın kendisinin kullanabildiği alandır. `0` başlangıç değeridir.
 - `public` üyeler dışarıdan kullanılabilir.
 - `this`, metodun çağrıldığı nesnedir; alan her zaman `this.value` diye yazılır.
-- `new Counter()` bir nesne kurar.
+- `new Counter()` bir nesne üretir. Sınıfın adı satırda zaten geçtiği için `let c = new Counter();` satırına `: Counter` yazmak gerekmez. Tip farklıysa yazılır: aşağıdaki `let a : Animal = new Dog("Rex");` gibi.
 
 ## Yapıcı
 
@@ -9348,7 +9675,7 @@ class Account {
 }
 
 int main() {
-    let a : Account = new Account("Ada", 100);
+    let a = new Account("Ada", 100);
     print(a.withdraw(30).toString());
     print(a.withdraw(500).toString());
     print(a.left());
@@ -9510,6 +9837,65 @@ missing.sqt:5:1: error: `Square` does not implement `Shape.area` [TypeMismatch]
 hint: add a public method with the same signature
 ```
 
+`private` yazılan bir yapıcı yalnız kendi sınıfının içinde, `protected` yazılan ise alt sınıflarda da kullanılabilir. saQut'ta henüz `static` üye olmadığı için `private` yapıcılı bir sınıftan şimdilik nesne üretilemez:
+
+```saqut title="settings.sqt"
+class Settings {
+    private Settings() {
+    }
+}
+
+int main() {
+    let s = new Settings();
+    return 0;
+}
+```
+
+```text error
+settings.sqt:7:13: error: the constructor of `Settings` is private [InvalidOperandType]
+```
+
+`static` üye yoktur; `static` ayrılmış bir sözcüktür.
+
+```saqut title="static.sqt"
+class Counter {
+    static int next() {
+        return 1;
+    }
+}
+
+int main() {
+    return 0;
+}
+```
+
+```text error
+static.sqt:2:5: error: `static` is reserved and not supported yet; the construct is skipped [UnsupportedSyntax]
+hint: there are no static members: instead of a static method write a function at file level (outside the class), instead of a static field a file-level `let` or `const`
+```
+
+Statik metot yerine sınıfın dışına bir fonksiyon, statik alan yerine dosyanın başına bir `let` ya da `const` yazın:
+
+```saqut title="nostatic.sqt"
+let count = 0;
+
+int next() {
+    count += 1;
+    return count;
+}
+
+int main() {
+    print(next());
+    print(next());
+    return 0;
+}
+```
+
+```text output
+1
+2
+```
+
 ## Alıştırma
 
 Her basışta açılıp kapanan bir lamba yazın.
@@ -9531,7 +9917,7 @@ class Lamp {
 }
 
 int main() {
-    let lamp : Lamp = new Lamp();
+    let lamp = new Lamp();
     lamp.press();
     print(lamp.isOn().toString());
     lamp.press();
@@ -9588,8 +9974,8 @@ int square(x : int) {
 }
 
 int main() {
-    let total : int = 0;
-    for (let i : int = 1; i <= 10; i += 1) {
+    let total = 0;
+    for (let i = 1; i <= 10; i += 1) {
         total += square(i);
     }
     print(total);
@@ -9645,6 +10031,77 @@ app.sqt: 10 runs at -O3
 
 Program 10 kez çalışır. `min` en kısa, `max` en uzun, `median` ortadaki süredir. Sizin sayılarınız farklı olur. Derleme süreye katılmaz, programın yazdıkları da gösterilmez. Program 0'dan farklı bir çıkış koduyla biterse ölçüm yapılmaz.
 
+## Süre nereye gidiyor
+
+`--profile` ikinci bir rapor ekler: süreyi hangi tür iş ve hangi fonksiyonlar alıyor. Şu programı alalım:
+
+```saqut title="work.sqt"
+int countLetters(text : string) {
+    let found = 0;
+    for (const c : string in text) {
+        if (c == "a") {
+            found += 1;
+        }
+    }
+    return found;
+}
+
+int main() {
+    let total = 0;
+    for (let i = 0; i < 300000; i += 1) {
+        let line : string = "item " + i.toString() + " banana";
+        total += countLetters(line);
+    }
+    print(total);
+    return 0;
+}
+```
+
+```text output
+900000
+```
+
+```sh
+saqut bench work.sqt --profile
+```
+
+```text
+work.sqt: 10 runs at -O3
+  min     157.0 ms
+  median  160.1 ms
+  max     183.2 ms
+
+  compile 77.7 ms
+
+  where the time goes
+    release              44%
+    allocation           31%
+    string compare        8%
+    string concat         2%
+    conversions (as)      2%
+    your code            13%
+
+  functions
+    countLetters         85%   work.sqt:1
+    main                 15%   work.sqt:11
+```
+
+Sizin sayılarınız farklı olur.
+
+- `compile`, programın çalışmadan önce derlenme süresidir.
+- **where the time goes** (süre nereye gidiyor) işlemci süresini iş türüne göre böler. `your code` sizin yazdığınız komutlardır; `allocation` bellek almak, `release` belleği geri vermektir; `string compare` ve `string concat` metinlerde `==` ve `+` demektir.
+- **functions** en çok süre alan fonksiyonları, her birinin başladığı satırla listeler.
+
+Burada sürenin çoğu string üretip bırakmaya gidiyor; programı hızlandırmanın yolu daha az string üretmektir.
+
+Yüzdeler **işlemci süresidir**. `sleep`, kanal ya da kilit için **beklemek** işlemci harcamaz ve **gösterilmez**.
+
+Neredeyse hemen biten bir programda ölçecek kadar örnek toplanamaz:
+
+```text
+  too few samples (0) to say where the time goes: the program uses very little CPU time
+```
+
 ## Komut satırından kod çalıştırmak
 
 `exec`, verdiğiniz metni çalıştırır. Metinde `return` yoksa son satırın değeri yazılır:
@@ -9660,7 +10117,7 @@ saqut exec "3 + 4 * 2"
 [`yield`](/tr/yield/) kullanan bir `for` dizi verir:
 
 ```sh
-saqut exec 'for (let i : int = 0; i < 5; i += 1) { yield i * i; }'
+saqut exec 'for (let i = 0; i < 5; i += 1) { yield i * i; }'
 ```
 
 ```text
@@ -9720,6 +10177,7 @@ entry:
 | `-O0`, `-O1`, `-O2`, `-O3` | ne kadar iyileştirileceği; varsayılan `-O3` |
 | `--fn <ad>` | yalnız bu fonksiyon (`ir`) |
 | `--asm` | işlemci komutları (`ir`) |
+| `--profile` | süre nereye gidiyor (`bench`) |
 | `--debug` | hata ayıklama bilgisi ve çalışırken ek denetimler |
 | `--` | sonrası programınıza gider |
 | `--help`, `--version` | yardım metni, sürüm |
@@ -9773,8 +10231,8 @@ Argümansız başlatılınca `0` yazar. Yukarıdaki komutla `girdi.txt`, `--hizl
 
 ```saqut title="first.sqt"
 int main() {
-    let age : int = 25;
-    let hasTicket : bool = true;
+    let age = 25;
+    let hasTicket = true;
     if (age >= 18 && hasTicket) {
         print("come in");
     }
@@ -9796,8 +10254,8 @@ come in
 
 ```saqut title="all.sqt"
 int main() {
-    let day : int = 6;
-    let holiday : bool = false;
+    let day = 6;
+    let holiday = false;
 
     let weekend : bool = day == 6 || day == 7;
     let working : bool = !(weekend || holiday);
@@ -9819,8 +10277,8 @@ false
 
 ```saqut title="short.sqt"
 int main() {
-    let people : int = 0;
-    let cake : int = 12;
+    let people = 0;
+    let cake = 12;
     if (people != 0 && cake / people >= 2) {
         print("two slices each");
     } else {
@@ -9842,7 +10300,7 @@ cannot share
 
 ```saqut title="leap.sqt"
 int main() {
-    let year : int = 2000;
+    let year = 2000;
     let leap : bool = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
     if (leap) {
         print("leap year");
@@ -9883,7 +10341,7 @@ Bir sayı hem 3'e hem 5'e bölünüyorsa bir ileti yazdırın.
 
 ```saqut title="ans.sqt"
 int main() {
-    let number : int = 30;
+    let number = 30;
     if (number % 3 == 0 && number % 5 == 0) {
         print("divisible by both");
     }
@@ -9941,6 +10399,10 @@ Izmir
 Tek karakter için ayrı bir tip yoktur: bir harf, uzunluğu 1 olan bir `string`'dir.
 
 İleriki sayfalarda bunlardan kurulan tipler gelir: [diziler](/tr/arrays/), [struct'lar](/tr/structs/), [enum'lar](/tr/enums/) ve [sınıflar](/tr/classes/).
+
+## Tipi yazmamak
+
+Bu sayfadaki örnekler tipi görebilesiniz diye hep yazar. İlk değer tipi aynı satırda gösteriyorsa yazmayabilirsiniz: `let age = 30;` bir `int`, `let city = "Izmir";` bir `string` olur. `uint`, `long`, `ulong`, `byte` ve `decimal` ise yazılmak zorundadır. Kuralın tamamı [değişkenler](/tr/variables/) sayfasında.
 
 ## Sık yapılan yanlış
 
@@ -10246,8 +10708,29 @@ code --install-extension saqut-lang-*.vsix
 | Yazarken hata gösterme | derleyicinin yazdığı iletilerin aynısı, örneğin aşağıdaki |
 | Tanıma git, üzerine gelince bilgi, kullanımlar, anahat | |
 | Tamamlama | `import` yolunun içinde de |
+| Otomatik import | başka modüldeki bir adı seçince `import` satırı eklenir |
+| Parametre gösterme | çağrı yazarken parametreleri gösterir |
+| Hızlı düzeltme | eksik `import` satırını yazar |
 | Run File | ▷ düğmesi dosyayı kaydedip uçbirimde çalıştırır |
 | Hata ayıklama | F5'e basın: kesme noktaları, adım adım ilerleme, değişkenler |
+
+### Otomatik import
+
+Bir fonksiyonun içinde `readF` yazın. Listede `readFile` çıkar; Enter'a basın. Ad tamamlanır ve dosyanın başına şu satır eklenir:
+
+```saqut fragment
+import { readFile } from "fs";
+```
+
+Standart modüllerde ve kendi dosyalarınızın `export` edilen adlarında çalışır.
+
+Bir adı içe aktarmadan yazdıysanız hata `import it: import { ... } from "...";` der (bunu içe aktar). İmleci üstüne getirip Ctrl+. ile hızlı düzeltmeyi seçin.
+
+### Parametre gösterme
+
+`readFile(` yazın; küçük bir kutu parametreleri ve dönüş tipini gösterir. Virgül yazdıkça sıradaki parametreyi işaretler.
+
+### Hatalar
 
 ```saqut title="bug.sqt"
 int main() {
@@ -10562,6 +11045,42 @@ int main() {
 age cannot be negative
 ```
 
+## Yok sayılan Result
+
+`Result` değerine hiç bakılmayan bir çağrı yazılabilir, ama hata kaybolur. `save` başarısız olduğu halde bu program `done` yazar:
+
+```saqut title="warn.sqt"
+Result<void> save(age : int) {
+    if (age < 0) {
+        return Error("age cannot be negative");
+    }
+    return;
+}
+
+int main() {
+    save(-1);
+    print("done");
+    return 0;
+}
+```
+
+```text output
+done
+```
+
+`saqut check` ve editör bunun için uyarır:
+
+```sh
+saqut check warn.sqt
+```
+
+```text
+warn.sqt:9:5: warning: the `Result<void>` of this call is ignored: a failure would go unnoticed [IgnoredResult]
+  hint: handle the failure with `save(...) catch e { ... };` (`?` needs a function that returns a Result)
+```
+
+Uyarı programı durdurmaz. Hatayı `catch`, `?` ya da `??` ile ele alın.
+
 ## panic
 
 Panic yakalanamaz; `try` yoktur. Program 101 çıkış koduyla biter. Önceden denetleyerek önleyin.
@@ -10623,7 +11142,7 @@ hint: handle it here with `catch e { ... }` or `??`
 ```saqut title="ans.sqt"
 int main() {
     let texts : string[] = ["4", "x", "6"];
-    let total : int = 0;
+    let total = 0;
     for (const t : string in texts) {
         total += int.parse(t) ?? 0;
     }
@@ -10662,14 +11181,14 @@ fig
 
 ## Satır satır
 
-`for (const fruit : string in fruits)` şöyle okunur: `fruits` içindeki her `string` `fruit` için. Yazılan tip dizinin eleman tipi olmalıdır. Yerel adı değiştirmek isterseniz `const` yerine `let` yazın; dizi yine değişmez.
+`for (const fruit : string in fruits)` şöyle okunur: `fruits` içindeki her `string` `fruit` için. Yazılan tip dizinin eleman tipi olmalıdır ve burada her zaman yazılır. Yerel adı değiştirmek isterseniz `const` yerine `let` yazın; dizi yine değişmez.
 
 ## Örnekler
 
 ```saqut title="total.sqt"
 int main() {
     let prices : int[] = [12, 30, 7];
-    let total : int = 0;
+    let total = 0;
     for (const price : int in prices) {
         total += price;
     }
@@ -10787,7 +11306,7 @@ Sırada: [break ve continue](/tr/break-continue/).
 
 ```saqut title="first.sqt"
 int main() {
-    for (let i : int = 1; i <= 3; i += 1) {
+    for (let i = 1; i <= 3; i += 1) {
         print(i);
     }
     return 0;
@@ -10802,19 +11321,21 @@ int main() {
 
 ## Satır satır
 
-`for (let i : int = 1; i <= 3; i += 1)` satırında `;` ile ayrılmış üç parça vardır:
+`for (let i = 1; i <= 3; i += 1)` satırında `;` ile ayrılmış üç parça vardır:
 
 | Parça | Ne zaman çalışır |
 |---|---|
-| `let i : int = 1` | döngüden önce bir kez |
+| `let i = 1` | döngüden önce bir kez |
 | `i <= 3` | her turdan önce; yanlış olunca döngü biter |
 | `i += 1` | her turdan sonra |
+
+`i` tam sayı `1` ile başladığı için `int` olur. `let i : int = 1` de yazabilirsiniz.
 
 ## Örnekler
 
 ```saqut title="table.sqt"
 int main() {
-    for (let i : int = 1; i <= 5; i += 1) {
+    for (let i = 1; i <= 5; i += 1) {
         print("7 x " + i.toString() + " = " + (7 * i).toString());
     }
     return 0;
@@ -10833,9 +11354,9 @@ Döngü içindeki döngü, dıştaki döngünün her turunda baştan sona çalı
 
 ```saqut title="nested.sqt"
 int main() {
-    for (let row : int = 1; row <= 3; row += 1) {
-        let line : string = "";
-        for (let col : int = 1; col <= row; col += 1) {
+    for (let row = 1; row <= 3; row += 1) {
+        let line = "";
+        for (let col = 1; col <= row; col += 1) {
             line += "*";
         }
         print(line);
@@ -10876,7 +11397,7 @@ scope.sqt:4:11: error: unknown name `i` [UndefinedName]
 
 ```saqut title="ans.sqt"
 int main() {
-    for (let i : int = 10; i >= 0; i -= 2) {
+    for (let i = 10; i >= 0; i -= 2) {
         print(i);
     }
     return 0;
@@ -11107,8 +11628,8 @@ Bir şey döndürmeyen fonksiyonun tipi `void`'dir. Fonksiyonlar dosyanın en ü
 
 ```saqut title="more.sqt"
 void line(symbol : string, count : int) {
-    let text : string = "";
-    for (let i : int = 0; i < count; i += 1) {
+    let text = "";
+    for (let i = 0; i < count; i += 1) {
         text += symbol;
     }
     print(text);
@@ -11148,7 +11669,7 @@ void change(n : int) {
 }
 
 int main() {
-    let x : int = 1;
+    let x = 1;
     change(x);
     print(x);
     return 0;
@@ -11192,7 +11713,7 @@ Derleyici parametre tipleri tam uyan fonksiyonu seçer.
 
 ```saqut title="variadic.sqt"
 int sum(...numbers : int[]) {
-    let total : int = 0;
+    let total = 0;
     for (const n : int in numbers) {
         total += n;
     }
@@ -11363,7 +11884,7 @@ class Box<T> {
 
 int main() {
     let p : Pair<string, int> = {first = "age", second = 30};
-    let b : Box<int> = new Box(7);
+    let b = new Box(7);
     print(p.first);
     print(p.second);
     print(b.get());
@@ -11404,7 +11925,7 @@ Karşılaştırılabilen herhangi bir tip için, bir dizide verilen değere eşi
 
 ```saqut title="ans.sqt"
 int countEqual<T : Equatable>(items : T[], wanted : T) {
-    let found : int = 0;
+    let found = 0;
     for (const item : T in items) {
         if (item == wanted) {
             found += 1;
@@ -11523,13 +12044,13 @@ saqut run hello.sqt
 
 ## Değişkenler ve döngü
 
-Bir değişken `let` ya da `const`, bir ad, bir tip ve bir değerle tanımlanır. Tip her zaman yazılır.
+Bir değişken `let` ya da `const`, bir ad ve bir değerle tanımlanır. Tipi, yani tuttuğu değerin türü, adın arkasına yazılır. Burada `0` ve `5` tam sayı oldukları için tip yazılmamıştır. Bkz. [değişkenler](/tr/variables/).
 
 ```saqut title="sum.sqt"
 int main() {
-    const limit : int = 5;
-    let total : int = 0;
-    for (let i : int = 1; i <= limit; i += 1) {
+    const limit = 5;
+    let total = 0;
+    for (let i = 1; i <= limit; i += 1) {
         total += i;
     }
     print(total);
@@ -11547,8 +12068,8 @@ int main() {
 
 ```saqut title="values.sqt"
 void main() {
-    let ratio : double = 0.5;
-    let ready : bool = true;
+    let ratio = 0.5;
+    let ready = true;
     let numbers : int[] = [1, 2, 3];
     print(ratio.toString());
     print(ready.toString());
@@ -11587,7 +12108,7 @@ Bazı yanlışlar ancak program çalışırken görülür:
 ```saqut title="outside.sqt"
 int main() {
     let numbers : int[] = [1, 2, 3];
-    let i : int = 3;
+    let i = 3;
     print(numbers[i]);
     return 0;
 }
@@ -11607,7 +12128,7 @@ Sırada: [program nedir](/tr/program/). [saQut Nedir](/tr/what-is-saqut/) sayfas
 
 ```saqut title="first.sqt"
 int main() {
-    let temperature : int = 31;
+    let temperature = 31;
     if (temperature > 30) {
         print("It is hot");
     }
@@ -11633,7 +12154,7 @@ Done
 
 ```saqut title="chain.sqt"
 int main() {
-    let score : int = 72;
+    let score = 72;
     if (score >= 85) {
         print("excellent");
     } else if (score >= 50) {
@@ -11657,8 +12178,8 @@ Blok içinde tanımlanan değişken yalnız o bloğun `}` işaretine kadar yaşa
 
 ```saqut title="value.sqt"
 int main() {
-    let price : int = 200;
-    let member : bool = true;
+    let price = 200;
+    let member = true;
     let discount : int = if (member) {
         yield price / 10;
     } else {
@@ -11719,7 +12240,7 @@ Bir sayının pozitif mi, negatif mi, sıfır mı olduğunu yazdırın.
 
 ```saqut title="ans.sqt"
 int main() {
-    let number : int = -4;
+    let number = -4;
     if (number > 0) {
         print("positive");
     } else if (number < 0) {
@@ -11919,7 +12440,7 @@ int main() {
 
 ```saqut title="first.sqt"
 int count(numbers : int[], check : bool(int)) {
-    let found : int = 0;
+    let found = 0;
     for (const n : int in numbers) {
         if (check(n)) {
             found += 1;
@@ -11949,7 +12470,7 @@ int main() {
 ```saqut title="members.sqt"
 int main() {
     let prices : int[] = [120, 40, 75];
-    let limit : int = 50;
+    let limit = 50;
 
     let expensive : int[] = prices.filter(bool(p : int) { return p > limit; });
     let doubled : int[] = prices.map(int(p : int) { return p * 2; });
@@ -11972,7 +12493,7 @@ Lambda çevresindeki yerel değişkenleri, örneğin `limit`'i okuyabilir. Onlar
 
 ```saqut title="outer.sqt"
 int main() {
-    let total : int = 0;
+    let total = 0;
     let numbers : int[] = [1, 2, 3];
     numbers.forEach(void(n : int) {
         total += n;
@@ -12064,7 +12585,7 @@ struct Total {
 }
 
 void add(total : mutex<Total>, done : channel<bool>) {
-    for (let i : int = 0; i < 1000; i += 1) {
+    for (let i = 0; i < 1000; i += 1) {
         lock (total as t) {
             t.value += 1;
         }
@@ -12075,10 +12596,10 @@ void add(total : mutex<Total>, done : channel<bool>) {
 int main() {
     let total : mutex<Total> = mutex<Total>({value = 0});
     let done : channel<bool> = channel<bool>(4);
-    for (let i : int = 0; i < 4; i += 1) {
+    for (let i = 0; i < 4; i += 1) {
         spawn add(total, done);
     }
-    for (let i : int = 0; i < 4; i += 1) {
+    for (let i = 0; i < 4; i += 1) {
         let ok : bool = done.receive() ?? false;
     }
     lock (total as t) {
@@ -12104,7 +12625,7 @@ Kilit olmasaydı 4000 toplama birbirinin üzerine yazabilirdi. Kilitle sonuç he
 
 ```saqut title="atomic.sqt"
 void visit(counter : atomic<int>, done : channel<bool>) {
-    for (let i : int = 0; i < 1000; i += 1) {
+    for (let i = 0; i < 1000; i += 1) {
         counter.add(1);
     }
     done.send(true);
@@ -12115,7 +12636,7 @@ int main() {
     let done : channel<bool> = channel<bool>(2);
     spawn visit(counter, done);
     spawn visit(counter, done);
-    for (let i : int = 0; i < 2; i += 1) {
+    for (let i = 0; i < 2; i += 1) {
         let ok : bool = done.receive() ?? false;
     }
     print(counter.get());
@@ -12239,7 +12760,7 @@ int main() {
     print(round(2.5).toString());
     print(round(-2.5).toString());
 
-    let radius : double = 2.0;
+    let radius = 2.0;
     print((PI * pow(radius, 2.0)).toString());
     return 0;
 }
@@ -12283,7 +12804,7 @@ class Node {
 }
 
 void makeSelf() {
-    let n : Node = new Node();
+    let n = new Node();
     n.next = n;
 }
 
@@ -12356,8 +12877,8 @@ class Node {
 }
 
 void makeRing() {
-    let a : Node = new Node();
-    let b : Node = new Node();
+    let a = new Node();
+    let b = new Node();
     a.next = b;
     b.next = a;
 }
@@ -12443,7 +12964,7 @@ export struct Item {
     price : int;
 }
 
-export const taxPercent : int = 20;
+export const taxPercent = 20;
 
 export int withTax(price : int) {
     return price + price * taxPercent / 100;
@@ -12537,6 +13058,22 @@ int main() {
 private.sqt:1:10: error: `hidden` is not exported by secret.sqt [InvalidImport]
 hint: mark it with `export` in that file
 ```
+
+Bir adı içe aktarmadan kullanmak. Standart modüller için ileti eklenecek satırı söyler:
+
+```saqut title="nomath.sqt"
+int main() {
+    print(abs(-7));
+    return 0;
+}
+```
+
+```text error
+nomath.sqt:2:11: error: unknown function `abs` [UndefinedFunction]
+hint: import it: import { abs } from "math";
+```
+
+[Editörde](/tr/editor-setup/) aynı ipucu kendi dosyalarınız için de çıkar; hızlı düzeltme satırı sizin yerinize yazar.
 
 Her şeyi birden içe aktarma yoktur:
 
@@ -12665,7 +13202,7 @@ hint: use a wider type or `as`
 
 ## Yazılan sayının tipi nedir?
 
-Sayı tipini yazıldığı yerden alır: `let x : long = 5;` satırındaki `5` bir `long`'dur. Belirleyen bir şey yoksa tam sayı `int`, noktalı sayı `double` olur. Sayı on altılık tabanda da yazılabilir, örneğin `0xff`.
+Sayı tipini yazıldığı yerden alır: `let x : long = 5;` satırındaki `5` bir `long`'dur. Belirleyen bir şey yoksa tam sayı `int`, noktalı sayı `double` olur. Yani `let x = 5;` bir `int`'tir; `long` için tipi yazarsınız. Sayı on altılık tabanda da yazılabilir, örneğin `0xff`.
 
 ## Farklı sayı tipleri karışmaz
 
@@ -12773,7 +13310,7 @@ void producer(orders : channel<int>) {
 
 int main() {
     let orders : channel<int> = channel<int>(8);
-    let total : int = 0;
+    let total = 0;
 
     orders.onMessage(void(amount : int) {
         total += amount;
@@ -12810,7 +13347,7 @@ void send(c : channel<string>, text : string) {
 
 int main() {
     let news : channel<string> = channel<string>(1);
-    let count : int = 0;
+    let count = 0;
     news.onMessage(void(text : string) {
         count += 1;
         print(count.toString() + ": " + text);
@@ -12833,7 +13370,7 @@ Bir thread'den 1, 2, 3 gönderin ve her birinin karesini `onMessage` ile yazdır
 
 ```saqut title="ans.sqt"
 void producer(c : channel<int>) {
-    for (let i : int = 1; i <= 3; i += 1) {
+    for (let i = 1; i <= 3; i += 1) {
         c.send(i);
     }
     c.close();
@@ -12926,7 +13463,7 @@ int main() {
 
 ```saqut title="clock.sqt"
 int main() {
-    const totalSeconds : int = 3725;
+    const totalSeconds = 3725;
     let hours : int = totalSeconds / 3600;
     let minutes : int = totalSeconds % 3600 / 60;
     let seconds : int = totalSeconds % 60;
@@ -13015,7 +13552,7 @@ hint: use parentheses: `(a < b) == c`
 
 ```saqut title="ans.sqt"
 int main() {
-    const number : int = 4729;
+    const number = 4729;
     print(number % 10);
     print(number / 1000);
     return 0;
@@ -13392,7 +13929,7 @@ Result<void> work() {
     sorter.input.write(encode("apple\n"))?;
     sorter.input.close();
 
-    let text : string = "";
+    let text = "";
     for (const part : byte[] in sorter.output) {
         text = text + (part as string);
     }
@@ -13791,11 +14328,11 @@ void square(n : int, results : channel<int>) {
 
 int main() {
     let results : channel<int> = channel<int>(3);
-    for (let i : int = 1; i <= 3; i += 1) {
+    for (let i = 1; i <= 3; i += 1) {
         spawn square(i, results);
     }
-    let total : int = 0;
-    for (let i : int = 0; i < 3; i += 1) {
+    let total = 0;
+    for (let i = 0; i < 3; i += 1) {
         total += results.receive() ?? 0;
     }
     print(total);
@@ -13806,6 +14343,41 @@ int main() {
 ```text output
 14
 ```
+
+## Yeni aldığınız değeri vermek
+
+Bir `Result` ya da `opt` içinden çıkardığınız değer (burada `catch` ile) sizindir; onu `copy` yazmadan bir thread'e verebilirsiniz:
+
+```saqut title="conn.sqt"
+struct Conn {
+    id : int;
+}
+
+Result<Conn> accept(id : int) {
+    return {id = id};
+}
+
+void serve(c : Conn, done : channel<bool>) {
+    print(c.id);
+    done.send(true);
+}
+
+int main() {
+    let done : channel<bool> = channel<bool>(1);
+    let c : Conn = accept(7) catch e {
+        yield {id = 0};
+    };
+    spawn serve(c, done);
+    let ok : bool = done.receive() ?? false;
+    return 0;
+}
+```
+
+```text output
+7
+```
+
+Bundan sonra `c` yeni thread'indir, `main` içinde kullanılamaz. Ayrıntısı [değer göndermek](/tr/sending-values/) sayfasında.
 
 ## Zaman beklemek
 
@@ -13893,7 +14465,7 @@ Program metni **standart girdiden** alır ve **standart çıktıya** yazar. Hata
 import { readLine } from "stdin";
 
 Result<int> count() {
-    let total : int = 0;
+    let total = 0;
     while (true) {
         const line : string = readLine()? else { break; };
         total += 1;
@@ -13985,7 +14557,7 @@ Akış okunamaz ya da yazılamazsa bunların hepsi hata döndürür.
 
 ```saqut title="read.sqt"
 int main() {
-    let s : string = "  one,two  ";
+    let s = "  one,two  ";
     let t : string = s.trim();
     print(t);
     print(t.length);
@@ -14019,7 +14591,7 @@ int main() {
     print(parts.join("+"));
     print("aaa".replace("a", "b"));
     print("abc".split("").toString());
-    let n : int = 42;
+    let n = 42;
     print(n.toString());
     let r : Result<int> = int.parse("7");
     print(r ?? 0);
@@ -14050,7 +14622,7 @@ Bunlar bir [`string`](/tr/text/) üzerindeki işlemlerdir. Hiçbiri metni deği�
 
 ```saqut title="first.sqt"
 int main() {
-    let text : string = "  Hello, world  ";
+    let text = "  Hello, world  ";
     let clean : string = text.trim();
     print(clean);
     print(clean.length);
@@ -14079,11 +14651,11 @@ w
 
 ```saqut title="letters.sqt"
 int main() {
-    let word : string = "ışık";
+    let word = "ışık";
     for (const letter : string in word) {
         print(letter);
     }
-    for (let i : int = 0; i < word.length; i += 1) {
+    for (let i = 0; i < word.length; i += 1) {
         print(i.toString() + ": " + word.at(i));
     }
     print("merhaba".at(1));
@@ -14109,7 +14681,7 @@ e
 
 ```saqut title="search.sqt"
 int main() {
-    let file : string = "report.txt";
+    let file = "report.txt";
     print(file.endsWith(".txt").toString());
     print(file.startsWith("data").toString());
     print(file.contains("port").toString());
@@ -14133,7 +14705,7 @@ report.md
 
 ```saqut title="split.sqt"
 int main() {
-    let line : string = "red,green,blue";
+    let line = "red,green,blue";
     let colors : string[] = line.split(",");
     print(colors.length);
     print(colors[1]);
@@ -14158,7 +14730,7 @@ red and green and blue
 int main() {
     print(("apple" < "banana").toString());
     print(("Zoo" < "apple").toString());
-    let word : string = "kuş";
+    let word = "kuş";
     print(word.length);
     print(word.byteLength);
     return 0;
@@ -14176,7 +14748,7 @@ true
 
 ```saqut title="out.sqt"
 int main() {
-    let s : string = "abc";
+    let s = "abc";
     print(s.at(5));
     return 0;
 }
@@ -14209,7 +14781,7 @@ index.sqt:3:11: error: only an array can be indexed, found string [InvalidOperan
 
 ```saqut title="ans.sqt"
 int main() {
-    let sentence : string = "one two three";
+    let sentence = "one two three";
     print(sentence.split(" ").length);
     return 0;
 }
@@ -14262,7 +14834,7 @@ struct Item {
 }
 
 int total(items : Item[]) {
-    let sum : int = 0;
+    let sum = 0;
     for (const item : Item in items) {
         sum += item.price;
     }
@@ -14383,7 +14955,7 @@ Sırada: [enum'lar](/tr/enums/).
 
 ```saqut title="first.sqt"
 int main() {
-    let day : int = 3;
+    let day = 3;
     switch (day) {
         case 1:
             print("Monday");
@@ -14414,7 +14986,7 @@ Değerleri virgülle ayırın. `switch` tam sayılarla, metinle ve [enum'larla](
 
 ```saqut title="several.sqt"
 int main() {
-    let month : string = "July";
+    let month = "July";
     switch (month) {
         case "December", "January", "February":
             print("winter");
@@ -14435,7 +15007,7 @@ summer
 
 ```saqut title="value.sqt"
 int main() {
-    let size : string = "M";
+    let size = "M";
     let price : int = switch (size) {
         case "S": yield 80;
         case "M": yield 90;
@@ -14499,7 +15071,7 @@ Metin olarak verilen işlemi (`+`, `-` ya da `*`) 6 ve 7 sayılarına uygulayın
 
 ```saqut title="ans.sqt"
 int main() {
-    let op : string = "*";
+    let op = "*";
     let result : int = switch (op) {
         case "+": yield 6 + 7;
         case "-": yield 6 - 7;
@@ -14592,7 +15164,7 @@ Bu, çıktı bir dosyaya ya da başka bir programa giderken görülen sonuçtur:
 
 ```saqut title="first.sqt"
 int main() {
-    let name : string = "Ada";
+    let name = "Ada";
     let greeting : string = "Hello, " + name;
     print(greeting);
     print(greeting.length);
@@ -14648,7 +15220,7 @@ Sayıyı metne eklemek için önce sayıyı metne çevirin:
 
 ```saqut title="numbers.sqt"
 int main() {
-    let apples : int = 3;
+    let apples = 3;
     print("Apples: " + apples.toString());
     print("Apples: " + (apples as string));
     return 0;
@@ -14686,8 +15258,8 @@ Bir ad ile bir soyadı aralarında boşlukla birleştirin. Sonucu ve uzunluğunu
 
 ```saqut title="ans.sqt"
 int main() {
-    let first : string = "Grace";
-    let last : string = "Hopper";
+    let first = "Grace";
+    let last = "Hopper";
     let full : string = first + " " + last;
     print(full);
     print(full.length);
@@ -15041,7 +15613,7 @@ import { nowMillis, monotonicNanos } from "time";
 int main() {
     let start : long = monotonicNanos();
     let total : long = 0;
-    for (let i : int = 0; i < 1000; i += 1) {
+    for (let i = 0; i < 1000; i += 1) {
         total += i as long;
     }
     let elapsed : long = monotonicNanos() - start;
@@ -15119,7 +15691,7 @@ Result<string[]> load(path : string) {
 }
 
 Result<void> save(path : string, tasks : string[]) {
-    let text : string = "";
+    let text = "";
     for (const task : string in tasks) {
         text = text + task + "\n";
     }
@@ -15173,7 +15745,7 @@ Result<string[]> load(path : string) {
 }
 
 Result<void> save(path : string, tasks : string[]) {
-    let text : string = "";
+    let text = "";
     for (const task : string in tasks) {
         text = text + task + "\n";
     }
@@ -15185,7 +15757,7 @@ void show(tasks : string[]) {
     if (tasks.isEmpty()) {
         print("nothing to do");
     }
-    for (let i : int = 0; i < tasks.length; i += 1) {
+    for (let i = 0; i < tasks.length; i += 1) {
         print((i + 1).toString() + ". " + tasks[i]);
     }
 }
@@ -15391,6 +15963,31 @@ ff
 255
 ```
 
+## Metin ve baytlar
+
+`bytes as string` baytları UTF-8 metin sayar ve **denetlemez**: geçersiz baytlar string'in içine girer. Baytlar dışarıdan geliyorsa, örneğin bir dosyadan ya da başka bir programdan, [`utf8`](/tr/encoding/) modülünün denetleyen `decode` fonksiyonunu kullanın:
+
+```saqut title="bytes.sqt"
+import { decode } from "utf8";
+
+int main() {
+    let bytes : byte[] = [72, 105, 255];
+    let unchecked : string = bytes as string;
+    print(unchecked.byteLength);
+
+    let checked : string = decode(bytes) catch e {
+        print(e.message);
+        yield "";
+    };
+    return 0;
+}
+```
+
+```text output
+3
+invalid UTF-8 at byte 2
+```
+
 ## Sık yapılan yanlışlar
 
 Tam olarak sayı olmayan metin panic verir. Boşluk ve `+` kabul edilmez:
@@ -15450,7 +16047,7 @@ Sırada: [if ve else](/tr/if-else/).
 
 ```saqut title="first.sqt"
 int main() {
-    let score : int = 10;
+    let score = 10;
     print(score);
     score = 25;
     print(score);
@@ -15465,14 +16062,15 @@ int main() {
 
 ## Satır satır
 
-`let score : int = 10;` dört parçadan oluşur:
+`let score = 10;` üç parçadan oluşur:
 
 | Parça | Anlamı |
 |---|---|
 | `let` | yeni bir değişken tanımlanıyor |
 | `score` | değişkenin adı |
-| `: int` | **tipi**, yani tuttuğu değerin türü; `int` tam sayıdır |
 | `= 10` | ilk değeri |
+
+Her değişkenin bir de **tipi** vardır, yani tuttuğu değerin türü. `10` tam sayıdır; bu yüzden `score` değişkeninin tipi `int` olur. Sonradan da `int` kalır.
 
 `score = 25;` aynı değişkene yeni bir değer koyar. `=` işareti "eşittir" demek değildir; "sağdaki değeri soldaki ada koy" demektir.
 
@@ -15482,8 +16080,8 @@ int main() {
 
 ```saqut title="shop.sqt"
 int main() {
-    const price : int = 40;
-    let count : int = 3;
+    const price = 40;
+    let count = 3;
     let total : int = price * count;
     print(total);
 
@@ -15504,7 +16102,7 @@ Tek komutta birden çok ad tanımlanabilir:
 
 ```saqut title="blockscope.sqt"
 int main() {
-    let width : int = 4, height : int = 5;
+    let width = 4, height = 5;
     let area : int = width * height;
     print(area);
     return 0;
@@ -15515,13 +16113,51 @@ int main() {
 20
 ```
 
+## Tip ne zaman yazılır
+
+Tip adın arkasına yazılır: `let score : int = 10;`. Tipi yalnız ilk değer aynı satırda onu gösteriyorsa yazmayabilirsiniz:
+
+| İlk değer | Tip |
+|---|---|
+| `true`, `false` | `bool` |
+| tam sayı: `10`, `-3`, `0xff` | `int` |
+| noktalı sayı: `2.5` | `double` |
+| metin: `"Ada"` | `string` |
+| `new Counter()` | `Counter`, bkz. [sınıflar](/tr/classes/) |
+
+Bunların dışında her durumda tip zorunludur: fonksiyon çağrısının ya da bir işlemin sonucu, başka bir değişken, dizi, [struct](/tr/structs/) ve `null`. Fonksiyonun parametreleri, dönüş tipi, struct ve sınıf alanları ve [`for..in`](/tr/for-in/) döngü değişkeni için de zorunludur.
+
+```saqut title="typed.sqt"
+int twice(n : int) {
+    return n * 2;
+}
+
+int main() {
+    let name : string = "Ada";
+    let score : int = twice(5);
+    let prices : int[] = [3, 4];
+    print(name);
+    print(score);
+    print(prices.length);
+    return 0;
+}
+```
+
+```text output
+Ada
+10
+2
+```
+
+Tipi yazmak hiçbir zaman yanlış değildir. Okuyana yardım ediyorsa ya da başka bir tip istiyorsanız yazın: `let big : long = 10;` gibi.
+
 ## Sık yapılan yanlışlar
 
 Sabiti değiştirmeye çalışmak:
 
 ```saqut title="constw.sqt"
 int main() {
-    const limit : int = 10;
+    const limit = 10;
     limit = 11;
     return 0;
 }
@@ -15532,18 +16168,36 @@ constw.sqt:3:5: error: cannot assign to `limit`: it is declared const [AssignToC
 hint: declare it with `let` if it has to change
 ```
 
-Tipi yazmamak:
+Satırdan anlaşılmayan yerde tipi yazmamak:
 
 ```saqut title="notype.sqt"
+int twice(n : int) {
+    return n * 2;
+}
+
 int main() {
-    let score = 10;
+    let score = twice(5);
     return 0;
 }
 ```
 
 ```text error
-notype.sqt:2:9: error: `score` has no type (there is no type inference) [MissingTypeAnnotation]
-hint: `score : type`
+notype.sqt:6:9: error: `score` has no type: only a literal or `new T(...)` lets you leave it out [MissingTypeAnnotation]
+hint: write `score : int`
+```
+
+`int` için fazla büyük bir tam sayı. Tipi yazın, burada `long`:
+
+```saqut title="big.sqt"
+int main() {
+    let people = 3000000000;
+    return 0;
+}
+```
+
+```text error
+big.sqt:2:18: error: the literal 3000000000 does not fit int [LiteralOutOfRange]
+hint: write the type: `let people : long = ...`
 ```
 
 Bir adı tanımlamadan önce kullanmak:
@@ -15551,7 +16205,7 @@ Bir adı tanımlamadan önce kullanmak:
 ```saqut title="noname.sqt"
 int main() {
     print(score);
-    let score : int = 10;
+    let score = 10;
     return 0;
 }
 ```
@@ -15569,8 +16223,8 @@ noname.sqt:2:11: error: unknown name `score` [UndefinedName]
 
 ```saqut title="ans.sqt"
 int main() {
-    let money : int = 100;
-    const bread : int = 15;
+    let money = 100;
+    const bread = 15;
     money -= bread;
     money -= bread;
     print(money);
@@ -15642,7 +16296,7 @@ saQut 2 [MIT lisansı](https://github.com/saqutlang/saqut/blob/v2/LICENSE) ile y
 
 ```saqut title="first.sqt"
 int main() {
-    let count : int = 1;
+    let count = 1;
     while (count <= 3) {
         print(count);
         count += 1;
@@ -15671,8 +16325,8 @@ Koşul en başta yanlışsa blok hiç çalışmaz. Blokta koşulu yanlış yapac
 
 ```saqut title="halve.sqt"
 int main() {
-    let number : int = 100;
-    let steps : int = 0;
+    let number = 100;
+    let steps = 0;
     while (number > 1) {
         number /= 2;
         steps += 1;
@@ -15716,8 +16370,8 @@ saQut'ta `do while` döngüsü yoktur. Bloğun en az bir kez çalışması için
 
 ```saqut title="ans.sqt"
 int main() {
-    let n : int = 10;
-    let total : int = 0;
+    let n = 10;
+    let total = 0;
     while (n > 0) {
         total += n;
         n -= 1;
@@ -15741,7 +16395,7 @@ Sırada: [for döngüsü](/tr/for-loop/).
 
 ```saqut title="first.sqt"
 int main() {
-    let n : int = 7;
+    let n = 7;
     let kind : string = if (n % 2 == 0) {
         yield "even";
     } else {
@@ -15764,7 +16418,7 @@ Döngüde her `yield` bir eleman ekler. Sonuç bir [dizidir](/tr/arrays/).
 
 ```saqut title="loop.sqt"
 int main() {
-    let squares : int[] = for (let i : int = 1; i <= 5; i += 1) {
+    let squares : int[] = for (let i = 1; i <= 5; i += 1) {
         yield i * i;
     };
     print(squares.toString());
@@ -15803,7 +16457,7 @@ int main() {
 
 ```saqut title="noelse.sqt"
 int main() {
-    let age : int = 12;
+    let age = 12;
     let ticket : opt<int> = if (age >= 18) {
         yield 100;
     };
