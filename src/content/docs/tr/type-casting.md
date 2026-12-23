@@ -1,0 +1,158 @@
+---
+title: "Tip Dönüşümü"
+description: "as operatörü bir değeri başka bir tipe çevirir; yalnız sizin yazdığınız yerde."
+---
+
+`as`, bir değerden başka tipte bir değer üretir. saQut yalnız `as` yazdığınız yerde dönüştürme yapar.
+
+```c title="first.sqt"
+int main() {
+    let total : int = 7;
+    let count : int = 2;
+    let average : double = (total as double) / (count as double);
+    print(average.toString());
+    return 0;
+}
+```
+
+```text output
+3.5
+```
+
+## Satır satır
+
+`total as double`, 7 sayısının `double` halidir. `total` değişmez. Dönüşüm olmasaydı `7 / 2` sonucu `3` olurdu.
+
+## Sayılar arasında
+
+`int`'ten `long`'a gibi daha geniş bir tipe geçiş değeri korur. Daha dar bir tipe geçiş değeri uyarı vermeden ve programı durdurmadan değiştirebilir:
+
+```c title="narrow.sqt"
+int main() {
+    let big : int = 300;
+    print((big as byte).toString());
+    let negative : int = -1;
+    print((negative as uint).toString());
+    let price : double = -7.9;
+    print(price as int);
+    return 0;
+}
+```
+
+```text output
+44
+4294967295
+-7
+```
+
+- Sığmayan tam sayının yalnız en alt bitleri kalır.
+- `double`'dan tam sayıya geçerken küsurat atılır. Aralık dışındaki değer en yakın sınıra oturur.
+
+## Nasıl dönüştürüleceğini söylemek
+
+`<` ile `>` arasına yazılan sözcük kuralı seçer:
+
+```c title="modes.sqt"
+int main() {
+    let big : int = 300;
+    print((big as<clamp> byte).toString());
+    print((big as<wrap> byte).toString());
+    let x : double = 2.5;
+    print(x as<truncate> int);
+    print(x as<round> int);
+    print(x as<floor> int);
+    print(x as<ceil> int);
+    return 0;
+}
+```
+
+```text output
+255
+44
+2
+3
+2
+3
+```
+
+| Biçim | Kural |
+|---|---|
+| `as<clamp>` | en yakın sınırda dur |
+| `as<wrap>` | en alt bitleri al |
+| `as<truncate>` | küsuratı at |
+| `as<round>` | en yakın tam sayı; .5 sıfırdan uzağa gider |
+| `as<floor>` | bir alttaki tam sayı |
+| `as<ceil>` | bir üstteki tam sayı |
+
+## Metin ve sayı
+
+```c title="texts.sqt"
+int main() {
+    let port : int = "8080" as int;
+    print(port + 1);
+    print(255 as<hexadecimal> string);
+    print(5 as<binary> string);
+    print("ff" as<hexadecimal> int);
+    return 0;
+}
+```
+
+```text output
+8081
+ff
+101
+255
+```
+
+## Sık yapılan yanlışlar
+
+Tam olarak sayı olmayan metin panic verir. Boşluk ve `+` kabul edilmez:
+
+```c title="bad.sqt"
+int main() {
+    let n : int = "12 apples" as int;
+    return 0;
+}
+```
+
+```text panic
+panic: the text is not a valid number at bad.sqt:2:19
+```
+
+Her tip her tipe dönüştürülemez:
+
+```c title="nobool.sqt"
+int main() {
+    let n : int = true as int;
+    return 0;
+}
+```
+
+```text error
+nobool.sqt:2:19: error: cannot convert bool to int [InvalidCast]
+```
+
+## Alıştırma
+
+Bir fiyat 19.75. Önce en yakın tam sayıya yuvarlayıp, sonra küsuratını atıp yazdırın.
+
+<details>
+<summary>Yanıt</summary>
+
+```c title="ans.sqt"
+int main() {
+    let price : double = 19.75;
+    print(price as<round> int);
+    print(price as int);
+    return 0;
+}
+```
+
+```text output
+20
+19
+```
+
+</details>
+
+Sırada: [if ve else](/tr/if-else/).

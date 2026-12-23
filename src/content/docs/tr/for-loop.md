@@ -1,0 +1,117 @@
+---
+title: "for Döngüsü"
+description: "for, sayarak bir bloğu yineler."
+---
+
+`for` sayma döngüsüdür: başlangıç, koşul ve adım tek satırda durur.
+
+```c title="first.sqt"
+int main() {
+    for (let i : int = 1; i <= 3; i += 1) {
+        print(i);
+    }
+    return 0;
+}
+```
+
+```text output
+1
+2
+3
+```
+
+## Satır satır
+
+`for (let i : int = 1; i <= 3; i += 1)` satırında `;` ile ayrılmış üç parça vardır:
+
+| Parça | Ne zaman çalışır |
+|---|---|
+| `let i : int = 1` | döngüden önce bir kez |
+| `i <= 3` | her turdan önce; yanlış olunca döngü biter |
+| `i += 1` | her turdan sonra |
+
+## Örnekler
+
+```c title="table.sqt"
+int main() {
+    for (let i : int = 1; i <= 5; i += 1) {
+        print("7 x " + i.toString() + " = " + (7 * i).toString());
+    }
+    return 0;
+}
+```
+
+```text output
+7 x 1 = 7
+7 x 2 = 14
+7 x 3 = 21
+7 x 4 = 28
+7 x 5 = 35
+```
+
+Döngü içindeki döngü, dıştaki döngünün her turunda baştan sona çalışır:
+
+```c title="nested.sqt"
+int main() {
+    for (let row : int = 1; row <= 3; row += 1) {
+        let line : string = "";
+        for (let col : int = 1; col <= row; col += 1) {
+            line += "*";
+        }
+        print(line);
+    }
+    return 0;
+}
+```
+
+```text output
+*
+**
+***
+```
+
+## Sık yapılan yanlış
+
+Başlıkta tanımlanan değişken yalnız döngünün içinde yaşar:
+
+```c title="scope.sqt"
+int main() {
+    for (let i : int = 0; i < 3; i += 1) {
+    }
+    print(i);
+    return 0;
+}
+```
+
+```text error
+scope.sqt:4:11: error: unknown name `i` [UndefinedName]
+```
+
+## Alıştırma
+
+10'dan 0'a kadar çift sayıları yazdırın.
+
+<details>
+<summary>Yanıt</summary>
+
+```c title="ans.sqt"
+int main() {
+    for (let i : int = 10; i >= 0; i -= 2) {
+        print(i);
+    }
+    return 0;
+}
+```
+
+```text output
+10
+8
+6
+4
+2
+0
+```
+
+</details>
+
+Sırada: [for..in](/tr/for-in/).

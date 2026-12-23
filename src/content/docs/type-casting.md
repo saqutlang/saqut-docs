@@ -1,0 +1,158 @@
+---
+title: "Type Conversion"
+description: "The as operator turns a value of one type into another, only where you write it."
+---
+
+`as` makes a value of another type from a value. saQut converts only where you write `as`.
+
+```c title="first.sqt"
+int main() {
+    let total : int = 7;
+    let count : int = 2;
+    let average : double = (total as double) / (count as double);
+    print(average.toString());
+    return 0;
+}
+```
+
+```text output
+3.5
+```
+
+## Line by line
+
+`total as double` is the number 7 as a `double`. `total` itself does not change. Without the conversion `7 / 2` would be `3`.
+
+## Between numbers
+
+Going to a wider type, such as `int` to `long`, keeps the value. Going to a narrower one can change it, without a warning and without stopping:
+
+```c title="narrow.sqt"
+int main() {
+    let big : int = 300;
+    print((big as byte).toString());
+    let negative : int = -1;
+    print((negative as uint).toString());
+    let price : double = -7.9;
+    print(price as int);
+    return 0;
+}
+```
+
+```text output
+44
+4294967295
+-7
+```
+
+- A whole number that does not fit keeps only its lowest bits.
+- `double` to a whole number drops the fraction. A value outside the range becomes the nearest limit.
+
+## Saying how to convert
+
+A word between `<` and `>` picks the rule:
+
+```c title="modes.sqt"
+int main() {
+    let big : int = 300;
+    print((big as<clamp> byte).toString());
+    print((big as<wrap> byte).toString());
+    let x : double = 2.5;
+    print(x as<truncate> int);
+    print(x as<round> int);
+    print(x as<floor> int);
+    print(x as<ceil> int);
+    return 0;
+}
+```
+
+```text output
+255
+44
+2
+3
+2
+3
+```
+
+| Form | Rule |
+|---|---|
+| `as<clamp>` | stop at the nearest limit |
+| `as<wrap>` | keep the lowest bits |
+| `as<truncate>` | drop the fraction |
+| `as<round>` | nearest whole number; .5 goes away from zero |
+| `as<floor>` | the next lower whole number |
+| `as<ceil>` | the next higher whole number |
+
+## Text and numbers
+
+```c title="texts.sqt"
+int main() {
+    let port : int = "8080" as int;
+    print(port + 1);
+    print(255 as<hexadecimal> string);
+    print(5 as<binary> string);
+    print("ff" as<hexadecimal> int);
+    return 0;
+}
+```
+
+```text output
+8081
+ff
+101
+255
+```
+
+## Common mistakes
+
+Text that is not exactly a number causes a panic. Spaces and `+` are not accepted:
+
+```c title="bad.sqt"
+int main() {
+    let n : int = "12 apples" as int;
+    return 0;
+}
+```
+
+```text panic
+panic: the text is not a valid number at bad.sqt:2:19
+```
+
+Not every pair of types can be converted:
+
+```c title="nobool.sqt"
+int main() {
+    let n : int = true as int;
+    return 0;
+}
+```
+
+```text error
+nobool.sqt:2:19: error: cannot convert bool to int [InvalidCast]
+```
+
+## Exercise
+
+A price is 19.75. Print it rounded to the nearest whole number, then with the fraction dropped.
+
+<details>
+<summary>Answer</summary>
+
+```c title="ans.sqt"
+int main() {
+    let price : double = 19.75;
+    print(price as<round> int);
+    print(price as int);
+    return 0;
+}
+```
+
+```text output
+20
+19
+```
+
+</details>
+
+Next: [if and else](/if-else/).
