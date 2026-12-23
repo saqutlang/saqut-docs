@@ -2,11 +2,33 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
+import starlightThemeBlack from 'starlight-theme-black';
 import { readFileSync } from 'node:fs';
 
 // The TextMate grammar of the VS Code extension (compiler repository, editors/vscode/syntaxes),
 // copied here: it colors the ```saqut code blocks.
 const saqutGrammar = JSON.parse(readFileSync(new URL('./src/grammars/saqut.tmLanguage.json', import.meta.url), 'utf8'));
+
+// starlight-theme-black without its Geist web fonts: the site keeps the system fonts, and the
+// build does not have to download anything.
+function themeBlack() {
+	const plugin = starlightThemeBlack({
+		docs: { showMarkdownActions: false },
+		sidebar: { useDropdowns: true },
+	});
+	const setup = plugin.hooks['config:setup'];
+	plugin.hooks['config:setup'] = (options) =>
+		setup({
+			...options,
+			addIntegration: (integration) => {
+				const hook = integration.hooks['astro:config:setup'];
+				integration.hooks['astro:config:setup'] = (astro) =>
+					hook({ ...astro, updateConfig: ({ fonts, ...rest }) => astro.updateConfig(rest) });
+				options.addIntegration(integration);
+			},
+		});
+	return plugin;
+}
 
 // A sidebar entry. Pages with `upcoming: true` in their frontmatter get the alpha.1 badge.
 function page(slug, label, tr) {
@@ -58,8 +80,21 @@ export default defineConfig({
 					attrs: { name: 'twitter:image', content: 'https://saqut.com/og-image.png' },
 				},
 			],
-			expressiveCode: { shiki: { langs: [{ ...saqutGrammar, name: 'saqut' }] } },
-			components: { PageTitle: './src/components/PageTitle.astro' },
+			plugins: [themeBlack()],
+			// The code colors of plain Starlight; the theme only styles the boxes.
+			expressiveCode: {
+				themes: ['starlight-dark', 'starlight-light'],
+				shiki: { langs: [{ ...saqutGrammar, name: 'saqut' }] },
+			},
+			// Components the theme would replace and the site keeps. The default Head has no web
+			// fonts; the default SiteTitle and MobileMenuToggle give a phone menu with collapsible
+			// groups and the language and theme choice.
+			components: {
+				Head: '@astrojs/starlight/components/Head.astro',
+				PageTitle: './src/components/PageTitle.astro',
+				SiteTitle: '@astrojs/starlight/components/SiteTitle.astro',
+				MobileMenuToggle: '@astrojs/starlight/components/MobileMenuToggle.astro',
+			},
 			customCss: ['./src/styles/custom.css'],
 			defaultLocale: 'root',
 			locales: {
@@ -79,6 +114,7 @@ export default defineConfig({
 				{
 					label: 'Introduction',
 					translations: { tr: 'Giriş' },
+					collapsed: true,
 					items: [
 						page('what-is-saqut', 'What is saQut', 'saQut Nedir'),
 						page('getting-started', 'Installation', 'Kurulum'),
@@ -90,6 +126,7 @@ export default defineConfig({
 				{
 					label: 'Basics',
 					translations: { tr: 'Temeller' },
+					collapsed: true,
 					items: [
 						page('program', 'What Is a Program', 'Program Nedir'),
 						page('variables', 'Variables and Constants', 'Değişkenler ve Sabitler'),
@@ -105,6 +142,7 @@ export default defineConfig({
 				{
 					label: 'Decisions and Loops',
 					translations: { tr: 'Karar ve Tekrar' },
+					collapsed: true,
 					items: [
 						page('if-else', 'if and else', 'if ve else'),
 						page('conditions', 'Conditions', 'Koşullar'),
@@ -119,6 +157,7 @@ export default defineConfig({
 				{
 					label: 'Organizing Code',
 					translations: { tr: 'Kodu Düzenlemek' },
+					collapsed: true,
 					items: [
 						page('functions', 'Functions', 'Fonksiyonlar'),
 						page('arrays', 'Arrays', 'Diziler'),
@@ -136,6 +175,7 @@ export default defineConfig({
 				{
 					label: 'Many Jobs at Once',
 					translations: { tr: 'Aynı Anda Birden Çok İş' },
+					collapsed: true,
 					items: [
 						page('threads', 'What Is a Thread', 'Thread Nedir'),
 						page('spawn', 'spawn', 'spawn'),
@@ -150,6 +190,7 @@ export default defineConfig({
 				{
 					label: 'Command Line',
 					translations: { tr: 'Komut Satırı' },
+					collapsed: true,
 					items: [
 						page('cli', 'The saqut Command', 'saqut Komutu'),
 					],
@@ -157,6 +198,7 @@ export default defineConfig({
 				{
 					label: 'Standard Library',
 					translations: { tr: 'Standart Kütüphane' },
+					collapsed: true,
 					items: [
 						page('string-members', 'string', 'string'),
 						page('array-members', 'Arrays', 'Diziler'),

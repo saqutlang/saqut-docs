@@ -25,12 +25,106 @@
 	}
 }
 
-/* Sidebar collapsed group labels — lighter weight, normal case */
-.sl-flex ul > li > details > summary {
-	font-weight: 500;
+/* The theme shows a sidebar badge as a bare dot; alpha.1 is the only badge of the site. */
+.sidebar-content .entry-badge {
+	white-space: nowrap;
+	width: auto;
+	height: auto;
+	border-radius: 4px;
+	background: none;
+	border: 1px solid var(--sl-color-orange);
+	color: var(--sl-color-orange-high);
+	font-size: 0.65rem;
+	line-height: 1;
+	padding: 2px 4px;
 }
 
-.sl-flex ul > li > details > summary .group-label > span {
-    font-weight: 500;
-    font-size: 0.8em;
+.sidebar-content .entry-badge::after {
+	content: 'alpha.1';
+}
+
+/* The theme brings its own phone navigation and therefore hides these below the desktop
+   width; the site uses Starlight's phone menu (collapsible groups), so bring them back. */
+.site-title,
+site-search {
+	display: flex;
+}
+
+nav.sidebar {
+	display: block;
+}
+
+@media (max-width: 50rem) {
+	site-search {
+		width: auto;
+		margin-inline-start: auto;
+	}
+
+	.hero .actions {
+		flex-wrap: wrap;
+		justify-content: center;
+	}
+}
+
+/* Phone: the header holds the logo, search, theme, language and the menu button; the menu fills
+   the screen. */
+@media (max-width: 50rem) {
+	/* The logo alone; the name stays readable for screen readers. */
+	.site-title span {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	.title-wrapper,
+	.site-title {
+		flex-shrink: 0;
+		overflow: visible;
+	}
+
+	.social-icons,
+	starlight-lang-select .label-icon {
+		display: none;
+	}
+
+	.right-group,
+	.header .sl-flex {
+		gap: 0.5rem;
+	}
+
+	site-search > button[data-open-modal] {
+		padding-inline: 0.625rem;
+	}
+
+	[data-has-sidebar] .header {
+		padding-inline-end: calc(var(--sl-nav-pad-x) + 2.5rem);
+	}
+
+	.sl-markdown-content :is(th, td):last-child {
+		min-width: 14rem;
+	}
+
+	site-search::after {
+		content: none;
+	}
+
+	.sidebar-pane {
+		height: auto;
+		bottom: 0;
+		overflow-y: auto;
+	}
+
+	.sidebar-content {
+		width: 100%;
+		overflow: visible;
+		mask-image: none;
+	}
+}
+
+/* Long numbers in a narrow table scroll sideways instead of breaking digit by digit. */
+.sl-markdown-content :is(th, td) {
+	overflow-wrap: normal;
+	word-break: normal;
 }
