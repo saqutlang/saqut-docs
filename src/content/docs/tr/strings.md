@@ -30,6 +30,38 @@ w
 - `slice(a, b)` `a` indeksinden `b`'ye kadar olan harfleri alır; `b` dahil değildir.
 - `at(i)` 0'dan sayarak `i` indeksindeki tek harftir.
 
+## Harfleri tek tek gezmek
+
+İki yol vardır. Yalnız harfler gerekiyorsa `for .. in` kullanın. Konum da gerekiyorsa `at(i)` ile sayın.
+
+```saqut title="letters.sqt"
+int main() {
+    let word : string = "ışık";
+    for (const letter : string in word) {
+        print(letter);
+    }
+    for (let i : int = 0; i < word.length; i += 1) {
+        print(i.toString() + ": " + word.at(i));
+    }
+    print("merhaba".at(1));
+    return 0;
+}
+```
+
+```text output
+ı
+ş
+ı
+k
+0: ı
+1: ş
+2: ı
+3: k
+e
+```
+
+`"merhaba".at(1)` sonucu `"e"` olur, çünkü sayma 0'dan başlar. `ş` gibi bir harf `at`, `slice` ve `length` için tek harftir; bu tür harfler içeren uzun metinlerde de iki yol da hızlıdır. `word[1]` yoktur; `word.at(1)` yazın.
+
 ## Arama ve değiştirme
 
 ```saqut title="search.sqt"

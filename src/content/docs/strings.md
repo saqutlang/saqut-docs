@@ -30,6 +30,38 @@ w
 - `slice(a, b)` takes the letters from index `a` up to, not including, `b`.
 - `at(i)` is the single letter at index `i`, counting from 0.
 
+## Walking through the letters
+
+There are two ways. When you only need the letters, use `for .. in`. When you also need the position, count with `at(i)`.
+
+```saqut title="letters.sqt"
+int main() {
+    let word : string = "ışık";
+    for (const letter : string in word) {
+        print(letter);
+    }
+    for (let i : int = 0; i < word.length; i += 1) {
+        print(i.toString() + ": " + word.at(i));
+    }
+    print("merhaba".at(1));
+    return 0;
+}
+```
+
+```text output
+ı
+ş
+ı
+k
+0: ı
+1: ş
+2: ı
+3: k
+e
+```
+
+`"merhaba".at(1)` is `"e"`, because counting starts at 0. A letter such as `ş` is one letter for `at`, `slice` and `length`, and both ways stay fast on long texts that contain such letters. There is no `word[1]`; write `word.at(1)`.
+
 ## Searching and replacing
 
 ```saqut title="search.sqt"
