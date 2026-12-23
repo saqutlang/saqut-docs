@@ -5,7 +5,7 @@ description: "Operators compute a new value from one or two values; precedence d
 
 An **operator** is a sign that computes a new value from one or two values, such as `+`.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     print(2 + 3 * 4);
     print((2 + 3) * 4);
@@ -32,7 +32,7 @@ int main() {
 
 Dividing two whole numbers gives a whole number: the fraction is dropped, so `17 / 5` is `3`. `%` gives what is left over: `2`. With negative numbers the fraction is dropped toward zero, and the remainder has the sign of the left side. For a fraction in the result, both sides have to be `double`.
 
-```c title="negative.sqt"
+```saqut title="negative.sqt"
 int main() {
     print(-17 / 5);
     print(-17 % 5);
@@ -51,7 +51,7 @@ int main() {
 
 The arithmetic operators and comparisons also work on [`decimal`](/decimal/); the bit operators do not. `*` and `/` drop everything after the 18th digit behind the point, without rounding.
 
-```c title="dec.sqt"
+```saqut title="dec.sqt"
 int main() {
     let two : decimal = 2;
     let three : decimal = 3;
@@ -66,7 +66,7 @@ int main() {
 
 ## A realistic example
 
-```c title="clock.sqt"
+```saqut title="clock.sqt"
 int main() {
     const totalSeconds : int = 3725;
     let hours : int = totalSeconds / 3600;
@@ -108,7 +108,7 @@ Use parentheses when the order is not obvious. `??` is explained in [opt and emp
 
 These work on the individual bits of a whole number:
 
-```c title="bits.sqt"
+```saqut title="bits.sqt"
 int main() {
     print(6 & 3);
     print(6 | 3);
@@ -133,7 +133,7 @@ int main() {
 
 Comparisons cannot be chained:
 
-```c title="chain.sqt"
+```saqut title="chain.sqt"
 int main() {
     let x : int = 5;
     let inside : bool = 0 < x < 10;
@@ -155,7 +155,7 @@ Print the last digit and the first digit of the number 4729.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     const number : int = 4729;
     print(number % 10);

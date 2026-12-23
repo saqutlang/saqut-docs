@@ -5,7 +5,7 @@ description: "Metinde arama, kesme, bölme ve birleştirme."
 
 Bunlar bir [`string`](/tr/text/) üzerindeki işlemlerdir. Hiçbiri metni değiştirmez; yeni bir değer döndürür.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let text : string = "  Hello, world  ";
     let clean : string = text.trim();
@@ -32,7 +32,7 @@ w
 
 ## Arama ve değiştirme
 
-```c title="search.sqt"
+```saqut title="search.sqt"
 int main() {
     let file : string = "report.txt";
     print(file.endsWith(".txt").toString());
@@ -56,7 +56,7 @@ report.md
 
 ## Bölme ve birleştirme
 
-```c title="split.sqt"
+```saqut title="split.sqt"
 int main() {
     let line : string = "red,green,blue";
     let colors : string[] = line.split(",");
@@ -79,7 +79,7 @@ red and green and blue
 
 `<` ve `>` metinleri bayt bayt karşılaştırır; bu yüzden İngiliz alfabesindeki bütün büyük harfler küçüklerden önce gelir. Dil kuralları (Türkçe sıralama gibi) uygulanmaz. `length` harfleri, `byteLength` onları saklamak için kullanılan baytları sayar.
 
-```c title="order.sqt"
+```saqut title="order.sqt"
 int main() {
     print(("apple" < "banana").toString());
     print(("Zoo" < "apple").toString());
@@ -99,7 +99,7 @@ true
 
 ## Sık yapılan yanlışlar
 
-```c title="out.sqt"
+```saqut title="out.sqt"
 int main() {
     let s : string = "abc";
     print(s.at(5));
@@ -113,7 +113,7 @@ panic: array index out of bounds at out.sqt:3:11
 
 Metinde köşeli parantez çalışmaz; `at` kullanın:
 
-```c title="index.sqt"
+```saqut title="index.sqt"
 int main() {
     let s : string = "abc";
     print(s[0]);
@@ -132,7 +132,7 @@ index.sqt:3:11: error: only an array can be indexed, found string [InvalidOperan
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let sentence : string = "one two three";
     print(sentence.split(" ").length);

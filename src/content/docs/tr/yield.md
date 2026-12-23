@@ -5,7 +5,7 @@ description: "yield, değer olarak kullanılan if, switch ya da döngüden değe
 
 `if`, `switch`, `while` ve `for` değer beklenen yerde de kullanılabilir. `yield` onlardan dışarı değer verir.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let n : int = 7;
     let kind : string = if (n % 2 == 0) {
@@ -28,7 +28,7 @@ odd
 
 Döngüde her `yield` bir eleman ekler. Sonuç bir [dizidir](/tr/arrays/).
 
-```c title="loop.sqt"
+```saqut title="loop.sqt"
 int main() {
     let squares : int[] = for (let i : int = 1; i <= 5; i += 1) {
         yield i * i;
@@ -44,7 +44,7 @@ int main() {
 
 `yield` olmayan tur bir şey eklemez; böylece döngüyle eleme yapılır:
 
-```c title="filter.sqt"
+```saqut title="filter.sqt"
 int main() {
     let words : string[] = ["sun", "", "moon", ""];
     let filled : string[] = for (const w : string in words) {
@@ -67,7 +67,7 @@ int main() {
 
 `else` olmayan bir `if` değersiz kalabilir, bu yüzden tipi [`opt<T>`](/tr/optional/) yani "bir değer ya da hiç"tir. `??` değer yoksa kullanılacak olanı verir.
 
-```c title="noelse.sqt"
+```saqut title="noelse.sqt"
 int main() {
     let age : int = 12;
     let ticket : opt<int> = if (age >= 18) {
@@ -86,7 +86,7 @@ int main() {
 
 `else` olmayan `if`'ten düz bir değer beklemek:
 
-```c title="missing.sqt"
+```saqut title="missing.sqt"
 int main() {
     let n : int = 1;
     let label : string = if (n > 0) {
@@ -103,7 +103,7 @@ hint: convert explicitly with `as`
 
 Dalların farklı tipte değer vermesi:
 
-```c title="mixed.sqt"
+```saqut title="mixed.sqt"
 int main() {
     let n : int = 1;
     let label : string = if (n > 0) {
@@ -126,7 +126,7 @@ mixed.sqt:6:9: error: the branches give different types: string and int [TypeMis
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let numbers : int[] = [1, 2, 3, 4, 5, 6];
     let doubledEven : int[] = for (const n : int in numbers) {

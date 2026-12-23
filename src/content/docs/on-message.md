@@ -5,7 +5,7 @@ description: "onMessage registers a lambda that runs for every value arriving on
 
 `receive` makes a thread stop and wait. `onMessage` says instead: "when a value arrives, run this". It takes a [lambda](/lambdas/).
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 void producer(orders : channel<int>) {
     orders.send(10);
     orders.send(20);
@@ -44,7 +44,7 @@ main has finished its own work
 
 ## Another example
 
-```c title="two.sqt"
+```saqut title="two.sqt"
 void send(c : channel<string>, text : string) {
     c.send(text);
     c.close();
@@ -73,7 +73,7 @@ Send the numbers 1 to 3 from a thread and print the square of each with `onMessa
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 void producer(c : channel<int>) {
     for (let i : int = 1; i <= 3; i += 1) {
         c.send(i);

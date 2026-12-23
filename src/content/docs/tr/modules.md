@@ -7,7 +7,7 @@ description: "Programı dosyalara bölün ve gerekeni içe aktarın."
 
 İlk dosya, `shop.sqt`:
 
-```c title="shop.sqt" module
+```saqut title="shop.sqt" module
 export struct Item {
     name : string;
     price : int;
@@ -22,7 +22,7 @@ export int withTax(price : int) {
 
 Aynı klasördeki ikinci dosya, çalıştırdığınız dosyadır:
 
-```c title="main.sqt"
+```saqut title="main.sqt"
 import { Item, withTax } from "shop.sqt";
 
 int main() {
@@ -45,13 +45,13 @@ int main() {
 
 ## Yeniden adlandırma
 
-```c title="greet.sqt" module
+```saqut title="greet.sqt" module
 export string greet(name : string) {
     return "Hello, " + name;
 }
 ```
 
-```c title="alias.sqt"
+```saqut title="alias.sqt"
 import { greet as hello } from "greet.sqt";
 
 int main() {
@@ -68,7 +68,7 @@ Hello, Ada
 
 saQut ile gelen modüller yol yazılmadan adıyla alınır. `math` içinde `abs`, `min`, `max` ve `sqrt` vardır:
 
-```c title="math.sqt"
+```saqut title="math.sqt"
 import { abs, max, sqrt } from "math";
 
 int main() {
@@ -89,13 +89,13 @@ int main() {
 
 `export` edilmemiş bir adı almak:
 
-```c title="secret.sqt" module
+```saqut title="secret.sqt" module
 int hidden() {
     return 1;
 }
 ```
 
-```c title="private.sqt"
+```saqut title="private.sqt"
 import { hidden } from "secret.sqt";
 
 int main() {
@@ -110,7 +110,7 @@ hint: mark it with `export` in that file
 
 Her şeyi birden içe aktarma yoktur:
 
-```c title="star.sqt"
+```saqut title="star.sqt"
 import * from "shop.sqt";
 
 int main() {

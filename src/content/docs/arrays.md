@@ -5,7 +5,7 @@ description: "An array is an ordered list of values of one type."
 
 An **array** is an ordered list of values of the same type. `int[]` is an array of `int`.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let numbers : int[] = [10, 20, 30];
     print(numbers[0]);
@@ -31,7 +31,7 @@ int main() {
 
 ## Common operations
 
-```c title="members.sqt"
+```saqut title="members.sqt"
 int main() {
     let numbers : int[] = [5, 3, 8, 1];
     numbers.sort();
@@ -76,7 +76,7 @@ Members that may find nothing, such as `indexOf` and `pop`, give an [`opt`](/opt
 
 `T.create(n)` makes an array of `n` zeros; `T.create(n, v)` fills it with `v`. It works for the basic types.
 
-```c title="grid.sqt"
+```saqut title="grid.sqt"
 int main() {
     let grid : int[][] = [[1, 2], [3, 4]];
     print(grid[1][0]);
@@ -98,7 +98,7 @@ int main() {
 
 Assigning an array does not copy it. Both names refer to the same array:
 
-```c title="shared.sqt"
+```saqut title="shared.sqt"
 int main() {
     let a : int[] = [1, 2, 3];
     let b : int[] = a;
@@ -118,7 +118,7 @@ int main() {
 
 An index outside the array panics:
 
-```c title="out.sqt"
+```saqut title="out.sqt"
 int main() {
     let numbers : int[] = [10, 20, 30];
     print(numbers[3]);
@@ -132,7 +132,7 @@ panic: array index out of bounds at out.sqt:3:11
 
 All elements have one type:
 
-```c title="mixed.sqt"
+```saqut title="mixed.sqt"
 int main() {
     let values : int[] = [1, "two"];
     return 0;
@@ -150,7 +150,7 @@ Compute the average of the grades 70, 90 and 80.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let grades : int[] = [70, 90, 80];
     let total : int = 0;

@@ -5,7 +5,7 @@ description: "Koşulları &&, || ve ! ile birleştirin."
 
 Üç operatör birkaç koşuldan tek bir koşul kurar.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let age : int = 25;
     let hasTicket : bool = true;
@@ -28,7 +28,7 @@ come in
 
 ## Bir örnek
 
-```c title="all.sqt"
+```saqut title="all.sqt"
 int main() {
     let day : int = 6;
     let holiday : bool = false;
@@ -51,7 +51,7 @@ false
 
 `&&` sol taraf yanlışsa, `||` sol taraf doğruysa orada durur. Buna **kısa devre** denir. Böylece sol taraf sağ tarafı koruyabilir:
 
-```c title="short.sqt"
+```saqut title="short.sqt"
 int main() {
     let people : int = 0;
     let cake : int = 12;
@@ -74,7 +74,7 @@ cannot share
 
 `&&`, `||`'den önce uygulanır. Okuyanın bunu hatırlaması gerekmesin diye parantez yazın:
 
-```c title="leap.sqt"
+```saqut title="leap.sqt"
 int main() {
     let year : int = 2000;
     let leap : bool = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
@@ -93,7 +93,7 @@ leap year
 
 İki taraf da `bool` olmalıdır:
 
-```c title="mixint.sqt"
+```saqut title="mixint.sqt"
 int main() {
     let a : int = 1;
     if (a && a > 0) {
@@ -115,7 +115,7 @@ Bir sayı hem 3'e hem 5'e bölünüyorsa bir ileti yazdırın.
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let number : int = 30;
     if (number % 3 == 0 && number % 5 == 0) {

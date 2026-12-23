@@ -8,14 +8,12 @@ upcoming: true
 
 ## Okuma
 
-```text
-Result<byte[]> readFile(path : string)
-Result<byte[]> readFile(path : string, offset : long, size : int)
-```
+- `Result<byte[]> readFile(path : string)`
+- `Result<byte[]> readFile(path : string, offset : long, size : int)`
 
 İlki dosyanın tamamını, ikincisi `offset` konumundan `size` bayt okur; çok büyük dosyayı parça parça okumak için bunu kullanın. Açık dosya tutamacı yoktur. İkisi de bayt verir; metne [`utf8` ya da `latin1`](/tr/encoding/) çevirir. Dosya okunamazsa hata döner.
 
-```c title="read.sqt"
+```saqut title="read.sqt"
 import { readFile } from "fs";
 import { decode } from "utf8";
 
@@ -31,18 +29,16 @@ int main() {
 
 ## Yazma
 
-```text
-Result<void> writeFile(path : string, data : byte[])     // veriyi dosyaya yazar
-Result<void> appendFile(path : string, data : byte[])    // veriyi dosyanın sonuna ekler
-Result<void> createFile(path : string)                   // dosya oluşturur
-Result<void> copyFile(from_ : string, to : string)       // dosyayı kopyalar
-Result<void> renameFile(from_ : string, to : string)     // adını değiştirir
-Result<void> removeFile(path : string)                   // dosyayı siler
-```
+- `Result<void> writeFile(path : string, data : byte[])`<br />dosyaya yazar: yoksa oluşturur, varsa içeriğini değiştirir
+- `Result<void> appendFile(path : string, data : byte[])`<br />veriyi sona ekler; dosya yoksa oluşturur
+- `Result<void> createFile(path : string)`<br />dosya oluşturur; dosya zaten varsa hata
+- `Result<void> copyFile(from_ : string, to : string)`<br />dosyayı kopyalar; hedefin üstüne yazar
+- `Result<void> renameFile(from_ : string, to : string)`<br />adını değiştirir; hedefin üstüne yazar
+- `Result<void> removeFile(path : string)`<br />dosyayı siler
 
 İşlem yapılamazsa hata döner. `Result<void>` değer taşımayan sonuçtur: yalnız başarı ya da hata.
 
-```c title="write.sqt"
+```saqut title="write.sqt"
 import { writeFile, appendFile } from "fs";
 import { encode } from "utf8";
 
@@ -63,18 +59,16 @@ int main() {
 
 ## Bir yol hakkında soru sormak
 
-```text
-bool         existsFile(path : string)      // dosya var mı
-bool         isFile(path : string)          // dosya mı
-bool         isDirectory(path : string)     // dizin mi
-Result<bool> isEmpty(path : string)         // boş mu
-Result<long> fileSize(path : string)        // bayt olarak boyut
-Result<long> modifiedTime(path : string)    // son değişiklik zamanı
-```
+- `bool existsFile(path : string)`<br />dosya var mı
+- `bool isFile(path : string)`<br />dosya mı
+- `bool isDirectory(path : string)`<br />dizin mi
+- `Result<bool> isEmpty(path : string)`<br />dosya ya da dizin boş mu
+- `Result<long> fileSize(path : string)`<br />bayt olarak boyut
+- `Result<long> modifiedTime(path : string)`<br />son değişiklik zamanı, Unix milisaniyesi
 
 `bool` döndürenler hata vermez; diğerleri yol incelenemezse hata döner.
 
-```c title="info.sqt"
+```saqut title="info.sqt"
 import { existsFile, isDirectory, fileSize } from "fs";
 
 int main() {
@@ -89,17 +83,15 @@ int main() {
 
 ## Dizinler
 
-```text
-Result<string[]> list(path : string)        // dizinin girdileri
-Result<string[]> walk(path : string)        // dizin ağacını gezer
-Result<void>     mkdir(path : string)       // dizin oluşturur
-Result<void>     rmdir(path : string)       // boş dizini siler
-Result<void>     removeAll(path : string)   // dizini içindekilerle siler
-```
+- `Result<string[]> list(path : string)`<br />dizindeki adlar (yol değil), sıralı
+- `Result<string[]> walk(path : string)`<br />altındaki her şeyin, her derinlikte, tam yolları; sembolik bağların içine girmez
+- `Result<void> mkdir(path : string)`<br />tek bir dizin oluşturur; üst dizin yoksa ya da ad zaten varsa hata
+- `Result<void> rmdir(path : string)`<br />boş dizini siler
+- `Result<void> removeAll(path : string)`<br />dizini içindekilerle siler
 
 `rmdir` boş olmayan dizinde hata döner.
 
-```c title="dirs.sqt"
+```saqut title="dirs.sqt"
 import { mkdir, list, removeAll } from "fs";
 
 Result<int> work() {

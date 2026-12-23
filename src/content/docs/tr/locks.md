@@ -9,7 +9,7 @@ Bazen birden çok thread'in gerçekten aynı veriyi değiştirmesi gerekir. saQu
 
 **Mutex**, yalnız `lock` içinde ulaşılabilen bir değer tutar. İçeride aynı anda tek thread bulunur; diğerleri bekler.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 struct Total {
     value : int;
 }
@@ -53,7 +53,7 @@ Kilit olmasaydı 4000 toplama birbirinin üzerine yazabilirdi. Kilitle sonuç he
 
 **Atomic**, işlemleri yarıda kesilemeyen tek bir değerdir. Sayaç ve bayrak için kullanılır. `int`, `long`, `uint` ve `bool` için vardır.
 
-```c title="atomic.sqt"
+```saqut title="atomic.sqt"
 void visit(counter : atomic<int>, done : channel<bool>) {
     for (let i : int = 0; i < 1000; i += 1) {
         counter.add(1);
@@ -80,7 +80,7 @@ int main() {
 
 İşlemleri `get`, `set`, `add`, `sub` ve `compareExchange(expected, desired)`'dır. Sonuncusu değeri yalnız `expected`'a eşitse değiştirir ve değiştirip değiştirmediğini söyler. `bool`'da `add` ve `sub` yoktur.
 
-```c title="ops.sqt"
+```saqut title="ops.sqt"
 int main() {
     let a : atomic<int> = atomic<int>(10);
     a.add(5);
@@ -105,7 +105,7 @@ false
 
 Fonksiyonların dışındaki bir `let` değişkeni, başlatılan thread'ler kullanamaz. Bunun yerine `mutex` ya da `atomic` verin:
 
-```c title="global.sqt"
+```saqut title="global.sqt"
 let total : int = 0;
 
 void add() {

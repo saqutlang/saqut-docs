@@ -5,7 +5,7 @@ description: "Struct, adlı birkaç değeri tek bir değerde toplar."
 
 **Struct**, adlı birkaç değeri, yani **alanlarını**, tek bir yeni tipte toplar.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 struct Book {
     title : string;
     pages : int;
@@ -33,7 +33,7 @@ Dune
 
 ## Struct listesi
 
-```c title="list.sqt"
+```saqut title="list.sqt"
 struct Item {
     name : string;
     price : int;
@@ -62,7 +62,7 @@ int main() {
 
 Bir struct'ı atamak ya da fonksiyona vermek kopyalamaz:
 
-```c title="shared.sqt"
+```saqut title="shared.sqt"
 struct Point {
     x : int;
     y : int;
@@ -91,7 +91,7 @@ Struct'ta yalnız alanlar bulunur. Veriye ait fonksiyonlar için bkz. [sınıfla
 
 Eksik alan (yalnız [`opt`](/tr/optional/) alanlar atlanabilir):
 
-```c title="missing.sqt"
+```saqut title="missing.sqt"
 struct Point {
     x : int;
     y : int;
@@ -110,7 +110,7 @@ hint: every field that is not an opt must be given
 
 Struct'lar `==` ile karşılaştırılamaz; alanları karşılaştırın:
 
-```c title="eq.sqt"
+```saqut title="eq.sqt"
 struct Point {
     x : int;
 }
@@ -134,7 +134,7 @@ Bir öğrenciyi adı ve notuyla tanımlayıp ikisini tek satırda yazdırın.
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 struct Student {
     name : string;
     grade : int;

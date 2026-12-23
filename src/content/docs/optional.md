@@ -5,7 +5,7 @@ description: "opt<T> is a value of type T that may also be empty."
 
 Sometimes there is no answer: a search finds nothing, a person has no phone number. **`opt<T>`** means "a `T` or nothing". Nothing is written `null`. No other type can be `null`.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 opt<string> findName(id : int) {
     if (id == 1) {
         return "Ada";
@@ -37,7 +37,7 @@ The compiler does not let you use an `opt<T>` where a `T` is needed, so the empt
 
 `??` gives a fallback value. `== null` asks. `else { ... }` runs a block when empty; the block ends with `yield` (a replacement value) or leaves with `return`, `break` or `continue`.
 
-```c title="else.sqt"
+```saqut title="else.sqt"
 opt<int> half(n : int) {
     if (n % 2 == 0) {
         return n / 2;
@@ -69,7 +69,7 @@ no half
 
 An `opt` field may be left out when the struct is made:
 
-```c title="field.sqt"
+```saqut title="field.sqt"
 struct Person {
     name : string;
     phone : opt<string>;
@@ -93,7 +93,7 @@ no phone
 
 Checking for `null` does not change the type; open the value with `??` or `else`:
 
-```c title="direct.sqt"
+```saqut title="direct.sqt"
 int main() {
     let a : opt<int> = 5;
     let b : int = a;
@@ -108,7 +108,7 @@ hint: convert explicitly with `as`
 
 A plain type cannot be `null`:
 
-```c title="nullint.sqt"
+```saqut title="nullint.sqt"
 int main() {
     let a : int = null;
     return 0;
@@ -127,7 +127,7 @@ Print the first element of an array, or -1 if it is empty. Then add an element a
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let numbers : int[] = [];
     print(numbers.first() ?? -1);

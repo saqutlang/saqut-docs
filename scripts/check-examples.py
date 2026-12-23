@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compile and run every saQut code block under src/content/docs.
 
-A saQut block is a fence tagged `c`, `sqt` or `saqut`. The block that runs must be
+A saQut block is a fence tagged `saqut` (`c` and `sqt` are refused, so no block goes unchecked). The block that runs must be
 followed (only blank lines and prose without another fence in between) by the
 expected result:
 
@@ -40,7 +40,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
-SAQUT_LANGS = {"c", "sqt", "saqut"}
+WRONG_LANGS = {"c", "sqt"}
 RESULT_KINDS = {"output", "error", "panic"}
 FENCE = re.compile(r"^([ \t]*)(`{3,}|~{3,})[ \t]*(.*)$")
 
@@ -146,7 +146,9 @@ def collect(docs):
             if waiting is not None:
                 missing(waiting)
                 waiting = None
-            if block.lang not in SAQUT_LANGS:
+            if block.lang in WRONG_LANGS:
+                problems.append(f"{page}:{block.line}: tag saQut code `saqut`, not `{block.lang}`")
+            if block.lang != "saqut":
                 continue
             if "fragment" in block.flags:
                 fragments.append(f"{page}:{block.line}")

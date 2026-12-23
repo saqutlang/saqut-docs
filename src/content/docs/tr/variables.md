@@ -5,7 +5,7 @@ description: "Değişken bir değer tutan adlı bir yerdir; sabit, değeri bir k
 
 **Değişken**, bir değere verilen addır. Böylece değeri sonra yine kullanabilir ve değiştirebilirsiniz.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let score : int = 10;
     print(score);
@@ -37,7 +37,7 @@ int main() {
 
 `const` ile tanımlanan ada başka bir değer verilemez. Önce `const` kullanın; değer değişmesi gerekiyorsa `let` yazın.
 
-```c title="shop.sqt"
+```saqut title="shop.sqt"
 int main() {
     const price : int = 40;
     let count : int = 3;
@@ -59,7 +59,7 @@ int main() {
 
 Tek komutta birden çok ad tanımlanabilir:
 
-```c title="blockscope.sqt"
+```saqut title="blockscope.sqt"
 int main() {
     let width : int = 4, height : int = 5;
     let area : int = width * height;
@@ -76,7 +76,7 @@ int main() {
 
 Sabiti değiştirmeye çalışmak:
 
-```c title="constw.sqt"
+```saqut title="constw.sqt"
 int main() {
     const limit : int = 10;
     limit = 11;
@@ -91,7 +91,7 @@ hint: declare it with `let` if it has to change
 
 Tipi yazmamak:
 
-```c title="notype.sqt"
+```saqut title="notype.sqt"
 int main() {
     let score = 10;
     return 0;
@@ -105,7 +105,7 @@ hint: `score : type`
 
 Bir adı tanımlamadan önce kullanmak:
 
-```c title="noname.sqt"
+```saqut title="noname.sqt"
 int main() {
     print(score);
     let score : int = 10;
@@ -124,7 +124,7 @@ noname.sqt:2:11: error: unknown name `score` [UndefinedName]
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let money : int = 100;
     const bread : int = 15;

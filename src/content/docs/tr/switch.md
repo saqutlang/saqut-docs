@@ -5,7 +5,7 @@ description: "switch bir değeri birkaç olasılıkla karşılaştırıp bir dal
 
 `switch` bir değeri birkaç olasılıkla karşılaştırır ve eşleşen dalı çalıştırır.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let day : int = 3;
     switch (day) {
@@ -36,7 +36,7 @@ Wednesday
 
 Değerleri virgülle ayırın. `switch` tam sayılarla, metinle ve [enum'larla](/tr/enums/) çalışır.
 
-```c title="several.sqt"
+```saqut title="several.sqt"
 int main() {
     let month : string = "July";
     switch (month) {
@@ -57,7 +57,7 @@ summer
 
 ## Değer veren switch
 
-```c title="value.sqt"
+```saqut title="value.sqt"
 int main() {
     let size : string = "M";
     let price : int = switch (size) {
@@ -80,7 +80,7 @@ int main() {
 
 Aynı değerin iki kez yazılması:
 
-```c title="dup.sqt"
+```saqut title="dup.sqt"
 int main() {
     let day : int = 1;
     switch (day) {
@@ -99,7 +99,7 @@ dup.sqt:6:14: error: this case value is handled twice [DuplicateDeclaration]
 
 Başka tipte bir case:
 
-```c title="wrongtype.sqt"
+```saqut title="wrongtype.sqt"
 int main() {
     let day : int = 1;
     switch (day) {
@@ -121,7 +121,7 @@ Metin olarak verilen işlemi (`+`, `-` ya da `*`) 6 ve 7 sayılarına uygulayın
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let op : string = "*";
     let result : int = switch (op) {

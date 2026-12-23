@@ -5,7 +5,7 @@ description: "spawn bir fonksiyonu yeni bir thread olarak başlatır."
 
 `spawn` bir fonksiyonu yeni bir thread'de çalıştırır. Çağıran beklemeden devam eder.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 void greet(name : string, done : channel<bool>) {
     print("hello " + name);
     done.send(true);
@@ -36,7 +36,7 @@ Başlatılan fonksiyon en üst düzeyde tanımlı ve `void` döndüren bir fonks
 
 Sonuçlar bir kanaldan döner. Hangi sırayla geleceği belli olmadığı için örnek onları topluyor:
 
-```c title="many.sqt"
+```saqut title="many.sqt"
 void square(n : int, results : channel<int>) {
     results.send(n * n);
 }
@@ -63,7 +63,7 @@ int main() {
 
 `thread` modülündeki `sleep` yalnız çağıran thread'i, burada en az 50 milisaniye, bekletir:
 
-```c title="sleep.sqt"
+```saqut title="sleep.sqt"
 import { sleep } from "thread";
 
 void late() {
@@ -87,7 +87,7 @@ Modülde ayrıca `yieldNow`, `cpuCount`, `setMaxRunning`, `maxRunning` ve `setPr
 
 ## Sık yapılan yanlış
 
-```c title="ret.sqt"
+```saqut title="ret.sqt"
 int square(n : int) {
     return n * n;
 }
@@ -110,7 +110,7 @@ hint: results come back through a channel
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 void add(a : int, b : int, out : channel<int>) {
     out.send(a + b);
 }

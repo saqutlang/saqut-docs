@@ -5,7 +5,7 @@ description: "while repeats a block as long as a condition is true."
 
 A **loop** repeats a block. `while` repeats it as long as its condition is true.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let count : int = 1;
     while (count <= 3) {
@@ -34,7 +34,7 @@ If the condition is false at the start, the block never runs. If nothing in the 
 
 ## When the number of rounds is not known
 
-```c title="halve.sqt"
+```saqut title="halve.sqt"
 int main() {
     let number : int = 100;
     let steps : int = 0;
@@ -55,7 +55,7 @@ int main() {
 
 The variable in the condition has to change, so it cannot be a `const`:
 
-```c title="constw.sqt"
+```saqut title="constw.sqt"
 int main() {
     const count : int = 0;
     while (count < 3) {
@@ -79,7 +79,7 @@ Add the numbers from 1 to 10.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let n : int = 10;
     let total : int = 0;

@@ -8,13 +8,11 @@ Program metni **standart girdiden** alır ve **standart çıktıya** yazar. Hata
 
 ## stdin
 
-```text
-Result<opt<string>> readLine()     // sonraki satır; girdi bittiyse null
-Result<string>      readAll()      // girdinin tamamı, metin olarak
-Result<byte[]>      readBytes()    // girdi, bayt olarak
-```
+- `Result<opt<string>> readLine()`<br />satır sonu olmadan sonraki satır; girdi bittiyse null
+- `Result<string> readAll()`<br />girdinin tamamı, metin olarak
+- `Result<byte[]> readBytes()`<br />girdi, bayt olarak
 
-```c title="lines.sqt"
+```saqut title="lines.sqt"
 import { readLine } from "stdin";
 
 Result<int> count() {
@@ -39,14 +37,12 @@ int main() {
 
 İki modülde de aynı iki fonksiyon vardır:
 
-```text
-Result<void> write(text : string)
-Result<void> writeBytes(data : byte[])
-```
+- `Result<void> write(text : string)`
+- `Result<void> writeBytes(data : byte[])`
 
 `print`'ten farklı olarak `write` tam verdiğiniz metni yazar; satırın bitmesi gereken yere `\n` koyun.
 
-```c title="write.sqt"
+```saqut title="write.sqt"
 import { write } from "stdout";
 import { write as writeError } from "stderr";
 

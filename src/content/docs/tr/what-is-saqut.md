@@ -6,7 +6,7 @@ description: saQut 2 nedir, size ne sunar ve bugün hangi parçaları çalışı
 saQut, **Linux x86-64** için statik tipli, derlenen bir dildir. Kaynak dosyaları
 `.sqt` uzantılıdır. Derleyici bunları LLVM üzerinden makine koduna çevirir.
 
-```c title="hello.sqt"
+```saqut title="hello.sqt"
 int main() {
     print("Hello, saQut");
     return 0;

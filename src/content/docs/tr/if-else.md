@@ -5,7 +5,7 @@ description: "if, bir bloğu yalnız koşul doğruysa çalıştırır."
 
 `if`, bir komut bloğunu yalnız bir koşul doğruysa çalıştırır.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let temperature : int = 31;
     if (temperature > 30) {
@@ -31,7 +31,7 @@ Done
 
 `else`, "değilse" demektir. `else if` ile birden çok koşul yukarıdan aşağıya denenir; yalnız ilk doğru olan çalışır.
 
-```c title="chain.sqt"
+```saqut title="chain.sqt"
 int main() {
     let score : int = 72;
     if (score >= 85) {
@@ -55,7 +55,7 @@ Blok içinde tanımlanan değişken yalnız o bloğun `}` işaretine kadar yaşa
 
 `if` bir değer de üretebilir. Her dalın hangi değeri vereceğini `yield` söyler ve komut `;` ile biter.
 
-```c title="value.sqt"
+```saqut title="value.sqt"
 int main() {
     let price : int = 200;
     let member : bool = true;
@@ -79,7 +79,7 @@ int main() {
 
 Parantez zorunludur:
 
-```c title="noparen.sqt"
+```saqut title="noparen.sqt"
 int main() {
     let x : int = 3;
     if x > 1 {
@@ -95,7 +95,7 @@ noparen.sqt:3:8: error: `(` expected (`if (condition)` parentheses), found: `x` 
 
 Sayı koşul olmaz. `count > 0` yazın:
 
-```c title="notbool.sqt"
+```saqut title="notbool.sqt"
 int main() {
     let count : int = 1;
     if (count) {
@@ -117,7 +117,7 @@ Bir sayının pozitif mi, negatif mi, sıfır mı olduğunu yazdırın.
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let number : int = -4;
     if (number > 0) {

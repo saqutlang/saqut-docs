@@ -5,7 +5,7 @@ description: "Kanal, thread'lerin birbirine değer verdiği bir kuyruktur."
 
 **Kanal** thread'ler arasındaki bir kuyruktur: bir taraf değer koyar, öteki alır. `channel<int>(2)` `int` taşır ve 2 değerlik yeri vardır.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 void produce(numbers : channel<int>) {
     for (let i : int = 1; i <= 3; i += 1) {
         numbers.send(i * 10);
@@ -43,7 +43,7 @@ Kanal bir thread'e verilirken kopyalanmaz: iki taraf aynı kanalı görür.
 
 `receive` bir değer alır, yoksa bekler. [`opt<T>`](/tr/optional/) döndürür: `null`, kanalın kapalı ve boş olduğunu gösterir. Kapalı kanalda `send` `false` döndürür. `length` alınmayı bekleyen değer sayısı, `capacity` yer sayısıdır. `length`, okuduktan hemen sonra değişmiş olabilir.
 
-```c title="close.sqt"
+```saqut title="close.sqt"
 int main() {
     let box : channel<int> = channel<int>(4);
     print(box.send(1).toString());
@@ -70,7 +70,7 @@ Kapasite 0 ise gönderen, biri değeri alana kadar bekler.
 
 ## Thread zinciri
 
-```c title="pipeline.sqt"
+```saqut title="pipeline.sqt"
 void source(out : channel<string>) {
     out.send("apple");
     out.send("pear");
@@ -105,7 +105,7 @@ pear!
 
 Kimsenin göndermeyeceği bir değeri beklemek. Bütün thread'ler beklemede kalırsa program durur:
 
-```c title="dead.sqt"
+```saqut title="dead.sqt"
 int main() {
     let c : channel<int> = channel<int>(1);
     print("waiting");
@@ -120,7 +120,7 @@ fatal: all green threads are asleep (deadlock)
 
 Yanlış tip:
 
-```c title="wrong.sqt"
+```saqut title="wrong.sqt"
 int main() {
     let c : channel<int> = channel<int>(1);
     c.send("one");
@@ -139,7 +139,7 @@ wrong.sqt:3:12: error: argument 1 of `send`: expected int, found string [TypeMis
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 void worker(n : int, out : channel<int>) {
     for (let i : int = 1; i <= n; i += 1) {
         out.send(i);

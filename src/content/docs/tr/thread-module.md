@@ -5,7 +5,7 @@ description: "Green thread'lerin beklemesini ve çalışmasını yönetin."
 
 [Thread'leri](/tr/threads/) yöneten fonksiyonlar.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 import { sleep, yieldNow, cpuCount, setMaxRunning, maxRunning, setPreemption } from "thread";
 
 void slow() {

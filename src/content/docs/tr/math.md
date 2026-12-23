@@ -5,7 +5,7 @@ description: "Mutlak değer, küçüğü, büyüğü ve karekök."
 
 `math` modülünde küçük sayı fonksiyonları vardır. Adıyla içe aktarılır.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 import { abs, min, max, sqrt } from "math";
 
 int main() {
@@ -33,7 +33,7 @@ int main() {
 
 `min` ve `max`'ın iki argümanı aynı tipte olur.
 
-```c title="types.sqt"
+```saqut title="types.sqt"
 import { abs, max } from "math";
 
 int main() {
@@ -53,7 +53,7 @@ int main() {
 
 En küçük `int`'in pozitif karşılığı yoktur; `abs` ona bir karşılık veremez. Sonuç başa sarıp aynı sayı olur; `--debug` ile program panic verir:
 
-```c title="over.sqt"
+```saqut title="over.sqt"
 import { abs } from "math";
 
 int main() {

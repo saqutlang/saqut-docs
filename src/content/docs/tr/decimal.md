@@ -5,7 +5,7 @@ description: "decimal, para gibi sapmaması gereken ondalıklı sayıları tam o
 
 `decimal`, para gibi tam olması gereken tutarlar için bir sayı tipidir.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let price : decimal = 19.90;
     let total : decimal = price * (3 as decimal);
@@ -28,7 +28,7 @@ int main() {
 
 `double` ondalıklı sayıların çoğunu yaklaşık saklar ve küçük hatalar birikir. `decimal` yazdığınız basamakları saklar:
 
-```c title="drift.sqt"
+```saqut title="drift.sqt"
 int main() {
     let a : double = 0.1;
     let b : double = 0.2;
@@ -58,7 +58,7 @@ int main() {
 
 `*` ve `/` 18. basamaktan sonrasını atar; yuvarlamaz:
 
-```c title="div.sqt"
+```saqut title="div.sqt"
 int main() {
     let one : decimal = 1;
     let three : decimal = 3;
@@ -78,7 +78,7 @@ int main() {
 
 `decimal` başka sayı tipleriyle karışmaz; `as` yazın:
 
-```c title="conv.sqt"
+```saqut title="conv.sqt"
 int main() {
     let count : int = 7;
     let d : decimal = count as decimal;
@@ -105,7 +105,7 @@ int main() {
 
 ## Yuvarlama
 
-```c title="round.sqt"
+```saqut title="round.sqt"
 int main() {
     let tax : decimal = 3.4567;
     print(tax.round(2).toString());
@@ -127,7 +127,7 @@ int main() {
 
 `decimal.parse` bir [`Result`](/tr/errors/) döndürür. `text as decimal` geçersiz metinde panic verir.
 
-```c title="parse.sqt"
+```saqut title="parse.sqt"
 int main() {
     let amount : decimal = decimal.parse("12.50") ?? 0;
     print(amount.toString());
@@ -148,7 +148,7 @@ int main() {
 
 1000 satır ve %20 KDV. Her satırın vergisi `round(2)` ile kuruşa yuvarlanır. Son satır aynı net toplamın `double` ile hesaplanmış hâlini gösterir; o sapar:
 
-```c title="invoice.sqt"
+```saqut title="invoice.sqt"
 struct Line {
     name : string;
     quantity : int;
@@ -201,7 +201,7 @@ net in double: 79540.30000000019
 
 Taşma ve sıfıra bölme her zaman panic verir. Yanlış bir para tutarı fark edilmeden kalmamalıdır; bu yüzden `decimal` başa sarmaz.
 
-```c title="over.sqt"
+```saqut title="over.sqt"
 int main() {
     let big : decimal = 100000000000000000000.0;
     let twice : decimal = big + big;
@@ -214,7 +214,7 @@ int main() {
 panic: decimal overflow at over.sqt:3:27
 ```
 
-```c title="mixed.sqt"
+```saqut title="mixed.sqt"
 int main() {
     let price : decimal = 19.90;
     let count : int = 3;

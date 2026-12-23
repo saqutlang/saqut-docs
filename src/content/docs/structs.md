@@ -5,7 +5,7 @@ description: "A struct groups several named values into one."
 
 A **struct** groups several named values, its **fields**, into one new type.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 struct Book {
     title : string;
     pages : int;
@@ -33,7 +33,7 @@ Dune
 
 ## A list of structs
 
-```c title="list.sqt"
+```saqut title="list.sqt"
 struct Item {
     name : string;
     price : int;
@@ -62,7 +62,7 @@ int main() {
 
 Assigning or passing a struct does not copy it:
 
-```c title="shared.sqt"
+```saqut title="shared.sqt"
 struct Point {
     x : int;
     y : int;
@@ -91,7 +91,7 @@ A struct has only fields. For functions that belong to the data, see [classes](/
 
 A missing field (only [`opt`](/optional/) fields may be left out):
 
-```c title="missing.sqt"
+```saqut title="missing.sqt"
 struct Point {
     x : int;
     y : int;
@@ -110,7 +110,7 @@ hint: every field that is not an opt must be given
 
 Structs cannot be compared with `==`; compare the fields:
 
-```c title="eq.sqt"
+```saqut title="eq.sqt"
 struct Point {
     x : int;
 }
@@ -134,7 +134,7 @@ Describe a student with a name and a grade, and print both on one line.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 struct Student {
     name : string;
     grade : int;

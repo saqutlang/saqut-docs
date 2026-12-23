@@ -27,7 +27,7 @@ editors/vscode/build.sh --install
 | Run File | the ▷ button saves the file and runs it in a terminal |
 | Debugging | press F5: breakpoints, stepping, variables |
 
-```c title="bug.sqt"
+```saqut title="bug.sqt"
 int main() {
     let total : int = "ten";
     return 0;

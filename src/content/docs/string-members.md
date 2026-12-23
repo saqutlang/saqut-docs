@@ -19,7 +19,7 @@ All members of `string`. Positions count letters (code points) from 0. No member
 | `string replace(target : string, replacement : string)` | every match replaced; an empty target changes nothing | |
 | `string trim()` | without spaces, tabs and line breaks at the ends | |
 
-```c title="read.sqt"
+```saqut title="read.sqt"
 int main() {
     let s : string = "  one,two  ";
     let t : string = s.trim();
@@ -48,7 +48,7 @@ true
 true
 ```
 
-```c title="build.sqt"
+```saqut title="build.sqt"
 int main() {
     let parts : string[] = "a-b-c".split("-");
     print(parts.toString());

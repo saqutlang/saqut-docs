@@ -8,16 +8,14 @@ upcoming: true
 
 ## Kendi programınız
 
-```text
-void           exit(code : int)        // programı bu kodla hemen bitirir
-int            pid()                   // süreç numarası
-Result<string> cwd()                   // bulunulan dizin
-Result<void>   chdir(path : string)    // dizini değiştirir
-```
+- `void exit(code : int)`<br />programı bu kodla hemen bitirir
+- `int pid()`<br />süreç numarası
+- `Result<string> cwd()`<br />bulunulan dizin
+- `Result<void> chdir(path : string)`<br />dizini değiştirir
 
 `exit` çıktıyı boşaltır ve hemen bitirir; thread'leri beklemez. `cwd` ve `chdir`, dizin okunamaz ya da içine girilemezse hata döner.
 
-```c title="basic.sqt"
+```saqut title="basic.sqt"
 import { exit, pid, cwd, chdir } from "process";
 
 Result<int> work() {
@@ -38,16 +36,13 @@ int main() {
 
 ## Başka bir program çalıştırmak
 
-```text
-Result<ExecResult> exec(program : string, args : string[])
-Result<ExecResult> exec(program : string, args : string[], input : byte[])
+- `Result<ExecResult> exec(program : string, args : string[])`
+- `Result<ExecResult> exec(program : string, args : string[], input : byte[])`
+- `struct ExecResult { code : int; output : byte[]; errorOutput : byte[]; }`
 
-struct ExecResult { code : int; output : byte[]; errorOutput : byte[]; }
-```
+`exec` programı `PATH`'te arar ve bitene kadar bekler. Kabuk **açmaz**: her argüman yazıldığı gibi ulaşır; dosya adındaki boşluk ya da `;` komuta dönüşemez. Sonuç yalnız program başlatılamazsa hatadır. Sıfırdan farklı `code` hata değildir. Büyük girdide `input` alan biçimi kullanın; yazmayı ve okumayı birlikte yürütür.
 
-`exec` program bitene kadar bekler. Kabuk **açmaz**: her argüman yazıldığı gibi ulaşır; dosya adındaki boşluk ya da `;` komuta dönüşemez. Sonuç yalnız program başlatılamazsa hatadır. Sıfırdan farklı `code` hata değildir. Büyük girdide `input` alan biçimi kullanın; yazmayı ve okumayı birlikte yürütür.
-
-```c title="exec.sqt"
+```saqut title="exec.sqt"
 import { exec, ExecResult } from "process";
 
 Result<int> status() {
@@ -64,9 +59,7 @@ int main() {
 
 ## Çıktıyı program çalışırken okumak
 
-```text
-Result<Process> startProcess(program : string, args : string[])
-```
+- `Result<Process> startProcess(program : string, args : string[])`
 
 Bir `Process`'te şunlar vardır:
 
@@ -79,7 +72,7 @@ Bir `Process`'te şunlar vardır:
 
 Çıktıyı okumazsanız öteki program bekler; bellek büyümez. Başlattığınız program sizinki bitince de çalışmayı sürdürür; durmasını istiyorsanız `kill` çağırın. Hiçbir şey kendiliğinden kapanmaz.
 
-```c title="stream.sqt"
+```saqut title="stream.sqt"
 import { startProcess, Process } from "process";
 
 Result<int> ping() {
@@ -98,13 +91,11 @@ int main() {
 
 ## Sinyaller
 
-```text
-Result<channel<int>> signals(numbers : int[])
-```
+- `Result<channel<int>> signals(numbers : int[])`
 
 **Sinyal**, işletim sisteminin gönderdiği bir iletidir; örneğin `Ctrl+C` (numarası 2). `signals` bunları bir kanaldan verir.
 
-```c title="signal.sqt"
+```saqut title="signal.sqt"
 import { signals } from "process";
 
 Result<int> waitForCtrlC() {

@@ -46,7 +46,7 @@ Here `--debug` is read by the compiler (it turns on overflow checks). `input.txt
 
 The program reads them with `args` from [`sys`](/sys/):
 
-```c title="args.sqt"
+```saqut title="args.sqt"
 import { args } from "sys";
 
 int main() {

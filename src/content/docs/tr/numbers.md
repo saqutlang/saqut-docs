@@ -5,7 +5,7 @@ description: "saQut'ta beş tam sayı tipi, küsuratlı sayılar için de double
 
 saQut'ta birden çok sayı tipi vardır. Bunlar **boyutlarıyla**, yani bir değerin bellekte kapladığı yerle ayrılır; boyut da tutulabilecek en küçük ve en büyük değeri belirler.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let people : int = 1200;
     let worldPeople : long = 8000000000;
@@ -43,7 +43,7 @@ int main() {
 
 Sınırları dile sorabilirsiniz:
 
-```c title="limits.sqt"
+```saqut title="limits.sqt"
 int main() {
     print(int.min);
     print(int.max);
@@ -72,7 +72,7 @@ int main() {
 
 Aralığının sonunu geçen tam sayı **başa sarar**: öteki uçtan devam eder. Program durmaz.
 
-```c title="wrap.sqt"
+```saqut title="wrap.sqt"
 int main() {
     let a : int = 2147483647;
     a += 1;
@@ -97,7 +97,7 @@ int main() {
 
 Beklediğiniz değerlerden açıkça daha geniş bir tip seçin. Koda doğrudan yazılan bir değeri ise derleyici denetler:
 
-```c title="toobig.sqt"
+```saqut title="toobig.sqt"
 int main() {
     let pixel : byte = 300;
     return 0;
@@ -115,7 +115,7 @@ Sayı tipini yazıldığı yerden alır: `let x : long = 5;` satırındaki `5` b
 
 ## Farklı sayı tipleri karışmaz
 
-```c title="mixsign.sqt"
+```saqut title="mixsign.sqt"
 int main() {
     let a : int = 5;
     let b : uint = 5;
@@ -135,7 +135,7 @@ Bir tarafı [`as`](/tr/type-casting/) ile dönüştürün.
 
 `double`, ondalıklı sayıların çoğunu yalnız yaklaşık olarak saklar:
 
-```c title="dbl.sqt"
+```saqut title="dbl.sqt"
 int main() {
     let a : double = 0.1;
     let b : double = 0.2;
@@ -152,7 +152,7 @@ inf
 
 Para tutarlarını `double` ile eşitlik için karşılaştırmayın; en küçük birimi (kuruşu) `int` ya da `long` ile sayın ya da [`decimal`](/tr/decimal/) kullanın. `double` bir sayıyı sıfıra bölmek `inf` (sonsuz) verir. Tam sayıyı sıfıra bölmek ise programı **panic** ile, yani devam edilemeyen bir hatayla durdurur:
 
-```c title="div0.sqt"
+```saqut title="div0.sqt"
 int main() {
     let people : int = 0;
     print(100 / people);
@@ -166,7 +166,7 @@ panic: division by zero or INT_MIN / -1 at div0.sqt:3:11
 
 ## Metinden sayı okumak
 
-```c title="parse.sqt"
+```saqut title="parse.sqt"
 int main() {
     let text : string = "4294967295";
     let count : uint = text as uint;
@@ -188,7 +188,7 @@ Metin bir sayı değilse `as` panic verir. Bunun yerine hata değeri döndüren 
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     const secondsPerDay : long = 86400;
     let days : long = 36500;

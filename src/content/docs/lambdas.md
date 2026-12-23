@@ -5,7 +5,7 @@ description: "A lambda is a function without a name, written where it is passed.
 
 A **lambda** is a function without a name, written directly in a call. It lets one function ask you "what should I do with each element?".
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int count(numbers : int[], check : bool(int)) {
     let found : int = 0;
     for (const n : int in numbers) {
@@ -34,7 +34,7 @@ int main() {
 
 ## The array members that take a lambda
 
-```c title="members.sqt"
+```saqut title="members.sqt"
 int main() {
     let prices : int[] = [120, 40, 75];
     let limit : int = 50;
@@ -58,7 +58,7 @@ int main() {
 
 The lambda can read the local variables around it, such as `limit`. It can also change them:
 
-```c title="outer.sqt"
+```saqut title="outer.sqt"
 int main() {
     let total : int = 0;
     let numbers : int[] = [1, 2, 3];
@@ -76,7 +76,7 @@ int main() {
 
 Others are `find`, `findIndex`, `any`, `all`, `count` and `sortBy`:
 
-```c title="sortby.sqt"
+```saqut title="sortby.sqt"
 struct City {
     name : string;
     people : int;
@@ -100,7 +100,7 @@ A lambda is written only as an argument of a call. It cannot be kept in a variab
 
 ## Common mistake
 
-```c title="store.sqt"
+```saqut title="store.sqt"
 int main() {
     let f : bool(int) = bool(n : int) { return n > 0; };
     return 0;
@@ -121,7 +121,7 @@ From `["a", "tree", "is", "green"]`, keep the words longer than two letters.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let words : string[] = ["a", "tree", "is", "green"];
     let longer : string[] = words.filter(bool(w : string) { return w.length > 2; });

@@ -5,7 +5,7 @@ description: "Operatörler bir ya da iki değerden yeni bir değer hesaplar; sı
 
 **Operatör**, bir ya da iki değerden yeni bir değer hesaplayan işarettir; örneğin `+`.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     print(2 + 3 * 4);
     print((2 + 3) * 4);
@@ -32,7 +32,7 @@ int main() {
 
 İki tam sayının bölümü yine tam sayıdır: küsurat atılır, bu yüzden `17 / 5` sonucu `3`'tür. `%` artanı verir: `2`. Negatif sayılarda küsurat sıfıra doğru atılır ve kalan, soldaki sayının işaretini taşır. Sonuçta küsurat istiyorsanız iki taraf da `double` olmalıdır.
 
-```c title="negative.sqt"
+```saqut title="negative.sqt"
 int main() {
     print(-17 / 5);
     print(-17 % 5);
@@ -51,7 +51,7 @@ int main() {
 
 Aritmetik operatörler ve karşılaştırmalar [`decimal`](/tr/decimal/) ile de çalışır; bit operatörleri çalışmaz. `*` ve `/`, virgülden sonraki 18. basamaktan ötesini yuvarlamadan atar.
 
-```c title="dec.sqt"
+```saqut title="dec.sqt"
 int main() {
     let two : decimal = 2;
     let three : decimal = 3;
@@ -66,7 +66,7 @@ int main() {
 
 ## Gerçekçi bir örnek
 
-```c title="clock.sqt"
+```saqut title="clock.sqt"
 int main() {
     const totalSeconds : int = 3725;
     let hours : int = totalSeconds / 3600;
@@ -108,7 +108,7 @@ Sıra ilk bakışta anlaşılmıyorsa parantez kullanın. `??` [opt ve boş değ
 
 Bunlar tam sayının tek tek bitleri üzerinde çalışır:
 
-```c title="bits.sqt"
+```saqut title="bits.sqt"
 int main() {
     print(6 & 3);
     print(6 | 3);
@@ -133,7 +133,7 @@ int main() {
 
 Karşılaştırmalar zincirlenemez:
 
-```c title="chain.sqt"
+```saqut title="chain.sqt"
 int main() {
     let x : int = 5;
     let inside : bool = 0 < x < 10;
@@ -155,7 +155,7 @@ hint: use parentheses: `(a < b) == c`
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     const number : int = 4729;
     print(number % 10);

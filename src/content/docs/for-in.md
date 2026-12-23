@@ -5,7 +5,7 @@ description: "for..in visits every element of an array or every letter of a text
 
 `for..in` runs a block once for every element of a list. A list such as `["apple", "pear"]` is an [array](/arrays/).
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let fruits : string[] = ["apple", "pear", "fig"];
     for (const fruit : string in fruits) {
@@ -27,7 +27,7 @@ fig
 
 ## Examples
 
-```c title="total.sqt"
+```saqut title="total.sqt"
 int main() {
     let prices : int[] = [12, 30, 7];
     let total : int = 0;
@@ -45,7 +45,7 @@ int main() {
 
 Over a text, `for..in` gives the letters one by one:
 
-```c title="letters.sqt"
+```saqut title="letters.sqt"
 int main() {
     for (const letter : string in "kuş") {
         print(letter);
@@ -62,7 +62,7 @@ u
 
 With `uint` as the type it gives the number of each letter (its **code point**):
 
-```c title="codepoints.sqt"
+```saqut title="codepoints.sqt"
 int main() {
     for (const code : uint in "ab") {
         print(code.toString());
@@ -80,7 +80,7 @@ int main() {
 
 The wrong element type:
 
-```c title="wrongtype.sqt"
+```saqut title="wrongtype.sqt"
 int main() {
     let prices : int[] = [1, 2];
     for (const price : string in prices) {
@@ -97,7 +97,7 @@ hint: write `const price : int`
 
 Changing the number of elements while walking over them panics:
 
-```c title="grow.sqt"
+```saqut title="grow.sqt"
 int main() {
     let numbers : int[] = [1, 2, 3];
     for (const n : int in numbers) {
@@ -120,7 +120,7 @@ Find the largest number in `[4, 19, 8, 15]`.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let numbers : int[] = [4, 19, 8, 15];
     let largest : int = numbers[0];

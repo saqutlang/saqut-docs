@@ -5,7 +5,7 @@ description: "Join conditions with &&, || and !."
 
 Three operators build one condition out of several.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let age : int = 25;
     let hasTicket : bool = true;
@@ -28,7 +28,7 @@ come in
 
 ## An example
 
-```c title="all.sqt"
+```saqut title="all.sqt"
 int main() {
     let day : int = 6;
     let holiday : bool = false;
@@ -51,7 +51,7 @@ false
 
 `&&` stops as soon as its left side is false, and `||` as soon as its left side is true. This is called **short circuit**. It lets the left side protect the right one:
 
-```c title="short.sqt"
+```saqut title="short.sqt"
 int main() {
     let people : int = 0;
     let cake : int = 12;
@@ -74,7 +74,7 @@ If `people` is 0, the division is never done. In the other order the program wou
 
 `&&` is applied before `||`. Write parentheses so the reader does not have to remember that:
 
-```c title="leap.sqt"
+```saqut title="leap.sqt"
 int main() {
     let year : int = 2000;
     let leap : bool = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
@@ -93,7 +93,7 @@ leap year
 
 Both sides have to be `bool`:
 
-```c title="mixint.sqt"
+```saqut title="mixint.sqt"
 int main() {
     let a : int = 1;
     if (a && a > 0) {
@@ -115,7 +115,7 @@ Print a message if a number is divisible by both 3 and 5.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let number : int = 30;
     if (number % 3 == 0 && number % 5 == 0) {

@@ -9,7 +9,7 @@ Sometimes several threads really have to change the same data. saQut allows it i
 
 A **mutex** holds a value that can be reached only inside `lock`. Only one thread at a time is inside; the others wait.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 struct Total {
     value : int;
 }
@@ -53,7 +53,7 @@ Without the lock the 4000 additions could overwrite one another. With it the res
 
 An **atomic** is a single value whose operations cannot be interrupted. It is for counters and flags. It exists for `int`, `long`, `uint` and `bool`.
 
-```c title="atomic.sqt"
+```saqut title="atomic.sqt"
 void visit(counter : atomic<int>, done : channel<bool>) {
     for (let i : int = 0; i < 1000; i += 1) {
         counter.add(1);
@@ -80,7 +80,7 @@ int main() {
 
 Its operations are `get`, `set`, `add`, `sub` and `compareExchange(expected, desired)`, which changes the value only if it equals `expected` and says whether it did. `bool` has no `add` and `sub`.
 
-```c title="ops.sqt"
+```saqut title="ops.sqt"
 int main() {
     let a : atomic<int> = atomic<int>(10);
     a.add(5);
@@ -105,7 +105,7 @@ false
 
 A `let` variable outside functions cannot be used by spawned threads. Pass a `mutex` or `atomic` instead:
 
-```c title="global.sqt"
+```saqut title="global.sqt"
 let total : int = 0;
 
 void add() {

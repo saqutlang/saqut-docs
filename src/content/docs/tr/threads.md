@@ -7,7 +7,7 @@ Mutfakta çamaşır makinesini çalıştırıp yemek yapmaya geçersiniz. Makine
 
 Her programda bir thread vardır: `main`'i çalıştıran. `spawn` yenisini başlatır:
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 import { sleep } from "thread";
 
 void washing() {

@@ -5,7 +5,7 @@ description: "A class keeps data together with the functions that work on it."
 
 A **class** keeps data together with the functions that work on it. Those functions are called **methods**. A value made from a class is an **object**.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 class Counter {
     private value : int = 0;
 
@@ -42,7 +42,7 @@ int main() {
 
 A **constructor** has the class's name and no result type. It runs on `new` and has to give every field a value.
 
-```c title="ctor.sqt"
+```saqut title="ctor.sqt"
 class Account {
     public owner : string;
     private balance : int;
@@ -84,7 +84,7 @@ false
 
 `extends` makes a class that has everything of another and may add to it. `super(...)` calls the parent's constructor. A method can be replaced only if the parent marks it `virtual` and the child marks it `override`. `protected` members are visible to child classes. A class extends one class.
 
-```c title="inherit.sqt"
+```saqut title="inherit.sqt"
 class Animal {
     protected name : string;
 
@@ -126,7 +126,7 @@ Rex says woof
 
 An **interface** lists methods without bodies. A class that `implements` it promises to have them, so different classes can be used in the same way:
 
-```c title="interface.sqt"
+```saqut title="interface.sqt"
 interface Shape {
     double area();
 }
@@ -171,7 +171,7 @@ int main() {
 
 ## Common mistakes
 
-```c title="private.sqt"
+```saqut title="private.sqt"
 class Counter {
     private value : int = 0;
 }
@@ -189,7 +189,7 @@ private.sqt:7:11: error: `value` is private to `Counter` [InvalidOperandType]
 
 Forgetting `this.`:
 
-```c title="nothis.sqt"
+```saqut title="nothis.sqt"
 class Counter {
     private value : int = 0;
 
@@ -210,7 +210,7 @@ hint: a field is reached with `this.value` (DECISIONS.md L-7.9)
 
 A missing interface method:
 
-```c title="missing.sqt"
+```saqut title="missing.sqt"
 interface Shape {
     double area();
 }
@@ -235,7 +235,7 @@ Write a lamp that turns on and off each time it is pressed.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 class Lamp {
     private on : bool = false;
 

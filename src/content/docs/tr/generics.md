@@ -5,7 +5,7 @@ description: "Generic'ler tek bir fonksiyon ya da tipin birçok tiple çalışma
 
 **Generic** fonksiyon ya da tip, `T` gibi yer tutucu bir tiple bir kez yazılır ve birçok gerçek tiple kullanılır.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 T firstOf<T>(items : T[]) {
     return items[0];
 }
@@ -39,7 +39,7 @@ Yalın bir `T` hakkında bir şey bilinmez, bu yüzden iki `T` karşılaştırı
 | `Equatable` | `==`, `!=` | sayılar, metin, `bool`, enum'lar |
 | `Comparable` | `<`, `>` ve eşitlik | sayılar, metin |
 
-```c title="constraint.sqt"
+```saqut title="constraint.sqt"
 T largest<T : Comparable>(items : T[]) {
     let best : T = items[0];
     for (const item : T in items) {
@@ -66,7 +66,7 @@ pear
 
 ## Generic tipler
 
-```c title="types.sqt"
+```saqut title="types.sqt"
 struct Pair<A, B> {
     first : A;
     second : B;
@@ -102,7 +102,7 @@ age
 
 ## Sık yapılan yanlış
 
-```c title="noconstraint.sqt"
+```saqut title="noconstraint.sqt"
 bool same<T>(a : T, b : T) {
     return a == b;
 }
@@ -125,7 +125,7 @@ Karşılaştırılabilen herhangi bir tip için, bir dizide verilen değere eşi
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int countEqual<T : Equatable>(items : T[], wanted : T) {
     let found : int = 0;
     for (const item : T in items) {

@@ -79,7 +79,7 @@ Pages are for a reader who is learning to program for the first time: what it is
 the smallest working example, line by line, a realistic example, a common mistake with the
 real message, an exercise with a hidden answer.
 
-A saQut block (`c`, `sqt` or `saqut`) is followed by `text output`, `text error`
+A saQut block (tagged `saqut`) is followed by `text output`, `text error`
 or `text panic` with the expected result. The words `silent`, `fragment`,
 `module`, `title="x.sqt"` and `exit=N` are described at the top of the script.
 Use `fragment` only when a block cannot stand alone; the script lists them.

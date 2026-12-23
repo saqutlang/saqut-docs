@@ -6,14 +6,12 @@ upcoming: true
 
 `sys` modülü programa başlatılırken verilenleri sunar.
 
-```text
-opt<string> env(name : string)    // bir ortam değişkeni; tanımlı değilse null
-string[]    args()                // programın argümanları
-```
+- `opt<string> env(name : string)`<br />bir ortam değişkeni; tanımlı değilse null
+- `string[] args()`<br />programın argümanları; program adı bunların içinde değildir
 
 **Ortam değişkeni**, işletim sisteminin programlara verdiği adlı bir metindir. Argümanların `--` sonrasına nasıl yazıldığı [komut sayfasında](/tr/cli/).
 
-```c title="use.sqt"
+```saqut title="use.sqt"
 import { env, args } from "sys";
 
 int main() {

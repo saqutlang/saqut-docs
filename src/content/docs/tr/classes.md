@@ -5,7 +5,7 @@ description: "Sınıf, veriyi onun üzerinde çalışan fonksiyonlarla bir arada
 
 **Sınıf**, veriyi onun üzerinde çalışan fonksiyonlarla bir arada tutar. Bu fonksiyonlara **metot**, sınıftan kurulan değere **nesne** denir.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 class Counter {
     private value : int = 0;
 
@@ -42,7 +42,7 @@ int main() {
 
 **Yapıcı**, sınıfla aynı adı taşır ve sonuç tipi yoktur. `new` ile çalışır ve her alana değer vermek zorundadır.
 
-```c title="ctor.sqt"
+```saqut title="ctor.sqt"
 class Account {
     public owner : string;
     private balance : int;
@@ -84,7 +84,7 @@ false
 
 `extends`, başka bir sınıfın her şeyine sahip olan ve üstüne ekleyebilen bir sınıf kurar. `super(...)` üst sınıfın yapıcısını çağırır. Bir metot ancak üst sınıf `virtual`, alt sınıf `override` yazmışsa değiştirilebilir. `protected` üyeler alt sınıflara görünür. Bir sınıf tek bir sınıftan türer.
 
-```c title="inherit.sqt"
+```saqut title="inherit.sqt"
 class Animal {
     protected name : string;
 
@@ -126,7 +126,7 @@ Rex says woof
 
 **Interface**, gövdesiz metot listesidir. Onu `implements` eden sınıf bu metotlara sahip olacağına söz verir; böylece farklı sınıflar aynı biçimde kullanılır:
 
-```c title="interface.sqt"
+```saqut title="interface.sqt"
 interface Shape {
     double area();
 }
@@ -171,7 +171,7 @@ int main() {
 
 ## Sık yapılan yanlışlar
 
-```c title="private.sqt"
+```saqut title="private.sqt"
 class Counter {
     private value : int = 0;
 }
@@ -189,7 +189,7 @@ private.sqt:7:11: error: `value` is private to `Counter` [InvalidOperandType]
 
 `this.` yazmayı unutmak:
 
-```c title="nothis.sqt"
+```saqut title="nothis.sqt"
 class Counter {
     private value : int = 0;
 
@@ -210,7 +210,7 @@ hint: a field is reached with `this.value` (DECISIONS.md L-7.9)
 
 Eksik interface metodu:
 
-```c title="missing.sqt"
+```saqut title="missing.sqt"
 interface Shape {
     double area();
 }
@@ -235,7 +235,7 @@ Her basışta açılıp kapanan bir lamba yazın.
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 class Lamp {
     private on : bool = false;
 

@@ -5,7 +5,7 @@ description: "Beklenen başarısızlıklar Result değeri olarak döner; program
 
 saQut'ta iki tür başarısızlık vardır. **Beklediğiniz** bir başarısızlık (bozuk girdi, öngörebildiğiniz sıfıra bölme) **`Result<T>`** tipinde bir değer olarak döner: ya bir `T` ya da bir hata. Programdaki bir **yanlış** (dizi dışı indeks) ise programı **panic** ile durdurur.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 Result<int> divide(a : int, b : int) {
     if (b == 0) {
         return Error("cannot divide by zero");
@@ -45,7 +45,7 @@ cannot divide by zero
 
 Çağrının sonundaki `?` başarıda değeri alır, başarısızlıkta içinde bulunulan fonksiyondan hatayı hemen döndürür. O fonksiyon da `Result` döndürmelidir. Yalnız yedek değer gerekiyorsa `??` yazın.
 
-```c title="pass.sqt"
+```saqut title="pass.sqt"
 Result<int> parseAge(text : string) {
     let age : int = int.parse(text)?;
     if (age < 0) {
@@ -84,7 +84,7 @@ the text is not a valid number
 
 Panic yakalanamaz; `try` yoktur. Program 101 çıkış koduyla biter. Önceden denetleyerek önleyin.
 
-```c title="panic.sqt"
+```saqut title="panic.sqt"
 int main() {
     let numbers : int[] = [];
     print(numbers[0]);
@@ -100,7 +100,7 @@ panic: array index out of bounds at panic.sqt:3:11
 
 `Result`'ı değerin kendisiymiş gibi kullanmak:
 
-```c title="ignore.sqt"
+```saqut title="ignore.sqt"
 Result<int> one() {
     return 1;
 }
@@ -118,7 +118,7 @@ hint: convert explicitly with `as`
 
 `main` gibi hata döndüremeyen bir fonksiyonda `?` kullanmak:
 
-```c title="question.sqt"
+```saqut title="question.sqt"
 int main() {
     let n : int = int.parse("5")?;
     print(n);
@@ -138,7 +138,7 @@ hint: handle it here with `catch e { ... }` or `??`
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let texts : string[] = ["4", "x", "6"];
     let total : int = 0;

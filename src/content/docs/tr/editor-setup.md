@@ -27,7 +27,7 @@ editors/vscode/build.sh --install
 | Run File | ▷ düğmesi dosyayı kaydedip uçbirimde çalıştırır |
 | Hata ayıklama | F5'e basın: kesme noktaları, adım adım ilerleme, değişkenler |
 
-```c title="bug.sqt"
+```saqut title="bug.sqt"
 int main() {
     let total : int = "ten";
     return 0;

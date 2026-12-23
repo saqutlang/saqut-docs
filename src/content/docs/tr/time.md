@@ -6,14 +6,12 @@ upcoming: true
 
 `time` modülünde iki saat vardır.
 
-```text
-long nowMillis()         // duvar saati, milisaniye
-long monotonicNanos()    // süre ölçmek için saat, nanosaniye
-```
+- `long nowMillis()`<br />duvar saati, milisaniye
+- `long monotonicNanos()`<br />süre ölçmek için saat, nanosaniye
 
 **Duvar saati** saatin kaç olduğunu söyler ve değiştirilebilir, örneğin bilgisayarın saati düzeltildiğinde. **Tekdüze** (monotonic) saat hiç geri gitmez; bir işin ne kadar sürdüğünü ölçmek için onu iki kez okuyup farkını alın. Henüz bir tarih tipi yoktur.
 
-```c title="use.sqt"
+```saqut title="use.sqt"
 import { nowMillis, monotonicNanos } from "time";
 
 int main() {

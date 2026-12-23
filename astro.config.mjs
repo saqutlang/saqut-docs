@@ -4,6 +4,10 @@ import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
 import { readFileSync } from 'node:fs';
 
+// The TextMate grammar of the VS Code extension (compiler repository, editors/vscode/syntaxes),
+// copied here: it colors the ```saqut code blocks.
+const saqutGrammar = JSON.parse(readFileSync(new URL('./src/grammars/saqut.tmLanguage.json', import.meta.url), 'utf8'));
+
 // A sidebar entry. Pages with `upcoming: true` in their frontmatter get the alpha.1 badge.
 function page(slug, label, tr) {
 	const text = readFileSync(new URL(`./src/content/docs/${slug}.md`, import.meta.url), 'utf8');
@@ -54,6 +58,7 @@ export default defineConfig({
 					attrs: { name: 'twitter:image', content: 'https://saqut.com/og-image.png' },
 				},
 			],
+			expressiveCode: { shiki: { langs: [{ ...saqutGrammar, name: 'saqut' }] } },
 			components: { PageTitle: './src/components/PageTitle.astro' },
 			customCss: ['./src/styles/custom.css'],
 			defaultLocale: 'root',

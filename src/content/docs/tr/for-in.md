@@ -5,7 +5,7 @@ description: "for..in bir dizinin her elemanını ya da bir metnin her harfini s
 
 `for..in`, bir listenin her elemanı için bloğu bir kez çalıştırır. `["apple", "pear"]` gibi bir listeye [dizi](/tr/arrays/) denir.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let fruits : string[] = ["apple", "pear", "fig"];
     for (const fruit : string in fruits) {
@@ -27,7 +27,7 @@ fig
 
 ## Örnekler
 
-```c title="total.sqt"
+```saqut title="total.sqt"
 int main() {
     let prices : int[] = [12, 30, 7];
     let total : int = 0;
@@ -45,7 +45,7 @@ int main() {
 
 Metin üzerinde `for..in` harfleri tek tek verir:
 
-```c title="letters.sqt"
+```saqut title="letters.sqt"
 int main() {
     for (const letter : string in "kuş") {
         print(letter);
@@ -62,7 +62,7 @@ u
 
 Tip olarak `uint` yazarsanız her harfin sayısını (**kod noktasını**) verir:
 
-```c title="codepoints.sqt"
+```saqut title="codepoints.sqt"
 int main() {
     for (const code : uint in "ab") {
         print(code.toString());
@@ -80,7 +80,7 @@ int main() {
 
 Yanlış eleman tipi:
 
-```c title="wrongtype.sqt"
+```saqut title="wrongtype.sqt"
 int main() {
     let prices : int[] = [1, 2];
     for (const price : string in prices) {
@@ -97,7 +97,7 @@ hint: write `const price : int`
 
 Gezerken eleman sayısını değiştirmek panic verir:
 
-```c title="grow.sqt"
+```saqut title="grow.sqt"
 int main() {
     let numbers : int[] = [1, 2, 3];
     for (const n : int in numbers) {
@@ -120,7 +120,7 @@ panic: array length changed during for-each at grow.sqt:3:5
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let numbers : int[] = [4, 19, 8, 15];
     let largest : int = numbers[0];

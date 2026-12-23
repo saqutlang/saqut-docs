@@ -5,7 +5,7 @@ description: "A string holds text, written between double quotes."
 
 A `string` holds text. Text written in the code goes between double quotes.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let name : string = "Ada";
     let greeting : string = "Hello, " + name;
@@ -31,7 +31,7 @@ A string cannot be changed after it is made. Joining gives a new string and leav
 
 A `\` starts an **escape**, a way to write a character that cannot be typed directly:
 
-```c title="escape.sqt"
+```saqut title="escape.sqt"
 int main() {
     print("first\nsecond");
     print("a\tb");
@@ -61,7 +61,7 @@ C:\temp
 
 To join a number to text, turn the number into text first:
 
-```c title="numbers.sqt"
+```saqut title="numbers.sqt"
 int main() {
     let apples : int = 3;
     print("Apples: " + apples.toString());
@@ -77,7 +77,7 @@ Apples: 3
 
 ## Common mistake
 
-```c title="plusint.sqt"
+```saqut title="plusint.sqt"
 int main() {
     let apples : int = 3;
     print("Apples: " + apples);
@@ -99,7 +99,7 @@ Join a first name and a last name with a space between them. Print the result an
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let first : string = "Grace";
     let last : string = "Hopper";

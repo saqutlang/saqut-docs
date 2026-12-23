@@ -5,7 +5,7 @@ description: "Generics let one function or type work with many types."
 
 A **generic** function or type is written once with a placeholder type, such as `T`, and used with many real types.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 T firstOf<T>(items : T[]) {
     return items[0];
 }
@@ -39,7 +39,7 @@ Nothing is known about a bare `T`, so you cannot compare two of them. A **constr
 | `Equatable` | `==`, `!=` | numbers, text, `bool`, enums |
 | `Comparable` | `<`, `>` and equality | numbers, text |
 
-```c title="constraint.sqt"
+```saqut title="constraint.sqt"
 T largest<T : Comparable>(items : T[]) {
     let best : T = items[0];
     for (const item : T in items) {
@@ -66,7 +66,7 @@ pear
 
 ## Generic types
 
-```c title="types.sqt"
+```saqut title="types.sqt"
 struct Pair<A, B> {
     first : A;
     second : B;
@@ -102,7 +102,7 @@ age
 
 ## Common mistake
 
-```c title="noconstraint.sqt"
+```saqut title="noconstraint.sqt"
 bool same<T>(a : T, b : T) {
     return a == b;
 }
@@ -125,7 +125,7 @@ Count how many elements of an array equal a given value, for any type that can b
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int countEqual<T : Equatable>(items : T[], wanted : T) {
     let found : int = 0;
     for (const item : T in items) {

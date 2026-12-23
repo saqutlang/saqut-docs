@@ -5,7 +5,7 @@ description: "for repeats a block while counting."
 
 `for` is a loop for counting: it keeps the start, the condition and the step on one line.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     for (let i : int = 1; i <= 3; i += 1) {
         print(i);
@@ -32,7 +32,7 @@ int main() {
 
 ## Examples
 
-```c title="table.sqt"
+```saqut title="table.sqt"
 int main() {
     for (let i : int = 1; i <= 5; i += 1) {
         print("7 x " + i.toString() + " = " + (7 * i).toString());
@@ -51,7 +51,7 @@ int main() {
 
 A loop inside a loop runs completely for every round of the outer one:
 
-```c title="nested.sqt"
+```saqut title="nested.sqt"
 int main() {
     for (let row : int = 1; row <= 3; row += 1) {
         let line : string = "";
@@ -74,7 +74,7 @@ int main() {
 
 A variable declared in the header exists only inside the loop:
 
-```c title="scope.sqt"
+```saqut title="scope.sqt"
 int main() {
     for (let i : int = 0; i < 3; i += 1) {
     }
@@ -94,7 +94,7 @@ Print the even numbers from 10 down to 0.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     for (let i : int = 10; i >= 0; i -= 2) {
         print(i);

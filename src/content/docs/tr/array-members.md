@@ -15,7 +15,7 @@ description: "Dizi tipinin bütün üyeleri."
 | `contains(x)`, `indexOf(x)` | arama; `indexOf` `opt<int>` verir. Eleman [`Equatable`](/tr/generics/) olmalı |
 | `toString()`, `toString(n)` | ilk 100 (ya da `n`) elemanın metni |
 
-```c title="read.sqt"
+```saqut title="read.sqt"
 int main() {
     let a : int[] = [4, 1, 3];
     print(a.length);
@@ -52,7 +52,7 @@ true
 | `sort()`, `sortBy(key)` | küçükten büyüğe, eşitlerin sırasını koruyarak | |
 | `reverse()`, `fill(x)`, `clear()` | | |
 
-```c title="change.sqt"
+```saqut title="change.sqt"
 int main() {
     let a : int[] = [4, 1, 3];
     a.push(2);
@@ -94,7 +94,7 @@ int main() {
 | `reduce(start, f)` | hepsinden kurulan tek değer | |
 | `forEach(f)` | her biri için `f`'yi çalıştırır | |
 
-```c title="make.sqt"
+```saqut title="make.sqt"
 int main() {
     let a : int[] = [1, 2, 3, 4];
     print(a.slice(1, 3).toString());

@@ -5,7 +5,7 @@ description: "while, koşul doğru olduğu sürece bloğu yineler."
 
 **Döngü** bir bloğu yineler. `while`, koşulu doğru olduğu sürece yineler.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let count : int = 1;
     while (count <= 3) {
@@ -34,7 +34,7 @@ Koşul en başta yanlışsa blok hiç çalışmaz. Blokta koşulu yanlış yapac
 
 ## Kaç tur döneceği bilinmiyorsa
 
-```c title="halve.sqt"
+```saqut title="halve.sqt"
 int main() {
     let number : int = 100;
     let steps : int = 0;
@@ -55,7 +55,7 @@ int main() {
 
 Koşuldaki değişkenin değişmesi gerekir, bu yüzden `const` olamaz:
 
-```c title="constw.sqt"
+```saqut title="constw.sqt"
 int main() {
     const count : int = 0;
     while (count < 3) {
@@ -79,7 +79,7 @@ saQut'ta `do while` döngüsü yoktur. Bloğun en az bir kez çalışması için
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let n : int = 10;
     let total : int = 0;

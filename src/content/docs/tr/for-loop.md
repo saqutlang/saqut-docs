@@ -5,7 +5,7 @@ description: "for, sayarak bir bloğu yineler."
 
 `for` sayma döngüsüdür: başlangıç, koşul ve adım tek satırda durur.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     for (let i : int = 1; i <= 3; i += 1) {
         print(i);
@@ -32,7 +32,7 @@ int main() {
 
 ## Örnekler
 
-```c title="table.sqt"
+```saqut title="table.sqt"
 int main() {
     for (let i : int = 1; i <= 5; i += 1) {
         print("7 x " + i.toString() + " = " + (7 * i).toString());
@@ -51,7 +51,7 @@ int main() {
 
 Döngü içindeki döngü, dıştaki döngünün her turunda baştan sona çalışır:
 
-```c title="nested.sqt"
+```saqut title="nested.sqt"
 int main() {
     for (let row : int = 1; row <= 3; row += 1) {
         let line : string = "";
@@ -74,7 +74,7 @@ int main() {
 
 Başlıkta tanımlanan değişken yalnız döngünün içinde yaşar:
 
-```c title="scope.sqt"
+```saqut title="scope.sqt"
 int main() {
     for (let i : int = 0; i < 3; i += 1) {
     }
@@ -94,7 +94,7 @@ scope.sqt:4:11: error: unknown name `i` [UndefinedName]
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     for (let i : int = 10; i >= 0; i -= 2) {
         print(i);

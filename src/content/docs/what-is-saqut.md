@@ -6,7 +6,7 @@ description: What saQut 2 is, what it gives you, and which parts work today.
 saQut is a statically typed, compiled language for **Linux x86-64**. Source files
 end in `.sqt`. The compiler turns them into machine code through LLVM.
 
-```c title="hello.sqt"
+```saqut title="hello.sqt"
 int main() {
     print("Hello, saQut");
     return 0;

@@ -15,7 +15,7 @@ All members of `T[]`. [Arrays](/arrays/) introduces them.
 | `contains(x)`, `indexOf(x)` | search; `indexOf` gives `opt<int>`. Needs an [`Equatable`](/generics/) element |
 | `toString()`, `toString(n)` | text of the first 100 (or `n`) elements |
 
-```c title="read.sqt"
+```saqut title="read.sqt"
 int main() {
     let a : int[] = [4, 1, 3];
     print(a.length);
@@ -52,7 +52,7 @@ true
 | `sort()`, `sortBy(key)` | ascending, keeping the order of equal ones | |
 | `reverse()`, `fill(x)`, `clear()` | | |
 
-```c title="change.sqt"
+```saqut title="change.sqt"
 int main() {
     let a : int[] = [4, 1, 3];
     a.push(2);
@@ -94,7 +94,7 @@ int main() {
 | `reduce(start, f)` | one value built from all | |
 | `forEach(f)` | runs `f` for each | |
 
-```c title="make.sqt"
+```saqut title="make.sqt"
 int main() {
     let a : int[] = [1, 2, 3, 4];
     print(a.slice(1, 3).toString());

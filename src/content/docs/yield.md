@@ -5,7 +5,7 @@ description: "yield hands a value out of an if, switch or loop that is used as a
 
 `if`, `switch`, `while` and `for` can be used where a value is expected. `yield` hands a value out of them.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let n : int = 7;
     let kind : string = if (n % 2 == 0) {
@@ -28,7 +28,7 @@ odd
 
 In a loop, every `yield` adds one element. The result is an [array](/arrays/).
 
-```c title="loop.sqt"
+```saqut title="loop.sqt"
 int main() {
     let squares : int[] = for (let i : int = 1; i <= 5; i += 1) {
         yield i * i;
@@ -44,7 +44,7 @@ int main() {
 
 A round without `yield` adds nothing, so a loop can filter:
 
-```c title="filter.sqt"
+```saqut title="filter.sqt"
 int main() {
     let words : string[] = ["sun", "", "moon", ""];
     let filled : string[] = for (const w : string in words) {
@@ -67,7 +67,7 @@ int main() {
 
 An `if` without `else` may have no value, so its type is [`opt<T>`](/optional/), "a value or nothing". `??` supplies the value to use when there is nothing.
 
-```c title="noelse.sqt"
+```saqut title="noelse.sqt"
 int main() {
     let age : int = 12;
     let ticket : opt<int> = if (age >= 18) {
@@ -86,7 +86,7 @@ int main() {
 
 Expecting a plain value from an `if` without `else`:
 
-```c title="missing.sqt"
+```saqut title="missing.sqt"
 int main() {
     let n : int = 1;
     let label : string = if (n > 0) {
@@ -103,7 +103,7 @@ hint: convert explicitly with `as`
 
 Branches with different types:
 
-```c title="mixed.sqt"
+```saqut title="mixed.sqt"
 int main() {
     let n : int = 1;
     let label : string = if (n > 0) {
@@ -126,7 +126,7 @@ From `[1, 2, 3, 4, 5, 6]` make a list of the even numbers doubled.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let numbers : int[] = [1, 2, 3, 4, 5, 6];
     let doubledEven : int[] = for (const n : int in numbers) {

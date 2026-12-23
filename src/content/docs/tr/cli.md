@@ -46,7 +46,7 @@ Burada `--debug`'ı derleyici okur (taşma denetimlerini açar). `girdi.txt` ve 
 
 Program bunları [`sys`](/tr/sys/) modülündeki `args` ile okur:
 
-```c title="args.sqt"
+```saqut title="args.sqt"
 import { args } from "sys";
 
 int main() {

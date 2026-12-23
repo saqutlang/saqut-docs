@@ -5,7 +5,7 @@ description: "as operatörü bir değeri başka bir tipe çevirir; yalnız sizin
 
 `as`, bir değerden başka tipte bir değer üretir. saQut yalnız `as` yazdığınız yerde dönüştürme yapar.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let total : int = 7;
     let count : int = 2;
@@ -27,7 +27,7 @@ int main() {
 
 `int`'ten `long`'a gibi daha geniş bir tipe geçiş değeri korur. Daha dar bir tipe geçiş değeri uyarı vermeden ve programı durdurmadan değiştirebilir:
 
-```c title="narrow.sqt"
+```saqut title="narrow.sqt"
 int main() {
     let big : int = 300;
     print((big as byte).toString());
@@ -52,7 +52,7 @@ int main() {
 
 `<` ile `>` arasına yazılan sözcük kuralı seçer:
 
-```c title="modes.sqt"
+```saqut title="modes.sqt"
 int main() {
     let big : int = 300;
     print((big as<clamp> byte).toString());
@@ -88,7 +88,7 @@ int main() {
 
 [`decimal`](/tr/decimal/) diğer sayı tiplerine ve onlardan yalnız `as` ile dönüşür:
 
-```c title="dec.sqt"
+```saqut title="dec.sqt"
 int main() {
     let count : int = 3;
     let price : decimal = 19.90;
@@ -110,7 +110,7 @@ int main() {
 
 ## Metin ve sayı
 
-```c title="texts.sqt"
+```saqut title="texts.sqt"
 int main() {
     let port : int = "8080" as int;
     print(port + 1);
@@ -132,7 +132,7 @@ ff
 
 Tam olarak sayı olmayan metin panic verir. Boşluk ve `+` kabul edilmez:
 
-```c title="bad.sqt"
+```saqut title="bad.sqt"
 int main() {
     let n : int = "12 apples" as int;
     return 0;
@@ -145,7 +145,7 @@ panic: the text is not a valid number at bad.sqt:2:19
 
 Her tip her tipe dönüştürülemez:
 
-```c title="nobool.sqt"
+```saqut title="nobool.sqt"
 int main() {
     let n : int = true as int;
     return 0;
@@ -163,7 +163,7 @@ Bir fiyat 19.75. Önce en yakın tam sayıya yuvarlayıp, sonra küsuratını at
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let price : double = 19.75;
     print(price as<round> int);

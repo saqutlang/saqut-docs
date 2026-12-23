@@ -19,7 +19,7 @@ description: "string tipinin bütün üyeleri."
 | `string replace(target : string, replacement : string)` | her eşleşme değişir; boş hedef bir şey değiştirmez | |
 | `string trim()` | uçlardaki boşluk, sekme ve satır sonu olmadan | |
 
-```c title="read.sqt"
+```saqut title="read.sqt"
 int main() {
     let s : string = "  one,two  ";
     let t : string = s.trim();
@@ -48,7 +48,7 @@ true
 true
 ```
 
-```c title="build.sqt"
+```saqut title="build.sqt"
 int main() {
     let parts : string[] = "a-b-c".split("-");
     print(parts.toString());

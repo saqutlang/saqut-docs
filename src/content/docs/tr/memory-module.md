@@ -5,7 +5,7 @@ description: "Döngü toplayıcıyı çalıştırın ve inceleyin."
 
 [Döngü toplayıcıya](/tr/memory/#döngüler) ait fonksiyonlar. Programların çoğunun bunlara ihtiyacı olmaz.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 import { collectCycles, setCycleMode, cycleStats, CycleStats } from "memory";
 
 class Node {

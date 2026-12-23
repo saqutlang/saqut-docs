@@ -7,14 +7,14 @@ description: "Wrong order, a channel never closed, a value used after it moved, 
 
 Nothing says which line is printed first here:
 
-```c fragment
+```saqut fragment
 spawn say("from the thread");
 print("from main");
 ```
 
 If the order matters, wait for the thread:
 
-```c title="fixed.sqt"
+```saqut title="fixed.sqt"
 void say(text : string, done : channel<bool>) {
     print(text);
     done.send(true);
@@ -38,7 +38,7 @@ from main
 
 `for..in` over a channel waits until it is closed. Nobody closes this one, so every thread ends up waiting:
 
-```c title="forgot.sqt"
+```saqut title="forgot.sqt"
 void produce(c : channel<int>) {
     c.send(1);
 }
@@ -61,7 +61,7 @@ The sender should call `c.close()` when it has sent everything.
 
 ## Using a value you gave away
 
-```c title="moved.sqt"
+```saqut title="moved.sqt"
 struct Job {
     name : string;
 }
@@ -89,7 +89,7 @@ Write `spawn run(copy job)` to keep it. See [sending values](/sending-values/).
 
 A panic ends only the thread it happens in. The message is printed, and `main` goes on. Do not wait for an answer from a thread that may have died.
 
-```c title="dies.sqt" exit=0
+```saqut title="dies.sqt" exit=0
 void broken(out : channel<int>) {
     let empty : int[] = [];
     out.send(empty[0]);

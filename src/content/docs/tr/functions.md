@@ -5,7 +5,7 @@ description: "Fonksiyon, değer alıp sonuç döndüren, adı olan bir komut blo
 
 **Fonksiyon**, bir komut bloğuna ad verir; böylece o bloğu birçok yerden çalıştırabilirsiniz.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int square(x : int) {
     return x * x;
 }
@@ -34,7 +34,7 @@ Bir şey döndürmeyen fonksiyonun tipi `void`'dir. Fonksiyonlar dosyanın en ü
 
 ## Örnekler
 
-```c title="more.sqt"
+```saqut title="more.sqt"
 void line(symbol : string, count : int) {
     let text : string = "";
     for (let i : int = 0; i < count; i += 1) {
@@ -71,7 +71,7 @@ int main() {
 
 Parametreye atama yapmak yalnız fonksiyonun kendi adını değiştirir:
 
-```c title="copy.sqt"
+```saqut title="copy.sqt"
 void change(n : int) {
     n = 100;
 }
@@ -92,7 +92,7 @@ Diziler, struct'lar ve sınıf nesneleri paylaşılır; bu yüzden **içlerinde*
 
 ## Aynı ad, farklı parametreler
 
-```c title="overload.sqt"
+```saqut title="overload.sqt"
 string describe(n : int) {
     return "number " + n.toString();
 }
@@ -119,7 +119,7 @@ Derleyici parametre tipleri tam uyan fonksiyonu seçer.
 
 `...ad : T[]` biçiminde yazılan son parametre, argümanları bir dizide toplar. Hazır bir dizi, önüne `...` konarak verilir.
 
-```c title="variadic.sqt"
+```saqut title="variadic.sqt"
 int sum(...numbers : int[]) {
     let total : int = 0;
     for (const n : int in numbers) {
@@ -145,7 +145,7 @@ int main() {
 
 ## Sık yapılan yanlışlar
 
-```c title="count.sqt"
+```saqut title="count.sqt"
 int add(a : int, b : int) {
     return a + b;
 }
@@ -162,7 +162,7 @@ count.sqt:6:11: error: function `add` takes 2 argument(s), found 1 [WrongArgumen
 
 Sonuç döndüren bir fonksiyonun her yolu `return` ile bitmelidir:
 
-```c title="noreturn.sqt"
+```saqut title="noreturn.sqt"
 int sign(n : int) {
     if (n > 0) {
         return 1;
@@ -186,7 +186,7 @@ Bir sayının çift olup olmadığını söyleyen `isEven` fonksiyonunu yazın.
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 bool isEven(n : int) {
     return n % 2 == 0;
 }

@@ -5,7 +5,7 @@ description: "Expected failures are returned as Result values; mistakes in the p
 
 saQut has two kinds of failure. A failure you **expect** (bad input, a division by zero you can foresee) is returned as a value of type **`Result<T>`**: either a `T` or an error. A **mistake** in the program (an index outside an array) stops it with a **panic**.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 Result<int> divide(a : int, b : int) {
     if (b == 0) {
         return Error("cannot divide by zero");
@@ -45,7 +45,7 @@ cannot divide by zero
 
 `?` after a call takes the value on success, and on failure returns the error from the current function at once. That function must itself return a `Result`. When you only need a fallback, use `??`.
 
-```c title="pass.sqt"
+```saqut title="pass.sqt"
 Result<int> parseAge(text : string) {
     let age : int = int.parse(text)?;
     if (age < 0) {
@@ -84,7 +84,7 @@ the text is not a valid number
 
 A panic cannot be caught; there is no `try`. The program ends with exit code 101. Prevent it by checking first.
 
-```c title="panic.sqt"
+```saqut title="panic.sqt"
 int main() {
     let numbers : int[] = [];
     print(numbers[0]);
@@ -100,7 +100,7 @@ panic: array index out of bounds at panic.sqt:3:11
 
 Using a `Result` as if it were the value:
 
-```c title="ignore.sqt"
+```saqut title="ignore.sqt"
 Result<int> one() {
     return 1;
 }
@@ -118,7 +118,7 @@ hint: convert explicitly with `as`
 
 Using `?` in a function that cannot return an error, such as `main`:
 
-```c title="question.sqt"
+```saqut title="question.sqt"
 int main() {
     let n : int = int.parse("5")?;
     print(n);
@@ -138,7 +138,7 @@ Add the numbers in `["4", "x", "6"]`, counting texts that are not numbers as 0.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let texts : string[] = ["4", "x", "6"];
     let total : int = 0;

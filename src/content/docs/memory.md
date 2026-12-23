@@ -5,7 +5,7 @@ description: "saQut frees memory by counting references; a collector handles cyc
 
 Every value you make takes memory. In saQut you do not give it back yourself: it is freed when nothing uses it any more.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 struct Page {
     text : string;
 }
@@ -37,7 +37,7 @@ Two objects that point at each other never reach 0, even when nothing else uses 
 
 The `memory` module lets you run it by hand (`collectCycles`), read what it did (`cycleStats`) or change its mode (`setCycleMode`: 0 automatic, 1 manual, 2 off; with 2, cycles leak).
 
-```c title="cycle.sqt"
+```saqut title="cycle.sqt"
 import { collectCycles, cycleStats, CycleStats } from "memory";
 
 class Node {
@@ -69,7 +69,7 @@ int main() {
 
 A `weak<T>` reference points at a class object without keeping it alive. `get()` gives the object, or `null` once it is gone. It is useful for a link back, such as from a child to its parent. It is optional: without it cycles are still collected.
 
-```c title="weak.sqt"
+```saqut title="weak.sqt"
 class Item {
     public name : string;
 
@@ -105,7 +105,7 @@ gone
 
 `weak` works only with class objects:
 
-```c title="weakarr.sqt"
+```saqut title="weakarr.sqt"
 int main() {
     let numbers : int[] = [1];
     let w : weak<int[]> = weak(numbers);

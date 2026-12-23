@@ -5,7 +5,7 @@ description: "A variable is a named place that holds a value; a constant is a na
 
 A **variable** is a name for a value, so that you can use the value later and change it.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let score : int = 10;
     print(score);
@@ -37,7 +37,7 @@ int main() {
 
 `const` declares a name that cannot be given another value. Use `const` by default and `let` when the value has to change.
 
-```c title="shop.sqt"
+```saqut title="shop.sqt"
 int main() {
     const price : int = 40;
     let count : int = 3;
@@ -59,7 +59,7 @@ int main() {
 
 Several names can be declared in one statement:
 
-```c title="blockscope.sqt"
+```saqut title="blockscope.sqt"
 int main() {
     let width : int = 4, height : int = 5;
     let area : int = width * height;
@@ -76,7 +76,7 @@ int main() {
 
 Changing a constant:
 
-```c title="constw.sqt"
+```saqut title="constw.sqt"
 int main() {
     const limit : int = 10;
     limit = 11;
@@ -91,7 +91,7 @@ hint: declare it with `let` if it has to change
 
 Leaving out the type:
 
-```c title="notype.sqt"
+```saqut title="notype.sqt"
 int main() {
     let score = 10;
     return 0;
@@ -105,7 +105,7 @@ hint: `score : type`
 
 Using a name before it is declared:
 
-```c title="noname.sqt"
+```saqut title="noname.sqt"
 int main() {
     print(score);
     let score : int = 10;
@@ -124,7 +124,7 @@ You have 100 coins and buy two loaves of bread that cost 15 each. Print what is 
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let money : int = 100;
     const bread : int = 15;

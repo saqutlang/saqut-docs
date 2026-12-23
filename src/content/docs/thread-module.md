@@ -5,7 +5,7 @@ description: "Control how green threads wait and run."
 
 Functions that control [threads](/threads/).
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 import { sleep, yieldNow, cpuCount, setMaxRunning, maxRunning, setPreemption } from "thread";
 
 void slow() {

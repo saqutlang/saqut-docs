@@ -6,19 +6,17 @@ upcoming: true
 
 `path` modülü yolların **metni** üzerinde çalışır. Diske bakmaz.
 
-```text
-string join(parts : string[])        // parçaları tek yolda birleştirir
-string normalize(path : string)      // yolu sadeleştirir
-string dirname(path : string)        // dizin bölümü
-string basename(path : string)       // son bölüm
-string extension(path : string)      // dosya uzantısı
-bool   isAbsolute(path : string)     // kökten mi başlıyor
-string separator()                   // bölümler arasındaki karakter
-```
+- `string join(parts : string[])`<br />parçaları tek yolda birleştirir
+- `string normalize(path : string)`<br />yolu sadeleştirir
+- `string dirname(path : string)`<br />dizin bölümü
+- `string basename(path : string)`<br />son bölüm
+- `string extension(path : string)`<br />noktasıyla birlikte uzantı: `.txt`; `a.tar.gz` için `.gz`, `.bashrc` için boş metin
+- `bool isAbsolute(path : string)`<br />kökten mi başlıyor
+- `string separator()`<br />bölümler arasındaki karakter
 
 Hiçbiri `Result` döndürmez.
 
-```c title="use.sqt"
+```saqut title="use.sqt"
 import { join, dirname, basename, extension, isAbsolute, separator, normalize } from "path";
 
 int main() {

@@ -5,7 +5,7 @@ description: "opt<T>, boş da olabilen T tipinde bir değerdir."
 
 Bazen yanıt yoktur: arama bir şey bulmaz, birinin telefonu yoktur. **`opt<T>`**, "bir `T` ya da hiç" demektir. Hiç, `null` diye yazılır. Başka hiçbir tip `null` olamaz.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 opt<string> findName(id : int) {
     if (id == 1) {
         return "Ada";
@@ -37,7 +37,7 @@ Derleyici, `T` gereken yerde `opt<T>` kullanmanıza izin vermez; böylece boş d
 
 `??` yedek değer verir. `== null` sorar. `else { ... }` değer boşsa bir blok çalıştırır; blok `yield` ile yerine geçecek değeri verir ya da `return`, `break`, `continue` ile ayrılır.
 
-```c title="else.sqt"
+```saqut title="else.sqt"
 opt<int> half(n : int) {
     if (n % 2 == 0) {
         return n / 2;
@@ -69,7 +69,7 @@ no half
 
 `opt` alan, struct kurulurken atlanabilir:
 
-```c title="field.sqt"
+```saqut title="field.sqt"
 struct Person {
     name : string;
     phone : opt<string>;
@@ -93,7 +93,7 @@ no phone
 
 `null` denetimi tipi değiştirmez; değeri `??` ya da `else` ile açın:
 
-```c title="direct.sqt"
+```saqut title="direct.sqt"
 int main() {
     let a : opt<int> = 5;
     let b : int = a;
@@ -108,7 +108,7 @@ hint: convert explicitly with `as`
 
 Düz bir tip `null` olamaz:
 
-```c title="nullint.sqt"
+```saqut title="nullint.sqt"
 int main() {
     let a : int = null;
     return 0;
@@ -127,7 +127,7 @@ Bir dizinin ilk elemanını, dizi boşsa -1 yazdırın. Sonra bir eleman ekleyip
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let numbers : int[] = [];
     print(numbers.first() ?? -1);

@@ -8,14 +8,12 @@ The `fs` module works with files and directories. What can fail returns a [`Resu
 
 ## Reading
 
-```text
-Result<byte[]> readFile(path : string)
-Result<byte[]> readFile(path : string, offset : long, size : int)
-```
+- `Result<byte[]> readFile(path : string)`
+- `Result<byte[]> readFile(path : string, offset : long, size : int)`
 
 The first reads a whole file, the second `size` bytes from position `offset`; use it to read a very large file piece by piece. There are no open file handles. Both give bytes; [`utf8` or `latin1`](/encoding/) turn them into text. They fail when the file cannot be read.
 
-```c title="read.sqt"
+```saqut title="read.sqt"
 import { readFile } from "fs";
 import { decode } from "utf8";
 
@@ -31,18 +29,16 @@ int main() {
 
 ## Writing
 
-```text
-Result<void> writeFile(path : string, data : byte[])     // writes data to a file
-Result<void> appendFile(path : string, data : byte[])    // adds data at the end of a file
-Result<void> createFile(path : string)                   // creates a file
-Result<void> copyFile(from_ : string, to : string)       // copies a file
-Result<void> renameFile(from_ : string, to : string)     // renames a file
-Result<void> removeFile(path : string)                   // deletes a file
-```
+- `Result<void> writeFile(path : string, data : byte[])`<br />writes the file: creates it if missing, replaces the content if it exists
+- `Result<void> appendFile(path : string, data : byte[])`<br />adds data at the end; creates the file if missing
+- `Result<void> createFile(path : string)`<br />creates a file; an error if it already exists
+- `Result<void> copyFile(from_ : string, to : string)`<br />copies a file, overwriting the target
+- `Result<void> renameFile(from_ : string, to : string)`<br />renames a file, overwriting the target
+- `Result<void> removeFile(path : string)`<br />deletes a file
 
 Each fails when the operation cannot be done. `Result<void>` is a result that carries no value, only success or the error.
 
-```c title="write.sqt"
+```saqut title="write.sqt"
 import { writeFile, appendFile } from "fs";
 import { encode } from "utf8";
 
@@ -63,18 +59,16 @@ int main() {
 
 ## Asking about a path
 
-```text
-bool         existsFile(path : string)      // is there a file
-bool         isFile(path : string)          // is it a file
-bool         isDirectory(path : string)     // is it a directory
-Result<bool> isEmpty(path : string)         // is it empty
-Result<long> fileSize(path : string)        // size in bytes
-Result<long> modifiedTime(path : string)    // time of the last change
-```
+- `bool existsFile(path : string)`<br />is there a file
+- `bool isFile(path : string)`<br />is it a file
+- `bool isDirectory(path : string)`<br />is it a directory
+- `Result<bool> isEmpty(path : string)`<br />is the file or directory empty
+- `Result<long> fileSize(path : string)`<br />size in bytes
+- `Result<long> modifiedTime(path : string)`<br />time of the last change, in Unix milliseconds
 
 The `bool` functions do not fail; the others fail when the path cannot be examined.
 
-```c title="info.sqt"
+```saqut title="info.sqt"
 import { existsFile, isDirectory, fileSize } from "fs";
 
 int main() {
@@ -89,17 +83,15 @@ int main() {
 
 ## Directories
 
-```text
-Result<string[]> list(path : string)        // the entries of a directory
-Result<string[]> walk(path : string)        // goes through a directory tree
-Result<void>     mkdir(path : string)       // creates a directory
-Result<void>     rmdir(path : string)       // removes an empty directory
-Result<void>     removeAll(path : string)   // removes a directory with its contents
-```
+- `Result<string[]> list(path : string)`<br />the names (not paths) in a directory, sorted
+- `Result<string[]> walk(path : string)`<br />the full paths of everything below, at any depth; it does not follow symbolic links
+- `Result<void> mkdir(path : string)`<br />creates one directory; an error if the parent is missing or the name exists
+- `Result<void> rmdir(path : string)`<br />removes an empty directory
+- `Result<void> removeAll(path : string)`<br />removes a directory with its contents
 
 `rmdir` fails on a directory that is not empty.
 
-```c title="dirs.sqt"
+```saqut title="dirs.sqt"
 import { mkdir, list, removeAll } from "fs";
 
 Result<int> work() {

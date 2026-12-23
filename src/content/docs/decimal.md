@@ -5,7 +5,7 @@ description: "decimal holds fractional numbers exactly, for money and other amou
 
 `decimal` is a number type for amounts that must be exact, such as money.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let price : decimal = 19.90;
     let total : decimal = price * (3 as decimal);
@@ -28,7 +28,7 @@ int main() {
 
 A `double` stores most decimal fractions only approximately, and the small errors add up. A `decimal` stores the digits you wrote:
 
-```c title="drift.sqt"
+```saqut title="drift.sqt"
 int main() {
     let a : double = 0.1;
     let b : double = 0.2;
@@ -58,7 +58,7 @@ A number with a point is a `decimal` when a `decimal` is expected, and it is rea
 
 `*` and `/` drop everything after the 18th digit; they do not round:
 
-```c title="div.sqt"
+```saqut title="div.sqt"
 int main() {
     let one : decimal = 1;
     let three : decimal = 3;
@@ -78,7 +78,7 @@ int main() {
 
 `decimal` does not mix with other number types; use `as`:
 
-```c title="conv.sqt"
+```saqut title="conv.sqt"
 int main() {
     let count : int = 7;
     let d : decimal = count as decimal;
@@ -105,7 +105,7 @@ int main() {
 
 ## Rounding
 
-```c title="round.sqt"
+```saqut title="round.sqt"
 int main() {
     let tax : decimal = 3.4567;
     print(tax.round(2).toString());
@@ -127,7 +127,7 @@ int main() {
 
 `decimal.parse` returns a [`Result`](/errors/). `text as decimal` panics on invalid text.
 
-```c title="parse.sqt"
+```saqut title="parse.sqt"
 int main() {
     let amount : decimal = decimal.parse("12.50") ?? 0;
     print(amount.toString());
@@ -148,7 +148,7 @@ int main() {
 
 1000 lines with 20 % tax. The tax of each line is rounded to cents with `round(2)`. The last line shows the same net total computed with `double`, which drifts:
 
-```c title="invoice.sqt"
+```saqut title="invoice.sqt"
 struct Line {
     name : string;
     quantity : int;
@@ -201,7 +201,7 @@ net in double: 79540.30000000019
 
 Overflow and division by zero always panic. A wrong amount of money must not go unnoticed, so `decimal` never wraps.
 
-```c title="over.sqt"
+```saqut title="over.sqt"
 int main() {
     let big : decimal = 100000000000000000000.0;
     let twice : decimal = big + big;
@@ -214,7 +214,7 @@ int main() {
 panic: decimal overflow at over.sqt:3:27
 ```
 
-```c title="mixed.sqt"
+```saqut title="mixed.sqt"
 int main() {
     let price : decimal = 19.90;
     let count : int = 3;

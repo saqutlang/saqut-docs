@@ -6,19 +6,17 @@ upcoming: true
 
 `os` modülü programın çalıştığı makineyi anlatır.
 
-```text
-string      osName()            // işletim sisteminin adı
-string      osArch()            // işlemci mimarisi
-string      osHostname()        // bilgisayarın adı
-opt<string> osUser()            // kullanıcı adı ya da null
-long        memoryTotal()       // makinenin belleği, bayt
-long        memoryAvailable()   // kullanılabilir bellek, bayt
-long        processMemory()     // bu programın kullandığı bellek, bayt
-```
+- `string osName()`<br />işletim sisteminin adı
+- `string osArch()`<br />işlemci mimarisi
+- `string osHostname()`<br />bilgisayarın adı
+- `opt<string> osUser()`<br />kullanıcı adı ya da null
+- `long memoryTotal()`<br />makinenin belleği, bayt
+- `long memoryAvailable()`<br />kullanılabilir bellek, bayt
+- `long processMemory()`<br />bu programın kullandığı bellek, bayt
 
 Hiçbiri `Result` döndürmez; `osUser` ad yoksa `null` verir.
 
-```c title="use.sqt"
+```saqut title="use.sqt"
 import { osName, osArch, osHostname, osUser, memoryTotal, memoryAvailable, processMemory } from "os";
 
 int main() {

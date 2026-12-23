@@ -5,7 +5,7 @@ description: "Tip, bir adın ne tür bir değer tuttuğunu ve onunla neler yapı
 
 **Tip**, bir adın ne tür bir değer tuttuğunu ve o değerle hangi işlemlerin yapılabileceğini söyler. İki sayıyı toplayabilirsiniz; bir şehir adını ikiye bölemezsiniz. Derleyici bunu program çalışmadan denetler.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let age : int = 30;
     let temperature : double = 21.5;
@@ -48,7 +48,7 @@ Tek karakter için ayrı bir tip yoktur: bir harf, uzunluğu 1 olan bir `string`
 
 Bir değerin tipi kendiliğinden değişmez; tam sayı bile kendiliğinden ondalıklı olmaz:
 
-```c title="mix.sqt"
+```saqut title="mix.sqt"
 int main() {
     let age : int = 30;
     let height : double = 1.75;
@@ -71,7 +71,7 @@ Bir kitabı dört değişkenle anlatın: adı, sayfa sayısı, fiyatı ve satıl
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let name : string = "Ada";
     let pages : int = 320;

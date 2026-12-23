@@ -5,7 +5,7 @@ description: "Run and inspect the cycle collector."
 
 Functions for the [cycle collector](/memory/#cycles). Most programs never need them.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 import { collectCycles, setCycleMode, cycleStats, CycleStats } from "memory";
 
 class Node {

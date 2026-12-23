@@ -5,7 +5,7 @@ description: "bool iki değerden birini tutar: true ya da false."
 
 `bool` iki değerden birini tutar: `true` (doğru) ya da `false` (yanlış). Evet-hayır sorusunun yanıtıdır.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let age : int = 20;
     let adult : bool = age >= 18;
@@ -34,7 +34,7 @@ false
 
 ## Gerçekçi bir örnek
 
-```c title="compare.sqt"
+```saqut title="compare.sqt"
 int main() {
     let stock : int = 0;
     let ordered : bool = false;
@@ -59,7 +59,7 @@ true
 
 Sayı, `bool` yerine geçmez:
 
-```c title="notbool.sqt"
+```saqut title="notbool.sqt"
 int main() {
     let done : bool = 1;
     return 0;
@@ -78,7 +78,7 @@ hint: convert explicitly with `as`
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let number : int = 14;
     let even : bool = number % 2 == 0;

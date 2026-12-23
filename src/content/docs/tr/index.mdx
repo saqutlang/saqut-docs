@@ -31,7 +31,7 @@ hero:
 
 ## İlk program
 
-```c title="hello.sqt"
+```saqut title="hello.sqt"
 int main() {
     print("Hello, saQut");
     return 0;
@@ -52,7 +52,7 @@ saqut run hello.sqt
 
 Başarısız olabilen bir fonksiyon `Result<T>` döndürür. Çağıran taraf hatayı ele almak zorundadır.
 
-```c title="users.sqt"
+```saqut title="users.sqt"
 struct User {
     name : string;
     age : int;
@@ -90,7 +90,7 @@ age cannot be negative
 
 ## Sınıflar ve interface'ler
 
-```c title="shapes.sqt"
+```saqut title="shapes.sqt"
 interface Shape {
     double area();
 }
@@ -122,7 +122,7 @@ int main() {
 
 `spawn` bir fonksiyonu green thread üzerinde başlatır. Thread'ler kanallar üzerinden haberleşir. Thread desteği beta aşamasında.
 
-```c title="threads.sqt"
+```saqut title="threads.sqt"
 void square(jobs : channel<int>, results : channel<int>) {
     for (const n : int in jobs) {
         results.send(n * n);
@@ -158,7 +158,7 @@ int main() {
 
 Bir değeri göndermek onu alıcıya taşır. Gönderdikten sonra kullanan kod derlenmez.
 
-```c title="moved.sqt"
+```saqut title="moved.sqt"
 int main() {
     let numbers : channel<int[]> = channel<int[]>(1);
     let list : int[] = [1, 2, 3];

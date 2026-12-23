@@ -5,7 +5,7 @@ description: "The as operator turns a value of one type into another, only where
 
 `as` makes a value of another type from a value. saQut converts only where you write `as`.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let total : int = 7;
     let count : int = 2;
@@ -27,7 +27,7 @@ int main() {
 
 Going to a wider type, such as `int` to `long`, keeps the value. Going to a narrower one can change it, without a warning and without stopping:
 
-```c title="narrow.sqt"
+```saqut title="narrow.sqt"
 int main() {
     let big : int = 300;
     print((big as byte).toString());
@@ -52,7 +52,7 @@ int main() {
 
 A word between `<` and `>` picks the rule:
 
-```c title="modes.sqt"
+```saqut title="modes.sqt"
 int main() {
     let big : int = 300;
     print((big as<clamp> byte).toString());
@@ -88,7 +88,7 @@ int main() {
 
 [`decimal`](/decimal/) converts to and from the other number types only with `as`:
 
-```c title="dec.sqt"
+```saqut title="dec.sqt"
 int main() {
     let count : int = 3;
     let price : decimal = 19.90;
@@ -110,7 +110,7 @@ int main() {
 
 ## Text and numbers
 
-```c title="texts.sqt"
+```saqut title="texts.sqt"
 int main() {
     let port : int = "8080" as int;
     print(port + 1);
@@ -132,7 +132,7 @@ ff
 
 Text that is not exactly a number causes a panic. Spaces and `+` are not accepted:
 
-```c title="bad.sqt"
+```saqut title="bad.sqt"
 int main() {
     let n : int = "12 apples" as int;
     return 0;
@@ -145,7 +145,7 @@ panic: the text is not a valid number at bad.sqt:2:19
 
 Not every pair of types can be converted:
 
-```c title="nobool.sqt"
+```saqut title="nobool.sqt"
 int main() {
     let n : int = true as int;
     return 0;
@@ -163,7 +163,7 @@ A price is 19.75. Print it rounded to the nearest whole number, then with the fr
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let price : double = 19.75;
     print(price as<round> int);

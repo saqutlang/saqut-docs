@@ -5,7 +5,7 @@ description: "string, çift tırnak arasında yazılan metni tutar."
 
 `string` metin tutar. Koda yazılan metin çift tırnak arasına alınır.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let name : string = "Ada";
     let greeting : string = "Hello, " + name;
@@ -31,7 +31,7 @@ Bir `string` oluşturulduktan sonra değiştirilemez. Birleştirme yeni bir meti
 
 `\` işareti bir **kaçış** başlatır: doğrudan yazılamayan karakteri yazmanın yoludur.
 
-```c title="escape.sqt"
+```saqut title="escape.sqt"
 int main() {
     print("first\nsecond");
     print("a\tb");
@@ -61,7 +61,7 @@ C:\temp
 
 Sayıyı metne eklemek için önce sayıyı metne çevirin:
 
-```c title="numbers.sqt"
+```saqut title="numbers.sqt"
 int main() {
     let apples : int = 3;
     print("Apples: " + apples.toString());
@@ -77,7 +77,7 @@ Apples: 3
 
 ## Sık yapılan yanlış
 
-```c title="plusint.sqt"
+```saqut title="plusint.sqt"
 int main() {
     let apples : int = 3;
     print("Apples: " + apples);
@@ -99,7 +99,7 @@ Bir ad ile bir soyadı aralarında boşlukla birleştirin. Sonucu ve uzunluğunu
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let first : string = "Grace";
     let last : string = "Hopper";

@@ -7,14 +7,14 @@ description: "Sıra beklemek, kanalı kapatmamak, taşınan değeri kullanmak ve
 
 Burada hangi satırın önce yazılacağını hiçbir şey belirlemez:
 
-```c fragment
+```saqut fragment
 spawn say("from the thread");
 print("from main");
 ```
 
 Sıra önemliyse thread'i bekleyin:
 
-```c title="fixed.sqt"
+```saqut title="fixed.sqt"
 void say(text : string, done : channel<bool>) {
     print(text);
     done.send(true);
@@ -38,7 +38,7 @@ from main
 
 Kanal üzerinde `for..in`, kanal kapanana kadar bekler. Bunu kimse kapatmadığı için bütün thread'ler beklemede kalır:
 
-```c title="forgot.sqt"
+```saqut title="forgot.sqt"
 void produce(c : channel<int>) {
     c.send(1);
 }
@@ -61,7 +61,7 @@ Gönderen, her şeyi gönderince `c.close()` çağırmalıdır.
 
 ## Verdiğiniz değeri kullanmak
 
-```c title="moved.sqt"
+```saqut title="moved.sqt"
 struct Job {
     name : string;
 }
@@ -89,7 +89,7 @@ Sizde kalsın istiyorsanız `spawn run(copy job)` yazın. Bkz. [değer gönderme
 
 Panic yalnız olduğu thread'i bitirir. İleti yazılır, `main` sürer. Ölmüş olabilecek bir thread'den yanıt beklemeyin.
 
-```c title="dies.sqt" exit=0
+```saqut title="dies.sqt" exit=0
 void broken(out : channel<int>) {
     let empty : int[] = [];
     out.send(empty[0]);

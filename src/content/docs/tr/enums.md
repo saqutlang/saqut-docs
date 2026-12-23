@@ -5,7 +5,7 @@ description: "Enum, değeri belirli adlardan biri olan bir tiptir."
 
 **Enum**, değeri sizin sıraladığınız adlardan biri olan bir tiptir. Anlamı belli olmayan sayı ya da metinlerin yerine derleyicinin tanıdığı adlar koyar.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 enum Color { Red, Green, Blue }
 
 int main() {
@@ -34,7 +34,7 @@ go
 
 Her değerin bir sayısı vardır: siz vermezseniz ilki 0, her sonraki bir fazlasıdır. `as int` sayıyı okur. `from` ters yönde çalışır ve başarısız olabilir, bu yüzden [`Result`](/tr/errors/) döndürür.
 
-```c title="numbers.sqt"
+```saqut title="numbers.sqt"
 enum Level { Low = 1, Medium, High = 10 }
 
 int main() {
@@ -60,7 +60,7 @@ int main() {
 
 ## Sık yapılan yanlışlar
 
-```c title="missing.sqt"
+```saqut title="missing.sqt"
 enum Color { Red, Green, Blue }
 
 int main() {
@@ -80,7 +80,7 @@ hint: add the missing case(s) or a `default`
 
 Enum bir `int` değildir:
 
-```c title="implicit.sqt"
+```saqut title="implicit.sqt"
 enum Color { Red, Green }
 
 int main() {
@@ -101,7 +101,7 @@ Dört yönden oluşan bir enum ve karşı yönü metin olarak döndüren bir fon
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 enum Direction { North, South, East, West }
 
 string opposite(d : Direction) {

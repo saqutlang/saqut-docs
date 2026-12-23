@@ -5,7 +5,7 @@ description: "A function is a named block of statements that takes values and gi
 
 A **function** gives a name to a block of statements so that you can run it from several places.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int square(x : int) {
     return x * x;
 }
@@ -34,7 +34,7 @@ A function that gives nothing back has the type `void`. Functions are written at
 
 ## Examples
 
-```c title="more.sqt"
+```saqut title="more.sqt"
 void line(symbol : string, count : int) {
     let text : string = "";
     for (let i : int = 0; i < count; i += 1) {
@@ -71,7 +71,7 @@ int main() {
 
 Assigning to a parameter changes only the function's own name:
 
-```c title="copy.sqt"
+```saqut title="copy.sqt"
 void change(n : int) {
     n = 100;
 }
@@ -92,7 +92,7 @@ Arrays, structs and class objects are shared, so changes to their **contents** a
 
 ## Same name, different parameters
 
-```c title="overload.sqt"
+```saqut title="overload.sqt"
 string describe(n : int) {
     return "number " + n.toString();
 }
@@ -119,7 +119,7 @@ The compiler picks the function whose parameter types match exactly.
 
 A last parameter written `...name : T[]` collects the arguments into an array. An existing array is passed with `...` in front of it.
 
-```c title="variadic.sqt"
+```saqut title="variadic.sqt"
 int sum(...numbers : int[]) {
     let total : int = 0;
     for (const n : int in numbers) {
@@ -145,7 +145,7 @@ int main() {
 
 ## Common mistakes
 
-```c title="count.sqt"
+```saqut title="count.sqt"
 int add(a : int, b : int) {
     return a + b;
 }
@@ -162,7 +162,7 @@ count.sqt:6:11: error: function `add` takes 2 argument(s), found 1 [WrongArgumen
 
 Every path of a function with a result has to `return`:
 
-```c title="noreturn.sqt"
+```saqut title="noreturn.sqt"
 int sign(n : int) {
     if (n > 0) {
         return 1;
@@ -186,7 +186,7 @@ Write `isEven`, which says whether a number is even.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 bool isEven(n : int) {
     return n % 2 == 0;
 }

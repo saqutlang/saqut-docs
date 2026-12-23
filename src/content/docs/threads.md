@@ -7,7 +7,7 @@ In a kitchen you start the washing machine and then cook. You do not stand watch
 
 Every program has one thread, the one that runs `main`. `spawn` starts another:
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 import { sleep } from "thread";
 
 void washing() {

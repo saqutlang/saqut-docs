@@ -6,13 +6,11 @@ upcoming: true
 
 The `terminal` module has one function.
 
-```text
-bool isTTY()    // true when attached to a terminal
-```
+- `bool isTTY()`<br />true when attached to a terminal
 
 It helps a program decide whether to print decorations that make no sense in a file.
 
-```c title="use.sqt"
+```saqut title="use.sqt"
 import { isTTY } from "terminal";
 
 int main() {

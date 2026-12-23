@@ -5,7 +5,7 @@ description: "A channel is a queue that threads use to pass values to each other
 
 A **channel** is a queue between threads: one side puts values in, another takes them out. `channel<int>(2)` carries `int` values and has room for 2.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 void produce(numbers : channel<int>) {
     for (let i : int = 1; i <= 3; i += 1) {
         numbers.send(i * 10);
@@ -43,7 +43,7 @@ A channel is not copied when you pass it to a thread: both sides see the same on
 
 `receive` takes one value and waits if there is none. It returns an [`opt<T>`](/optional/): `null` means the channel is closed and empty. `send` returns `false` on a closed channel. `length` is the number of values waiting, `capacity` the room. `length` can change right after you read it.
 
-```c title="close.sqt"
+```saqut title="close.sqt"
 int main() {
     let box : channel<int> = channel<int>(4);
     print(box.send(1).toString());
@@ -70,7 +70,7 @@ With capacity 0 the sender waits until a receiver takes the value.
 
 ## A chain of threads
 
-```c title="pipeline.sqt"
+```saqut title="pipeline.sqt"
 void source(out : channel<string>) {
     out.send("apple");
     out.send("pear");
@@ -105,7 +105,7 @@ pear!
 
 Waiting for a value that nobody will send. When every thread is waiting, the program stops:
 
-```c title="dead.sqt"
+```saqut title="dead.sqt"
 int main() {
     let c : channel<int> = channel<int>(1);
     print("waiting");
@@ -120,7 +120,7 @@ fatal: all green threads are asleep (deadlock)
 
 The wrong type:
 
-```c title="wrong.sqt"
+```saqut title="wrong.sqt"
 int main() {
     let c : channel<int> = channel<int>(1);
     c.send("one");
@@ -139,7 +139,7 @@ Start a thread that sends 1 to 5 and closes the channel; add the values in `main
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 void worker(n : int, out : channel<int>) {
     for (let i : int = 1; i <= n; i += 1) {
         out.send(i);

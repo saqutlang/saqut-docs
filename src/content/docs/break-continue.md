@@ -5,7 +5,7 @@ description: "break leaves a loop; continue skips to the next round."
 
 `break` leaves a loop. `continue` skips the rest of the current round and goes to the next one.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     for (let i : int = 1; i <= 10; i += 1) {
         if (i == 2) {
@@ -30,7 +30,7 @@ int main() {
 
 ## A loop that ends in the middle
 
-```c title="search.sqt"
+```saqut title="search.sqt"
 int main() {
     let attempts : int = 0;
     let number : int = 1;
@@ -56,7 +56,7 @@ int main() {
 
 Both act on the closest loop only:
 
-```c title="nested.sqt"
+```saqut title="nested.sqt"
 int main() {
     for (let a : int = 1; a <= 2; a += 1) {
         for (let b : int = 1; b <= 5; b += 1) {
@@ -79,7 +79,7 @@ int main() {
 
 ## Common mistake
 
-```c title="outside.sqt"
+```saqut title="outside.sqt"
 int main() {
     break;
     return 0;
@@ -97,7 +97,7 @@ Add only the numbers that are not negative in `[3, -1, 4, -5, 6]`.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let numbers : int[] = [3, -1, 4, -5, 6];
     let total : int = 0;

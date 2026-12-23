@@ -5,7 +5,7 @@ description: "spawn starts a function as a new thread."
 
 `spawn` runs a function on a new thread. The caller continues immediately.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 void greet(name : string, done : channel<bool>) {
     print("hello " + name);
     done.send(true);
@@ -36,7 +36,7 @@ A spawned function is a top level function returning `void`. A lambda or a metho
 
 Results come back through a channel. They may arrive in any order, so the example adds them up:
 
-```c title="many.sqt"
+```saqut title="many.sqt"
 void square(n : int, results : channel<int>) {
     results.send(n * n);
 }
@@ -63,7 +63,7 @@ int main() {
 
 `sleep` from the `thread` module pauses only the thread that calls it, here for at least 50 milliseconds:
 
-```c title="sleep.sqt"
+```saqut title="sleep.sqt"
 import { sleep } from "thread";
 
 void late() {
@@ -87,7 +87,7 @@ The module also has `yieldNow`, `cpuCount`, `setMaxRunning`, `maxRunning` and `s
 
 ## Common mistake
 
-```c title="ret.sqt"
+```saqut title="ret.sqt"
 int square(n : int) {
     return n * n;
 }
@@ -110,7 +110,7 @@ Start a thread that adds two numbers, and print the result in `main`.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 void add(a : int, b : int, out : channel<int>) {
     out.send(a + b);
 }

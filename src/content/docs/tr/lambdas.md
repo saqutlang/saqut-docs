@@ -5,7 +5,7 @@ description: "Lambda, verildiği yerde yazılan adsız bir fonksiyondur."
 
 **Lambda**, doğrudan bir çağrının içine yazılan adsız fonksiyondur. Bir fonksiyonun size "her elemanla ne yapayım?" diye sormasını sağlar.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int count(numbers : int[], check : bool(int)) {
     let found : int = 0;
     for (const n : int in numbers) {
@@ -34,7 +34,7 @@ int main() {
 
 ## Lambda alan dizi üyeleri
 
-```c title="members.sqt"
+```saqut title="members.sqt"
 int main() {
     let prices : int[] = [120, 40, 75];
     let limit : int = 50;
@@ -58,7 +58,7 @@ int main() {
 
 Lambda çevresindeki yerel değişkenleri, örneğin `limit`'i okuyabilir. Onları değiştirebilir de:
 
-```c title="outer.sqt"
+```saqut title="outer.sqt"
 int main() {
     let total : int = 0;
     let numbers : int[] = [1, 2, 3];
@@ -76,7 +76,7 @@ int main() {
 
 Diğerleri `find`, `findIndex`, `any`, `all`, `count` ve `sortBy`'dır:
 
-```c title="sortby.sqt"
+```saqut title="sortby.sqt"
 struct City {
     name : string;
     people : int;
@@ -100,7 +100,7 @@ Lambda yalnız bir çağrının argümanı olarak yazılır. Değişkende saklan
 
 ## Sık yapılan yanlış
 
-```c title="store.sqt"
+```saqut title="store.sqt"
 int main() {
     let f : bool(int) = bool(n : int) { return n > 0; };
     return 0;
@@ -121,7 +121,7 @@ hint: it cannot be stored, returned or kept in a field
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let words : string[] = ["a", "tree", "is", "green"];
     let longer : string[] = words.filter(bool(w : string) { return w.length > 2; });

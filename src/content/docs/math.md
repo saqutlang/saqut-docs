@@ -5,7 +5,7 @@ description: "Absolute value, smaller, larger and square root."
 
 The `math` module has small number functions. It is imported by name.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 import { abs, min, max, sqrt } from "math";
 
 int main() {
@@ -33,7 +33,7 @@ int main() {
 
 Both arguments of `min` and `max` have the same type.
 
-```c title="types.sqt"
+```saqut title="types.sqt"
 import { abs, max } from "math";
 
 int main() {
@@ -53,7 +53,7 @@ int main() {
 
 The smallest `int` has no positive counterpart, so `abs` cannot give it one. The result wraps back to the same number; with `--debug` the program panics instead:
 
-```c title="over.sqt"
+```saqut title="over.sqt"
 import { abs } from "math";
 
 int main() {

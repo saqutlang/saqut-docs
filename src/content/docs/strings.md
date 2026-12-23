@@ -5,7 +5,7 @@ description: "Search, cut, split and join text."
 
 These are the operations on a [`string`](/text/). None of them changes the string; they return a new value.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let text : string = "  Hello, world  ";
     let clean : string = text.trim();
@@ -32,7 +32,7 @@ w
 
 ## Searching and replacing
 
-```c title="search.sqt"
+```saqut title="search.sqt"
 int main() {
     let file : string = "report.txt";
     print(file.endsWith(".txt").toString());
@@ -56,7 +56,7 @@ report.md
 
 ## Splitting and joining
 
-```c title="split.sqt"
+```saqut title="split.sqt"
 int main() {
     let line : string = "red,green,blue";
     let colors : string[] = line.split(",");
@@ -79,7 +79,7 @@ red and green and blue
 
 `<` and `>` compare texts byte by byte, so every capital letter of the English alphabet comes before every small one. No language rules are applied. `length` counts letters; `byteLength` counts the bytes used to store them.
 
-```c title="order.sqt"
+```saqut title="order.sqt"
 int main() {
     print(("apple" < "banana").toString());
     print(("Zoo" < "apple").toString());
@@ -99,7 +99,7 @@ true
 
 ## Common mistakes
 
-```c title="out.sqt"
+```saqut title="out.sqt"
 int main() {
     let s : string = "abc";
     print(s.at(5));
@@ -113,7 +113,7 @@ panic: array index out of bounds at out.sqt:3:11
 
 Square brackets do not work on text; use `at`:
 
-```c title="index.sqt"
+```saqut title="index.sqt"
 int main() {
     let s : string = "abc";
     print(s[0]);
@@ -132,7 +132,7 @@ Count the words in `"one two three"`.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let sentence : string = "one two three";
     print(sentence.split(" ").length);

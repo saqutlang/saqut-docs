@@ -5,7 +5,7 @@ description: "An enum is a type whose value is one of a fixed set of names."
 
 An **enum** is a type whose value is one of the names you list. It replaces "magic" numbers or texts with names the compiler knows.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 enum Color { Red, Green, Blue }
 
 int main() {
@@ -34,7 +34,7 @@ go
 
 Each value has a number: the first is 0 and each next one is one more, unless you give it. `as int` reads it. `from` goes the other way and may fail, so it returns a [`Result`](/errors/).
 
-```c title="numbers.sqt"
+```saqut title="numbers.sqt"
 enum Level { Low = 1, Medium, High = 10 }
 
 int main() {
@@ -60,7 +60,7 @@ int main() {
 
 ## Common mistakes
 
-```c title="missing.sqt"
+```saqut title="missing.sqt"
 enum Color { Red, Green, Blue }
 
 int main() {
@@ -80,7 +80,7 @@ hint: add the missing case(s) or a `default`
 
 An enum is not an `int`:
 
-```c title="implicit.sqt"
+```saqut title="implicit.sqt"
 enum Color { Red, Green }
 
 int main() {
@@ -101,7 +101,7 @@ Make an enum of four directions and a function that returns the opposite one as 
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 enum Direction { North, South, East, West }
 
 string opposite(d : Direction) {

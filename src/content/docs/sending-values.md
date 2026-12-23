@@ -5,7 +5,7 @@ description: "Sending a value hands it over; write copy or share to keep using i
 
 Two threads changing the same data at once produces wrong results. saQut prevents it with one rule: **every value has one owner**. Sending hands the value to the receiver.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 void show(lists : channel<int[]>, done : channel<bool>) {
     let list : int[] = lists.receive() ?? [];
     print("received " + list.toString());
@@ -41,7 +41,7 @@ The same rules apply to the arguments of `spawn`. Numbers and `bool` are always 
 
 ### copy
 
-```c title="copy.sqt"
+```saqut title="copy.sqt"
 int main() {
     let lists : channel<int[]> = channel<int[]>(1);
     let numbers : int[] = [1, 2, 3];
@@ -64,7 +64,7 @@ int main() {
 
 The receiving channel has the type `channel<shared<T>>`. A shared value is frozen: nobody can write to it.
 
-```c title="share.sqt"
+```saqut title="share.sqt"
 struct Settings {
     limit : int;
 }
@@ -98,7 +98,7 @@ int main() {
 
 Using a value after it was moved:
 
-```c title="moved.sqt"
+```saqut title="moved.sqt"
 int main() {
     let lists : channel<int[]> = channel<int[]>(1);
     let numbers : int[] = [1, 2, 3];
@@ -115,7 +115,7 @@ hint: write `copy` at the send to keep the value
 
 Sending a parameter: the function does not own it, the caller does. Write `copy job`:
 
-```c title="borrowed.sqt"
+```saqut title="borrowed.sqt"
 struct Job {
     name : string;
 }
@@ -135,7 +135,7 @@ borrowed.sqt:6:14: error: `job` is borrowed; write `copy job` [SendNotOwned]
 
 Writing after `share`:
 
-```c title="written.sqt"
+```saqut title="written.sqt"
 struct Settings {
     limit : int;
 }
@@ -156,7 +156,7 @@ hint: `copy` it before sharing to keep a writable value
 
 Class objects cannot cross threads at all:
 
-```c title="klass.sqt"
+```saqut title="klass.sqt"
 class Counter {
     public value : int = 0;
 }

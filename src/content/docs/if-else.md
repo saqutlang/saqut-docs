@@ -5,7 +5,7 @@ description: "if runs a block only when a condition is true."
 
 `if` runs a block of statements only when a condition is true.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let temperature : int = 31;
     if (temperature > 30) {
@@ -31,7 +31,7 @@ Done
 
 `else` is what happens otherwise. With `else if` you test several conditions from top to bottom; only the first true one runs.
 
-```c title="chain.sqt"
+```saqut title="chain.sqt"
 int main() {
     let score : int = 72;
     if (score >= 85) {
@@ -55,7 +55,7 @@ A variable declared inside a block exists only until its `}`.
 
 `if` can also produce a value. `yield` says which value each branch gives, and the statement ends with `;`.
 
-```c title="value.sqt"
+```saqut title="value.sqt"
 int main() {
     let price : int = 200;
     let member : bool = true;
@@ -79,7 +79,7 @@ With an `else` the result has the type of the values. Without one the result may
 
 The parentheses are required:
 
-```c title="noparen.sqt"
+```saqut title="noparen.sqt"
 int main() {
     let x : int = 3;
     if x > 1 {
@@ -95,7 +95,7 @@ noparen.sqt:3:8: error: `(` expected (`if (condition)` parentheses), found: `x` 
 
 A number is not a condition. Write `count > 0`:
 
-```c title="notbool.sqt"
+```saqut title="notbool.sqt"
 int main() {
     let count : int = 1;
     if (count) {
@@ -117,7 +117,7 @@ Print whether a number is positive, negative or zero.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let number : int = -4;
     if (number > 0) {

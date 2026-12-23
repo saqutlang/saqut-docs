@@ -6,14 +6,12 @@ upcoming: true
 
 Files and streams carry bytes. An **encoding** says which bytes stand for which letters. Both modules have the same two functions:
 
-```text
-byte[]         encode(text : string)    // text to bytes
-Result<string> decode(data : byte[])    // bytes to text; an error if the bytes are not valid
-```
+- `byte[] encode(text : string)`<br />text to bytes
+- `Result<string> decode(data : byte[])`<br />bytes to text; an error if the bytes are not valid
 
 Nothing is converted behind your back: you choose the encoding and call it.
 
-```c title="use.sqt"
+```saqut title="use.sqt"
 import { encode, decode } from "utf8";
 import { encode as toLatin1, decode as fromLatin1 } from "latin1";
 

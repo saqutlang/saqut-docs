@@ -5,7 +5,7 @@ description: Write, run and change a first saQut program.
 
 Create a file called `hello.sqt`:
 
-```c title="hello.sqt"
+```saqut title="hello.sqt"
 int main() {
     print("Hello, saQut");
     return 0;
@@ -33,7 +33,7 @@ saqut run hello.sqt
 
 A variable is declared with `let` or `const`, a name, a type and a value. The type is always written.
 
-```c title="sum.sqt"
+```saqut title="sum.sqt"
 int main() {
     const limit : int = 5;
     let total : int = 0;
@@ -53,7 +53,7 @@ int main() {
 
 `print` takes a `string` or an `int`. For other values, call `toString()`:
 
-```c title="values.sqt"
+```saqut title="values.sqt"
 void main() {
     let ratio : double = 0.5;
     let ready : bool = true;
@@ -74,7 +74,7 @@ true
 
 Types do not change on their own. This program assigns text to an `int`:
 
-```c title="wrong.sqt"
+```saqut title="wrong.sqt"
 int main() {
     let count : int = "three";
     return 0;
@@ -92,7 +92,7 @@ Nothing runs. The message gives the file, line and column, and often a hint.
 
 Some mistakes are only visible while the program runs:
 
-```c title="outside.sqt"
+```saqut title="outside.sqt"
 int main() {
     let numbers : int[] = [1, 2, 3];
     let i : int = 3;

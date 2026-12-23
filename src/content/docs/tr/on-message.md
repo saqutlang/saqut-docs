@@ -5,7 +5,7 @@ description: "onMessage, kanala gelen her değer için çalışacak bir lambda k
 
 `receive` thread'i durdurup bekletir. `onMessage` ise "değer gelince şunu çalıştır" der. Bir [lambda](/tr/lambdas/) alır.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 void producer(orders : channel<int>) {
     orders.send(10);
     orders.send(20);
@@ -44,7 +44,7 @@ main has finished its own work
 
 ## Bir örnek daha
 
-```c title="two.sqt"
+```saqut title="two.sqt"
 void send(c : channel<string>, text : string) {
     c.send(text);
     c.close();
@@ -73,7 +73,7 @@ Bir thread'den 1, 2, 3 gönderin ve her birinin karesini `onMessage` ile yazdır
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 void producer(c : channel<int>) {
     for (let i : int = 1; i <= 3; i += 1) {
         c.send(i);

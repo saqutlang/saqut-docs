@@ -8,16 +8,14 @@ A **process** is a running program. The `process` module works with your own and
 
 ## Your own program
 
-```text
-void           exit(code : int)        // ends the program now with this code
-int            pid()                   // process number
-Result<string> cwd()                   // current directory
-Result<void>   chdir(path : string)    // changes it
-```
+- `void exit(code : int)`<br />ends the program now with this code
+- `int pid()`<br />process number
+- `Result<string> cwd()`<br />current directory
+- `Result<void> chdir(path : string)`<br />changes it
 
 `exit` flushes the output and ends at once; it does not wait for threads. `cwd` and `chdir` fail when the directory cannot be read or entered.
 
-```c title="basic.sqt"
+```saqut title="basic.sqt"
 import { exit, pid, cwd, chdir } from "process";
 
 Result<int> work() {
@@ -38,16 +36,13 @@ int main() {
 
 ## Running another program
 
-```text
-Result<ExecResult> exec(program : string, args : string[])
-Result<ExecResult> exec(program : string, args : string[], input : byte[])
+- `Result<ExecResult> exec(program : string, args : string[])`
+- `Result<ExecResult> exec(program : string, args : string[], input : byte[])`
+- `struct ExecResult { code : int; output : byte[]; errorOutput : byte[]; }`
 
-struct ExecResult { code : int; output : byte[]; errorOutput : byte[]; }
-```
+`exec` looks the program up in `PATH` and waits until it ends. It does **not** start a shell: each argument arrives exactly as written, so a space or `;` in a file name cannot turn into a command. The result is an error only when the program cannot be started. A non-zero `code` is not an error. For large input use the form with `input`; it writes and reads at the same time.
 
-`exec` waits until the program ends. It does **not** start a shell: each argument arrives exactly as written, so a space or `;` in a file name cannot turn into a command. The result is an error only when the program cannot be started. A non-zero `code` is not an error. For large input use the form with `input`; it writes and reads at the same time.
-
-```c title="exec.sqt"
+```saqut title="exec.sqt"
 import { exec, ExecResult } from "process";
 
 Result<int> status() {
@@ -64,9 +59,7 @@ int main() {
 
 ## Reading output while it runs
 
-```text
-Result<Process> startProcess(program : string, args : string[])
-```
+- `Result<Process> startProcess(program : string, args : string[])`
 
 A `Process` has:
 
@@ -79,7 +72,7 @@ A `Process` has:
 
 If you do not read the output, the other program waits; memory does not grow. A started program keeps running after yours ends, so call `kill` if you want it stopped. Nothing is closed automatically.
 
-```c title="stream.sqt"
+```saqut title="stream.sqt"
 import { startProcess, Process } from "process";
 
 Result<int> ping() {
@@ -98,13 +91,11 @@ int main() {
 
 ## Signals
 
-```text
-Result<channel<int>> signals(numbers : int[])
-```
+- `Result<channel<int>> signals(numbers : int[])`
 
 A **signal** is a message from the operating system, such as the one sent by `Ctrl+C` (number 2). `signals` gives them to you on a channel.
 
-```c title="signal.sqt"
+```saqut title="signal.sqt"
 import { signals } from "process";
 
 Result<int> waitForCtrlC() {

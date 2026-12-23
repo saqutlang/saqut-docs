@@ -5,7 +5,7 @@ description: "saQut belleği referans sayarak geri verir; döngüleri bir toplay
 
 Kurduğunuz her değer bellekte yer kaplar. saQut'ta bu yeri siz geri vermezsiniz: değeri artık hiçbir şey kullanmadığında serbest bırakılır.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 struct Page {
     text : string;
 }
@@ -37,7 +37,7 @@ Birbirini gösteren iki nesnenin sayısı, başka kimse kullanmasa da 0'a inmez.
 
 `memory` modülü toplayıcıyı elle çalıştırmanızı (`collectCycles`), ne yaptığını okumanızı (`cycleStats`) ya da kipini değiştirmenizi sağlar (`setCycleMode`: 0 otomatik, 1 elle, 2 kapalı; 2'de döngüler sızar).
 
-```c title="cycle.sqt"
+```saqut title="cycle.sqt"
 import { collectCycles, cycleStats, CycleStats } from "memory";
 
 class Node {
@@ -69,7 +69,7 @@ int main() {
 
 `weak<T>` referansı bir sınıf nesnesini gösterir ama onu yaşatmaz. `get()` nesneyi, nesne gitmişse `null` verir. Çocuktan ebeveyne olduğu gibi geri bağlantılarda işe yarar. Zorunlu değildir: onsuz da döngüler toplanır.
 
-```c title="weak.sqt"
+```saqut title="weak.sqt"
 class Item {
     public name : string;
 
@@ -105,7 +105,7 @@ gone
 
 `weak` yalnız sınıf nesneleriyle çalışır:
 
-```c title="weakarr.sqt"
+```saqut title="weakarr.sqt"
 int main() {
     let numbers : int[] = [1];
     let w : weak<int[]> = weak(numbers);

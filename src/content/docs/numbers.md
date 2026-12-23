@@ -5,7 +5,7 @@ description: "saQut has five whole number types, and double and decimal for numb
 
 saQut has several number types because they differ in **size** (how much memory a value takes) and therefore in the smallest and largest value they can hold.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let people : int = 1200;
     let worldPeople : long = 8000000000;
@@ -43,7 +43,7 @@ A **bit** is a 0 or a 1. More bits give a wider range. A **signed** type holds n
 
 You can ask the language for the limits:
 
-```c title="limits.sqt"
+```saqut title="limits.sqt"
 int main() {
     print(int.min);
     print(int.max);
@@ -72,7 +72,7 @@ int main() {
 
 A whole number that passes the end of its range **wraps**: it continues from the other end. The program does not stop.
 
-```c title="wrap.sqt"
+```saqut title="wrap.sqt"
 int main() {
     let a : int = 2147483647;
     a += 1;
@@ -97,7 +97,7 @@ int main() {
 
 Choose a type whose range is clearly larger than the values you expect. A value written directly in the code is checked by the compiler:
 
-```c title="toobig.sqt"
+```saqut title="toobig.sqt"
 int main() {
     let pixel : byte = 300;
     return 0;
@@ -115,7 +115,7 @@ The number takes its type from the place it is written in: `let x : long = 5;` m
 
 ## Different number types do not mix
 
-```c title="mixsign.sqt"
+```saqut title="mixsign.sqt"
 int main() {
     let a : int = 5;
     let b : uint = 5;
@@ -135,7 +135,7 @@ Convert one side with [`as`](/type-casting/).
 
 A `double` stores most decimal fractions only approximately:
 
-```c title="dbl.sqt"
+```saqut title="dbl.sqt"
 int main() {
     let a : double = 0.1;
     let b : double = 0.2;
@@ -152,7 +152,7 @@ inf
 
 Do not use `double` to compare money amounts for equality; count the smallest unit (cents) in an `int` or `long`, or use [`decimal`](/decimal/). Dividing a `double` by zero gives `inf` (infinity). Dividing a whole number by zero stops the program with a **panic**, an error the program cannot continue from:
 
-```c title="div0.sqt"
+```saqut title="div0.sqt"
 int main() {
     let people : int = 0;
     print(100 / people);
@@ -166,7 +166,7 @@ panic: division by zero or INT_MIN / -1 at div0.sqt:3:11
 
 ## Reading a number from text
 
-```c title="parse.sqt"
+```saqut title="parse.sqt"
 int main() {
     let text : string = "4294967295";
     let count : uint = text as uint;
@@ -188,7 +188,7 @@ How many seconds are there in 36500 days? The answer does not fit in an `int`.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     const secondsPerDay : long = 86400;
     let days : long = 36500;

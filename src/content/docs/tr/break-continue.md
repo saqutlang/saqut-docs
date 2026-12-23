@@ -5,7 +5,7 @@ description: "break döngüden çıkar; continue sonraki tura atlar."
 
 `break` döngüden çıkar. `continue` içinde bulunulan turun kalanını atlayıp sonraki tura geçer.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     for (let i : int = 1; i <= 10; i += 1) {
         if (i == 2) {
@@ -30,7 +30,7 @@ int main() {
 
 ## Ortasından biten döngü
 
-```c title="search.sqt"
+```saqut title="search.sqt"
 int main() {
     let attempts : int = 0;
     let number : int = 1;
@@ -56,7 +56,7 @@ int main() {
 
 İkisi de yalnız en içteki döngüyü etkiler:
 
-```c title="nested.sqt"
+```saqut title="nested.sqt"
 int main() {
     for (let a : int = 1; a <= 2; a += 1) {
         for (let b : int = 1; b <= 5; b += 1) {
@@ -79,7 +79,7 @@ int main() {
 
 ## Sık yapılan yanlış
 
-```c title="outside.sqt"
+```saqut title="outside.sqt"
 int main() {
     break;
     return 0;
@@ -97,7 +97,7 @@ outside.sqt:2:5: error: `break` is only allowed inside a loop [JumpOutsideLoop]
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let numbers : int[] = [3, -1, 4, -5, 6];
     let total : int = 0;

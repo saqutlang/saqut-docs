@@ -5,7 +5,7 @@ description: "A program is a list of instructions the computer carries out in or
 
 A program is a list of instructions that the computer carries out one after another. You write the list as text in a file whose name ends in `.sqt`.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 // This line is a comment. The computer skips it.
 int main() {
     print("Good morning");
@@ -42,7 +42,7 @@ saqut run first.sqt
 
 A missing `;`:
 
-```c title="semi.sqt"
+```saqut title="semi.sqt"
 int main() {
     print("Good morning")
     return 0;
@@ -58,7 +58,7 @@ hint: add `;` at the end of the statement
 
 A statement outside a function:
 
-```c title="loose.sqt"
+```saqut title="loose.sqt"
 print("Good morning");
 ```
 
@@ -75,7 +75,7 @@ Write a program that prints `one`, `two` and `three` on three lines.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     print("one");
     print("two");

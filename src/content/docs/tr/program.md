@@ -5,7 +5,7 @@ description: "Program, bilgisayarın sırayla yerine getirdiği komutların list
 
 Program, bilgisayarın birbiri ardına yerine getirdiği komutların listesidir. Bu listeyi, adı `.sqt` ile biten bir dosyaya metin olarak yazarsınız.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 // This line is a comment. The computer skips it.
 int main() {
     print("Good morning");
@@ -42,7 +42,7 @@ saqut run first.sqt
 
 Unutulan `;`:
 
-```c title="semi.sqt"
+```saqut title="semi.sqt"
 int main() {
     print("Good morning")
     return 0;
@@ -58,7 +58,7 @@ hint: add `;` at the end of the statement
 
 Fonksiyonun dışında kalan komut:
 
-```c title="loose.sqt"
+```saqut title="loose.sqt"
 print("Good morning");
 ```
 
@@ -75,7 +75,7 @@ loose.sqt:1:1: error: no main function: define `int main() { ... }` [MissingMain
 <details>
 <summary>Yanıt</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     print("one");
     print("two");

@@ -8,13 +8,11 @@ A program receives text on its **standard input** and writes to **standard outpu
 
 ## stdin
 
-```text
-Result<opt<string>> readLine()     // the next line; null when the input has ended
-Result<string>      readAll()      // all of the input as text
-Result<byte[]>      readBytes()    // input as bytes
-```
+- `Result<opt<string>> readLine()`<br />the next line, without the line break; null when the input has ended
+- `Result<string> readAll()`<br />all of the input as text
+- `Result<byte[]> readBytes()`<br />input as bytes
 
-```c title="lines.sqt"
+```saqut title="lines.sqt"
 import { readLine } from "stdin";
 
 Result<int> count() {
@@ -39,14 +37,12 @@ int main() {
 
 Both modules have the same two functions:
 
-```text
-Result<void> write(text : string)
-Result<void> writeBytes(data : byte[])
-```
+- `Result<void> write(text : string)`
+- `Result<void> writeBytes(data : byte[])`
 
 Unlike `print`, `write` is called with exactly the text you give; put `\n` yourself where a line has to end.
 
-```c title="write.sqt"
+```saqut title="write.sqt"
 import { write } from "stdout";
 import { write as writeError } from "stderr";
 

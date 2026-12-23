@@ -5,7 +5,7 @@ description: "Gönderilen değer alıcıya geçer; kullanmayı sürdürmek için
 
 İki thread aynı veriyi aynı anda değiştirirse sonuç yanlış çıkar. saQut bunu tek bir kuralla önler: **her değerin tek bir sahibi vardır**. Göndermek değeri alıcıya devreder.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 void show(lists : channel<int[]>, done : channel<bool>) {
     let list : int[] = lists.receive() ?? [];
     print("received " + list.toString());
@@ -41,7 +41,7 @@ Aynı kurallar `spawn` argümanları için de geçerlidir. Sayılar ve `bool` he
 
 ### copy
 
-```c title="copy.sqt"
+```saqut title="copy.sqt"
 int main() {
     let lists : channel<int[]> = channel<int[]>(1);
     let numbers : int[] = [1, 2, 3];
@@ -64,7 +64,7 @@ int main() {
 
 Alıcı kanalın tipi `channel<shared<T>>` olur. Paylaşılan değer dondurulmuştur: kimse yazamaz.
 
-```c title="share.sqt"
+```saqut title="share.sqt"
 struct Settings {
     limit : int;
 }
@@ -98,7 +98,7 @@ int main() {
 
 Taşınan değeri kullanmak:
 
-```c title="moved.sqt"
+```saqut title="moved.sqt"
 int main() {
     let lists : channel<int[]> = channel<int[]>(1);
     let numbers : int[] = [1, 2, 3];
@@ -115,7 +115,7 @@ hint: write `copy` at the send to keep the value
 
 Parametreyi göndermek: onun sahibi fonksiyon değil, çağırandır. `copy job` yazın:
 
-```c title="borrowed.sqt"
+```saqut title="borrowed.sqt"
 struct Job {
     name : string;
 }
@@ -135,7 +135,7 @@ borrowed.sqt:6:14: error: `job` is borrowed; write `copy job` [SendNotOwned]
 
 `share` sonrasında yazmak:
 
-```c title="written.sqt"
+```saqut title="written.sqt"
 struct Settings {
     limit : int;
 }
@@ -156,7 +156,7 @@ hint: `copy` it before sharing to keep a writable value
 
 Sınıf nesneleri thread'ler arasında hiç taşınamaz:
 
-```c title="klass.sqt"
+```saqut title="klass.sqt"
 class Counter {
     public value : int = 0;
 }

@@ -5,7 +5,7 @@ description: "A type says what kind of value a name holds and what you can do wi
 
 A **type** says what kind of value a name holds and which operations are allowed on it. You can add two numbers; you cannot divide a city name by two. The compiler checks this before the program runs.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let age : int = 30;
     let temperature : double = 21.5;
@@ -48,7 +48,7 @@ Later pages add types built from these: [arrays](/arrays/), [structs](/structs/)
 
 A value never changes type on its own, not even from a whole number to a decimal one:
 
-```c title="mix.sqt"
+```saqut title="mix.sqt"
 int main() {
     let age : int = 30;
     let height : double = 1.75;
@@ -71,7 +71,7 @@ Describe a book with four variables: name, number of pages, price and whether it
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let name : string = "Ada";
     let pages : int = 320;

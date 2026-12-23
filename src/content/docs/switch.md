@@ -5,7 +5,7 @@ description: "switch picks one branch by comparing a value with several possibil
 
 `switch` compares one value with several possibilities and runs the matching branch.
 
-```c title="first.sqt"
+```saqut title="first.sqt"
 int main() {
     let day : int = 3;
     switch (day) {
@@ -36,7 +36,7 @@ Wednesday
 
 Separate them with commas. `switch` works with whole numbers, text and [enums](/enums/).
 
-```c title="several.sqt"
+```saqut title="several.sqt"
 int main() {
     let month : string = "July";
     switch (month) {
@@ -57,7 +57,7 @@ summer
 
 ## switch that gives a value
 
-```c title="value.sqt"
+```saqut title="value.sqt"
 int main() {
     let size : string = "M";
     let price : int = switch (size) {
@@ -80,7 +80,7 @@ Without `default` the result may be empty (see [opt](/optional/)), except over a
 
 The same value twice:
 
-```c title="dup.sqt"
+```saqut title="dup.sqt"
 int main() {
     let day : int = 1;
     switch (day) {
@@ -99,7 +99,7 @@ dup.sqt:6:14: error: this case value is handled twice [DuplicateDeclaration]
 
 A case of another type:
 
-```c title="wrongtype.sqt"
+```saqut title="wrongtype.sqt"
 int main() {
     let day : int = 1;
     switch (day) {
@@ -121,7 +121,7 @@ Given an operator as text (`+`, `-` or `*`), compute it on 6 and 7.
 <details>
 <summary>Answer</summary>
 
-```c title="ans.sqt"
+```saqut title="ans.sqt"
 int main() {
     let op : string = "*";
     let result : int = switch (op) {

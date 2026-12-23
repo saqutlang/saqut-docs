@@ -7,7 +7,7 @@ A **module** is a file. It lets you split a program and use one file's names in 
 
 The first file, `shop.sqt`:
 
-```c title="shop.sqt" module
+```saqut title="shop.sqt" module
 export struct Item {
     name : string;
     price : int;
@@ -22,7 +22,7 @@ export int withTax(price : int) {
 
 The second file, in the same folder, is the one you run:
 
-```c title="main.sqt"
+```saqut title="main.sqt"
 import { Item, withTax } from "shop.sqt";
 
 int main() {
@@ -45,13 +45,13 @@ int main() {
 
 ## Renaming
 
-```c title="greet.sqt" module
+```saqut title="greet.sqt" module
 export string greet(name : string) {
     return "Hello, " + name;
 }
 ```
 
-```c title="alias.sqt"
+```saqut title="alias.sqt"
 import { greet as hello } from "greet.sqt";
 
 int main() {
@@ -68,7 +68,7 @@ Hello, Ada
 
 Modules that come with saQut are imported by name, without a path. `math` has `abs`, `min`, `max` and `sqrt`:
 
-```c title="math.sqt"
+```saqut title="math.sqt"
 import { abs, max, sqrt } from "math";
 
 int main() {
@@ -89,13 +89,13 @@ int main() {
 
 Importing a name that is not exported:
 
-```c title="secret.sqt" module
+```saqut title="secret.sqt" module
 int hidden() {
     return 1;
 }
 ```
 
-```c title="private.sqt"
+```saqut title="private.sqt"
 import { hidden } from "secret.sqt";
 
 int main() {
@@ -110,7 +110,7 @@ hint: mark it with `export` in that file
 
 There is no import of everything:
 
-```c title="star.sqt"
+```saqut title="star.sqt"
 import * from "shop.sqt";
 
 int main() {

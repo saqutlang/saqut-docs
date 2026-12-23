@@ -5,7 +5,7 @@ description: İlk saQut programınızı yazın, çalıştırın ve değiştirin.
 
 `hello.sqt` adında bir dosya oluşturun:
 
-```c title="hello.sqt"
+```saqut title="hello.sqt"
 int main() {
     print("Hello, saQut");
     return 0;
@@ -33,7 +33,7 @@ saqut run hello.sqt
 
 Bir değişken `let` ya da `const`, bir ad, bir tip ve bir değerle tanımlanır. Tip her zaman yazılır.
 
-```c title="sum.sqt"
+```saqut title="sum.sqt"
 int main() {
     const limit : int = 5;
     let total : int = 0;
@@ -53,7 +53,7 @@ int main() {
 
 `print` bir `string` ya da `int` alır. Diğer değerler için `toString()` çağırın:
 
-```c title="values.sqt"
+```saqut title="values.sqt"
 void main() {
     let ratio : double = 0.5;
     let ready : bool = true;
@@ -74,7 +74,7 @@ true
 
 Tipler kendiliğinden değişmez. Bu program bir `int` değişkene metin atıyor:
 
-```c title="wrong.sqt"
+```saqut title="wrong.sqt"
 int main() {
     let count : int = "three";
     return 0;
@@ -92,7 +92,7 @@ Hiçbir şey çalışmaz. İleti dosyayı, satırı ve sütunu, çoğu zaman da 
 
 Bazı yanlışlar ancak program çalışırken görülür:
 
-```c title="outside.sqt"
+```saqut title="outside.sqt"
 int main() {
     let numbers : int[] = [1, 2, 3];
     let i : int = 3;
