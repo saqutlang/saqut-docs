@@ -128,3 +128,11 @@ nav.sidebar {
 	overflow-wrap: normal;
 	word-break: normal;
 }
+
+/* The title bar of a terminal block uses the same surface as the block itself. */
+.expressive-code .frame.is-terminal .header {
+	background: var(--ec-frm-trmBg, transparent) !important;
+}
+.expressive-code .frame.is-terminal .header::before {
+	opacity: 0.35;
+}
