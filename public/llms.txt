@@ -30,7 +30,7 @@
 - [saQut: a statically typed systems language for Linux](https://saqut.com/): saQut is a statically typed language for Linux with classes, generics, automatic memory management and green threads, compiled to machine code through LLVM.
 - [Lambdas](https://saqut.com/lambdas/): A lambda is a function without a name, written where it is passed.
 - [Locks and Atomics](https://saqut.com/locks/): Use mutex or atomic for data that several threads change.
-- [math](https://saqut.com/math/): Absolute value, smaller, larger and square root.
+- [math](https://saqut.com/math/): Absolute value, smaller, larger, powers, rounding and square root.
 - [memory](https://saqut.com/memory-module/): Run and inspect the cycle collector.
 - [Memory](https://saqut.com/memory/): saQut frees memory by counting references; a collector handles cycles; weak does not keep alive.
 - [Modules](https://saqut.com/modules/): Split a program into files and import what you need.
@@ -91,7 +91,7 @@
 - [saQut: Linux için statik tipli bir sistem dili](https://saqut.com/tr/): saQut; sınıfları, generic'leri, otomatik bellek yönetimi ve green thread'leri olan, LLVM ile makine koduna derlenen, Linux için statik tipli bir dildir.
 - [Lambda](https://saqut.com/tr/lambdas/): Lambda, verildiği yerde yazılan adsız bir fonksiyondur.
 - [Kilitler ve Atomikler](https://saqut.com/tr/locks/): Birden çok thread'in değiştirdiği veri için mutex ya da atomic kullanın.
-- [math](https://saqut.com/tr/math/): Mutlak değer, küçüğü, büyüğü ve karekök.
+- [math](https://saqut.com/tr/math/): Mutlak değer, küçük, büyük, üs, yuvarlama ve karekök.
 - [memory](https://saqut.com/tr/memory-module/): Döngü toplayıcıyı çalıştırın ve inceleyin.
 - [Bellek](https://saqut.com/tr/memory/): saQut belleği referans sayarak geri verir; döngüleri bir toplayıcı temizler; weak nesneyi yaşatmaz.
 - [Modüller](https://saqut.com/tr/modules/): Programı dosyalara bölün ve gerekeni içe aktarın.

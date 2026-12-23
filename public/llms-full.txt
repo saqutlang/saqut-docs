@@ -881,7 +881,7 @@ int main() {
 
 ```text error
 nothis.sqt:5:16: error: unknown name `value` [UndefinedName]
-hint: a field is reached with `this.value` (DECISIONS.md L-7.9)
+hint: a field is reached with `this.value`
 ```
 
 A missing interface method:
@@ -1279,7 +1279,7 @@ A `decimal` has 18 digits after the point and reaches about 1.7 × 10^20 in both
 
 ## Constants
 
-A number with a point is a `decimal` when a `decimal` is expected, and it is read digit by digit. Elsewhere it is a `double`. More than 18 digits after the point, a value out of range or an exponent (`1e3`) is a compile error.
+A number with a point is a `decimal` when a `decimal` is expected, and it is read digit by digit. Elsewhere it is a `double`. More than 18 digits after the point, a value out of range or an exponent (`1e3`) is a compile error. A whole number may be written without a point, also one too large for `ulong`.
 
 ## Division cuts
 
@@ -1430,7 +1430,7 @@ Overflow and division by zero always panic. A wrong amount of money must not go 
 
 ```saqut title="over.sqt"
 int main() {
-    let big : decimal = 100000000000000000000.0;
+    let big : decimal = 100000000000000000000;
     let twice : decimal = big + big;
     print(twice.toString());
     return 0;
@@ -1463,14 +1463,14 @@ There is a VS Code extension in the compiler repository, in `editors/vscode/`. I
 
 ## Install
 
-1. [Build saQut](/getting-started/) and put `saqut` in your `PATH`, or give its full path in the `saqut.path` setting.
+1. [Build saQut](/getting-started/) with `./build.sh`.
 2. From the repository directory, build and install the extension. This step needs `npm` and a network connection:
 
 ```sh
 editors/vscode/build.sh --install
 ```
 
-3. Open a `.sqt` file.
+3. Open the repository folder in VS Code, trust it, and open a `.sqt` file. The extension uses `build/saqut` of the opened folder. To write saQut in another folder, set `saqut.path` to the full path of `build/saqut`.
 
 ## What it does
 
@@ -1479,7 +1479,7 @@ editors/vscode/build.sh --install
 | Syntax highlighting | |
 | Errors as you type | the same messages the compiler prints, such as the one below |
 | Go to definition, hover information, references, outline | |
-| Completion | |
+| Completion | also inside the path of an `import` |
 | Run File | the ▷ button saves the file and runs it in a terminal |
 | Debugging | press F5: breakpoints, stepping, variables |
 
@@ -2539,7 +2539,7 @@ a
 
 `firstOf<T>` declares the placeholder. In `firstOf(numbers)` the compiler sees that `T` is `int`; you do not write it. The compiler makes a separate version for every type used.
 
-`T` is worked out from the arguments of a function call. An array written directly in the call, such as `firstOf([1, 2])`, is not enough to decide it: put the array in a variable first. For a generic class, write the type yourself, as in `new Box<int>(7)`.
+`T` is worked out from the arguments, also from an array written directly in the call, as in `firstOf([1, 2])`. A generic class works the same way: `new Box(7)` is a `Box<int>`. You may still write the type yourself, as in `new Box<int>(7)`.
 
 ## Constraints
 
@@ -2597,7 +2597,7 @@ class Box<T> {
 
 int main() {
     let p : Pair<string, int> = {first = "age", second = 30};
-    let b : Box<int> = new Box<int>(7);
+    let b : Box<int> = new Box(7);
     print(p.first);
     print(p.second);
     print(b.get());
@@ -2693,13 +2693,10 @@ cd saqut
 
 scripts/ci/build-llvm.sh
 
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
+./build.sh
 ```
 
-`scripts/ci/build-llvm.sh` is needed once. It downloads and compiles LLVM into
-`llvm-install-shared/` inside the repository. This takes a long time and a lot of
-disk space. The last two commands build saQut itself.
+`scripts/ci/build-llvm.sh` is needed once. It downloads and compiles LLVM into `llvm-install-shared/` inside the repository; this takes a long time and a lot of disk space. `./build.sh` builds saQut itself as `build/saqut`. Run it again after every update; only what changed is compiled.
 
 ## Check the result
 
@@ -2721,6 +2718,16 @@ way, define an alias in the repository directory:
 ```sh
 alias saqut="$PWD/build/saqut"
 ```
+
+## VS Code
+
+Install the extension once (this step needs `npm` and a network connection):
+
+```sh
+editors/vscode/build.sh --install
+```
+
+Then open the repository folder in VS Code, trust it, and open any `.sqt` file. The ▷ button at the top right runs the file. **F5** debugs it: click left of a line number to set a breakpoint, then step with F10 and F11. [Editor setup](/editor-setup/) lists the rest.
 
 For the LLVM settings and for sanitizer builds, see
 [docs/BUILD.md](https://github.com/saqutlang/saqut/blob/v2/docs/BUILD.md)
@@ -3417,7 +3424,12 @@ int main() {
 | `abs(n)` for `int`, `long`, `double` | the value without its sign |
 | `min(a, b)` for `int`, `long`, `double` | the smaller one |
 | `max(a, b)` for `int`, `long`, `double` | the larger one |
-| `double sqrt(n : double)` | the square root; NaN for a negative number |
+| `double sqrt(n : double)` | the square root; not a number for a negative number (printed as `-nan`) |
+| `double pow(base : double, exponent : double)` | `base` to the power `exponent` |
+| `double floor(n : double)` | the next whole number down |
+| `double ceil(n : double)` | the next whole number up |
+| `double round(n : double)` | the nearest whole number; halves go away from zero |
+| `PI`, `E` | the two constants, as `double` |
 
 Both arguments of `min` and `max` have the same type.
 
@@ -3437,6 +3449,33 @@ int main() {
 2.5
 ```
 
+## Powers, rounding and constants
+
+```saqut title="round.sqt"
+import { pow, floor, ceil, round, PI } from "math";
+
+int main() {
+    print(pow(2.0, 10.0).toString());
+    print(floor(2.5).toString());
+    print(ceil(2.5).toString());
+    print(round(2.5).toString());
+    print(round(-2.5).toString());
+
+    let radius : double = 2.0;
+    print((PI * pow(radius, 2.0)).toString());
+    return 0;
+}
+```
+
+```text output
+1024
+2
+3
+3
+-3
+12.566370614359172
+```
+
 ## The one value without an answer
 
 The smallest `int` has no positive counterpart, so `abs` cannot give it one. The result wraps back to the same number; with `--debug` the program panics instead:
@@ -3453,8 +3492,6 @@ int main() {
 ```text output
 -2147483648
 ```
-
-`pow`, `floor`, `ceil`, `round`, `PI` and `E` are planned for [alpha.1](/roadmap/).
 
 ## /memory-module/
 
@@ -4363,9 +4400,6 @@ Next: [errors](/errors/).
 
 ## /os/
 
-> **This section arrives with alpha.1; the compiler does not have it yet.**
-
-
 The `os` module tells you about the machine the program runs on.
 
 - `string osName()`<br />name of the operating system
@@ -4379,19 +4413,25 @@ The `os` module tells you about the machine the program runs on.
 None of them returns a `Result`; `osUser` is `null` when there is no name.
 
 ```saqut title="use.sqt"
-import { osName, osArch, osHostname, osUser, memoryTotal, memoryAvailable, processMemory } from "os";
+import { osName, osArch, memoryTotal, memoryAvailable, processMemory } from "os";
 
 int main() {
     print(osName());
     print(osArch());
-    print(osHostname());
-    print(osUser() ?? "unknown");
-    print(memoryTotal().toString());
-    print(memoryAvailable().toString());
-    print(processMemory().toString());
+    print((memoryAvailable() <= memoryTotal()).toString());
+    print((processMemory() > 0).toString());
     return 0;
 }
 ```
+
+```text output
+linux
+x86_64
+true
+true
+```
+
+The amounts of memory differ from machine to machine and from run to run, so the example only compares them. `print(memoryTotal().toString());` shows the number of bytes. `osHostname()` and `osUser() ?? "unknown"` give the names on your computer.
 
 ## /path/
 
@@ -4647,7 +4687,6 @@ saQut 2 is in beta. Pages marked **alpha.1** in the menu describe parts that the
 ## alpha.1
 
 - [The `saqut` command](/cli/)
-- [`os`](/os/), [`sys`](/sys/), [`terminal`](/terminal/), [`time`](/time/), and `pow`, `floor`, `ceil`, `round`, `PI`, `E` in [`math`](/math/)
 - [`process`](/process/) (`exit` already works)
 
 ## Later
@@ -5147,6 +5186,38 @@ w
 - `slice(a, b)` takes the letters from index `a` up to, not including, `b`.
 - `at(i)` is the single letter at index `i`, counting from 0.
 
+## Walking through the letters
+
+There are two ways. When you only need the letters, use `for .. in`. When you also need the position, count with `at(i)`.
+
+```saqut title="letters.sqt"
+int main() {
+    let word : string = "ışık";
+    for (const letter : string in word) {
+        print(letter);
+    }
+    for (let i : int = 0; i < word.length; i += 1) {
+        print(i.toString() + ": " + word.at(i));
+    }
+    print("merhaba".at(1));
+    return 0;
+}
+```
+
+```text output
+ı
+ş
+ı
+k
+0: ı
+1: ş
+2: ı
+3: k
+e
+```
+
+`"merhaba".at(1)` is `"e"`, because counting starts at 0. A letter such as `ş` is one letter for `at`, `slice` and `length`, and both ways stay fast on long texts that contain such letters. There is no `word[1]`; write `word.at(1)`.
+
 ## Searching and replacing
 
 ```saqut title="search.sqt"
@@ -5563,34 +5634,49 @@ Next: [while loop](/while-loop/).
 
 ## /sys/
 
-> **This section arrives with alpha.1; the compiler does not have it yet.**
-
-
 The `sys` module gives a program what it was started with.
 
 - `opt<string> env(name : string)`<br />an environment variable, or null if it is not set
 - `string[] args()`<br />the arguments of the program; the program name is not among them
 
-An **environment variable** is a named text the operating system passes to programs. [The command page](/cli/) shows how arguments are written after `--`.
+An **environment variable** is a named text the operating system passes to programs. Arguments are written after `--`.
 
 ```saqut title="use.sqt"
 import { env, args } from "sys";
 
 int main() {
-    print(env("HOME") ?? "not set");
+    print(env("SAQUT_EXAMPLE") ?? "not set");
     print(args().length);
+    for (const argument : string in args()) {
+        print(argument);
+    }
     return 0;
 }
 ```
 
+```text output
+not set
+0
+```
+
+Run it with arguments after `--` to see them:
+
+```bash
+saqut run use.sqt -- apple "two words"
+```
+
+```text
+not set
+2
+apple
+two words
+```
+
 ## /terminal/
-
-> **This section arrives with alpha.1; the compiler does not have it yet.**
-
 
 The `terminal` module has one function.
 
-- `bool isTTY()`<br />true when attached to a terminal
+- `bool isTTY()`<br />true when standard output is a terminal, not a file or a pipe
 
 It helps a program decide whether to print decorations that make no sense in a file.
 
@@ -5606,6 +5692,12 @@ int main() {
     return 0;
 }
 ```
+
+```text output
+output is redirected
+```
+
+This is the output when it goes into a file or another program, as in `saqut run use.sqt > out.txt`. Run directly in a terminal, the program prints `running in a terminal`.
 
 ## /text/
 
@@ -5930,9 +6022,6 @@ Threads are in beta.
 
 ## /time/
 
-> **This section arrives with alpha.1; the compiler does not have it yet.**
-
-
 The `time` module has two clocks.
 
 - `long nowMillis()`<br />wall clock time in milliseconds
@@ -5950,11 +6039,22 @@ int main() {
         total += i as long;
     }
     let elapsed : long = monotonicNanos() - start;
-    print(elapsed.toString());
-    print(nowMillis().toString());
+    print(total.toString());
+    print((elapsed >= 0).toString());
+
+    let now : long = nowMillis();
+    print((now > 1700000000000).toString());
     return 0;
 }
 ```
+
+```text output
+499500
+true
+true
+```
+
+The times themselves differ on every run. `print(elapsed.toString());` shows how many nanoseconds the loop took. `nowMillis` counts from the start of 1970 (UTC).
 
 ## /todo-list/
 
@@ -6520,7 +6620,7 @@ syntax is frozen.
 | VS Code extension, language server (`saqut lsp`), debugger (`saqut dap`) | Beta |
 | Standalone executables | Experimental |
 | Debug information for gdb and lldb | Experimental |
-| Files, paths, standard input and output, encodings | Beta |
+| Files, paths, standard input and output, encodings, system information, time | Beta |
 | Calling your own C code, networking | Planned |
 | Single-file installation | Planned |
 
@@ -7659,7 +7759,7 @@ int main() {
 
 ```text error
 nothis.sqt:5:16: error: unknown name `value` [UndefinedName]
-hint: a field is reached with `this.value` (DECISIONS.md L-7.9)
+hint: a field is reached with `this.value`
 ```
 
 Eksik interface metodu:
@@ -8057,7 +8157,7 @@ int main() {
 
 ## Sabitler
 
-`decimal` beklenen yerde noktalı sayı bir `decimal`'dir ve basamak basamak okunur. Başka yerde `double`'dır. Noktadan sonra 18'den çok basamak, aralık dışı değer ya da üslü yazım (`1e3`) derleme hatasıdır.
+`decimal` beklenen yerde noktalı sayı bir `decimal`'dir ve basamak basamak okunur. Başka yerde `double`'dır. Noktadan sonra 18'den çok basamak, aralık dışı değer ya da üslü yazım (`1e3`) derleme hatasıdır. Tam sayı noktasız yazılabilir; `ulong`'a sığmayacak kadar büyük olanı da.
 
 ## Bölme keser
 
@@ -8208,7 +8308,7 @@ Taşma ve sıfıra bölme her zaman panic verir. Yanlış bir para tutarı fark 
 
 ```saqut title="over.sqt"
 int main() {
-    let big : decimal = 100000000000000000000.0;
+    let big : decimal = 100000000000000000000;
     let twice : decimal = big + big;
     print(twice.toString());
     return 0;
@@ -8241,14 +8341,14 @@ Derleyici deposunda `editors/vscode/` altında bir VS Code eklentisi vardır. Be
 
 ## Kurulum
 
-1. [saQut'u derleyin](/tr/getting-started/) ve `saqut`'u `PATH`'e koyun ya da `saqut.path` ayarına tam yolunu yazın.
+1. [saQut'u](/tr/getting-started/) `./build.sh` ile derleyin.
 2. Depo dizininden eklentiyi derleyip kurun. Bu adım `npm` ve ağ bağlantısı ister:
 
 ```sh
 editors/vscode/build.sh --install
 ```
 
-3. Bir `.sqt` dosyası açın.
+3. Depo klasörünü VS Code'da açın, klasöre güvendiğinizi onaylayın ve bir `.sqt` dosyası açın. Eklenti, açılan klasördeki `build/saqut`'u kullanır. Başka bir klasörde saQut yazmak için `saqut.path` ayarına `build/saqut`'un tam yolunu verin.
 
 ## Neler yapar
 
@@ -8257,7 +8357,7 @@ editors/vscode/build.sh --install
 | Sözdizimi renklendirme | |
 | Yazarken hata gösterme | derleyicinin yazdığı iletilerin aynısı, örneğin aşağıdaki |
 | Tanıma git, üzerine gelince bilgi, kullanımlar, anahat | |
-| Tamamlama | |
+| Tamamlama | `import` yolunun içinde de |
 | Run File | ▷ düğmesi dosyayı kaydedip uçbirimde çalıştırır |
 | Hata ayıklama | F5'e basın: kesme noktaları, adım adım ilerleme, değişkenler |
 
@@ -9317,7 +9417,7 @@ a
 
 `firstOf<T>` yer tutucuyu tanımlar. `firstOf(numbers)` çağrısında derleyici `T`'nin `int` olduğunu görür; siz yazmazsınız. Derleyici kullanılan her tip için ayrı bir sürüm üretir.
 
-`T`, fonksiyon çağrısının argümanlarından çıkarılır. `firstOf([1, 2])` gibi doğrudan çağrının içine yazılan dizi buna yetmez: diziyi önce bir değişkene koyun. Generic sınıfta tipi siz yazarsınız: `new Box<int>(7)`.
+`T` argümanlardan çıkarılır; çağrının içine doğrudan yazılan bir diziden de: `firstOf([1, 2])`. Generic sınıfta da böyledir: `new Box(7)` bir `Box<int>` olur. İsterseniz tipi yine kendiniz yazabilirsiniz: `new Box<int>(7)`.
 
 ## Kısıtlar
 
@@ -9375,7 +9475,7 @@ class Box<T> {
 
 int main() {
     let p : Pair<string, int> = {first = "age", second = 30};
-    let b : Box<int> = new Box<int>(7);
+    let b : Box<int> = new Box(7);
     print(p.first);
     print(p.second);
     print(b.get());
@@ -9471,13 +9571,10 @@ cd saqut
 
 scripts/ci/build-llvm.sh
 
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build
+./build.sh
 ```
 
-`scripts/ci/build-llvm.sh` yalnız bir kez gerekir. LLVM'i indirir ve deponun
-içindeki `llvm-install-shared/` dizinine derler. Bu uzun sürer ve çok disk alanı
-ister. Son iki komut saQut'un kendisini derler.
+`scripts/ci/build-llvm.sh` bir kez gerekir. LLVM'i indirip depo içindeki `llvm-install-shared/` klasörüne derler; uzun sürer ve çok disk yeri ister. `./build.sh` saQut'u `build/saqut` olarak derler. Her güncellemeden sonra yeniden çalıştırın; yalnız değişenler derlenir.
 
 ## Sonucu deneyin
 
@@ -9499,6 +9596,16 @@ yazabilmek için depo dizininde bir takma ad tanımlayın:
 ```sh
 alias saqut="$PWD/build/saqut"
 ```
+
+## VS Code
+
+Eklentiyi bir kez kurun (bu adım `npm` ve ağ bağlantısı ister):
+
+```sh
+editors/vscode/build.sh --install
+```
+
+Sonra depo klasörünü VS Code'da açın, klasöre güvendiğinizi onaylayın ve bir `.sqt` dosyası açın. Sağ üstteki ▷ düğmesi dosyayı çalıştırır. **F5** hata ayıklar: bir satır numarasının soluna tıklayıp kesme noktası koyun, F10 ve F11 ile ilerleyin. Gerisi [editör kurulumunda](/tr/editor-setup/).
 
 LLVM ayarları ve sanitizer derlemeleri için
 [docs/BUILD.md](https://github.com/saqutlang/saqut/blob/v2/docs/BUILD.md)
@@ -10195,7 +10302,12 @@ int main() {
 | `int`, `long`, `double` için `abs(n)` | işaretsiz değer |
 | `int`, `long`, `double` için `min(a, b)` | küçük olan |
 | `int`, `long`, `double` için `max(a, b)` | büyük olan |
-| `double sqrt(n : double)` | karekök; negatif sayıda NaN |
+| `double sqrt(n : double)` | karekök; negatif sayıda sayı değil (`-nan` yazılır) |
+| `double pow(base : double, exponent : double)` | `base` üssü `exponent` |
+| `double floor(n : double)` | aşağıdaki ilk tam sayı |
+| `double ceil(n : double)` | yukarıdaki ilk tam sayı |
+| `double round(n : double)` | en yakın tam sayı; buçuklar sıfırdan uzağa |
+| `PI`, `E` | iki sabit, `double` |
 
 `min` ve `max`'ın iki argümanı aynı tipte olur.
 
@@ -10215,6 +10327,33 @@ int main() {
 2.5
 ```
 
+## Üs, yuvarlama ve sabitler
+
+```saqut title="round.sqt"
+import { pow, floor, ceil, round, PI } from "math";
+
+int main() {
+    print(pow(2.0, 10.0).toString());
+    print(floor(2.5).toString());
+    print(ceil(2.5).toString());
+    print(round(2.5).toString());
+    print(round(-2.5).toString());
+
+    let radius : double = 2.0;
+    print((PI * pow(radius, 2.0)).toString());
+    return 0;
+}
+```
+
+```text output
+1024
+2
+3
+3
+-3
+12.566370614359172
+```
+
 ## Yanıtı olmayan tek değer
 
 En küçük `int`'in pozitif karşılığı yoktur; `abs` ona bir karşılık veremez. Sonuç başa sarıp aynı sayı olur; `--debug` ile program panic verir:
@@ -10231,8 +10370,6 @@ int main() {
 ```text output
 -2147483648
 ```
-
-`pow`, `floor`, `ceil`, `round`, `PI` ve `E` [alpha.1](/tr/roadmap/) için planlanıyor.
 
 ## /tr/memory-module/
 
@@ -11141,9 +11278,6 @@ Sırada: [hatalar](/tr/errors/).
 
 ## /tr/os/
 
-> **Bu bölüm alpha.1 ile gelecek; derleyicide henüz yok.**
-
-
 `os` modülü programın çalıştığı makineyi anlatır.
 
 - `string osName()`<br />işletim sisteminin adı
@@ -11157,19 +11291,25 @@ Sırada: [hatalar](/tr/errors/).
 Hiçbiri `Result` döndürmez; `osUser` ad yoksa `null` verir.
 
 ```saqut title="use.sqt"
-import { osName, osArch, osHostname, osUser, memoryTotal, memoryAvailable, processMemory } from "os";
+import { osName, osArch, memoryTotal, memoryAvailable, processMemory } from "os";
 
 int main() {
     print(osName());
     print(osArch());
-    print(osHostname());
-    print(osUser() ?? "unknown");
-    print(memoryTotal().toString());
-    print(memoryAvailable().toString());
-    print(processMemory().toString());
+    print((memoryAvailable() <= memoryTotal()).toString());
+    print((processMemory() > 0).toString());
     return 0;
 }
 ```
+
+```text output
+linux
+x86_64
+true
+true
+```
+
+Bellek miktarları makineden makineye ve çalıştırmadan çalıştırmaya değişir; bu yüzden örnek onları yalnız karşılaştırır. Bayt sayısını `print(memoryTotal().toString());` gösterir. `osHostname()` ve `osUser() ?? "unknown"` bilgisayarınızdaki adları verir.
 
 ## /tr/path/
 
@@ -11425,7 +11565,6 @@ saQut 2 beta aşamasında. Menüde **alpha.1** işaretli sayfalar derleyicide he
 ## alpha.1
 
 - [`saqut` komutu](/tr/cli/)
-- [`os`](/tr/os/), [`sys`](/tr/sys/), [`terminal`](/tr/terminal/), [`time`](/tr/time/) ve [`math`](/tr/math/) içinde `pow`, `floor`, `ceil`, `round`, `PI`, `E`
 - [`process`](/tr/process/) (`exit` bugün çalışıyor)
 
 ## Daha sonra
@@ -11925,6 +12064,38 @@ w
 - `slice(a, b)` `a` indeksinden `b`'ye kadar olan harfleri alır; `b` dahil değildir.
 - `at(i)` 0'dan sayarak `i` indeksindeki tek harftir.
 
+## Harfleri tek tek gezmek
+
+İki yol vardır. Yalnız harfler gerekiyorsa `for .. in` kullanın. Konum da gerekiyorsa `at(i)` ile sayın.
+
+```saqut title="letters.sqt"
+int main() {
+    let word : string = "ışık";
+    for (const letter : string in word) {
+        print(letter);
+    }
+    for (let i : int = 0; i < word.length; i += 1) {
+        print(i.toString() + ": " + word.at(i));
+    }
+    print("merhaba".at(1));
+    return 0;
+}
+```
+
+```text output
+ı
+ş
+ı
+k
+0: ı
+1: ş
+2: ı
+3: k
+e
+```
+
+`"merhaba".at(1)` sonucu `"e"` olur, çünkü sayma 0'dan başlar. `ş` gibi bir harf `at`, `slice` ve `length` için tek harftir; bu tür harfler içeren uzun metinlerde de iki yol da hızlıdır. `word[1]` yoktur; `word.at(1)` yazın.
+
 ## Arama ve değiştirme
 
 ```saqut title="search.sqt"
@@ -12341,34 +12512,49 @@ Sırada: [while döngüsü](/tr/while-loop/).
 
 ## /tr/sys/
 
-> **Bu bölüm alpha.1 ile gelecek; derleyicide henüz yok.**
-
-
 `sys` modülü programa başlatılırken verilenleri sunar.
 
 - `opt<string> env(name : string)`<br />bir ortam değişkeni; tanımlı değilse null
 - `string[] args()`<br />programın argümanları; program adı bunların içinde değildir
 
-**Ortam değişkeni**, işletim sisteminin programlara verdiği adlı bir metindir. Argümanların `--` sonrasına nasıl yazıldığı [komut sayfasında](/tr/cli/).
+**Ortam değişkeni**, işletim sisteminin programlara verdiği adlı bir metindir. Argümanlar `--`'den sonra yazılır.
 
 ```saqut title="use.sqt"
 import { env, args } from "sys";
 
 int main() {
-    print(env("HOME") ?? "not set");
+    print(env("SAQUT_EXAMPLE") ?? "not set");
     print(args().length);
+    for (const argument : string in args()) {
+        print(argument);
+    }
     return 0;
 }
 ```
 
+```text output
+not set
+0
+```
+
+Argümanları görmek için onları `--`'den sonra yazarak çalıştırın:
+
+```bash
+saqut run use.sqt -- apple "two words"
+```
+
+```text
+not set
+2
+apple
+two words
+```
+
 ## /tr/terminal/
-
-> **Bu bölüm alpha.1 ile gelecek; derleyicide henüz yok.**
-
 
 `terminal` modülünde tek fonksiyon vardır.
 
-- `bool isTTY()`<br />bir uçbirime bağlıysa true
+- `bool isTTY()`<br />standart çıktı bir uçbirimse true; dosya ya da boruysa false
 
 Dosyaya yazılırken anlamsız olan süslemeleri yazıp yazmamaya karar vermeye yarar.
 
@@ -12384,6 +12570,12 @@ int main() {
     return 0;
 }
 ```
+
+```text output
+output is redirected
+```
+
+Bu, çıktı bir dosyaya ya da başka bir programa giderken görülen sonuçtur: `saqut run use.sqt > out.txt` gibi. Doğrudan uçbirimde çalıştırınca `running in a terminal` yazar.
 
 ## /tr/text/
 
@@ -12708,9 +12900,6 @@ Thread desteği beta aşamasındadır.
 
 ## /tr/time/
 
-> **Bu bölüm alpha.1 ile gelecek; derleyicide henüz yok.**
-
-
 `time` modülünde iki saat vardır.
 
 - `long nowMillis()`<br />duvar saati, milisaniye
@@ -12728,11 +12917,22 @@ int main() {
         total += i as long;
     }
     let elapsed : long = monotonicNanos() - start;
-    print(elapsed.toString());
-    print(nowMillis().toString());
+    print(total.toString());
+    print((elapsed >= 0).toString());
+
+    let now : long = nowMillis();
+    print((now > 1700000000000).toString());
     return 0;
 }
 ```
+
+```text output
+499500
+true
+true
+```
+
+Sürelerin kendisi her çalıştırmada farklıdır. Döngünün kaç nanosaniye sürdüğünü `print(elapsed.toString());` gösterir. `nowMillis` 1970 yılının başından (UTC) sayar.
 
 ## /tr/todo-list/
 
@@ -13298,7 +13498,7 @@ sözdiziminin donduğu anlamına gelmez.
 | VS Code eklentisi, dil sunucusu (`saqut lsp`), hata ayıklayıcı (`saqut dap`) | Beta |
 | Tek başına çalışan yürütülebilir dosya | Deneysel |
 | gdb ve lldb için hata ayıklama bilgisi | Deneysel |
-| Dosyalar, yollar, standart giriş ve çıkış, kodlamalar | Beta |
+| Dosyalar, yollar, standart giriş ve çıkış, kodlamalar, sistem bilgisi, zaman | Beta |
 | Kendi C kodunuzu çağırma, ağ erişimi | Planlanıyor |
 | Tek dosyalık kurulum | Planlanıyor |
 
