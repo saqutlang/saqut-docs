@@ -121,6 +121,12 @@ exec "no-such-program": No such file or directory
 | `wait()` | `Result<int>`: çıkış kodu; sinyalle bittiyse 128 artı sinyal numarası |
 | `kill()` | onu kesin durdurur (`SIGKILL`) |
 
+Girdinin tipi `ProcessInput`'tur; onu bir fonksiyona verirken bu adı yazarsınız:
+
+- `struct ProcessInput`
+
+Bilinmesi gerekenler:
+
 - Çıktı satır satır değil, **parça parça** gelir. Bir parçada birkaç satır ya da yarım satır olabilir; satırlara bölmeden önce parçaları birleştirin.
 - Her şeyi yazınca `input.close()` çağırın. `sort` gibi bir program girdisinin bitmesini bekler.
 - Çıktıyı okumazsanız öteki program bekler; bellek büyümez.

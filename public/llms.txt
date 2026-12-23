@@ -54,6 +54,7 @@
 - [sys](https://saqut.com/sys/): Environment variables and program arguments.
 - [terminal](https://saqut.com/terminal/): Ask whether the program runs in a terminal.
 - [Text](https://saqut.com/text/): A string holds text, written between double quotes.
+- [channel, mutex, atomic](https://saqut.com/thread-members/): Every member of the types that threads share.
 - [Common Thread Mistakes](https://saqut.com/thread-mistakes/): Wrong order, a channel never closed, a value used after it moved, and a thread that panics.
 - [thread](https://saqut.com/thread-module/): Control how green threads wait and run.
 - [What Is a Thread](https://saqut.com/threads/): A thread is one line of work inside a program; a program can have several.
@@ -115,6 +116,7 @@
 - [sys](https://saqut.com/tr/sys/): Ortam değişkenleri ve program argümanları.
 - [terminal](https://saqut.com/tr/terminal/): Programın bir uçbirimde çalışıp çalışmadığını öğrenin.
 - [Metin](https://saqut.com/tr/text/): string, çift tırnak arasında yazılan metni tutar.
+- [channel, mutex, atomic](https://saqut.com/tr/thread-members/): Thread'lerin paylaştığı tiplerin bütün üyeleri.
 - [Sık Yapılan Thread Yanlışları](https://saqut.com/tr/thread-mistakes/): Sıra beklemek, kanalı kapatmamak, taşınan değeri kullanmak ve panic veren thread.
 - [thread](https://saqut.com/tr/thread-module/): Green thread'lerin beklemesini ve çalışmasını yönetin.
 - [Thread Nedir](https://saqut.com/tr/threads/): Thread, programın içindeki tek bir iş akışıdır; bir programda birden çok olabilir.

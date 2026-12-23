@@ -214,6 +214,7 @@ export default defineConfig({
 					items: [
 						page('string-members', 'string', 'string'),
 						page('array-members', 'Arrays', 'Diziler'),
+						page('thread-members', 'channel, mutex, atomic', 'channel, mutex, atomic'),
 						page('math', 'math', 'math'),
 						page('thread-module', 'thread', 'thread'),
 						page('memory-module', 'memory', 'memory'),

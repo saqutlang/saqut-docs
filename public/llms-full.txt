@@ -4743,6 +4743,12 @@ It returns while the other program is still running. A `Process` has:
 | `wait()` | `Result<int>`: the exit code; 128 plus the signal number if a signal ended it |
 | `kill()` | ends it for certain (`SIGKILL`) |
 
+The input is a `ProcessInput`, the type to write when you pass it to a function:
+
+- `struct ProcessInput`
+
+What to know:
+
 - The output arrives in **pieces**, not in lines. A piece can hold several lines or half of one, so join the pieces before splitting into lines.
 - Call `input.close()` when you have written everything. A program such as `sort` waits for the end of its input.
 - If you do not read the output, the other program waits; memory does not grow.
@@ -5402,7 +5408,13 @@ bbb
 7
 ```
 
-`join` is a member of `string[]`. Numbers are read with `int.parse(text)` (also `byte`, `uint`, `long`, `ulong`), which returns a `Result`.
+`join` is a member of `string[]`.
+
+## Reading a number
+
+- `Result<int> parse(text : string)`
+
+It is written on the type: `int.parse("7")`. `byte`, `uint`, `long`, `ulong` and [`decimal`](/decimal/) have it too, each giving its own type. It fails when the text is not such a number.
 
 ## /strings/
 
@@ -6063,6 +6075,125 @@ Grace Hopper
 </details>
 
 Next: [operators](/operators/).
+
+## /thread-members/
+
+These three types connect [threads](/threads/). They are part of the language: nothing is imported. `T` stands for the type of the value they hold.
+
+## channel
+
+[Channels](/channels/) introduces them. `channel<int>(4)` makes a channel with room for 4 values.
+
+| Signature | What it does |
+|---|---|
+| `bool send(value : T)` | puts a value in, waits while the channel is full; `false` if it is closed |
+| `opt<T> receive()` | takes a value out, waits while there is none; `null` if it is closed and empty |
+| `void close()` | no more values will come; what is inside can still be received |
+| `void onMessage(callback : void(T))` | calls the function for every value; see [onMessage](/on-message/) |
+| `length : int` | number of values waiting |
+| `capacity : int` | the room given when the channel was made |
+
+`for..in` over a channel receives until it is closed and empty.
+
+```saqut title="channel.sqt"
+void sender(numbers : channel<int>) {
+    numbers.send(7);
+    numbers.close();
+}
+
+int main() {
+    let numbers : channel<int> = channel<int>(4);
+    print(numbers.send(1).toString());
+    numbers.send(2);
+    print(numbers.length);
+    print(numbers.capacity);
+    print(numbers.receive() ?? -1);
+    spawn sender(numbers);
+    for (const n : int in numbers) {
+        print(n);
+    }
+    print(numbers.send(8).toString());
+    return 0;
+}
+```
+
+```text output
+true
+2
+4
+1
+2
+7
+false
+```
+
+## mutex
+
+[Locks and atomics](/locks/) introduces it. `mutex<Total>({value = 0})` makes one around a value.
+
+| Form | What it does |
+|---|---|
+| `lock (m as name) { ... }` | waits until no other thread is inside, gives the value a name for the block, unlocks at the closing brace |
+
+The value can be reached in no other way. If a thread stops with a panic inside the block, the next `lock` on that mutex panics too.
+
+```saqut title="mutex.sqt"
+struct Total {
+    value : int;
+}
+
+int main() {
+    let total : mutex<Total> = mutex<Total>({value = 1});
+    lock (total as t) {
+        t.value += 4;
+    }
+    lock (total as t) {
+        print(t.value);
+    }
+    return 0;
+}
+```
+
+```text output
+5
+```
+
+## atomic
+
+`atomic<int>(0)` makes one with its first value. It exists for `int`, `long`, `uint` and `bool`.
+
+| Signature | What it does |
+|---|---|
+| `T get()` | the value now |
+| `void set(next : T)` | replaces the value |
+| `void add(amount : T)` | adds; not for `bool` |
+| `void sub(amount : T)` | subtracts; not for `bool` |
+| `bool compareExchange(expected : T, desired : T)` | changes the value to `desired` only if it equals `expected`; says whether it did |
+
+```saqut title="atomic.sqt"
+int main() {
+    let visits : atomic<int> = atomic<int>(10);
+    visits.add(5);
+    visits.sub(3);
+    print(visits.get());
+    print(visits.compareExchange(12, 100).toString());
+    print(visits.compareExchange(12, 200).toString());
+    visits.set(1);
+    print(visits.get());
+    let ready : atomic<bool> = atomic<bool>(false);
+    ready.set(true);
+    print(ready.get().toString());
+    return 0;
+}
+```
+
+```text output
+12
+true
+false
+1
+true
+```
 
 ## /thread-mistakes/
 
@@ -11868,6 +11999,12 @@ exec "no-such-program": No such file or directory
 | `wait()` | `Result<int>`: çıkış kodu; sinyalle bittiyse 128 artı sinyal numarası |
 | `kill()` | onu kesin durdurur (`SIGKILL`) |
 
+Girdinin tipi `ProcessInput`'tur; onu bir fonksiyona verirken bu adı yazarsınız:
+
+- `struct ProcessInput`
+
+Bilinmesi gerekenler:
+
 - Çıktı satır satır değil, **parça parça** gelir. Bir parçada birkaç satır ya da yarım satır olabilir; satırlara bölmeden önce parçaları birleştirin.
 - Her şeyi yazınca `input.close()` çağırın. `sort` gibi bir program girdisinin bitmesini bekler.
 - Çıktıyı okumazsanız öteki program bekler; bellek büyümez.
@@ -12527,7 +12664,13 @@ bbb
 7
 ```
 
-`join`, `string[]` üyesidir. Sayılar `Result` döndüren `int.parse(text)` ile okunur (`byte`, `uint`, `long`, `ulong` için de vardır).
+`join`, `string[]` üyesidir.
+
+## Sayı okumak
+
+- `Result<int> parse(text : string)`
+
+Tipin üzerine yazılır: `int.parse("7")`. `byte`, `uint`, `long`, `ulong` ve [`decimal`](/tr/decimal/) için de vardır, her biri kendi tipini verir. Metin böyle bir sayı değilse hata verir.
 
 ## /tr/strings/
 
@@ -13188,6 +13331,125 @@ Grace Hopper
 </details>
 
 Sırada: [operatörler](/tr/operators/).
+
+## /tr/thread-members/
+
+Bu üç tip [thread'leri](/tr/threads/) birbirine bağlar. Dilin parçasıdırlar, içe aktarma gerekmez. `T`, tuttukları değerin tipidir.
+
+## channel
+
+[Kanallar](/tr/channels/) sayfası bunları tanıtır. `channel<int>(4)` 4 değerlik yeri olan bir kanal oluşturur.
+
+| İmza | Ne yapar |
+|---|---|
+| `bool send(value : T)` | değeri koyar, kanal doluysa bekler; kanal kapalıysa `false` |
+| `opt<T> receive()` | bir değer alır, yoksa bekler; kanal kapalı ve boşsa `null` |
+| `void close()` | başka değer gelmeyecek demektir; içindekiler yine alınabilir |
+| `void onMessage(callback : void(T))` | her değer için fonksiyonu çağırır; bkz. [onMessage](/tr/on-message/) |
+| `length : int` | bekleyen değer sayısı |
+| `capacity : int` | kanal oluşturulurken verilen yer |
+
+Bir kanal üzerinde `for..in`, kanal kapanıp boşalana kadar değer alır.
+
+```saqut title="channel.sqt"
+void sender(numbers : channel<int>) {
+    numbers.send(7);
+    numbers.close();
+}
+
+int main() {
+    let numbers : channel<int> = channel<int>(4);
+    print(numbers.send(1).toString());
+    numbers.send(2);
+    print(numbers.length);
+    print(numbers.capacity);
+    print(numbers.receive() ?? -1);
+    spawn sender(numbers);
+    for (const n : int in numbers) {
+        print(n);
+    }
+    print(numbers.send(8).toString());
+    return 0;
+}
+```
+
+```text output
+true
+2
+4
+1
+2
+7
+false
+```
+
+## mutex
+
+[Kilitler ve atomikler](/tr/locks/) sayfası bunu tanıtır. `mutex<Total>({value = 0})` bir değerin çevresine kilit koyar.
+
+| Biçim | Ne yapar |
+|---|---|
+| `lock (m as name) { ... }` | içeride başka thread kalmayana kadar bekler, blok boyunca değere ad verir, kapanan süslü parantezde kilidi açar |
+
+Değere başka yoldan ulaşılamaz. Bir thread blok içinde panic ile durursa, aynı mutex üzerindeki sonraki `lock` da panic verir.
+
+```saqut title="mutex.sqt"
+struct Total {
+    value : int;
+}
+
+int main() {
+    let total : mutex<Total> = mutex<Total>({value = 1});
+    lock (total as t) {
+        t.value += 4;
+    }
+    lock (total as t) {
+        print(t.value);
+    }
+    return 0;
+}
+```
+
+```text output
+5
+```
+
+## atomic
+
+`atomic<int>(0)` ilk değeriyle bir atomik oluşturur. `int`, `long`, `uint` ve `bool` için vardır.
+
+| İmza | Ne yapar |
+|---|---|
+| `T get()` | şu anki değer |
+| `void set(next : T)` | değeri değiştirir |
+| `void add(amount : T)` | ekler; `bool` için yoktur |
+| `void sub(amount : T)` | çıkarır; `bool` için yoktur |
+| `bool compareExchange(expected : T, desired : T)` | değer `expected`'a eşitse `desired` yapar; yapıp yapmadığını söyler |
+
+```saqut title="atomic.sqt"
+int main() {
+    let visits : atomic<int> = atomic<int>(10);
+    visits.add(5);
+    visits.sub(3);
+    print(visits.get());
+    print(visits.compareExchange(12, 100).toString());
+    print(visits.compareExchange(12, 200).toString());
+    visits.set(1);
+    print(visits.get());
+    let ready : atomic<bool> = atomic<bool>(false);
+    ready.set(true);
+    print(ready.get().toString());
+    return 0;
+}
+```
+
+```text output
+12
+true
+false
+1
+true
+```
 
 ## /tr/thread-mistakes/
 

@@ -72,4 +72,10 @@ bbb
 7
 ```
 
-`join`, `string[]` üyesidir. Sayılar `Result` döndüren `int.parse(text)` ile okunur (`byte`, `uint`, `long`, `ulong` için de vardır).
+`join`, `string[]` üyesidir.
+
+## Sayı okumak
+
+- `Result<int> parse(text : string)`
+
+Tipin üzerine yazılır: `int.parse("7")`. `byte`, `uint`, `long`, `ulong` ve [`decimal`](/tr/decimal/) için de vardır, her biri kendi tipini verir. Metin böyle bir sayı değilse hata verir.
