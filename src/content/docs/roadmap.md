@@ -1,13 +1,9 @@
 ---
 title: "Roadmap"
-description: "What arrives with alpha.1 and what may come later."
+description: "What may come after alpha.1."
 ---
 
-saQut 2 is in beta. Pages marked **alpha.1** in the menu describe parts that the compiler does not have yet; they may change before they arrive.
-
-## alpha.1
-
-- [The `saqut` command](/cli/)
+saQut 2 is in beta. Everything described on this site works today.
 
 ## Later
 

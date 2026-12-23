@@ -1,13 +1,9 @@
 ---
 title: "Yol Haritası"
-description: "alpha.1 ile gelecekler ve daha sonra gelebilecekler."
+description: "alpha.1'den sonra gelebilecekler."
 ---
 
-saQut 2 beta aşamasında. Menüde **alpha.1** işaretli sayfalar derleyicide henüz olmayan parçaları anlatır; gelene kadar değişebilirler.
-
-## alpha.1
-
-- [`saqut` komutu](/tr/cli/)
+saQut 2 beta aşamasında. Bu sitede anlatılan her şey bugün çalışır.
 
 ## Daha sonra
 

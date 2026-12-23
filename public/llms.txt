@@ -11,7 +11,7 @@
 - [break and continue](https://saqut.com/break-continue/): break leaves a loop; continue skips to the next round.
 - [Channels](https://saqut.com/channels/): A channel is a queue that threads use to pass values to each other.
 - [Classes and Interfaces](https://saqut.com/classes/): A class keeps data together with the functions that work on it.
-- [The saqut Command](https://saqut.com/cli/): One program, saqut, runs, builds and checks your code.
+- [The saqut Command](https://saqut.com/cli/): One program, saqut, runs, checks, builds and measures your code.
 - [Conditions](https://saqut.com/conditions/): Join conditions with &&, || and !.
 - [Data Types](https://saqut.com/data-types/): A type says what kind of value a name holds and what you can do with it.
 - [decimal](https://saqut.com/decimal/): decimal holds fractional numbers exactly, for money and other amounts that must not drift.
@@ -42,7 +42,7 @@
 - [path](https://saqut.com/path/): Work with file path texts.
 - [process](https://saqut.com/process/): The running program itself, other programs and signals.
 - [What Is a Program](https://saqut.com/program/): A program is a list of instructions the computer carries out in order.
-- [Roadmap](https://saqut.com/roadmap/): What arrives with alpha.1 and what may come later.
+- [Roadmap](https://saqut.com/roadmap/): What may come after alpha.1.
 - [Sending Values](https://saqut.com/sending-values/): Sending a value hands it over; write copy or share to keep using it.
 - [spawn](https://saqut.com/spawn/): spawn starts a function as a new thread.
 - [stdin, stdout and stderr](https://saqut.com/standard-streams/): Read the program's input and write to its output and error streams.
@@ -72,7 +72,7 @@
 - [break ve continue](https://saqut.com/tr/break-continue/): break döngüden çıkar; continue sonraki tura atlar.
 - [Kanallar](https://saqut.com/tr/channels/): Kanal, thread'lerin birbirine değer verdiği bir kuyruktur.
 - [Sınıflar ve Interface](https://saqut.com/tr/classes/): Sınıf, veriyi onun üzerinde çalışan fonksiyonlarla bir arada tutar.
-- [saqut Komutu](https://saqut.com/tr/cli/): Tek bir program, saqut, kodunuzu çalıştırır, derler ve denetler.
+- [saqut Komutu](https://saqut.com/tr/cli/): Tek bir program, saqut, kodunuzu çalıştırır, denetler, derler ve ölçer.
 - [Koşullar](https://saqut.com/tr/conditions/): Koşulları &&, || ve ! ile birleştirin.
 - [Veri Tipleri](https://saqut.com/tr/data-types/): Tip, bir adın ne tür bir değer tuttuğunu ve onunla neler yapılabileceğini söyler.
 - [decimal](https://saqut.com/tr/decimal/): decimal, para gibi sapmaması gereken ondalıklı sayıları tam olarak tutar.
@@ -103,7 +103,7 @@
 - [path](https://saqut.com/tr/path/): Dosya yolu metinleriyle çalışın.
 - [process](https://saqut.com/tr/process/): Çalışan programın kendisi, başka programlar ve sinyaller.
 - [Program Nedir](https://saqut.com/tr/program/): Program, bilgisayarın sırayla yerine getirdiği komutların listesidir.
-- [Yol Haritası](https://saqut.com/tr/roadmap/): alpha.1 ile gelecekler ve daha sonra gelebilecekler.
+- [Yol Haritası](https://saqut.com/tr/roadmap/): alpha.1'den sonra gelebilecekler.
 - [Değer Göndermek](https://saqut.com/tr/sending-values/): Gönderilen değer alıcıya geçer; kullanmayı sürdürmek için copy ya da share yazın.
 - [spawn](https://saqut.com/tr/spawn/): spawn bir fonksiyonu yeni bir thread olarak başlatır.
 - [stdin, stdout ve stderr](https://saqut.com/tr/standard-streams/): Programın girdisini okuyun, çıktı ve hata akışlarına yazın.
