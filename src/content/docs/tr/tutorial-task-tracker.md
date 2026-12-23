@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Görev Takip Programı
 description: Adım adım takip ederek sıfırdan küçük ama gerçek bir program yaz. Struct, dizi, döngü, fonksiyon ve if/else konularını tek bir örnekte birleştir.
 ---

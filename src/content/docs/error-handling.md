@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Error Handling (try / catch / throw)
 description: Catch and handle runtime errors in your code.
 ---

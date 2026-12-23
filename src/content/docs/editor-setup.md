@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Editor Setup
 description: Set up VS Code for saQut with syntax highlighting, LSP, and DAP debugging.
 ---

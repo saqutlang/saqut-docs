@@ -28,6 +28,10 @@ for root, dirs, files in os.walk(DOCS):
         with open(fpath) as fh:
             text = fh.read()
 
+        # Draft pages are not published.
+        if re.search(r"^draft:\s*true\s*$", text.split("---", 2)[1] if text.startswith("---") else "", re.M):
+            continue
+
         title = ""
         description = ""
         body = text

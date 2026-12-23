@@ -1,4 +1,5 @@
 ---
+draft: true
 title: İşleçler
 description: saQut'taki aritmetik, karşılaştırma, mantıksal, bitsel ve atama işleçleri.
 ---

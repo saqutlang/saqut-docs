@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Build a Task Tracker
 description: Follow along and build a small but real program from scratch. Covers structs, arrays, loops, functions, and if/else in one coherent example.
 ---

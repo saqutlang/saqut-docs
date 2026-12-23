@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Bellek Yönetimi (Çöp Toplama)
 description: saQut'un basit, belirleyici bir işaretle-süpür toplayıcı ile belleği nasıl geri kazandığı. Ne zaman çalışır, ne hayatta kalır, ne silinir ve nasıl izlenir.
 ---

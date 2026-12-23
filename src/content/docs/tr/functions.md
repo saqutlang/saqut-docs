@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Fonksiyonlar
 description: Fonksiyon tanımlama, çağırma ve değer döndürme.
 ---

@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Functions
 description: Define, call, and return values from functions.
 ---

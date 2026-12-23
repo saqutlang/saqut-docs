@@ -1,4 +1,5 @@
 ---
+draft: true
 title: while Döngüsü
 description: Bir koşul true olduğu sürece kodu tekrarlayın.
 ---

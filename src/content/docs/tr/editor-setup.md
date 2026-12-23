@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Editör Kurulumu
 description: VS Code'u saQut için söz dizimi vurgulama, LSP ve DAP hata ayıklama ile kur.
 ---

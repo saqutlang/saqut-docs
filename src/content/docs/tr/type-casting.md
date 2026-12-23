@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Tip Dönüşümü (as)
 description: as operatörü ile tipler arasında güvenli ve açık dönüşüm.
 ---

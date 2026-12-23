@@ -1,4 +1,5 @@
 ---
+draft: true
 title: math (Matematik)
 description: saQut math fonksiyonlarının türleri, parametreleri ve hesaplama davranışları.
 ---

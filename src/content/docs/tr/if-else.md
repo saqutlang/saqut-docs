@@ -1,4 +1,5 @@
 ---
+draft: true
 title: if / else
 description: Koşullu dallanma ile kodunuzda kararlar verin.
 ---

@@ -1,4 +1,5 @@
 ---
+draft: true
 title: for Döngüsü
 description: Kodu belirli sayıda tekrarlayın.
 ---

@@ -1,4 +1,5 @@
 ---
+draft: true
 title: String'ler (Metinler)
 description: Değişmez UTF-8 string'ler ile saQut'ta metinlerle çalışma.
 ---

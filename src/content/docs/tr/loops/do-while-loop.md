@@ -1,4 +1,5 @@
 ---
+draft: true
 title: do-while Döngüsü
 description: Kodu en az bir kez çalıştırın, sonra koşulu kontrol edin.
 ---

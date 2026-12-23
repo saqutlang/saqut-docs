@@ -1,4 +1,5 @@
 ---
+draft: true
 title: switch / case
 description: Compare one value against many cases, with automatic break, no fall-through, and support for int, float, bool, string, and enum.
 ---

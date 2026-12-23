@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Enums
 description: Define a set of named constants with enum, and use them in switch and function parameters.
 ---

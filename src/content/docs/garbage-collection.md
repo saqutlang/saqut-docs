@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Memory Management (Garbage Collection)
 description: How saQut reclaims memory with a simple, deterministic mark-sweep collector. When it runs, what survives, what gets freed, and how to watch it.
 ---

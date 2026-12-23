@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Built-in Functions (UFCS)
 description: The complete reference for saQut's built-in methods on strings, arrays, and structs, each one explained from scratch with runnable examples.
 ---

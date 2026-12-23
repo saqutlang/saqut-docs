@@ -1,4 +1,5 @@
 ---
+draft: true
 title: switch / case
 description: Bir değeri çok sayıda durumla karşılaştırın; otomatik break, fall-through yok; int, float, bool, string ve enum desteklenir.
 ---

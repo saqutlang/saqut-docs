@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Structs
 description: Group multiple values into a single named type.
 ---

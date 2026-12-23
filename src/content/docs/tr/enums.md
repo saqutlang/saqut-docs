@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Enum
 description: Enum ile bir dizi isimlendirilmiş sabit tanımla; switch ve fonksiyon parametrelerinde kullan.
 ---

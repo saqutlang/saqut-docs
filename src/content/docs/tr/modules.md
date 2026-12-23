@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Modüller (import / export)
 description: Programınızı import ve export ile birden çok dosyaya bölün; iki dosyalı bir programdan baklava bağımlılıklarına ve döngü tespitine kadar.
 ---

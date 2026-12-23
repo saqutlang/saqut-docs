@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Struct'lar (Yapılar)
 description: Birden fazla değeri tek bir isimli tipte gruplandırın.
 ---

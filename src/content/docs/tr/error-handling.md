@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Hata Yönetimi (try / catch / throw)
 description: Kodunuzdaki çalışma zamanı hatalarını yakalayın ve yönetin.
 ---

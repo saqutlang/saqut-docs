@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Diziler
 description: Aynı tipteki değerleri sıralı olarak saklayın.
 ---

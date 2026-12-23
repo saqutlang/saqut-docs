@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Nullable Tipler
 description: Değeri null olabilecek durumlar için T? kullanımı, derleme zamanı güvenliğiyle.
 ---

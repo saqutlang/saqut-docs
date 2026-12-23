@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Derleyici Hataları ve Uyarıları
 description: saQut'un üretebileceği her tanı; neyin tetiklediği, anlamı ve nasıl düzeltileceği. "Tanımsız değişken"den döngüsel modüllere kadar.
 ---

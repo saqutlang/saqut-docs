@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Programlama Nedir
 description: Hiç kod yazmamış kişiler için programlamaya nazik bir giriş.
 ---

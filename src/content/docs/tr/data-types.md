@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Veri Türleri
 description: saQut'taki her değerin bir türü vardır. İşte tam liste.
 ---

@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Arrays
 description: Store a sequence of values of the same type.
 ---

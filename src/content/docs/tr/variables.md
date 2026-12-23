@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Değişkenler
 description: saQut'ta değişkenleri nasıl oluşturacağınızı, adlandıracağınızı ve kullanacağınızı öğrenin.
 ---

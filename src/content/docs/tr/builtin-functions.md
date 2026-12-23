@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Yerleşik Fonksiyonlar (UFCS)
 description: saQut'un string, dizi ve struct tipleri için sunduğu yerleşik metotların tam referansı; her biri sıfırdan, çalıştırılabilir örneklerle anlatılıyor.
 ---

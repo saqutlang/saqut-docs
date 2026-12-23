@@ -1,4 +1,5 @@
 ---
+draft: true
 title: Data Types
 description: Every value in saQut has a type. Here is the complete list.
 ---
