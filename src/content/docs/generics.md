@@ -28,7 +28,7 @@ a
 
 `firstOf<T>` declares the placeholder. In `firstOf(numbers)` the compiler sees that `T` is `int`; you do not write it. The compiler makes a separate version for every type used.
 
-`T` is worked out from the arguments of a function call. An array written directly in the call, such as `firstOf([1, 2])`, is not enough to decide it: put the array in a variable first. For a generic class, write the type yourself, as in `new Box<int>(7)`.
+`T` is worked out from the arguments, also from an array written directly in the call, as in `firstOf([1, 2])`. A generic class works the same way: `new Box(7)` is a `Box<int>`. You may still write the type yourself, as in `new Box<int>(7)`.
 
 ## Constraints
 
@@ -86,7 +86,7 @@ class Box<T> {
 
 int main() {
     let p : Pair<string, int> = {first = "age", second = 30};
-    let b : Box<int> = new Box<int>(7);
+    let b : Box<int> = new Box(7);
     print(p.first);
     print(p.second);
     print(b.get());

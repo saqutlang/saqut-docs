@@ -28,7 +28,7 @@ a
 
 `firstOf<T>` yer tutucuyu tanımlar. `firstOf(numbers)` çağrısında derleyici `T`'nin `int` olduğunu görür; siz yazmazsınız. Derleyici kullanılan her tip için ayrı bir sürüm üretir.
 
-`T`, fonksiyon çağrısının argümanlarından çıkarılır. `firstOf([1, 2])` gibi doğrudan çağrının içine yazılan dizi buna yetmez: diziyi önce bir değişkene koyun. Generic sınıfta tipi siz yazarsınız: `new Box<int>(7)`.
+`T` argümanlardan çıkarılır; çağrının içine doğrudan yazılan bir diziden de: `firstOf([1, 2])`. Generic sınıfta da böyledir: `new Box(7)` bir `Box<int>` olur. İsterseniz tipi yine kendiniz yazabilirsiniz: `new Box<int>(7)`.
 
 ## Kısıtlar
 
@@ -86,7 +86,7 @@ class Box<T> {
 
 int main() {
     let p : Pair<string, int> = {first = "age", second = 30};
-    let b : Box<int> = new Box<int>(7);
+    let b : Box<int> = new Box(7);
     print(p.first);
     print(p.second);
     print(b.get());

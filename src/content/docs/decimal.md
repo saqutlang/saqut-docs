@@ -52,7 +52,7 @@ A `decimal` has 18 digits after the point and reaches about 1.7 × 10^20 in both
 
 ## Constants
 
-A number with a point is a `decimal` when a `decimal` is expected, and it is read digit by digit. Elsewhere it is a `double`. More than 18 digits after the point, a value out of range or an exponent (`1e3`) is a compile error.
+A number with a point is a `decimal` when a `decimal` is expected, and it is read digit by digit. Elsewhere it is a `double`. More than 18 digits after the point, a value out of range or an exponent (`1e3`) is a compile error. A whole number may be written without a point, also one too large for `ulong`.
 
 ## Division cuts
 
@@ -203,7 +203,7 @@ Overflow and division by zero always panic. A wrong amount of money must not go 
 
 ```saqut title="over.sqt"
 int main() {
-    let big : decimal = 100000000000000000000.0;
+    let big : decimal = 100000000000000000000;
     let twice : decimal = big + big;
     print(twice.toString());
     return 0;

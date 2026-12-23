@@ -52,7 +52,7 @@ int main() {
 
 ## Sabitler
 
-`decimal` beklenen yerde noktalı sayı bir `decimal`'dir ve basamak basamak okunur. Başka yerde `double`'dır. Noktadan sonra 18'den çok basamak, aralık dışı değer ya da üslü yazım (`1e3`) derleme hatasıdır.
+`decimal` beklenen yerde noktalı sayı bir `decimal`'dir ve basamak basamak okunur. Başka yerde `double`'dır. Noktadan sonra 18'den çok basamak, aralık dışı değer ya da üslü yazım (`1e3`) derleme hatasıdır. Tam sayı noktasız yazılabilir; `ulong`'a sığmayacak kadar büyük olanı da.
 
 ## Bölme keser
 
@@ -203,7 +203,7 @@ Taşma ve sıfıra bölme her zaman panic verir. Yanlış bir para tutarı fark 
 
 ```saqut title="over.sqt"
 int main() {
-    let big : decimal = 100000000000000000000.0;
+    let big : decimal = 100000000000000000000;
     let twice : decimal = big + big;
     print(twice.toString());
     return 0;

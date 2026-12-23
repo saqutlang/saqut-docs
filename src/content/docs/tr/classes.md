@@ -205,7 +205,7 @@ int main() {
 
 ```text error
 nothis.sqt:5:16: error: unknown name `value` [UndefinedName]
-hint: a field is reached with `this.value` (DECISIONS.md L-7.9)
+hint: a field is reached with `this.value`
 ```
 
 Eksik interface metodu:
