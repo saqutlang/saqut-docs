@@ -101,7 +101,7 @@
 - [opt ve Boş Değer](https://saqut.com/tr/optional/): opt<T>, boş da olabilen T tipinde bir değerdir.
 - [os](https://saqut.com/tr/os/): Bilgisayar ve belleği hakkında bilgi.
 - [path](https://saqut.com/tr/path/): Dosya yolu metinleriyle çalışın.
-- [process](https://saqut.com/tr/process/): Çalışan programın kendisi, diğer programlar ve sinyaller.
+- [process](https://saqut.com/tr/process/): Çalışan programın kendisi, başka programlar ve sinyaller.
 - [Program Nedir](https://saqut.com/tr/program/): Program, bilgisayarın sırayla yerine getirdiği komutların listesidir.
 - [Yol Haritası](https://saqut.com/tr/roadmap/): alpha.1 ile gelecekler ve daha sonra gelebilecekler.
 - [Değer Göndermek](https://saqut.com/tr/sending-values/): Gönderilen değer alıcıya geçer; kullanmayı sürdürmek için copy ya da share yazın.
