@@ -39,7 +39,7 @@ int main() {
 ## Satır satır
 
 - `export` bir adı diğer dosyalara görünür yapar. Yazılmazsa ad dosyasına özel kalır.
-- `import { Item, withTax } from "shop.sqt";` nelerin alındığını sayar. Yol, içe aktaran dosyanın klasöründen başlar.
+- `import` adları içeri alır: `import { Item, withTax } from "shop.sqt";` nelerin alındığını sayar. Yol, içe aktaran dosyanın klasöründen başlar.
 
 `export` fonksiyon, struct, sınıf, enum, `let` ve `const` önüne yazılır.
 
