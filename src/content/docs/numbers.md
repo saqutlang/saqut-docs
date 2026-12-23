@@ -1,6 +1,6 @@
 ---
 title: "Number Types"
-description: "saQut has five whole number types and one decimal number type, each with its own range."
+description: "saQut has five whole number types, and double and decimal for numbers with a fraction."
 ---
 
 saQut has several number types because they differ in **size** (how much memory a value takes) and therefore in the smallest and largest value they can hold.
@@ -38,7 +38,8 @@ A **bit** is a 0 or a 1. More bits give a wider range. A **signed** type holds n
 | `long` | 64 | yes | -9223372036854775808 | 9223372036854775807 | `int` is too small: large totals, milliseconds, file sizes |
 | `ulong` | 64 | no | 0 | 18446744073709551615 | large values that cannot be negative, such as hashes |
 | `byte` | 8 | no | 0 | 255 | raw data: one byte of a file, one color channel |
-| `double` | 64 | yes | | | numbers with a fractional part |
+| `double` | 64 | yes | | | measurements and other numbers with a fraction |
+| [`decimal`](/decimal/) | 128 | yes | about -1.7 × 10^20 | about 1.7 × 10^20 | money: a fraction that must be exact |
 
 You can ask the language for the limits:
 
@@ -149,7 +150,7 @@ int main() {
 inf
 ```
 
-Do not use `double` to compare money amounts for equality; count the smallest unit (cents) in an `int` or `long`, or use [decimal](/decimal/) when it arrives. Dividing a `double` by zero gives `inf` (infinity). Dividing a whole number by zero stops the program with a **panic**, an error the program cannot continue from:
+Do not use `double` to compare money amounts for equality; count the smallest unit (cents) in an `int` or `long`, or use [`decimal`](/decimal/). Dividing a `double` by zero gives `inf` (infinity). Dividing a whole number by zero stops the program with a **panic**, an error the program cannot continue from:
 
 ```c title="div0.sqt"
 int main() {

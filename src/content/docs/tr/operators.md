@@ -47,6 +47,23 @@ int main() {
 3.4
 ```
 
+## decimal
+
+Aritmetik operatörler ve karşılaştırmalar [`decimal`](/tr/decimal/) ile de çalışır; bit operatörleri çalışmaz. `*` ve `/`, virgülden sonraki 18. basamaktan ötesini yuvarlamadan atar.
+
+```c title="dec.sqt"
+int main() {
+    let two : decimal = 2;
+    let three : decimal = 3;
+    print((two / three).toString());
+    return 0;
+}
+```
+
+```text output
+0.666666666666666666
+```
+
 ## Gerçekçi bir örnek
 
 ```c title="clock.sqt"

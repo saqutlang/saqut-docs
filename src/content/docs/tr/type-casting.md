@@ -84,6 +84,30 @@ int main() {
 | `as<floor>` | bir alttaki tam sayı |
 | `as<ceil>` | bir üstteki tam sayı |
 
+## decimal
+
+[`decimal`](/tr/decimal/) diğer sayı tiplerine ve onlardan yalnız `as` ile dönüşür:
+
+```c title="dec.sqt"
+int main() {
+    let count : int = 3;
+    let price : decimal = 19.90;
+    let total : decimal = price * (count as decimal);
+    print(total.toString());
+    print(total as int);
+    print(total as<round> int);
+    return 0;
+}
+```
+
+```text output
+59.7
+59
+60
+```
+
+`decimal`'den tam sayıya geçerken küsurat atılır ve tipin sınırında durulur; `as<round>`, `as<floor>` ve `as<ceil>` de çalışır. `decimal`'den `byte`'a dönüşüm yoktur.
+
 ## Metin ve sayı
 
 ```c title="texts.sqt"

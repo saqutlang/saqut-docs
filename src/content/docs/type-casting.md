@@ -84,6 +84,30 @@ int main() {
 | `as<floor>` | the next lower whole number |
 | `as<ceil>` | the next higher whole number |
 
+## decimal
+
+[`decimal`](/decimal/) converts to and from the other number types only with `as`:
+
+```c title="dec.sqt"
+int main() {
+    let count : int = 3;
+    let price : decimal = 19.90;
+    let total : decimal = price * (count as decimal);
+    print(total.toString());
+    print(total as int);
+    print(total as<round> int);
+    return 0;
+}
+```
+
+```text output
+59.7
+59
+60
+```
+
+`decimal` to a whole number drops the fraction and stops at the limits of the type; `as<round>`, `as<floor>` and `as<ceil>` work too. `decimal` to `byte` is not allowed.
+
 ## Text and numbers
 
 ```c title="texts.sqt"

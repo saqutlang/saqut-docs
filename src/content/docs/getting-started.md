@@ -13,6 +13,13 @@ There are no prebuilt saQut 2 packages yet, so you build it from source.
 - Ninja
 - Python 3
 - A C++20 compiler
+- The development files of zlib, zstd and libxml2
+
+On Ubuntu:
+
+```sh
+sudo apt-get install ninja-build zlib1g-dev libzstd-dev libxml2-dev
+```
 
 ## Build
 

@@ -19,6 +19,12 @@ Words after the language on a saQut fence:
 
 Pages with `draft: true` are not published and are not checked; they are listed.
 
+Pages with `upcoming: true` describe what the compiler does not have yet. Their blocks are
+counted as waiting and not run. `--upcoming` runs them too and lists the ones that pass, so
+that after a feature ships the flag can be removed and the examples checked. A waiting block
+without a result block passes there if it compiles and exits with code 0; it needs an
+expected result before the flag is removed.
+
 Usage: scripts/check-examples.py [--saqut PATH] [--docs DIR] [--jobs N]
 The compiler can also be given with the SAQUT environment variable.
 """
@@ -52,6 +58,7 @@ class Block:
 class Case:
     block: Block
     result: Block = None
+    waiting_page: bool = False
     modules: list = field(default_factory=list)
 
 
@@ -94,9 +101,9 @@ def blocks_of(page, text):
         yield Block(page, start, lang, flags, "\n".join(body) + "\n")
 
 
-def is_draft(text):
+def has_flag(text, name):
     parts = text.split("---", 2)
-    return text.startswith("---") and len(parts) == 3 and re.search(r"^draft:\s*true\s*$", parts[1], re.M) is not None
+    return text.startswith("---") and len(parts) == 3 and re.search(rf"^{name}:\s*true\s*$", parts[1], re.M) is not None
 
 
 def collect(docs):
@@ -106,7 +113,7 @@ def collect(docs):
             continue
         page = str(path.relative_to(docs))
         text = path.read_text(encoding="utf-8")
-        if is_draft(text):
+        if has_flag(text, "draft"):
             drafts.append(page)
             continue
         try:
@@ -115,8 +122,13 @@ def collect(docs):
             problems.append(str(error))
             continue
         modules, waiting = [], None
+        upcoming = has_flag(text, "upcoming")
 
         def missing(case):
+            if upcoming:
+                case.waiting_page = True
+                cases.append(case)
+                return
             problems.append(f"{page}:{case.block.line}: no expected result (add a `text output|error|panic` block, "
                             "or mark the block `silent` or `fragment`)")
 
@@ -127,6 +139,7 @@ def collect(docs):
                     problems.append(f"{page}:{block.line}: result block without a saQut block before it")
                 else:
                     waiting.result = block
+                    waiting.waiting_page = upcoming
                     cases.append(waiting)
                     waiting = None
                 continue
@@ -142,7 +155,7 @@ def collect(docs):
                     problems.append(f"{page}:{block.line}: a `module` block needs title=")
                 modules.append(block)
             else:
-                case = Case(block, modules=modules)
+                case = Case(block, modules=modules, waiting_page=upcoming)
                 modules = []
                 if "silent" in block.flags:
                     cases.append(case)
@@ -172,6 +185,8 @@ def run(case, saqut, timeout):
 
     got = f"  exit code {done.returncode}\n  stdout: {done.stdout!r}\n  stderr: {done.stderr!r}"
     kind = next(iter(RESULT_KINDS & case.result.flags.keys()), "output") if case.result else "output"
+    if case.result is None and case.waiting_page:
+        return None if done.returncode == 0 else f"{where}: does not run, got\n{got}"
     if kind == "output":
         expected = case.result.code if case.result else ""
         code = int(case.block.flags.get("exit", 0))
@@ -197,6 +212,7 @@ def main():
     parser.add_argument("--docs", type=Path, default=root / "src" / "content" / "docs")
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--timeout", type=int, default=30)
+    parser.add_argument("--upcoming", action="store_true", help="also run the blocks of `upcoming` pages")
     args = parser.parse_args()
 
     saqut = shutil.which(args.saqut)
@@ -205,8 +221,17 @@ def main():
     saqut = str(Path(saqut).resolve())
 
     cases, fragments, drafts, problems = collect(args.docs)
+    waiting = [case for case in cases if case.waiting_page]
+    cases = [case for case in cases if not case.waiting_page]
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         failures = [f for f in pool.map(lambda case: run(case, saqut, args.timeout), cases) if f]
+        if args.upcoming:
+            results = list(zip(waiting, pool.map(lambda case: run(case, saqut, args.timeout), waiting)))
+            for title, failed in (("Waiting blocks that pass now", False), ("Waiting blocks that still fail", True)):
+                found = [f"{c.block.page}:{c.block.line}" for c, failure in results if bool(failure) == failed]
+                print(f"{title}: {len(found)}")
+                for item in found:
+                    print(f"  {item}")
 
     for title, items in (("Fragments (not compiled)", fragments), ("Draft pages (not checked)", drafts),
                          ("Page problems", problems), ("Failed examples", failures)):
@@ -215,7 +240,8 @@ def main():
             for item in items:
                 print(f"  {item}")
     print(f"{len(cases)} run, {len(cases) - len(failures)} passed, {len(failures)} failed, "
-          f"{len(problems)} page problems, {len(fragments)} fragments, {len(drafts)} draft pages")
+          f"{len(problems)} page problems, {len(fragments)} fragments, {len(drafts)} draft pages, "
+          f"{len(waiting)} waiting (upcoming pages)")
     sys.exit(1 if failures or problems else 0)
 
 

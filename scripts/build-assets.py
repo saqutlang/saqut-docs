@@ -62,6 +62,11 @@ for root, dirs, files in os.walk(DOCS):
                     description = s
                     break
 
+        if re.search(r"^upcoming:\s*true\s*$", text.split("---", 2)[1] if text.startswith("---") else "", re.M):
+            notice = ("Bu bölüm alpha.1 ile gelecek; derleyicide henüz yok." if lang == "tr"
+                      else "This section arrives with alpha.1; the compiler does not have it yet.")
+            body = f"\n> **{notice}**\n" + body
+
         pages.append({
             "lang": lang,
             "html_url": html_url,

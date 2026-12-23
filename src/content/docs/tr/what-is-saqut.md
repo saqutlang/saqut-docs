@@ -36,16 +36,15 @@ sözdiziminin donduğu anlamına gelmez.
 | Struct, sınıf, interface, enum, generic, lambda, modül | Kararlı |
 | `opt<T>`, `Result<T>`, sınır ve aritmetik denetimleri | Kararlı |
 | Döngü toplayıcılı referans sayımı, `weak<T>` | Kararlı |
-| Standart kütüphane: metin, dizi, matematik | Kararlı |
+| Standart kütüphane: metin, dizi, `decimal`, matematik | Kararlı |
 | Green thread, kanal, `mutex`, `atomic` | Beta |
-| VS Code eklentisi (sözdizimi renklendirme) | Beta |
+| VS Code eklentisi, dil sunucusu (`saqut lsp`), hata ayıklayıcı (`saqut dap`) | Beta |
 | Tek başına çalışan yürütülebilir dosya | Deneysel |
 | gdb ve lldb için hata ayıklama bilgisi | Deneysel |
 | C kodu çağırma, dosya ve ağ erişimi | Planlanıyor |
-| Dil sunucusu ve hata ayıklayıcı bağlantısı | Planlanıyor |
 | Tek dosyalık kurulum | Planlanıyor |
 
-Sonraki sürüm için planlanan modül ve tipler [alpha.1 ile gelecekler](/tr/coming-in-alpha-1/) sayfasında listeli.
+Sonraki sürümle gelecekler [yol haritasında](/tr/roadmap/).
 
 ## Lisans
 

@@ -2,6 +2,19 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
+import { readFileSync } from 'node:fs';
+
+// A sidebar entry. Pages with `upcoming: true` in their frontmatter get the alpha.1 badge.
+function page(slug, label, tr) {
+	const text = readFileSync(new URL(`./src/content/docs/${slug}.md`, import.meta.url), 'utf8');
+	const upcoming = /^upcoming: true$/m.test(text.split('---')[1]);
+	return {
+		slug,
+		label,
+		translations: { tr },
+		...(upcoming && { badge: { text: 'alpha.1', variant: 'caution' } }),
+	};
+}
 
 // https://astro.build/config
 export default defineConfig({
@@ -41,6 +54,7 @@ export default defineConfig({
 					attrs: { name: 'twitter:image', content: 'https://saqut.com/og-image.png' },
 				},
 			],
+			components: { PageTitle: './src/components/PageTitle.astro' },
 			customCss: ['./src/styles/custom.css'],
 			defaultLocale: 'root',
 			locales: {
@@ -61,10 +75,98 @@ export default defineConfig({
 					label: 'Introduction',
 					translations: { tr: 'Giriş' },
 					items: [
-						{ label: 'What is saQut', translations: { tr: 'saQut Nedir' }, slug: 'what-is-saqut' },
-						{ label: 'Installation', translations: { tr: 'Kurulum' }, slug: 'getting-started' },
-						{ label: 'First Program', translations: { tr: 'İlk Program' }, slug: 'hello-world' },
-						{ label: 'Coming in alpha.1', translations: { tr: "alpha.1 ile gelecekler" }, slug: 'coming-in-alpha-1' },
+						page('what-is-saqut', 'What is saQut', 'saQut Nedir'),
+						page('getting-started', 'Installation', 'Kurulum'),
+						page('hello-world', 'First Program', 'İlk Program'),
+						page('editor-setup', 'Editor Setup', 'Editör Kurulumu'),
+						page('roadmap', 'Roadmap', 'Yol Haritası'),
+					],
+				},
+				{
+					label: 'Basics',
+					translations: { tr: 'Temeller' },
+					items: [
+						page('program', 'What Is a Program', 'Program Nedir'),
+						page('variables', 'Variables and Constants', 'Değişkenler ve Sabitler'),
+						page('data-types', 'Data Types', 'Veri Tipleri'),
+						page('numbers', 'Number Types', 'Sayı Tipleri'),
+						page('decimal', 'decimal', 'decimal'),
+						page('bool', 'bool', 'bool'),
+						page('text', 'Text', 'Metin'),
+						page('operators', 'Operators', 'Operatörler'),
+						page('type-casting', 'Type Conversion', 'Tip Dönüşümü'),
+					],
+				},
+				{
+					label: 'Decisions and Loops',
+					translations: { tr: 'Karar ve Tekrar' },
+					items: [
+						page('if-else', 'if and else', 'if ve else'),
+						page('conditions', 'Conditions', 'Koşullar'),
+						page('switch', 'switch', 'switch'),
+						page('while-loop', 'while Loop', 'while Döngüsü'),
+						page('for-loop', 'for Loop', 'for Döngüsü'),
+						page('for-in', 'for..in', 'for..in'),
+						page('break-continue', 'break and continue', 'break ve continue'),
+						page('yield', 'yield', 'yield'),
+					],
+				},
+				{
+					label: 'Organizing Code',
+					translations: { tr: 'Kodu Düzenlemek' },
+					items: [
+						page('functions', 'Functions', 'Fonksiyonlar'),
+						page('arrays', 'Arrays', 'Diziler'),
+						page('strings', 'String Operations', 'String İşlemleri'),
+						page('structs', 'Structs', 'Struct'),
+						page('enums', 'Enums', 'Enum'),
+						page('optional', 'opt and Empty Values', 'opt ve Boş Değer'),
+						page('errors', 'Errors', 'Hatalar'),
+						page('lambdas', 'Lambdas', 'Lambda'),
+						page('classes', 'Classes and Interfaces', 'Sınıflar ve Interface'),
+						page('generics', 'Generics', 'Generic'),
+						page('modules', 'Modules', 'Modüller'),
+					],
+				},
+				{
+					label: 'Many Jobs at Once',
+					translations: { tr: 'Aynı Anda Birden Çok İş' },
+					items: [
+						page('threads', 'What Is a Thread', 'Thread Nedir'),
+						page('spawn', 'spawn', 'spawn'),
+						page('channels', 'Channels', 'Kanallar'),
+						page('on-message', 'onMessage', 'onMessage'),
+						page('sending-values', 'Sending Values', 'Değer Göndermek'),
+						page('locks', 'Locks and Atomics', 'Kilitler ve Atomikler'),
+						page('thread-mistakes', 'Common Mistakes', 'Sık Yapılan Yanlışlar'),
+						page('memory', 'Memory', 'Bellek'),
+					],
+				},
+				{
+					label: 'Command Line',
+					translations: { tr: 'Komut Satırı' },
+					items: [
+						page('cli', 'The saqut Command', 'saqut Komutu'),
+					],
+				},
+				{
+					label: 'Standard Library',
+					translations: { tr: 'Standart Kütüphane' },
+					items: [
+						page('string-members', 'string', 'string'),
+						page('array-members', 'Arrays', 'Diziler'),
+						page('math', 'math', 'math'),
+						page('thread-module', 'thread', 'thread'),
+						page('memory-module', 'memory', 'memory'),
+						page('fs', 'fs', 'fs'),
+						page('path', 'path', 'path'),
+						page('standard-streams', 'stdin, stdout, stderr', 'stdin, stdout, stderr'),
+						page('encoding', 'utf8, latin1', 'utf8, latin1'),
+						page('os', 'os', 'os'),
+						page('sys', 'sys', 'sys'),
+						page('terminal', 'terminal', 'terminal'),
+						page('time', 'time', 'time'),
+						page('process', 'process', 'process'),
 					],
 				},
 			],

@@ -35,7 +35,8 @@ Izmir
 |---|---|---|
 | `int` | tam sayı | `-3`, `0`, `42` |
 | `uint`, `long`, `ulong`, `byte` | farklı aralıklı tam sayılar | bkz. [sayı tipleri](/tr/numbers/) |
-| `double` | ondalıklı sayı | `21.5` |
+| `double` | ondalıklı sayı, yaklaşık | `21.5` |
+| [`decimal`](/tr/decimal/) | ondalıklı sayı, tam; para için | `19.90` |
 | `bool` | `true` ya da `false` | `true` |
 | `string` | metin | `"Izmir"` |
 

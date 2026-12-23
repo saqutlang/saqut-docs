@@ -107,4 +107,4 @@ panic: array index out of bounds at outside.sqt:4:11
 
 Panic programı 101 çıkış koduyla bitirir. Yakalanamaz.
 
-[saQut Nedir](/tr/what-is-saqut/) sayfası dilin parçalarını ve durumlarını listeliyor.
+Sırada: [program nedir](/tr/program/). [saQut Nedir](/tr/what-is-saqut/) sayfası dilin parçalarını ve durumlarını listeliyor.

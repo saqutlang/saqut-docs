@@ -35,7 +35,8 @@ Izmir
 |---|---|---|
 | `int` | whole number | `-3`, `0`, `42` |
 | `uint`, `long`, `ulong`, `byte` | whole numbers with other ranges | see [number types](/numbers/) |
-| `double` | number with a decimal point | `21.5` |
+| `double` | number with a decimal point, approximate | `21.5` |
+| [`decimal`](/decimal/) | number with a decimal point, exact, for money | `19.90` |
 | `bool` | `true` or `false` | `true` |
 | `string` | text | `"Izmir"` |
 

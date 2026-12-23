@@ -53,13 +53,19 @@ Starlight frontmatter (`title`, `description`). The site is bilingual: English a
 Keep this map and the sidebar in `astro.config.mjs` current in the same change
 that adds, renames or removes a page.
 
-| Slug | Page |
-|------|------|
-| (index) | Home / Ana Sayfa |
-| what-is-saqut | What is saQut / saQut Nedir |
-| getting-started | Installation / Kurulum |
-| hello-world | First Program / İlk Program |
-| coming-in-alpha-1 | Coming in alpha.1 / alpha.1 ile gelecekler |
+The sidebar in `astro.config.mjs` is the list of pages and their order. Each entry is
+`page(slug, English label, Turkish label)`.
+
+| Group | Slugs |
+|---|---|
+| (home) | index |
+| Introduction | what-is-saqut, getting-started, hello-world, editor-setup, roadmap |
+| Basics | program, variables, data-types, numbers, decimal, bool, text, operators, type-casting |
+| Decisions and Loops | if-else, conditions, switch, while-loop, for-loop, for-in, break-continue, yield |
+| Organizing Code | functions, arrays, strings, structs, enums, optional, errors, lambdas, classes, generics, modules |
+| Many Jobs at Once | threads, spawn, channels, on-message, sending-values, locks, thread-mistakes, memory |
+| Command Line | cli |
+| Standard Library | string-members, array-members, math, thread-module, memory-module, fs, path, standard-streams, encoding, os, sys, terminal, time, process |
 
 ## Code examples
 
@@ -68,6 +74,10 @@ Every saQut block on a published page must compile:
 ```
 python3 scripts/check-examples.py --saqut /path/to/saqut
 ```
+
+Pages are for a reader who is learning to program for the first time: what it is for,
+the smallest working example, line by line, a realistic example, a common mistake with the
+real message, an exercise with a hidden answer.
 
 A saQut block (`c`, `sqt` or `saqut`) is followed by `text output`, `text error`
 or `text panic` with the expected result. The words `silent`, `fragment`,
@@ -81,11 +91,13 @@ The compiler repository (branch `v2`) is the source: `docs/LANGUAGE-SUMMARY.md`,
 `DECISIONS.md`, `README.md`, `std/*.sqt`. A decision is not an implementation:
 describe only what runs.
 
-- Show only `saqut run file.sqt`. The command line is going to change.
-- Do not document as existing: `decimal`, `fs`, `path`, `stdin`, `stdout`,
-  `utf8`, `latin1`, `os`, `sys`, `terminal`, `time`, `process`, new CLI commands.
-  They are listed on `coming-in-alpha-1`.
-- Make no promise about networking, crypto, TLS, compression, IPC, JSON, XML or HTTP.
+- Show `saqut run file.sqt`. The command line is changing: other commands belong to `cli`.
+- What the compiler does not have yet goes only on a page with `upcoming: true` in its
+  frontmatter. That flag adds the notice and the menu badge; `check-examples.py
+  --upcoming` shows when its examples start to work. Then delete the flag and add results.
+- Do not write an output you have not seen or that the decisions do not fix.
+- Do not document networking, crypto, TLS, HTTP, compression, IPC, JSON or XML; only the
+  one "later" sentence on `roadmap`.
 - No speed claims and no benchmark numbers.
 - No personal names, e-mail addresses or user paths.
 

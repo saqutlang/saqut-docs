@@ -1,0 +1,16 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+
+const { entry, lang } = Astro.locals.starlightRoute;
+const notice = lang === 'tr'
+	? 'Bu bölüm alpha.1 ile gelecek; derleyicide henüz yok.'
+	: 'This section arrives with alpha.1; the compiler does not have it yet.';
+---
+
+<Default><slot /></Default>
+{entry.data.upcoming && (
+	<aside class="starlight-aside starlight-aside--caution upcoming">
+		<p class="starlight-aside__title">alpha.1</p>
+		<div class="starlight-aside__content"><p>{notice}</p></div>
+	</aside>
+)}

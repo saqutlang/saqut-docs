@@ -1,6 +1,6 @@
 ---
 title: "Sayı Tipleri"
-description: "saQut'ta beş tam sayı tipi ve bir ondalıklı sayı tipi vardır; her birinin aralığı farklıdır."
+description: "saQut'ta beş tam sayı tipi, küsuratlı sayılar için de double ve decimal vardır."
 ---
 
 saQut'ta birden çok sayı tipi vardır. Bunlar **boyutlarıyla**, yani bir değerin bellekte kapladığı yerle ayrılır; boyut da tutulabilecek en küçük ve en büyük değeri belirler.
@@ -38,7 +38,8 @@ int main() {
 | `long` | 64 | evet | -9223372036854775808 | 9223372036854775807 | `int` yetmiyorsa: büyük toplamlar, milisaniyeler, dosya boyutları |
 | `ulong` | 64 | hayır | 0 | 18446744073709551615 | negatif olamayan büyük değerler, örneğin özet (hash) değerleri |
 | `byte` | 8 | hayır | 0 | 255 | ham veri: bir dosyanın tek baytı, bir renk kanalı |
-| `double` | 64 | evet | | | virgülden sonrası olan sayılar |
+| `double` | 64 | evet | | | ölçümler gibi küsuratlı sayılar |
+| [`decimal`](/tr/decimal/) | 128 | evet | yaklaşık -1,7 × 10^20 | yaklaşık 1,7 × 10^20 | para: küsuratın tam olması gerekiyorsa |
 
 Sınırları dile sorabilirsiniz:
 
@@ -149,7 +150,7 @@ int main() {
 inf
 ```
 
-Para tutarlarını `double` ile eşitlik için karşılaştırmayın; en küçük birimi (kuruşu) `int` ya da `long` ile sayın, [decimal](/tr/decimal/) gelince onu kullanın. `double` bir sayıyı sıfıra bölmek `inf` (sonsuz) verir. Tam sayıyı sıfıra bölmek ise programı **panic** ile, yani devam edilemeyen bir hatayla durdurur:
+Para tutarlarını `double` ile eşitlik için karşılaştırmayın; en küçük birimi (kuruşu) `int` ya da `long` ile sayın ya da [`decimal`](/tr/decimal/) kullanın. `double` bir sayıyı sıfıra bölmek `inf` (sonsuz) verir. Tam sayıyı sıfıra bölmek ise programı **panic** ile, yani devam edilemeyen bir hatayla durdurur:
 
 ```c title="div0.sqt"
 int main() {

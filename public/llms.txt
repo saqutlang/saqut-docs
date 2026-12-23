@@ -5,19 +5,123 @@
 
 ## English Pages
 
-- [Coming in alpha.1](https://saqut.com/coming-in-alpha-1/): Parts of saQut 2 that are planned for alpha.1 and cannot be used yet.
+- [Arrays](https://saqut.com/array-members/): Every member of the array type.
+- [Arrays](https://saqut.com/arrays/): An array is an ordered list of values of one type.
+- [Bool](https://saqut.com/bool/): A bool holds one of two values, true or false.
+- [break and continue](https://saqut.com/break-continue/): break leaves a loop; continue skips to the next round.
+- [Channels](https://saqut.com/channels/): A channel is a queue that threads use to pass values to each other.
+- [Classes and Interfaces](https://saqut.com/classes/): A class keeps data together with the functions that work on it.
+- [The saqut Command](https://saqut.com/cli/): One program, saqut, runs, builds and checks your code.
+- [Conditions](https://saqut.com/conditions/): Join conditions with &&, || and !.
+- [Data Types](https://saqut.com/data-types/): A type says what kind of value a name holds and what you can do with it.
+- [decimal](https://saqut.com/decimal/): decimal holds fractional numbers exactly, for money and other amounts that must not drift.
+- [Editor Setup](https://saqut.com/editor-setup/): The VS Code extension for saQut: highlighting, errors as you type, completion and debugging.
+- [utf8 and latin1](https://saqut.com/encoding/): Turn text into bytes and bytes into text.
+- [Enums](https://saqut.com/enums/): An enum is a type whose value is one of a fixed set of names.
+- [Errors](https://saqut.com/errors/): Expected failures are returned as Result values; mistakes in the program panic.
+- [for..in](https://saqut.com/for-in/): for..in visits every element of an array or every letter of a text, in order.
+- [for Loop](https://saqut.com/for-loop/): for repeats a block while counting.
+- [fs](https://saqut.com/fs/): Read, write and manage files and directories.
+- [Functions](https://saqut.com/functions/): A function is a named block of statements that takes values and gives a result back.
+- [Generics](https://saqut.com/generics/): Generics let one function or type work with many types.
 - [Installation](https://saqut.com/getting-started/): Build saQut 2 from source on Linux x86-64 and run an example.
 - [First Program](https://saqut.com/hello-world/): Write, run and change a first saQut program.
+- [if and else](https://saqut.com/if-else/): if runs a block only when a condition is true.
 - [saQut: a statically typed systems language for Linux](https://saqut.com/): saQut is a statically typed language for Linux with classes, generics, automatic memory management and green threads, compiled to machine code through LLVM.
+- [Lambdas](https://saqut.com/lambdas/): A lambda is a function without a name, written where it is passed.
+- [Locks and Atomics](https://saqut.com/locks/): Use mutex or atomic for data that several threads change.
+- [math](https://saqut.com/math/): Absolute value, smaller, larger and square root.
+- [memory](https://saqut.com/memory-module/): Run and inspect the cycle collector.
+- [Memory](https://saqut.com/memory/): saQut frees memory by counting references; a collector handles cycles; weak does not keep alive.
+- [Modules](https://saqut.com/modules/): Split a program into files and import what you need.
+- [Number Types](https://saqut.com/numbers/): saQut has five whole number types, and double and decimal for numbers with a fraction.
+- [onMessage](https://saqut.com/on-message/): onMessage registers a lambda that runs for every value arriving on a channel.
+- [Operators](https://saqut.com/operators/): Operators compute a new value from one or two values; precedence decides the order.
+- [opt and Empty Values](https://saqut.com/optional/): opt<T> is a value of type T that may also be empty.
+- [os](https://saqut.com/os/): Information about the computer and its memory.
+- [path](https://saqut.com/path/): Work with file path texts.
+- [process](https://saqut.com/process/): The running program itself, other programs and signals.
+- [What Is a Program](https://saqut.com/program/): A program is a list of instructions the computer carries out in order.
+- [Roadmap](https://saqut.com/roadmap/): What arrives with alpha.1 and what may come later.
+- [Sending Values](https://saqut.com/sending-values/): Sending a value hands it over; write copy or share to keep using it.
+- [spawn](https://saqut.com/spawn/): spawn starts a function as a new thread.
+- [stdin, stdout and stderr](https://saqut.com/standard-streams/): Read the program's input and write to its output and error streams.
+- [string](https://saqut.com/string-members/): Every member of the string type.
+- [String Operations](https://saqut.com/strings/): Search, cut, split and join text.
+- [Structs](https://saqut.com/structs/): A struct groups several named values into one.
+- [switch](https://saqut.com/switch/): switch picks one branch by comparing a value with several possibilities.
+- [sys](https://saqut.com/sys/): Environment variables and program arguments.
+- [terminal](https://saqut.com/terminal/): Ask whether the program runs in a terminal.
+- [Text](https://saqut.com/text/): A string holds text, written between double quotes.
+- [Common Thread Mistakes](https://saqut.com/thread-mistakes/): Wrong order, a channel never closed, a value used after it moved, and a thread that panics.
+- [thread](https://saqut.com/thread-module/): Control how green threads wait and run.
+- [What Is a Thread](https://saqut.com/threads/): A thread is one line of work inside a program; a program can have several.
+- [time](https://saqut.com/time/): The clock time and measuring durations.
+- [Type Conversion](https://saqut.com/type-casting/): The as operator turns a value of one type into another, only where you write it.
+- [Variables and Constants](https://saqut.com/variables/): A variable is a named place that holds a value; a constant is a name whose value is set once.
 - [What is saQut](https://saqut.com/what-is-saqut/): What saQut 2 is, what it gives you, and which parts work today.
+- [while Loop](https://saqut.com/while-loop/): while repeats a block as long as a condition is true.
+- [yield](https://saqut.com/yield/): yield hands a value out of an if, switch or loop that is used as a value.
 
 ## Turkish Pages
 
-- [alpha.1 ile gelecekler](https://saqut.com/tr/coming-in-alpha-1/): saQut 2'nin alpha.1 için planlanan ve henüz kullanılamayan parçaları.
+- [Diziler](https://saqut.com/tr/array-members/): Dizi tipinin bütün üyeleri.
+- [Diziler](https://saqut.com/tr/arrays/): Dizi, aynı tipten değerlerin sıralı listesidir.
+- [Bool](https://saqut.com/tr/bool/): bool iki değerden birini tutar: true ya da false.
+- [break ve continue](https://saqut.com/tr/break-continue/): break döngüden çıkar; continue sonraki tura atlar.
+- [Kanallar](https://saqut.com/tr/channels/): Kanal, thread'lerin birbirine değer verdiği bir kuyruktur.
+- [Sınıflar ve Interface](https://saqut.com/tr/classes/): Sınıf, veriyi onun üzerinde çalışan fonksiyonlarla bir arada tutar.
+- [saqut Komutu](https://saqut.com/tr/cli/): Tek bir program, saqut, kodunuzu çalıştırır, derler ve denetler.
+- [Koşullar](https://saqut.com/tr/conditions/): Koşulları &&, || ve ! ile birleştirin.
+- [Veri Tipleri](https://saqut.com/tr/data-types/): Tip, bir adın ne tür bir değer tuttuğunu ve onunla neler yapılabileceğini söyler.
+- [decimal](https://saqut.com/tr/decimal/): decimal, para gibi sapmaması gereken ondalıklı sayıları tam olarak tutar.
+- [Editör Kurulumu](https://saqut.com/tr/editor-setup/): saQut için VS Code eklentisi: renklendirme, yazarken hata gösterme, tamamlama ve hata ayıklama.
+- [utf8 ve latin1](https://saqut.com/tr/encoding/): Metni bayta, baytı metne çevirin.
+- [Enum'lar](https://saqut.com/tr/enums/): Enum, değeri belirli adlardan biri olan bir tiptir.
+- [Hatalar](https://saqut.com/tr/errors/): Beklenen başarısızlıklar Result değeri olarak döner; programdaki yanlışlar panic verir.
+- [for..in](https://saqut.com/tr/for-in/): for..in bir dizinin her elemanını ya da bir metnin her harfini sırayla gezer.
+- [for Döngüsü](https://saqut.com/tr/for-loop/): for, sayarak bir bloğu yineler.
+- [fs](https://saqut.com/tr/fs/): Dosya ve dizin okuyun, yazın ve yönetin.
+- [Fonksiyonlar](https://saqut.com/tr/functions/): Fonksiyon, değer alıp sonuç döndüren, adı olan bir komut bloğudur.
+- [Generic'ler](https://saqut.com/tr/generics/): Generic'ler tek bir fonksiyon ya da tipin birçok tiple çalışmasını sağlar.
 - [Kurulum](https://saqut.com/tr/getting-started/): saQut 2'yi Linux x86-64 üzerinde kaynaktan derleyin ve bir örnek çalıştırın.
 - [İlk Program](https://saqut.com/tr/hello-world/): İlk saQut programınızı yazın, çalıştırın ve değiştirin.
+- [if ve else](https://saqut.com/tr/if-else/): if, bir bloğu yalnız koşul doğruysa çalıştırır.
 - [saQut: Linux için statik tipli bir sistem dili](https://saqut.com/tr/): saQut; sınıfları, generic'leri, otomatik bellek yönetimi ve green thread'leri olan, LLVM ile makine koduna derlenen, Linux için statik tipli bir dildir.
+- [Lambda](https://saqut.com/tr/lambdas/): Lambda, verildiği yerde yazılan adsız bir fonksiyondur.
+- [Kilitler ve Atomikler](https://saqut.com/tr/locks/): Birden çok thread'in değiştirdiği veri için mutex ya da atomic kullanın.
+- [math](https://saqut.com/tr/math/): Mutlak değer, küçüğü, büyüğü ve karekök.
+- [memory](https://saqut.com/tr/memory-module/): Döngü toplayıcıyı çalıştırın ve inceleyin.
+- [Bellek](https://saqut.com/tr/memory/): saQut belleği referans sayarak geri verir; döngüleri bir toplayıcı temizler; weak nesneyi yaşatmaz.
+- [Modüller](https://saqut.com/tr/modules/): Programı dosyalara bölün ve gerekeni içe aktarın.
+- [Sayı Tipleri](https://saqut.com/tr/numbers/): saQut'ta beş tam sayı tipi, küsuratlı sayılar için de double ve decimal vardır.
+- [onMessage](https://saqut.com/tr/on-message/): onMessage, kanala gelen her değer için çalışacak bir lambda kaydeder.
+- [Operatörler](https://saqut.com/tr/operators/): Operatörler bir ya da iki değerden yeni bir değer hesaplar; sırayı öncelik belirler.
+- [opt ve Boş Değer](https://saqut.com/tr/optional/): opt<T>, boş da olabilen T tipinde bir değerdir.
+- [os](https://saqut.com/tr/os/): Bilgisayar ve belleği hakkında bilgi.
+- [path](https://saqut.com/tr/path/): Dosya yolu metinleriyle çalışın.
+- [process](https://saqut.com/tr/process/): Çalışan programın kendisi, diğer programlar ve sinyaller.
+- [Program Nedir](https://saqut.com/tr/program/): Program, bilgisayarın sırayla yerine getirdiği komutların listesidir.
+- [Yol Haritası](https://saqut.com/tr/roadmap/): alpha.1 ile gelecekler ve daha sonra gelebilecekler.
+- [Değer Göndermek](https://saqut.com/tr/sending-values/): Gönderilen değer alıcıya geçer; kullanmayı sürdürmek için copy ya da share yazın.
+- [spawn](https://saqut.com/tr/spawn/): spawn bir fonksiyonu yeni bir thread olarak başlatır.
+- [stdin, stdout ve stderr](https://saqut.com/tr/standard-streams/): Programın girdisini okuyun, çıktı ve hata akışlarına yazın.
+- [string](https://saqut.com/tr/string-members/): string tipinin bütün üyeleri.
+- [String İşlemleri](https://saqut.com/tr/strings/): Metinde arama, kesme, bölme ve birleştirme.
+- [Struct'lar](https://saqut.com/tr/structs/): Struct, adlı birkaç değeri tek bir değerde toplar.
+- [switch](https://saqut.com/tr/switch/): switch bir değeri birkaç olasılıkla karşılaştırıp bir dal seçer.
+- [sys](https://saqut.com/tr/sys/): Ortam değişkenleri ve program argümanları.
+- [terminal](https://saqut.com/tr/terminal/): Programın bir uçbirimde çalışıp çalışmadığını öğrenin.
+- [Metin](https://saqut.com/tr/text/): string, çift tırnak arasında yazılan metni tutar.
+- [Sık Yapılan Thread Yanlışları](https://saqut.com/tr/thread-mistakes/): Sıra beklemek, kanalı kapatmamak, taşınan değeri kullanmak ve panic veren thread.
+- [thread](https://saqut.com/tr/thread-module/): Green thread'lerin beklemesini ve çalışmasını yönetin.
+- [Thread Nedir](https://saqut.com/tr/threads/): Thread, programın içindeki tek bir iş akışıdır; bir programda birden çok olabilir.
+- [time](https://saqut.com/tr/time/): Saat ve süre ölçme.
+- [Tip Dönüşümü](https://saqut.com/tr/type-casting/): as operatörü bir değeri başka bir tipe çevirir; yalnız sizin yazdığınız yerde.
+- [Değişkenler ve Sabitler](https://saqut.com/tr/variables/): Değişken bir değer tutan adlı bir yerdir; sabit, değeri bir kez verilen addır.
 - [saQut Nedir](https://saqut.com/tr/what-is-saqut/): saQut 2 nedir, size ne sunar ve bugün hangi parçaları çalışır.
+- [while Döngüsü](https://saqut.com/tr/while-loop/): while, koşul doğru olduğu sürece bloğu yineler.
+- [yield](https://saqut.com/tr/yield/): yield, değer olarak kullanılan if, switch ya da döngüden değer verir.
 
 ## Additional Resources
 

@@ -36,16 +36,15 @@ syntax is frozen.
 | Structs, classes, interfaces, enums, generics, lambdas, modules | Stable |
 | `opt<T>`, `Result<T>`, bounds and arithmetic checks | Stable |
 | Reference counting with cycle collection, `weak<T>` | Stable |
-| Standard library: strings, arrays, math | Stable |
+| Standard library: strings, arrays, `decimal`, math | Stable |
 | Green threads, channels, `mutex`, `atomic` | Beta |
-| VS Code extension (syntax highlighting) | Beta |
+| VS Code extension, language server (`saqut lsp`), debugger (`saqut dap`) | Beta |
 | Standalone executables | Experimental |
 | Debug information for gdb and lldb | Experimental |
 | Calling C code, files and networking | Planned |
-| Language server and debugger integration | Planned |
 | Single-file installation | Planned |
 
-Modules and types planned for the next release are listed in [Coming in alpha.1](/coming-in-alpha-1/).
+What the next release brings is on the [roadmap](/roadmap/).
 
 ## License
 

@@ -47,6 +47,23 @@ int main() {
 3.4
 ```
 
+## decimal
+
+The arithmetic operators and comparisons also work on [`decimal`](/decimal/); the bit operators do not. `*` and `/` drop everything after the 18th digit behind the point, without rounding.
+
+```c title="dec.sqt"
+int main() {
+    let two : decimal = 2;
+    let three : decimal = 3;
+    print((two / three).toString());
+    return 0;
+}
+```
+
+```text output
+0.666666666666666666
+```
+
 ## A realistic example
 
 ```c title="clock.sqt"

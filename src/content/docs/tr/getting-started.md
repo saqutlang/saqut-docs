@@ -13,6 +13,13 @@ saQut 2 için henüz hazır paket yok, bu yüzden kaynaktan derlemeniz gerekiyor
 - Ninja
 - Python 3
 - C++20 destekleyen bir derleyici
+- zlib, zstd ve libxml2 geliştirme dosyaları
+
+Ubuntu'da:
+
+```sh
+sudo apt-get install ninja-build zlib1g-dev libzstd-dev libxml2-dev
+```
 
 ## Derleme
 

@@ -107,4 +107,4 @@ panic: array index out of bounds at outside.sqt:4:11
 
 A panic ends the program with exit code 101. It cannot be caught.
 
-[What is saQut](/what-is-saqut/) lists the parts of the language and their status.
+Next: [what is a program](/program/). [What is saQut](/what-is-saqut/) lists the parts of the language and their status.
