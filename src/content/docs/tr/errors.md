@@ -78,7 +78,7 @@ the text is not a valid number
 0
 ```
 
-`int.parse(text)` sayı okumanın güvenli yoludur; `long`, `uint`, `ulong` ve `byte` için de vardır.
+`int.parse(text)` sayı okumanın güvenli yoludur; `long`, `uint`, `ulong`, `byte`, `double` ve `decimal` için de vardır.
 
 ## Değer olmadığında: Result<void>
 

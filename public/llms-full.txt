@@ -1909,7 +1909,7 @@ the text is not a valid number
 0
 ```
 
-`int.parse(text)` is the safe way to read a number; `long`, `uint`, `ulong` and `byte` have it too.
+`int.parse(text)` is the safe way to read a number; `long`, `uint`, `ulong`, `byte`, `double` and `decimal` have it too.
 
 ## When there is no value: Result<void>
 
@@ -5414,7 +5414,7 @@ bbb
 
 - `Result<int> parse(text : string)`
 
-It is written on the type: `int.parse("7")`. `byte`, `uint`, `long`, `ulong` and [`decimal`](/decimal/) have it too, each giving its own type. It fails when the text is not such a number.
+It is written on the type: `int.parse("7")`. `byte`, `uint`, `long`, `ulong`, `double` and [`decimal`](/decimal/) have it too, each giving its own type. It fails when the text is not such a number.
 
 ## /strings/
 
@@ -9165,7 +9165,7 @@ the text is not a valid number
 0
 ```
 
-`int.parse(text)` sayı okumanın güvenli yoludur; `long`, `uint`, `ulong` ve `byte` için de vardır.
+`int.parse(text)` sayı okumanın güvenli yoludur; `long`, `uint`, `ulong`, `byte`, `double` ve `decimal` için de vardır.
 
 ## Değer olmadığında: Result<void>
 
@@ -12670,7 +12670,7 @@ bbb
 
 - `Result<int> parse(text : string)`
 
-Tipin üzerine yazılır: `int.parse("7")`. `byte`, `uint`, `long`, `ulong` ve [`decimal`](/tr/decimal/) için de vardır, her biri kendi tipini verir. Metin böyle bir sayı değilse hata verir.
+Tipin üzerine yazılır: `int.parse("7")`. `byte`, `uint`, `long`, `ulong`, `double` ve [`decimal`](/tr/decimal/) için de vardır, her biri kendi tipini verir. Metin böyle bir sayı değilse hata verir.
 
 ## /tr/strings/
 

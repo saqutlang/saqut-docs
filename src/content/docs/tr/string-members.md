@@ -78,4 +78,4 @@ bbb
 
 - `Result<int> parse(text : string)`
 
-Tipin üzerine yazılır: `int.parse("7")`. `byte`, `uint`, `long`, `ulong` ve [`decimal`](/tr/decimal/) için de vardır, her biri kendi tipini verir. Metin böyle bir sayı değilse hata verir.
+Tipin üzerine yazılır: `int.parse("7")`. `byte`, `uint`, `long`, `ulong`, `double` ve [`decimal`](/tr/decimal/) için de vardır, her biri kendi tipini verir. Metin böyle bir sayı değilse hata verir.
