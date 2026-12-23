@@ -23,14 +23,14 @@ fig
 
 ## Satır satır
 
-`for (const fruit : string in fruits)` şöyle okunur: `fruits` içindeki her `string` `fruit` için. Yazılan tip dizinin eleman tipi olmalıdır. Yerel adı değiştirmek isterseniz `const` yerine `let` yazın; dizi yine değişmez.
+`for (const fruit : string in fruits)` şöyle okunur: `fruits` içindeki her `string` `fruit` için. Yazılan tip dizinin eleman tipi olmalıdır ve burada her zaman yazılır. Yerel adı değiştirmek isterseniz `const` yerine `let` yazın; dizi yine değişmez.
 
 ## Örnekler
 
 ```saqut title="total.sqt"
 int main() {
     let prices : int[] = [12, 30, 7];
-    let total : int = 0;
+    let total = 0;
     for (const price : int in prices) {
         total += price;
     }

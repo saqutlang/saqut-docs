@@ -44,6 +44,10 @@ Tek karakter için ayrı bir tip yoktur: bir harf, uzunluğu 1 olan bir `string`
 
 İleriki sayfalarda bunlardan kurulan tipler gelir: [diziler](/tr/arrays/), [struct'lar](/tr/structs/), [enum'lar](/tr/enums/) ve [sınıflar](/tr/classes/).
 
+## Tipi yazmamak
+
+Bu sayfadaki örnekler tipi görebilesiniz diye hep yazar. İlk değer tipi aynı satırda gösteriyorsa yazmayabilirsiniz: `let age = 30;` bir `int`, `let city = "Izmir";` bir `string` olur. `uint`, `long`, `ulong`, `byte` ve `decimal` ise yazılmak zorundadır. Kuralın tamamı [değişkenler](/tr/variables/) sayfasında.
+
 ## Sık yapılan yanlış
 
 Bir değerin tipi kendiliğinden değişmez; tam sayı bile kendiliğinden ondalıklı olmaz:

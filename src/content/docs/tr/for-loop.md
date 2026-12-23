@@ -7,7 +7,7 @@ description: "for, sayarak bir bloğu yineler."
 
 ```saqut title="first.sqt"
 int main() {
-    for (let i : int = 1; i <= 3; i += 1) {
+    for (let i = 1; i <= 3; i += 1) {
         print(i);
     }
     return 0;
@@ -22,19 +22,21 @@ int main() {
 
 ## Satır satır
 
-`for (let i : int = 1; i <= 3; i += 1)` satırında `;` ile ayrılmış üç parça vardır:
+`for (let i = 1; i <= 3; i += 1)` satırında `;` ile ayrılmış üç parça vardır:
 
 | Parça | Ne zaman çalışır |
 |---|---|
-| `let i : int = 1` | döngüden önce bir kez |
+| `let i = 1` | döngüden önce bir kez |
 | `i <= 3` | her turdan önce; yanlış olunca döngü biter |
 | `i += 1` | her turdan sonra |
+
+`i` tam sayı `1` ile başladığı için `int` olur. `let i : int = 1` de yazabilirsiniz.
 
 ## Örnekler
 
 ```saqut title="table.sqt"
 int main() {
-    for (let i : int = 1; i <= 5; i += 1) {
+    for (let i = 1; i <= 5; i += 1) {
         print("7 x " + i.toString() + " = " + (7 * i).toString());
     }
     return 0;
@@ -53,9 +55,9 @@ Döngü içindeki döngü, dıştaki döngünün her turunda baştan sona çalı
 
 ```saqut title="nested.sqt"
 int main() {
-    for (let row : int = 1; row <= 3; row += 1) {
-        let line : string = "";
-        for (let col : int = 1; col <= row; col += 1) {
+    for (let row = 1; row <= 3; row += 1) {
+        let line = "";
+        for (let col = 1; col <= row; col += 1) {
             line += "*";
         }
         print(line);
@@ -96,7 +98,7 @@ scope.sqt:4:11: error: unknown name `i` [UndefinedName]
 
 ```saqut title="ans.sqt"
 int main() {
-    for (let i : int = 10; i >= 0; i -= 2) {
+    for (let i = 10; i >= 0; i -= 2) {
         print(i);
     }
     return 0;

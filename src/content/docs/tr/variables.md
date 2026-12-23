@@ -7,7 +7,7 @@ description: "Değişken bir değer tutan adlı bir yerdir; sabit, değeri bir k
 
 ```saqut title="first.sqt"
 int main() {
-    let score : int = 10;
+    let score = 10;
     print(score);
     score = 25;
     print(score);
@@ -22,14 +22,15 @@ int main() {
 
 ## Satır satır
 
-`let score : int = 10;` dört parçadan oluşur:
+`let score = 10;` üç parçadan oluşur:
 
 | Parça | Anlamı |
 |---|---|
 | `let` | yeni bir değişken tanımlanıyor |
 | `score` | değişkenin adı |
-| `: int` | **tipi**, yani tuttuğu değerin türü; `int` tam sayıdır |
 | `= 10` | ilk değeri |
+
+Her değişkenin bir de **tipi** vardır, yani tuttuğu değerin türü. `10` tam sayıdır; bu yüzden `score` değişkeninin tipi `int` olur. Sonradan da `int` kalır.
 
 `score = 25;` aynı değişkene yeni bir değer koyar. `=` işareti "eşittir" demek değildir; "sağdaki değeri soldaki ada koy" demektir.
 
@@ -39,8 +40,8 @@ int main() {
 
 ```saqut title="shop.sqt"
 int main() {
-    const price : int = 40;
-    let count : int = 3;
+    const price = 40;
+    let count = 3;
     let total : int = price * count;
     print(total);
 
@@ -61,7 +62,7 @@ Tek komutta birden çok ad tanımlanabilir:
 
 ```saqut title="blockscope.sqt"
 int main() {
-    let width : int = 4, height : int = 5;
+    let width = 4, height = 5;
     let area : int = width * height;
     print(area);
     return 0;
@@ -72,13 +73,51 @@ int main() {
 20
 ```
 
+## Tip ne zaman yazılır
+
+Tip adın arkasına yazılır: `let score : int = 10;`. Tipi yalnız ilk değer aynı satırda onu gösteriyorsa yazmayabilirsiniz:
+
+| İlk değer | Tip |
+|---|---|
+| `true`, `false` | `bool` |
+| tam sayı: `10`, `-3`, `0xff` | `int` |
+| noktalı sayı: `2.5` | `double` |
+| metin: `"Ada"` | `string` |
+| `new Counter()` | `Counter`, bkz. [sınıflar](/tr/classes/) |
+
+Bunların dışında her durumda tip zorunludur: fonksiyon çağrısının ya da bir işlemin sonucu, başka bir değişken, dizi, [struct](/tr/structs/) ve `null`. Fonksiyonun parametreleri, dönüş tipi, struct ve sınıf alanları ve [`for..in`](/tr/for-in/) döngü değişkeni için de zorunludur.
+
+```saqut title="typed.sqt"
+int twice(n : int) {
+    return n * 2;
+}
+
+int main() {
+    let name : string = "Ada";
+    let score : int = twice(5);
+    let prices : int[] = [3, 4];
+    print(name);
+    print(score);
+    print(prices.length);
+    return 0;
+}
+```
+
+```text output
+Ada
+10
+2
+```
+
+Tipi yazmak hiçbir zaman yanlış değildir. Okuyana yardım ediyorsa ya da başka bir tip istiyorsanız yazın: `let big : long = 10;` gibi.
+
 ## Sık yapılan yanlışlar
 
 Sabiti değiştirmeye çalışmak:
 
 ```saqut title="constw.sqt"
 int main() {
-    const limit : int = 10;
+    const limit = 10;
     limit = 11;
     return 0;
 }
@@ -89,18 +128,36 @@ constw.sqt:3:5: error: cannot assign to `limit`: it is declared const [AssignToC
 hint: declare it with `let` if it has to change
 ```
 
-Tipi yazmamak:
+Satırdan anlaşılmayan yerde tipi yazmamak:
 
 ```saqut title="notype.sqt"
+int twice(n : int) {
+    return n * 2;
+}
+
 int main() {
-    let score = 10;
+    let score = twice(5);
     return 0;
 }
 ```
 
 ```text error
-notype.sqt:2:9: error: `score` has no type (there is no type inference) [MissingTypeAnnotation]
-hint: `score : type`
+notype.sqt:6:9: error: `score` has no type: only a literal or `new T(...)` lets you leave it out [MissingTypeAnnotation]
+hint: write `score : int`
+```
+
+`int` için fazla büyük bir tam sayı. Tipi yazın, burada `long`:
+
+```saqut title="big.sqt"
+int main() {
+    let people = 3000000000;
+    return 0;
+}
+```
+
+```text error
+big.sqt:2:18: error: the literal 3000000000 does not fit int [LiteralOutOfRange]
+hint: write the type: `let people : long = ...`
 ```
 
 Bir adı tanımlamadan önce kullanmak:
@@ -108,7 +165,7 @@ Bir adı tanımlamadan önce kullanmak:
 ```saqut title="noname.sqt"
 int main() {
     print(score);
-    let score : int = 10;
+    let score = 10;
     return 0;
 }
 ```
@@ -126,8 +183,8 @@ noname.sqt:2:11: error: unknown name `score` [UndefinedName]
 
 ```saqut title="ans.sqt"
 int main() {
-    let money : int = 100;
-    const bread : int = 15;
+    let money = 100;
+    const bread = 15;
     money -= bread;
     money -= bread;
     print(money);

@@ -111,7 +111,7 @@ hint: use a wider type or `as`
 
 ## Yazılan sayının tipi nedir?
 
-Sayı tipini yazıldığı yerden alır: `let x : long = 5;` satırındaki `5` bir `long`'dur. Belirleyen bir şey yoksa tam sayı `int`, noktalı sayı `double` olur. Sayı on altılık tabanda da yazılabilir, örneğin `0xff`.
+Sayı tipini yazıldığı yerden alır: `let x : long = 5;` satırındaki `5` bir `long`'dur. Belirleyen bir şey yoksa tam sayı `int`, noktalı sayı `double` olur. Yani `let x = 5;` bir `int`'tir; `long` için tipi yazarsınız. Sayı on altılık tabanda da yazılabilir, örneğin `0xff`.
 
 ## Farklı sayı tipleri karışmaz
 

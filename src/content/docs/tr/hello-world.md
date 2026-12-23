@@ -31,13 +31,13 @@ saqut run hello.sqt
 
 ## Değişkenler ve döngü
 
-Bir değişken `let` ya da `const`, bir ad, bir tip ve bir değerle tanımlanır. Tip her zaman yazılır.
+Bir değişken `let` ya da `const`, bir ad ve bir değerle tanımlanır. Tipi, yani tuttuğu değerin türü, adın arkasına yazılır. Burada `0` ve `5` tam sayı oldukları için tip yazılmamıştır. Bkz. [değişkenler](/tr/variables/).
 
 ```saqut title="sum.sqt"
 int main() {
-    const limit : int = 5;
-    let total : int = 0;
-    for (let i : int = 1; i <= limit; i += 1) {
+    const limit = 5;
+    let total = 0;
+    for (let i = 1; i <= limit; i += 1) {
         total += i;
     }
     print(total);
@@ -55,8 +55,8 @@ int main() {
 
 ```saqut title="values.sqt"
 void main() {
-    let ratio : double = 0.5;
-    let ready : bool = true;
+    let ratio = 0.5;
+    let ready = true;
     let numbers : int[] = [1, 2, 3];
     print(ratio.toString());
     print(ready.toString());
@@ -95,7 +95,7 @@ Bazı yanlışlar ancak program çalışırken görülür:
 ```saqut title="outside.sqt"
 int main() {
     let numbers : int[] = [1, 2, 3];
-    let i : int = 3;
+    let i = 3;
     print(numbers[i]);
     return 0;
 }
