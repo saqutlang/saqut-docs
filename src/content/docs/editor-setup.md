@@ -3,18 +3,18 @@ title: "Editor Setup"
 description: "The VS Code extension for saQut: highlighting, errors as you type, completion and debugging."
 ---
 
-There is a VS Code extension in the compiler repository, in `editors/vscode/`. It is in beta.
+saQut comes with a VS Code extension. It is in beta.
 
 ## Install
 
-1. [Build saQut](/getting-started/) with `./build.sh`.
-2. From the repository directory, build and install the extension. This step needs `npm` and a network connection:
+1. [Install saQut](/getting-started/).
+2. Install the extension from the unpacked archive (or from the `.vsix` file on the [releases page](https://github.com/saqutlang/saqut/releases)):
 
 ```sh
-editors/vscode/build.sh --install
+code --install-extension saqut-lang-*.vsix
 ```
 
-3. Open the repository folder in VS Code, trust it, and open a `.sqt` file. The extension uses `build/saqut` of the opened folder. To write saQut in another folder, set `saqut.path` to the full path of `build/saqut`.
+3. Open a folder in VS Code, trust it, and open a `.sqt` file. The extension looks for `saqut` in your `PATH`. If it is somewhere else, set `saqut.path` to its full path.
 
 ## What it does
 
@@ -39,6 +39,6 @@ bug.sqt:2:23: error: cannot initialize int variable `total` with string [TypeMis
 hint: convert explicitly with `as`
 ```
 
-The commands `saQut: Run File` and `saQut: Restart Language Server` are in the command palette. Restart the server after you rebuild `saqut`.
+The commands `saQut: Run File` and `saQut: Restart Language Server` are in the command palette. Restart the server after you update `saqut`.
 
 The extension talks to `saqut lsp` (language server) and `saqut dap` (debugger). Rename and semantic coloring are not available.

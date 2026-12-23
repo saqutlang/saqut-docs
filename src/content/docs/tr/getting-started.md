@@ -1,80 +1,64 @@
 ---
 title: Kurulum
-description: saQut 2'yi Linux x86-64 üzerinde kaynaktan derleyin ve bir örnek çalıştırın.
+description: saQut 2'yi Linux x86-64 için indirin, açın ve ilk programınızı çalıştırın.
 ---
 
-saQut 2 bugün kaynaktan derlenerek kurulur; hazır paket henüz yok. Dört adım vardır. Uzun süren yalnız üçüncüsüdür ve onu bir kez yaparsınız.
+saQut 2 tek bir arşivdir: indirirsiniz, açarsınız, hazırdır. Derleyici, bağlayıcı ya da LLVM kurmanız gerekmez.
 
-Linux x86-64 bir bilgisayar ve birkaç GB boş disk alanı gerekir.
+:::caution
+Bu bir alfa sürümüdür. Dil, sürümler arasında değişebilir.
+:::
 
-## 1. Araçları kurun
+Linux x86-64 bir bilgisayar ve glibc 2.35 ya da yenisi gerekir. Ubuntu 22.04, Debian 12 ve daha yenilerinde vardır; sizdekini `ldd --version` yazar.
 
-Ubuntu'da:
+## 1. İndirin ve açın
 
 ```sh
-sudo apt-get install git cmake ninja-build python3 g++ zlib1g-dev libzstd-dev libxml2-dev
+mkdir -p ~/.local/share ~/.local/bin
+cd ~/.local/share
+curl -LO https://github.com/saqutlang/saqut/releases/download/v2.0.0-alpha.1/saqut-2.0.0-alpha.1-linux-x86_64.tar.gz
+tar -xzf saqut-2.0.0-alpha.1-linux-x86_64.tar.gz
 ```
 
-Başka bir dağıtımda aynı araçları kendi paket yöneticinizle kurun: Git, CMake (3.16 ya da yenisi), Ninja, Python 3, C++20 destekleyen bir derleyici ve zlib, zstd, libxml2 geliştirme dosyaları.
-
-## 2. Kodu indirin
+## 2. `saqut`'u komut yapın
 
 ```sh
-git clone -b v2 https://github.com/saqutlang/saqut.git
-cd saqut
-```
-
-Sonraki komutların hepsi bu klasörde çalıştırılır.
-
-## 3. LLVM'i derleyin (bir kez)
-
-```sh
-scripts/ci/build-llvm.sh
-```
-
-saQut makine kodunu LLVM ile üretir. Bu betik LLVM'i indirir, derler ve `llvm-install-shared/` klasörüne koyar. Bilgisayarınıza göre uzun sürebilir.
-
-## 4. saQut'u derleyin
-
-```sh
-./build.sh
-```
-
-Program `build/saqut` olarak hazırdır. saQut'u güncellemek için `git pull` ve ardından yine `./build.sh` çalıştırın; yalnız değişenler derlenir.
-
-## Sonucu deneyin
-
-Depo dizininden örneklerden birini çalıştırın:
-
-```sh
-./build/saqut run examples/threads.sqt
+ln -sfn ~/.local/share/saqut-2.0.0-alpha.1-linux-x86_64/bin/saqut ~/.local/bin/saqut
+saqut --version
 ```
 
 Çıktısı şudur:
 
 ```text
-204
+saqut 2.0.0-alpha.1
 ```
 
-Diğer sayfalarda `saqut` bu `build/saqut` programını anlatır. Aynı şekilde
-yazabilmek için depo dizininde bir takma ad tanımlayın:
+Uçbirim `saqut: command not found` derse `~/.local/bin` henüz `PATH` içinde değildir. Ekleyin ve yeni bir uçbirim açın:
 
 ```sh
-alias saqut="$PWD/build/saqut"
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.profile
 ```
 
-## VS Code
+Çoğu sistemde `~/.profile` oturum açılırken okunur; yeni uçbirim yetmezse oturumu kapatıp açın.
 
-Eklentiyi bir kez kurun (bu adım `npm` ve ağ bağlantısı ister):
+## 3. VS Code
+
+Eklenti de arşivin içindedir:
 
 ```sh
-editors/vscode/build.sh --install
+code --install-extension ~/.local/share/saqut-2.0.0-alpha.1-linux-x86_64/saqut-lang-*.vsix
 ```
 
-Sonra depo klasörünü VS Code'da açın, klasöre güvendiğinizi onaylayın ve bir `.sqt` dosyası açın. Sağ üstteki ▷ düğmesi dosyayı çalıştırır. **F5** hata ayıklar: bir satır numarasının soluna tıklayıp kesme noktası koyun, F10 ve F11 ile ilerleyin. Gerisi [editör kurulumunda](/tr/editor-setup/).
+Herhangi bir klasörü açıp bir `.sqt` dosyası oluşturun. Sağ üstteki ▷ düğmesi dosyayı çalıştırır, **F5** hata ayıklar. Gerisi [editör kurulumunda](/tr/editor-setup/).
 
-LLVM ayarları ve sanitizer derlemeleri için
-[docs/BUILD.md](https://github.com/saqutlang/saqut/blob/v2/docs/BUILD.md)
-dosyasına bakın.
+## saQut'u kaldırmak
+
+```sh
+rm -r ~/.local/share/saqut-2.0.0-alpha.1-linux-x86_64 ~/.local/bin/saqut
+```
+
+## Kaynaktan derlemek
+
+Bu yalnız derleyicinin kendisi üzerinde çalışacaksanız gerekir. [docs/BUILD.md](https://github.com/saqutlang/saqut/blob/v2/docs/BUILD.md) anlatır; LLVM de derlendiği için uzun sürer.
 
 Sırada: [ilk programınız](/tr/hello-world/).

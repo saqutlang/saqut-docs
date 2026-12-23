@@ -26,7 +26,7 @@
 - [fs](https://saqut.com/fs/): Read, write and manage files and directories.
 - [Functions](https://saqut.com/functions/): A function is a named block of statements that takes values and gives a result back.
 - [Generics](https://saqut.com/generics/): Generics let one function or type work with many types.
-- [Installation](https://saqut.com/getting-started/): Build saQut 2 from source on Linux x86-64 and run an example.
+- [Installation](https://saqut.com/getting-started/): Download saQut 2 for Linux x86-64, unpack it and run your first program.
 - [First Program](https://saqut.com/hello-world/): Write, run and change a first saQut program.
 - [if and else](https://saqut.com/if-else/): if runs a block only when a condition is true.
 - [saQut: A Statically Typed Systems Programming Language](https://saqut.com/): saQut is a statically typed systems programming language that runs on Linux. It has classes, generics and green threads, no GC, and compiles to machine code through LLVM.
@@ -89,7 +89,7 @@
 - [fs](https://saqut.com/tr/fs/): Dosya ve dizin okuyun, yazın ve yönetin.
 - [Fonksiyonlar](https://saqut.com/tr/functions/): Fonksiyon, değer alıp sonuç döndüren, adı olan bir komut bloğudur.
 - [Generic'ler](https://saqut.com/tr/generics/): Generic'ler tek bir fonksiyon ya da tipin birçok tiple çalışmasını sağlar.
-- [Kurulum](https://saqut.com/tr/getting-started/): saQut 2'yi Linux x86-64 üzerinde kaynaktan derleyin ve bir örnek çalıştırın.
+- [Kurulum](https://saqut.com/tr/getting-started/): saQut 2'yi Linux x86-64 için indirin, açın ve ilk programınızı çalıştırın.
 - [İlk Program](https://saqut.com/tr/hello-world/): İlk saQut programınızı yazın, çalıştırın ve değiştirin.
 - [if ve else](https://saqut.com/tr/if-else/): if, bir bloğu yalnız koşul doğruysa çalıştırır.
 - [saQut: Statik Tipli Sistem Programlama Dili](https://saqut.com/tr/): saQut, Linux'ta çalışan statik tipli bir sistem programlama dilidir. Sınıflar, generic'ler ve green thread'ler içerir, GC kullanmaz, LLVM ile makine koduna derlenir.

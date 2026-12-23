@@ -3,18 +3,18 @@ title: "Editör Kurulumu"
 description: "saQut için VS Code eklentisi: renklendirme, yazarken hata gösterme, tamamlama ve hata ayıklama."
 ---
 
-Derleyici deposunda `editors/vscode/` altında bir VS Code eklentisi vardır. Beta aşamasındadır.
+saQut bir VS Code eklentisiyle gelir. Beta aşamasındadır.
 
 ## Kurulum
 
-1. [saQut'u](/tr/getting-started/) `./build.sh` ile derleyin.
-2. Depo dizininden eklentiyi derleyip kurun. Bu adım `npm` ve ağ bağlantısı ister:
+1. [saQut'u kurun](/tr/getting-started/).
+2. Eklentiyi açtığınız arşivden (ya da [yayınlar sayfasındaki](https://github.com/saqutlang/saqut/releases) `.vsix` dosyasından) kurun:
 
 ```sh
-editors/vscode/build.sh --install
+code --install-extension saqut-lang-*.vsix
 ```
 
-3. Depo klasörünü VS Code'da açın, klasöre güvendiğinizi onaylayın ve bir `.sqt` dosyası açın. Eklenti, açılan klasördeki `build/saqut`'u kullanır. Başka bir klasörde saQut yazmak için `saqut.path` ayarına `build/saqut`'un tam yolunu verin.
+3. VS Code'da bir klasör açın, klasöre güvendiğinizi onaylayın ve bir `.sqt` dosyası açın. Eklenti `saqut`'u `PATH` içinde arar. Başka bir yerdeyse `saqut.path` ayarına tam yolunu yazın.
 
 ## Neler yapar
 
@@ -39,6 +39,6 @@ bug.sqt:2:23: error: cannot initialize int variable `total` with string [TypeMis
 hint: convert explicitly with `as`
 ```
 
-`saQut: Run File` ve `saQut: Restart Language Server` komutları komut paletindedir. `saqut`'u yeniden derledikten sonra sunucuyu yeniden başlatın.
+`saQut: Run File` ve `saQut: Restart Language Server` komutları komut paletindedir. `saqut`'u güncelledikten sonra sunucuyu yeniden başlatın.
 
 Eklenti `saqut lsp` (dil sunucusu) ve `saqut dap` (hata ayıklayıcı) ile konuşur. Yeniden adlandırma ve anlamsal renklendirme yoktur.
