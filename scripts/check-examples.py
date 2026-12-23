@@ -7,7 +7,7 @@ expected result:
 
     ```text output     exact standard output
     ```text error      compile fails; every non-empty line appears in the message
-    ```text panic      exit code 101; every non-empty line appears in the message
+    ```text panic      exit code 101 (or exit=N); every non-empty line appears in the message
 
 Words after the language on a saQut fence:
 
@@ -178,7 +178,9 @@ def run(case, saqut, timeout):
         if done.returncode != code or done.stdout != expected or done.stderr:
             return f"{where}: expected exit code {code} and stdout {expected!r}, got\n{got}"
         return None
-    if (done.returncode != 101) if kind == "panic" else (done.returncode in (0, 101)):
+    # A panic in a spawned thread leaves the exit code of the program: the page says so with exit=N.
+    panic_code = int(case.block.flags.get("exit", 101))
+    if (done.returncode != panic_code) if kind == "panic" else (done.returncode in (0, 101)):
         return f"{where}: expected a {kind}, got\n{got}"
     message = done.stdout + done.stderr
     wanted = [line.strip() for line in case.result.code.split("\n") if line.strip()]
