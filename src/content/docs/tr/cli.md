@@ -40,8 +40,8 @@ int square(x : int) {
 }
 
 int main() {
-    let total : int = 0;
-    for (let i : int = 1; i <= 10; i += 1) {
+    let total = 0;
+    for (let i = 1; i <= 10; i += 1) {
         total += square(i);
     }
     print(total);
@@ -97,6 +97,77 @@ app.sqt: 10 runs at -O3
 
 Program 10 kez çalışır. `min` en kısa, `max` en uzun, `median` ortadaki süredir. Sizin sayılarınız farklı olur. Derleme süreye katılmaz, programın yazdıkları da gösterilmez. Program 0'dan farklı bir çıkış koduyla biterse ölçüm yapılmaz.
 
+## Süre nereye gidiyor
+
+`--profile` ikinci bir rapor ekler: süreyi hangi tür iş ve hangi fonksiyonlar alıyor. Şu programı alalım:
+
+```saqut title="work.sqt"
+int countLetters(text : string) {
+    let found = 0;
+    for (const c : string in text) {
+        if (c == "a") {
+            found += 1;
+        }
+    }
+    return found;
+}
+
+int main() {
+    let total = 0;
+    for (let i = 0; i < 300000; i += 1) {
+        let line : string = "item " + i.toString() + " banana";
+        total += countLetters(line);
+    }
+    print(total);
+    return 0;
+}
+```
+
+```text output
+900000
+```
+
+```sh
+saqut bench work.sqt --profile
+```
+
+```text
+work.sqt: 10 runs at -O3
+  min     157.0 ms
+  median  160.1 ms
+  max     183.2 ms
+
+  compile 77.7 ms
+
+  where the time goes
+    release              44%
+    allocation           31%
+    string compare        8%
+    string concat         2%
+    conversions (as)      2%
+    your code            13%
+
+  functions
+    countLetters         85%   work.sqt:1
+    main                 15%   work.sqt:11
+```
+
+Sizin sayılarınız farklı olur.
+
+- `compile`, programın çalışmadan önce derlenme süresidir.
+- **where the time goes** (süre nereye gidiyor) işlemci süresini iş türüne göre böler. `your code` sizin yazdığınız komutlardır; `allocation` bellek almak, `release` belleği geri vermektir; `string compare` ve `string concat` metinlerde `==` ve `+` demektir.
+- **functions** en çok süre alan fonksiyonları, her birinin başladığı satırla listeler.
+
+Burada sürenin çoğu string üretip bırakmaya gidiyor; programı hızlandırmanın yolu daha az string üretmektir.
+
+Yüzdeler **işlemci süresidir**. `sleep`, kanal ya da kilit için **beklemek** işlemci harcamaz ve **gösterilmez**.
+
+Neredeyse hemen biten bir programda ölçecek kadar örnek toplanamaz:
+
+```text
+  too few samples (0) to say where the time goes: the program uses very little CPU time
+```
+
 ## Komut satırından kod çalıştırmak
 
 `exec`, verdiğiniz metni çalıştırır. Metinde `return` yoksa son satırın değeri yazılır:
@@ -112,7 +183,7 @@ saqut exec "3 + 4 * 2"
 [`yield`](/tr/yield/) kullanan bir `for` dizi verir:
 
 ```sh
-saqut exec 'for (let i : int = 0; i < 5; i += 1) { yield i * i; }'
+saqut exec 'for (let i = 0; i < 5; i += 1) { yield i * i; }'
 ```
 
 ```text
@@ -172,6 +243,7 @@ entry:
 | `-O0`, `-O1`, `-O2`, `-O3` | ne kadar iyileştirileceği; varsayılan `-O3` |
 | `--fn <ad>` | yalnız bu fonksiyon (`ir`) |
 | `--asm` | işlemci komutları (`ir`) |
+| `--profile` | süre nereye gidiyor (`bench`) |
 | `--debug` | hata ayıklama bilgisi ve çalışırken ek denetimler |
 | `--` | sonrası programınıza gider |
 | `--help`, `--version` | yardım metni, sürüm |
