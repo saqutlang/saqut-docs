@@ -19,7 +19,7 @@ class Counter {
 }
 
 int main() {
-    let c : Counter = new Counter();
+    let c = new Counter();
     c.add();
     c.add();
     print(c.get());
@@ -36,7 +36,7 @@ int main() {
 - `private value : int = 0;` yalnız sınıfın kendisinin kullanabildiği alandır. `0` başlangıç değeridir.
 - `public` üyeler dışarıdan kullanılabilir.
 - `this`, metodun çağrıldığı nesnedir; alan her zaman `this.value` diye yazılır.
-- `new Counter()` bir nesne kurar.
+- `new Counter()` bir nesne üretir. Sınıfın adı satırda zaten geçtiği için `let c = new Counter();` satırına `: Counter` yazmak gerekmez. Tip farklıysa yazılır: aşağıdaki `let a : Animal = new Dog("Rex");` gibi.
 
 ## Yapıcı
 
@@ -66,7 +66,7 @@ class Account {
 }
 
 int main() {
-    let a : Account = new Account("Ada", 100);
+    let a = new Account("Ada", 100);
     print(a.withdraw(30).toString());
     print(a.withdraw(500).toString());
     print(a.left());
@@ -228,6 +228,65 @@ missing.sqt:5:1: error: `Square` does not implement `Shape.area` [TypeMismatch]
 hint: add a public method with the same signature
 ```
 
+`private` yazılan bir yapıcı yalnız kendi sınıfının içinde, `protected` yazılan ise alt sınıflarda da kullanılabilir. saQut'ta henüz `static` üye olmadığı için `private` yapıcılı bir sınıftan şimdilik nesne üretilemez:
+
+```saqut title="settings.sqt"
+class Settings {
+    private Settings() {
+    }
+}
+
+int main() {
+    let s = new Settings();
+    return 0;
+}
+```
+
+```text error
+settings.sqt:7:13: error: the constructor of `Settings` is private [InvalidOperandType]
+```
+
+`static` üye yoktur; `static` ayrılmış bir sözcüktür.
+
+```saqut title="static.sqt"
+class Counter {
+    static int next() {
+        return 1;
+    }
+}
+
+int main() {
+    return 0;
+}
+```
+
+```text error
+static.sqt:2:5: error: `static` is reserved and not supported yet; the construct is skipped [UnsupportedSyntax]
+hint: there are no static members: instead of a static method write a function at file level (outside the class), instead of a static field a file-level `let` or `const`
+```
+
+Statik metot yerine sınıfın dışına bir fonksiyon, statik alan yerine dosyanın başına bir `let` ya da `const` yazın:
+
+```saqut title="nostatic.sqt"
+let count = 0;
+
+int next() {
+    count += 1;
+    return count;
+}
+
+int main() {
+    print(next());
+    print(next());
+    return 0;
+}
+```
+
+```text output
+1
+2
+```
+
 ## Alıştırma
 
 Her basışta açılıp kapanan bir lamba yazın.
@@ -249,7 +308,7 @@ class Lamp {
 }
 
 int main() {
-    let lamp : Lamp = new Lamp();
+    let lamp = new Lamp();
     lamp.press();
     print(lamp.isOn().toString());
     lamp.press();
