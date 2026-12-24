@@ -1,6 +1,6 @@
 ---
 title: "Roadmap"
-description: "What may come after alpha.1."
+description: "What may come after the beta."
 ---
 
 saQut 2 is in beta. Everything described on this site works today.

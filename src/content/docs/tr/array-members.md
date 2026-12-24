@@ -130,4 +130,19 @@ false
 1
 ```
 
+Sabitlerden oluşan bir dizinin üyesi doğrudan da çağrılabilir:
+
+```saqut
+int main() {
+    print(["a", "b", "c"].join("-"));
+    print([1, 2, 3].map(int(n : int) { return n * n; }).toString());
+    return 0;
+}
+```
+
+```text output
+a-b-c
+[1, 4, 9]
+```
+
 Bir üye ya da `for..in` gezerken dizinin eleman sayısını değiştirmek panic verir. `T.create(n)` ve `T.create(n, value)` temel tiplerde dizi kurar; negatif `n` panic verir. `join`, `string[]` üyesidir.

@@ -25,7 +25,7 @@
 	}
 }
 
-/* The theme shows a sidebar badge as a bare dot; alpha.1 is the only badge of the site. */
+/* The theme shows a sidebar badge as a bare dot; "soon" is the only badge of the site. */
 .sidebar-content .entry-badge {
 	white-space: nowrap;
 	width: auto;
@@ -40,7 +40,7 @@
 }
 
 .sidebar-content .entry-badge::after {
-	content: 'alpha.1';
+	content: 'soon';
 }
 
 /* The theme brings its own phone navigation and therefore hides these below the desktop

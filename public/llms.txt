@@ -44,7 +44,7 @@
 - [path](https://saqut.com/path/): Work with file path texts.
 - [process](https://saqut.com/process/): The running program itself, other programs and signals.
 - [What Is a Program](https://saqut.com/program/): A program is a list of instructions the computer carries out in order.
-- [Roadmap](https://saqut.com/roadmap/): What may come after alpha.1.
+- [Roadmap](https://saqut.com/roadmap/): What may come after the beta.
 - [Sending Values](https://saqut.com/sending-values/): Sending a value hands it over; write copy or share to keep using it.
 - [spawn](https://saqut.com/spawn/): spawn starts a function as a new thread.
 - [stdin, stdout and stderr](https://saqut.com/standard-streams/): Read the program's input and write to its output and error streams.
@@ -107,7 +107,7 @@
 - [path](https://saqut.com/tr/path/): Dosya yolu metinleriyle çalışın.
 - [process](https://saqut.com/tr/process/): Çalışan programın kendisi, başka programlar ve sinyaller.
 - [Program Nedir](https://saqut.com/tr/program/): Program, bilgisayarın sırayla yerine getirdiği komutların listesidir.
-- [Yol Haritası](https://saqut.com/tr/roadmap/): alpha.1'den sonra gelebilecekler.
+- [Yol Haritası](https://saqut.com/tr/roadmap/): Beta'dan sonra gelebilecekler.
 - [Değer Göndermek](https://saqut.com/tr/sending-values/): Gönderilen değer alıcıya geçer; kullanmayı sürdürmek için copy ya da share yazın.
 - [spawn](https://saqut.com/tr/spawn/): spawn bir fonksiyonu yeni bir thread olarak başlatır.
 - [stdin, stdout ve stderr](https://saqut.com/tr/standard-streams/): Programın girdisini okuyun, çıktı ve hata akışlarına yazın.

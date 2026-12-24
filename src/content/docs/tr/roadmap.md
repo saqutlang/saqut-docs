@@ -1,6 +1,6 @@
 ---
 title: "Yol Haritası"
-description: "alpha.1'den sonra gelebilecekler."
+description: "Beta'dan sonra gelebilecekler."
 ---
 
 saQut 2 beta aşamasında. Bu sitede anlatılan her şey bugün çalışır.

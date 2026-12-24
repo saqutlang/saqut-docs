@@ -30,7 +30,7 @@ function themeBlack() {
 	return plugin;
 }
 
-// A sidebar entry. Pages with `upcoming: true` in their frontmatter get the alpha.1 badge.
+// A sidebar entry. Pages with `upcoming: true` in their frontmatter get the "soon" badge.
 function page(slug, label, tr) {
 	const text = readFileSync(new URL(`./src/content/docs/${slug}.md`, import.meta.url), 'utf8');
 	const upcoming = /^upcoming: true$/m.test(text.split('---')[1]);
@@ -38,7 +38,7 @@ function page(slug, label, tr) {
 		slug,
 		label,
 		translations: { tr },
-		...(upcoming && { badge: { text: 'alpha.1', variant: 'caution' } }),
+		...(upcoming && { badge: { text: 'soon', variant: 'caution' } }),
 	};
 }
 
