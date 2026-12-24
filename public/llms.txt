@@ -14,6 +14,7 @@
 - [Channels](https://saqut.com/channels/): A channel is a queue that threads use to pass values to each other.
 - [Classes and Interfaces](https://saqut.com/classes/): A class keeps data together with the functions that work on it.
 - [The saqut Command](https://saqut.com/cli/): One program, saqut, runs, checks, builds and measures your code.
+- [Coming from Another Language](https://saqut.com/coming-from/): What replaces try/catch, async/await, thread pools, shared lists and the ternary operator in saQut.
 - [Conditions](https://saqut.com/conditions/): Join conditions with &&, || and !.
 - [Data Types](https://saqut.com/data-types/): A type says what kind of value a name holds and what you can do with it.
 - [decimal](https://saqut.com/decimal/): decimal holds fractional numbers exactly, for money and other amounts that must not drift.
@@ -65,7 +66,7 @@
 - [Variables and Constants](https://saqut.com/variables/): A variable is a named place that holds a value; a constant is a name whose value is set once.
 - [What is saQut](https://saqut.com/what-is-saqut/): What saQut 2 is, what it gives you, and which parts work today.
 - [while Loop](https://saqut.com/while-loop/): while repeats a block as long as a condition is true.
-- [yield](https://saqut.com/yield/): yield hands a value out of an if, switch or loop that is used as a value.
+- [yield](https://saqut.com/yield/): yield is a shorter way to fill a variable from an if, a switch or a loop.
 
 ## Turkish Pages
 
@@ -77,6 +78,7 @@
 - [Kanallar](https://saqut.com/tr/channels/): Kanal, thread'lerin birbirine değer verdiği bir kuyruktur.
 - [Sınıflar ve Interface](https://saqut.com/tr/classes/): Sınıf, veriyi onun üzerinde çalışan fonksiyonlarla bir arada tutar.
 - [saqut Komutu](https://saqut.com/tr/cli/): Tek bir program, saqut, kodunuzu çalıştırır, denetler, derler ve ölçer.
+- [Başka Dilden Gelenler](https://saqut.com/tr/coming-from/): try/catch, async/await, thread havuzu, ortak liste ve üçlü işlecin saQut'taki karşılığı.
 - [Koşullar](https://saqut.com/tr/conditions/): Koşulları &&, || ve ! ile birleştirin.
 - [Veri Tipleri](https://saqut.com/tr/data-types/): Tip, bir adın ne tür bir değer tuttuğunu ve onunla neler yapılabileceğini söyler.
 - [decimal](https://saqut.com/tr/decimal/): decimal, para gibi sapmaması gereken ondalıklı sayıları tam olarak tutar.
@@ -128,7 +130,7 @@
 - [Değişkenler ve Sabitler](https://saqut.com/tr/variables/): Değişken bir değer tutan adlı bir yerdir; sabit, değeri bir kez verilen addır.
 - [saQut Nedir](https://saqut.com/tr/what-is-saqut/): saQut 2 nedir, size ne sunar ve bugün hangi parçaları çalışır.
 - [while Döngüsü](https://saqut.com/tr/while-loop/): while, koşul doğru olduğu sürece bloğu yineler.
-- [yield](https://saqut.com/tr/yield/): yield, değer olarak kullanılan if, switch ya da döngüden değer verir.
+- [yield](https://saqut.com/tr/yield/): yield, bir değişkeni if, switch ya da döngüden doldurmanın kısa yoludur.
 
 ## Additional Resources
 
