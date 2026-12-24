@@ -32,6 +32,8 @@ main ends
 
 Başlatılan fonksiyon en üst düzeyde tanımlı ve `void` döndüren bir fonksiyon olmalıdır. Lambda ya da metot başlatılamaz.
 
+Küçük işte döngü thread'den hızlıdır: [ne zaman spawn kullanmamalı](/tr/thread-mistakes/#ne-zaman-spawn-kullanmamalı).
+
 ## Birden çok thread
 
 Sonuçlar bir kanaldan döner. Hangi sırayla geleceği belli olmadığı için örnek onları topluyor:

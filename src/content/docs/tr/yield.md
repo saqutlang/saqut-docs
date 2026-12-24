@@ -1,11 +1,35 @@
 ---
 title: "yield"
-description: "yield, değer olarak kullanılan if, switch ya da döngüden değer verir."
+description: "yield, bir değişkeni if, switch ya da döngüden doldurmanın kısa yoludur."
 ---
 
-`if`, `switch`, `while` ve `for` değer beklenen yerde de kullanılabilir. `yield` onlardan dışarı değer verir.
+`yield` bilmeden de her saQut programını yazabilirsiniz. Yalnız sık yazılan iki kodu kısaltır: bir değer seçmeyi ve bir liste kurmayı. Bu sayfa bugün zor gelirse atlayın, sonra dönersiniz.
 
-```saqut title="first.sqt"
+## Bir değer seçmek
+
+Bildiğiniz yol budur. Bir değişken açılır, `if` içinde doldurulur:
+
+```saqut title="long.sqt"
+int main() {
+    let n = 7;
+    let kind : string = "";
+    if (n % 2 == 0) {
+        kind = "even";
+    } else {
+        kind = "odd";
+    }
+    print(kind);
+    return 0;
+}
+```
+
+```text output
+odd
+```
+
+Değişken önce, kimsenin istemediği boş bir metin tutar. `yield` ile değeri `if`'in kendisi verir:
+
+```saqut title="short.sqt"
 int main() {
     let n = 7;
     let kind : string = if (n % 2 == 0) {
@@ -22,13 +46,53 @@ int main() {
 odd
 ```
 
-`yield` fonksiyondan çıkmaz; çıkan `return`'dür.
+`yield "odd";` satırını "değer `"odd"` olsun" diye okuyun. Üç şey değişti:
 
-## Liste kuran döngü
+- `let kind : string =`, `if`'in önüne geldi.
+- `kind = ` yazan yerde `yield` var.
+- Son `}` işaretinden sonra `;` var, çünkü hepsi tek bir `let` satırıdır.
 
-Döngüde her `yield` bir eleman ekler. Sonuç bir [dizidir](/tr/arrays/).
+`switch` de aynı biçimde çalışır:
 
-```saqut title="loop.sqt"
+```saqut title="switch.sqt"
+int main() {
+    let day = 6;
+    let name : string = switch (day) {
+        case 6: yield "Saturday";
+        case 7: yield "Sunday";
+        default: yield "weekday";
+    };
+    print(name);
+    return 0;
+}
+```
+
+```text output
+Saturday
+```
+
+## Bir liste kurmak
+
+Bildiğiniz yol: boş bir [dizi](/tr/arrays/) açılır, döngüde `push` ile doldurulur.
+
+```saqut title="longlist.sqt"
+int main() {
+    let squares : int[] = [];
+    for (let i = 1; i <= 5; i += 1) {
+        squares.push(i * i);
+    }
+    print(squares.toString());
+    return 0;
+}
+```
+
+```text output
+[1, 4, 9, 16, 25]
+```
+
+`yield` ile listeyi döngünün kendisi verir:
+
+```saqut title="shortlist.sqt"
 int main() {
     let squares : int[] = for (let i = 1; i <= 5; i += 1) {
         yield i * i;
@@ -41,6 +105,17 @@ int main() {
 ```text output
 [1, 4, 9, 16, 25]
 ```
+
+## Tek sözcük, iki iş
+
+| Nerede | `yield x;` ne yapar | Elinize ne geçer |
+|---|---|---|
+| `if`, `switch`, [`catch`](/tr/errors/) | değeri verir ve bloğu **bitirir** | tek değer |
+| `for`, `while` | bir eleman ekler, döngü **devam eder** | dizi |
+
+Peki `return`? O, fonksiyonun tamamını bitirir. `yield` fonksiyondan hiç çıkmaz.
+
+## Bazı elemanları almamak
 
 `yield` olmayan tur bir şey eklemez; böylece döngüyle eleme yapılır:
 

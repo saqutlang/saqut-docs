@@ -131,6 +131,7 @@ export default defineConfig({
 						page('what-is-saqut', 'What is saQut', 'saQut Nedir'),
 						page('getting-started', 'Installation', 'Kurulum'),
 						page('hello-world', 'First Program', 'İlk Program'),
+						page('coming-from', 'Coming from Another Language', 'Başka Dilden Gelenler'),
 						page('editor-setup', 'Editor Setup', 'Editör Kurulumu'),
 						page('benchmarks', 'Benchmarks', 'Hız Karşılaştırması'),
 						page('roadmap', 'Roadmap', 'Yol Haritası'),

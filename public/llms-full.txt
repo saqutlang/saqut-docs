@@ -1971,6 +1971,172 @@ An executable made with `build` needs no `--`: `./app input.txt --fast`.
 | `2` | the command is written wrong or the file cannot be read |
 | `101` | the program stopped with a [panic](/errors/) |
 
+## /coming-from/
+
+Variables, `if`, loops, functions and classes work much as you know them from Java, C#, JavaScript or Go. Four things are different. This page shows each one next to code you know.
+
+| You write | In saQut |
+|---|---|
+| `try` / `catch` / `throw` | [`Result<T>`](/errors/), `?` and `catch` |
+| `async` / `await`, a thread pool | [`spawn`](/spawn/) |
+| a shared list and a lock | [a channel](/channels/) |
+| `a ? b : c` | an [`if` that gives a value](/yield/) |
+| `null` in any variable | only in [`opt<T>`](/optional/) |
+| `static` methods | functions outside a class |
+
+## try/catch becomes Result
+
+In Java:
+
+```java
+int half(int n) {
+    if (n % 2 != 0) throw new IllegalArgumentException("the number is odd");
+    return n / 2;
+}
+
+try {
+    int q = half(half(6));
+} catch (IllegalArgumentException e) {
+    System.out.println("failed: " + e.getMessage());
+}
+```
+
+Nothing in the line `half(half(6))` tells you that it can fail. In saQut the type says so, and the place where a failure leaves the function is marked with `?`:
+
+```saqut title="result.sqt" exit=1
+Result<int> half(n : int) {
+    if (n % 2 != 0) {
+        return Error("the number is odd");
+    }
+    return n / 2;
+}
+
+Result<int> quarter(n : int) {
+    let h : int = half(n)?;
+    return half(h)?;
+}
+
+int main() {
+    print(quarter(8) ?? -1);
+    let q : int = quarter(6) catch e {
+        print("failed: " + e.message);
+        return 1;
+    };
+    print(q);
+    return 0;
+}
+```
+
+```text output
+2
+failed: the number is odd
+```
+
+- `return Error("...")` stands where `throw` stood. It is a normal return, nothing jumps.
+- `?` means "if this failed, return the failure to my caller". In Java that happens silently.
+- `catch e { ... }` stands after the one call it belongs to, not around a block.
+- An index outside an array is a mistake in the program, not a failure to handle. It is a **panic** and cannot be caught.
+
+## async/await and thread pools become spawn
+
+In Java and in JavaScript:
+
+```java
+ExecutorService pool = Executors.newFixedThreadPool(2);
+Future<Integer> a = pool.submit(() -> load("a"));
+Future<Integer> b = pool.submit(() -> load("b"));
+System.out.println(a.get() + b.get());
+```
+
+```js
+const [a, b] = await Promise.all([load("a"), load("b")]);
+console.log(a + b);
+```
+
+A thread of the operating system is heavy, so Java and C# programs keep a pool of them or use `async`. A saQut thread is a **green thread**, managed by the program itself (the virtual threads of Java 21 are the same idea). While it waits, its core does other work. So waiting code is written like any other code, and no function has to be marked `async`:
+
+```saqut title="two.sqt"
+import { sleep } from "thread";
+
+void load(name : string, results : channel<int>) {
+    sleep(20); // stands for waiting on the network
+    results.send(name.length * 10);
+}
+
+int main() {
+    let results : channel<int> = channel<int>(2);
+    spawn load("a", results);
+    spawn load("bb", results);
+    let sum = 0;
+    for (let i = 0; i < 2; i += 1) {
+        sum += results.receive() ?? 0;
+    }
+    print(sum);
+    return 0;
+}
+```
+
+```text output
+30
+```
+
+A server can have one thread for each connection. That does not mean a thread for everything: for small work a loop is much faster. See [when not to use spawn](/thread-mistakes/#when-not-to-use-spawn).
+
+## A shared list and a lock become a channel
+
+In Java, several threads add to one list, so the list needs a lock:
+
+```java
+List<Integer> list = Collections.synchronizedList(new ArrayList<>());
+// every thread: list.add(value);
+```
+
+In saQut the threads do not share the list. They send their results, and one thread collects them:
+
+```saqut title="collect.sqt"
+void work(n : int, results : channel<int>) {
+    results.send(n * n);
+}
+
+int main() {
+    let results : channel<int> = channel<int>(3);
+    for (let i = 1; i <= 3; i += 1) {
+        spawn work(i, results);
+    }
+    let list : int[] = [];
+    for (let i = 0; i < 3; i += 1) {
+        list.push(results.receive() ?? 0);
+    }
+    print(list.length);
+    return 0;
+}
+```
+
+```text output
+3
+```
+
+If you know Go: this is the channel you know. Two things differ. A sent value moves to the receiver and the sender can no longer use it, unless you write [`copy`](/sending-values/). And `receive()` gives an `opt`, which is empty once the channel is closed. When threads really must change one value, there are [locks](/locks/).
+
+## a ? b : c becomes if
+
+```saqut title="choose.sqt"
+int main() {
+    let age = 20;
+    let word : string = if (age >= 18) { yield "adult"; } else { yield "child"; };
+    print(word);
+    return 0;
+}
+```
+
+```text output
+adult
+```
+
+`yield` gives the value of the `if`. You can also do without it: declare the variable first and fill it in a plain `if`. See [yield](/yield/).
+
+Next: [variables](/variables/).
+
 ## /conditions/
 
 Three operators build one condition out of several.
@@ -3866,7 +4032,7 @@ panic: array index out of bounds at outside.sqt:4:11
 
 A panic ends the program with exit code 101. It cannot be caught.
 
-Next: [what is a program](/program/). [What is saQut](/what-is-saqut/) lists the parts of the language and their status.
+Next: [what is a program](/program/). If you already know Java, C#, JavaScript or Go, read [coming from another language](/coming-from/). [What is saQut](/what-is-saqut/) lists the parts of the language and their status.
 
 ## /if-else/
 
@@ -6107,6 +6273,8 @@ main ends
 
 A spawned function is a top level function returning `void`. A lambda or a method cannot be spawned.
 
+For small work a loop is faster than a thread: [when not to use spawn](/thread-mistakes/#when-not-to-use-spawn).
+
 ## Several threads
 
 Results come back through a channel. They may arrive in any order, so the example adds them up:
@@ -7314,6 +7482,88 @@ panic: array index out of bounds at dies.sqt:3:14 (thread spawned at dies.sqt:8:
 
 Other threads that want the same lock wait as long as you are inside. Do the slow work outside the `lock` block.
 
+## When not to use spawn
+
+A thread is light, but it is not free. Starting it, giving it a value and waiting for its answer all cost time. `spawn` pays off in two cases:
+
+- the thread mostly **waits**: for the network, for a file, for a timer;
+- the thread has **a lot to compute**, and another core is free to do it.
+
+Everywhere else a plain call or a loop is faster.
+
+| Do not | Because | Instead |
+|---|---|---|
+| start a thread for every element of a list | the work is smaller than the cost of starting. | one loop, or a few threads that each take a large part |
+| start a thread and wait for it at once | nothing runs side by side; you only added a cost | call the function |
+| start more computing threads than the machine has cores | they take turns on the same cores | about one per core |
+| start threads without a limit | each one needs memory for its stack, and the system allows only so many (about twenty thousand on many Linux systems); beyond that the program panics | a fixed number of workers |
+| let all threads wait for one lock | only one works at a time | give each its own data, add the results up at the end |
+| send a big value with `copy` | the whole value is copied | send it without `copy`, or with [`share`](/sending-values/) |
+
+How much does it matter? Measured on a laptop with 4 cores (8 hardware threads):
+
+| Work | How | Time |
+|---|---|---|
+| square 100,000 numbers | one loop | less than 0.1 ms |
+| | a thread for each number | about 500 ms |
+| count the primes below 3,000,000 | one thread | 900 ms |
+| | 4 threads | 250 ms |
+| | 8 threads | 180 ms |
+| | 300,000 threads, ten numbers each | 2,800 ms |
+
+The same `spawn` made the second job five times faster, or three times slower.
+
+**A fixed number of workers.** Here four threads take the jobs from one channel. With a million jobs there would still be four threads:
+
+```saqut title="pool.sqt"
+int countPrimes(first : int, last : int) {
+    let found = 0;
+    for (let n : int = first; n < last; n += 1) {
+        let prime : bool = n > 1;
+        for (let d = 2; d * d <= n; d += 1) {
+            if (n % d == 0) {
+                prime = false;
+                break;
+            }
+        }
+        if (prime) {
+            found += 1;
+        }
+    }
+    return found;
+}
+
+void worker(starts : channel<int>, results : channel<int>) {
+    for (const start : int in starts) {
+        results.send(countPrimes(start, start + 1000));
+    }
+}
+
+int main() {
+    let starts : channel<int> = channel<int>(20);
+    let results : channel<int> = channel<int>(20);
+    for (let i = 0; i < 4; i += 1) {
+        spawn worker(starts, results);
+    }
+    for (let i = 0; i < 20; i += 1) {
+        starts.send(i * 1000);
+    }
+    starts.close();
+    let total = 0;
+    for (let i = 0; i < 20; i += 1) {
+        total += results.receive() ?? 0;
+    }
+    print(total);
+    return 0;
+}
+```
+
+```text output
+2262
+```
+
+`worker` stops when `starts` is closed and empty.
+
 Next: [memory](/memory/).
 
 ## /thread-module/
@@ -8200,9 +8450,33 @@ Next: [for loop](/for-loop/).
 
 ## /yield/
 
-`if`, `switch`, `while` and `for` can be used where a value is expected. `yield` hands a value out of them.
+You can write any saQut program without `yield`. It only makes two common pieces of code shorter: choosing a value and building a list. If this page is hard today, skip it and come back later.
 
-```saqut title="first.sqt"
+## Choosing a value
+
+This is the way you already know. Make a variable, then fill it inside the `if`:
+
+```saqut title="long.sqt"
+int main() {
+    let n = 7;
+    let kind : string = "";
+    if (n % 2 == 0) {
+        kind = "even";
+    } else {
+        kind = "odd";
+    }
+    print(kind);
+    return 0;
+}
+```
+
+```text output
+odd
+```
+
+The variable first holds an empty text that nobody wants. With `yield` the `if` itself gives the value:
+
+```saqut title="short.sqt"
 int main() {
     let n = 7;
     let kind : string = if (n % 2 == 0) {
@@ -8219,13 +8493,53 @@ int main() {
 odd
 ```
 
-`yield` does not leave the function; `return` does.
+Read `yield "odd";` as "the value is `"odd"`". Three things changed:
 
-## A loop that builds a list
+- `let kind : string =` stands in front of the `if`.
+- `yield` stands where `kind = ` stood.
+- There is a `;` after the last `}`, because the whole thing is one `let` statement.
 
-In a loop, every `yield` adds one element. The result is an [array](/arrays/).
+`switch` works the same way:
 
-```saqut title="loop.sqt"
+```saqut title="switch.sqt"
+int main() {
+    let day = 6;
+    let name : string = switch (day) {
+        case 6: yield "Saturday";
+        case 7: yield "Sunday";
+        default: yield "weekday";
+    };
+    print(name);
+    return 0;
+}
+```
+
+```text output
+Saturday
+```
+
+## Building a list
+
+The way you already know: start with an empty [array](/arrays/) and `push` in the loop.
+
+```saqut title="longlist.sqt"
+int main() {
+    let squares : int[] = [];
+    for (let i = 1; i <= 5; i += 1) {
+        squares.push(i * i);
+    }
+    print(squares.toString());
+    return 0;
+}
+```
+
+```text output
+[1, 4, 9, 16, 25]
+```
+
+With `yield` the loop itself gives the list:
+
+```saqut title="shortlist.sqt"
 int main() {
     let squares : int[] = for (let i = 1; i <= 5; i += 1) {
         yield i * i;
@@ -8238,6 +8552,17 @@ int main() {
 ```text output
 [1, 4, 9, 16, 25]
 ```
+
+## One word, two jobs
+
+| Where | What `yield x;` does | What you get |
+|---|---|---|
+| `if`, `switch`, [`catch`](/errors/) | gives the value and **ends** the block | one value |
+| `for`, `while` | adds one element and the loop **goes on** | an array |
+
+And `return`? It ends the whole function. `yield` never leaves the function.
+
+## Leaving elements out
 
 A round without `yield` adds nothing, so a loop can filter:
 
@@ -10317,6 +10642,172 @@ Argümansız başlatılınca `0` yazar. Yukarıdaki komutla `girdi.txt`, `--hizl
 | `2` | komut yanlış yazılmış ya da dosya okunamıyor |
 | `101` | program [panic](/tr/errors/) ile durdu |
 
+## /tr/coming-from/
+
+Değişkenler, `if`, döngüler, fonksiyonlar ve sınıflar Java, C#, JavaScript ya da Go'dan bildiğinize çok benzer. Dört şey farklıdır. Bu sayfa her birini bildiğiniz kodun yanında gösterir.
+
+| Sizin yazdığınız | saQut'ta |
+|---|---|
+| `try` / `catch` / `throw` | [`Result<T>`](/tr/errors/), `?` ve `catch` |
+| `async` / `await`, thread havuzu | [`spawn`](/tr/spawn/) |
+| ortak liste ve kilit | [kanal](/tr/channels/) |
+| `a ? b : c` | [değer veren `if`](/tr/yield/) |
+| her değişkende `null` | yalnız [`opt<T>`](/tr/optional/) içinde |
+| `static` metot | sınıfın dışında fonksiyon |
+
+## try/catch yerine Result
+
+Java'da:
+
+```java
+int half(int n) {
+    if (n % 2 != 0) throw new IllegalArgumentException("the number is odd");
+    return n / 2;
+}
+
+try {
+    int q = half(half(6));
+} catch (IllegalArgumentException e) {
+    System.out.println("failed: " + e.getMessage());
+}
+```
+
+`half(half(6))` satırında, bunun başarısız olabileceğini söyleyen hiçbir şey yok. saQut'ta bunu tip söyler, hatanın fonksiyondan çıktığı yer de `?` ile işaretlenir:
+
+```saqut title="result.sqt" exit=1
+Result<int> half(n : int) {
+    if (n % 2 != 0) {
+        return Error("the number is odd");
+    }
+    return n / 2;
+}
+
+Result<int> quarter(n : int) {
+    let h : int = half(n)?;
+    return half(h)?;
+}
+
+int main() {
+    print(quarter(8) ?? -1);
+    let q : int = quarter(6) catch e {
+        print("failed: " + e.message);
+        return 1;
+    };
+    print(q);
+    return 0;
+}
+```
+
+```text output
+2
+failed: the number is odd
+```
+
+- `throw` yazılan yerde `return Error("...")` var. Sıradan bir dönüştür, hiçbir yere atlanmaz.
+- `?`, "bu başarısız olduysa hatayı beni çağırana döndür" demektir. Java'da bu sessizce olur.
+- `catch e { ... }` bir bloğu sarmaz, ait olduğu tek çağrının arkasına yazılır.
+- Dizinin dışındaki bir indeks, ele alınacak bir hata değil programdaki bir yanlıştır. **Panic** olur ve yakalanamaz.
+
+## async/await ve thread havuzu yerine spawn
+
+Java'da ve JavaScript'te:
+
+```java
+ExecutorService pool = Executors.newFixedThreadPool(2);
+Future<Integer> a = pool.submit(() -> load("a"));
+Future<Integer> b = pool.submit(() -> load("b"));
+System.out.println(a.get() + b.get());
+```
+
+```js
+const [a, b] = await Promise.all([load("a"), load("b")]);
+console.log(a + b);
+```
+
+İşletim sisteminin thread'i ağırdır. Bu yüzden Java ve C# programları bir havuz tutar ya da `async` kullanır. saQut'un thread'i **green thread**'dir, onu programın kendisi yönetir (Java 21'in sanal thread'leri de aynı fikirdir). O beklerken çekirdek başka iş yapar. Böylece bekleyen kod da sıradan kod gibi yazılır, hiçbir fonksiyona `async` denmez:
+
+```saqut title="two.sqt"
+import { sleep } from "thread";
+
+void load(name : string, results : channel<int>) {
+    sleep(20); // stands for waiting on the network
+    results.send(name.length * 10);
+}
+
+int main() {
+    let results : channel<int> = channel<int>(2);
+    spawn load("a", results);
+    spawn load("bb", results);
+    let sum = 0;
+    for (let i = 0; i < 2; i += 1) {
+        sum += results.receive() ?? 0;
+    }
+    print(sum);
+    return 0;
+}
+```
+
+```text output
+30
+```
+
+Bir sunucu her bağlantı için bir thread açabilir. Ama bu, her şey için thread açın demek değildir: küçük işte döngü çok daha hızlıdır. Bakınız: [ne zaman spawn kullanmamalı](/tr/thread-mistakes/#ne-zaman-spawn-kullanmamalı).
+
+## Ortak liste ve kilit yerine kanal
+
+Java'da birçok thread aynı listeye ekler, bu yüzden listenin kilidi olur:
+
+```java
+List<Integer> list = Collections.synchronizedList(new ArrayList<>());
+// every thread: list.add(value);
+```
+
+saQut'ta thread'ler listeyi paylaşmaz. Sonuçlarını gönderirler, bir thread toplar:
+
+```saqut title="collect.sqt"
+void work(n : int, results : channel<int>) {
+    results.send(n * n);
+}
+
+int main() {
+    let results : channel<int> = channel<int>(3);
+    for (let i = 1; i <= 3; i += 1) {
+        spawn work(i, results);
+    }
+    let list : int[] = [];
+    for (let i = 0; i < 3; i += 1) {
+        list.push(results.receive() ?? 0);
+    }
+    print(list.length);
+    return 0;
+}
+```
+
+```text output
+3
+```
+
+Go biliyorsanız bu, bildiğiniz kanaldır. İki farkı vardır. Gönderilen değer alıcıya geçer, gönderen [`copy`](/tr/sending-values/) yazmadıysa onu artık kullanamaz. `receive()` de bir `opt` verir, kanal kapanınca içi boştur. Thread'lerin gerçekten aynı değeri değiştirmesi gerekiyorsa [kilitler](/tr/locks/) vardır.
+
+## a ? b : c yerine if
+
+```saqut title="choose.sqt"
+int main() {
+    let age = 20;
+    let word : string = if (age >= 18) { yield "adult"; } else { yield "child"; };
+    print(word);
+    return 0;
+}
+```
+
+```text output
+adult
+```
+
+`if`'in değerini `yield` verir. Onsuz da olur: önce değişkeni açıp sıradan bir `if` içinde doldurun. Bakınız: [yield](/tr/yield/).
+
+Sırada: [değişkenler](/tr/variables/).
+
 ## /tr/conditions/
 
 Üç operatör birkaç koşuldan tek bir koşul kurar.
@@ -12212,7 +12703,7 @@ panic: array index out of bounds at outside.sqt:4:11
 
 Panic programı 101 çıkış koduyla bitirir. Yakalanamaz.
 
-Sırada: [program nedir](/tr/program/). [saQut Nedir](/tr/what-is-saqut/) sayfası dilin parçalarını ve durumlarını listeliyor.
+Sırada: [program nedir](/tr/program/). Java, C#, JavaScript ya da Go biliyorsanız [başka dilden gelenler](/tr/coming-from/) sayfasını okuyun. [saQut Nedir](/tr/what-is-saqut/) sayfası dilin parçalarını ve durumlarını listeliyor.
 
 ## /tr/if-else/
 
@@ -14453,6 +14944,8 @@ main ends
 
 Başlatılan fonksiyon en üst düzeyde tanımlı ve `void` döndüren bir fonksiyon olmalıdır. Lambda ya da metot başlatılamaz.
 
+Küçük işte döngü thread'den hızlıdır: [ne zaman spawn kullanmamalı](/tr/thread-mistakes/#ne-zaman-spawn-kullanmamalı).
+
 ## Birden çok thread
 
 Sonuçlar bir kanaldan döner. Hangi sırayla geleceği belli olmadığı için örnek onları topluyor:
@@ -15660,6 +16153,88 @@ panic: array index out of bounds at dies.sqt:3:14 (thread spawned at dies.sqt:8:
 
 Aynı kilidi isteyen diğer thread'ler siz içeride oldukça bekler. Yavaş işi `lock` bloğunun dışında yapın.
 
+## Ne zaman spawn kullanmamalı
+
+Thread hafiftir ama bedava değildir. Başlatmak, ona değer vermek ve yanıtını beklemek zaman alır. `spawn` iki durumda kazandırır:
+
+- thread çoğunlukla **bekliyorsa**: ağı, dosyayı, bir süreyi;
+- thread'in **çok hesabı** varsa ve onu yapacak boş bir çekirdek bulunuyorsa.
+
+Başka her yerde düz bir çağrı ya da döngü daha hızlıdır.
+
+| Yapmayın | Çünkü | Bunun yerine |
+|---|---|---|
+| listenin her elemanı için bir thread başlatmak | iş, başlatma masrafından küçüktür. | tek döngü ya da her biri büyük bir parça alan birkaç thread |
+| thread başlatıp hemen onu beklemek | yan yana çalışan bir şey olmaz, yalnız masraf eklenir | fonksiyonu çağırmak |
+| çekirdek sayısından çok hesap thread'i başlatmak | aynı çekirdekleri sırayla kullanırlar | çekirdek başına yaklaşık bir tane |
+| sınırsız thread başlatmak | her biri yığını için bellek ister ve sistem belli bir sayıya izin verir (birçok Linux'ta yirmi bin kadar); aşılırsa program panikler | sabit sayıda işçi |
+| bütün thread'leri aynı kilitte bekletmek | aynı anda yalnız biri çalışır | her birine kendi verisini vermek, sonuçları en sonda toplamak |
+| büyük bir değeri `copy` ile göndermek | değerin tamamı kopyalanır | `copy` yazmadan ya da [`share`](/tr/sending-values/) ile göndermek |
+
+Ne kadar fark eder? 4 çekirdekli (8 donanım thread'li) bir dizüstünde ölçüldü:
+
+| İş | Nasıl | Süre |
+|---|---|---|
+| 100.000 sayının karesi | tek döngü | 0,1 ms'den az |
+| | her sayıya bir thread | yaklaşık 500 ms |
+| 3.000.000'dan küçük asalları saymak | tek thread | 900 ms |
+| | 4 thread | 250 ms |
+| | 8 thread | 180 ms |
+| | 300.000 thread, her biri on sayı | 2.800 ms |
+
+İkinci işi aynı `spawn` beş kat hızlandırdı da, üç kat yavaşlattı da.
+
+**Sabit sayıda işçi.** Burada dört thread, işleri tek kanaldan alır. Bir milyon iş olsa da thread sayısı dörttür:
+
+```saqut title="pool.sqt"
+int countPrimes(first : int, last : int) {
+    let found = 0;
+    for (let n : int = first; n < last; n += 1) {
+        let prime : bool = n > 1;
+        for (let d = 2; d * d <= n; d += 1) {
+            if (n % d == 0) {
+                prime = false;
+                break;
+            }
+        }
+        if (prime) {
+            found += 1;
+        }
+    }
+    return found;
+}
+
+void worker(starts : channel<int>, results : channel<int>) {
+    for (const start : int in starts) {
+        results.send(countPrimes(start, start + 1000));
+    }
+}
+
+int main() {
+    let starts : channel<int> = channel<int>(20);
+    let results : channel<int> = channel<int>(20);
+    for (let i = 0; i < 4; i += 1) {
+        spawn worker(starts, results);
+    }
+    for (let i = 0; i < 20; i += 1) {
+        starts.send(i * 1000);
+    }
+    starts.close();
+    let total = 0;
+    for (let i = 0; i < 20; i += 1) {
+        total += results.receive() ?? 0;
+    }
+    print(total);
+    return 0;
+}
+```
+
+```text output
+2262
+```
+
+`worker`, `starts` kapanıp boşalınca biter.
+
 Sırada: [bellek](/tr/memory/).
 
 ## /tr/thread-module/
@@ -16545,9 +17120,33 @@ Sırada: [for döngüsü](/tr/for-loop/).
 
 ## /tr/yield/
 
-`if`, `switch`, `while` ve `for` değer beklenen yerde de kullanılabilir. `yield` onlardan dışarı değer verir.
+`yield` bilmeden de her saQut programını yazabilirsiniz. Yalnız sık yazılan iki kodu kısaltır: bir değer seçmeyi ve bir liste kurmayı. Bu sayfa bugün zor gelirse atlayın, sonra dönersiniz.
 
-```saqut title="first.sqt"
+## Bir değer seçmek
+
+Bildiğiniz yol budur. Bir değişken açılır, `if` içinde doldurulur:
+
+```saqut title="long.sqt"
+int main() {
+    let n = 7;
+    let kind : string = "";
+    if (n % 2 == 0) {
+        kind = "even";
+    } else {
+        kind = "odd";
+    }
+    print(kind);
+    return 0;
+}
+```
+
+```text output
+odd
+```
+
+Değişken önce, kimsenin istemediği boş bir metin tutar. `yield` ile değeri `if`'in kendisi verir:
+
+```saqut title="short.sqt"
 int main() {
     let n = 7;
     let kind : string = if (n % 2 == 0) {
@@ -16564,13 +17163,53 @@ int main() {
 odd
 ```
 
-`yield` fonksiyondan çıkmaz; çıkan `return`'dür.
+`yield "odd";` satırını "değer `"odd"` olsun" diye okuyun. Üç şey değişti:
 
-## Liste kuran döngü
+- `let kind : string =`, `if`'in önüne geldi.
+- `kind = ` yazan yerde `yield` var.
+- Son `}` işaretinden sonra `;` var, çünkü hepsi tek bir `let` satırıdır.
 
-Döngüde her `yield` bir eleman ekler. Sonuç bir [dizidir](/tr/arrays/).
+`switch` de aynı biçimde çalışır:
 
-```saqut title="loop.sqt"
+```saqut title="switch.sqt"
+int main() {
+    let day = 6;
+    let name : string = switch (day) {
+        case 6: yield "Saturday";
+        case 7: yield "Sunday";
+        default: yield "weekday";
+    };
+    print(name);
+    return 0;
+}
+```
+
+```text output
+Saturday
+```
+
+## Bir liste kurmak
+
+Bildiğiniz yol: boş bir [dizi](/tr/arrays/) açılır, döngüde `push` ile doldurulur.
+
+```saqut title="longlist.sqt"
+int main() {
+    let squares : int[] = [];
+    for (let i = 1; i <= 5; i += 1) {
+        squares.push(i * i);
+    }
+    print(squares.toString());
+    return 0;
+}
+```
+
+```text output
+[1, 4, 9, 16, 25]
+```
+
+`yield` ile listeyi döngünün kendisi verir:
+
+```saqut title="shortlist.sqt"
 int main() {
     let squares : int[] = for (let i = 1; i <= 5; i += 1) {
         yield i * i;
@@ -16583,6 +17222,17 @@ int main() {
 ```text output
 [1, 4, 9, 16, 25]
 ```
+
+## Tek sözcük, iki iş
+
+| Nerede | `yield x;` ne yapar | Elinize ne geçer |
+|---|---|---|
+| `if`, `switch`, [`catch`](/tr/errors/) | değeri verir ve bloğu **bitirir** | tek değer |
+| `for`, `while` | bir eleman ekler, döngü **devam eder** | dizi |
+
+Peki `return`? O, fonksiyonun tamamını bitirir. `yield` fonksiyondan hiç çıkmaz.
+
+## Bazı elemanları almamak
 
 `yield` olmayan tur bir şey eklemez; böylece döngüyle eleme yapılır:
 

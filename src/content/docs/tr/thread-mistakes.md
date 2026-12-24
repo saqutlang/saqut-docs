@@ -112,4 +112,86 @@ panic: array index out of bounds at dies.sqt:3:14 (thread spawned at dies.sqt:8:
 
 Aynı kilidi isteyen diğer thread'ler siz içeride oldukça bekler. Yavaş işi `lock` bloğunun dışında yapın.
 
+## Ne zaman spawn kullanmamalı
+
+Thread hafiftir ama bedava değildir. Başlatmak, ona değer vermek ve yanıtını beklemek zaman alır. `spawn` iki durumda kazandırır:
+
+- thread çoğunlukla **bekliyorsa**: ağı, dosyayı, bir süreyi;
+- thread'in **çok hesabı** varsa ve onu yapacak boş bir çekirdek bulunuyorsa.
+
+Başka her yerde düz bir çağrı ya da döngü daha hızlıdır.
+
+| Yapmayın | Çünkü | Bunun yerine |
+|---|---|---|
+| listenin her elemanı için bir thread başlatmak | iş, başlatma masrafından küçüktür. | tek döngü ya da her biri büyük bir parça alan birkaç thread |
+| thread başlatıp hemen onu beklemek | yan yana çalışan bir şey olmaz, yalnız masraf eklenir | fonksiyonu çağırmak |
+| çekirdek sayısından çok hesap thread'i başlatmak | aynı çekirdekleri sırayla kullanırlar | çekirdek başına yaklaşık bir tane |
+| sınırsız thread başlatmak | her biri yığını için bellek ister ve sistem belli bir sayıya izin verir (birçok Linux'ta yirmi bin kadar); aşılırsa program panikler | sabit sayıda işçi |
+| bütün thread'leri aynı kilitte bekletmek | aynı anda yalnız biri çalışır | her birine kendi verisini vermek, sonuçları en sonda toplamak |
+| büyük bir değeri `copy` ile göndermek | değerin tamamı kopyalanır | `copy` yazmadan ya da [`share`](/tr/sending-values/) ile göndermek |
+
+Ne kadar fark eder? 4 çekirdekli (8 donanım thread'li) bir dizüstünde ölçüldü:
+
+| İş | Nasıl | Süre |
+|---|---|---|
+| 100.000 sayının karesi | tek döngü | 0,1 ms'den az |
+| | her sayıya bir thread | yaklaşık 500 ms |
+| 3.000.000'dan küçük asalları saymak | tek thread | 900 ms |
+| | 4 thread | 250 ms |
+| | 8 thread | 180 ms |
+| | 300.000 thread, her biri on sayı | 2.800 ms |
+
+İkinci işi aynı `spawn` beş kat hızlandırdı da, üç kat yavaşlattı da.
+
+**Sabit sayıda işçi.** Burada dört thread, işleri tek kanaldan alır. Bir milyon iş olsa da thread sayısı dörttür:
+
+```saqut title="pool.sqt"
+int countPrimes(first : int, last : int) {
+    let found = 0;
+    for (let n : int = first; n < last; n += 1) {
+        let prime : bool = n > 1;
+        for (let d = 2; d * d <= n; d += 1) {
+            if (n % d == 0) {
+                prime = false;
+                break;
+            }
+        }
+        if (prime) {
+            found += 1;
+        }
+    }
+    return found;
+}
+
+void worker(starts : channel<int>, results : channel<int>) {
+    for (const start : int in starts) {
+        results.send(countPrimes(start, start + 1000));
+    }
+}
+
+int main() {
+    let starts : channel<int> = channel<int>(20);
+    let results : channel<int> = channel<int>(20);
+    for (let i = 0; i < 4; i += 1) {
+        spawn worker(starts, results);
+    }
+    for (let i = 0; i < 20; i += 1) {
+        starts.send(i * 1000);
+    }
+    starts.close();
+    let total = 0;
+    for (let i = 0; i < 20; i += 1) {
+        total += results.receive() ?? 0;
+    }
+    print(total);
+    return 0;
+}
+```
+
+```text output
+2262
+```
+
+`worker`, `starts` kapanıp boşalınca biter.
+
 Sırada: [bellek](/tr/memory/).
