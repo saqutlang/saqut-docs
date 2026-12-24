@@ -57,6 +57,24 @@ C:\temp
 | `\"` | çift tırnak |
 | `\\` | ters eğik çizgi |
 
+Süslü parantez iki kez yazılır. Metindeki tek `{` ya da `}`, dilin sonraki bir sürümü için ayrılmıştır; derleyici kabul etmez:
+
+```saqut title="braces.sqt"
+int main() {
+    print("{{ \"name\": \"Ada\" }}");
+    return 0;
+}
+```
+
+```text output
+{ "name": "Ada" }
+```
+
+| Yazılan | Karakter |
+|---|---|
+| `{{` | `{` |
+| `}}` | `}` |
+
 ## Metin ve sayı
 
 Sayıyı metne eklemek için önce sayıyı metne çevirin:
