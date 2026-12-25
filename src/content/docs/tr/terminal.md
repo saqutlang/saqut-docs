@@ -1,14 +1,75 @@
 ---
 title: "terminal"
 description: "Uçbirimi sorgulayın, tuş basışlarını okuyun, pencere boyutunu öğrenin."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 **Uçbirim** (terminal), komut yazdığınız metin penceresidir. `terminal` modülü onunla ilgili sorular sorar.
 
-- `bool isTTY()`<br />standart çıktı bir uçbirimse true; dosya ya da boruysa false
-- `bool isErrorTTY()`<br />aynısı standart hata için
-
 Dosyaya yazılırken anlamsız olan süslemeleri yazıp yazmamaya karar vermeye yarar.
+
+## Başvuru
+
+Adlar `"terminal"`'den import ister.
+
+### isTTY
+
+```saqut signature
+bool isTTY()
+```
+
+Standart çıktının dosya ya da boru değil terminal olup olmadığını söyler.
+
+### isErrorTTY
+
+```saqut signature
+bool isErrorTTY()
+```
+
+Aynısı standart hata için.
+
+### size
+
+```saqut signature
+Result<Size> size()
+```
+
+Terminalin şu anki boyutu.
+
+**Hatalar**: Standart çıktı, girdi ve hatanın hiçbiri terminal değildir ya da terminal boyutu söylemez.
+
+### Size struct
+
+```saqut signature
+struct Size {
+    columns : int;
+    rows : int;
+}
+```
+
+Terminalin karakter hücresi olarak boyutu.
+
+**Alanlar**
+
+- **columns** (`int`): genişlik
+- **rows** (`int`): yükseklik
+
+### setRaw
+
+```saqut signature
+Result<void> setRaw(on : bool)
+```
+
+Ham kipi açar ya da kapatır; bkz. [ham kip](/tr/terminal/#tuş-basışlarını-okuma-ham-kip).
+
+**Parametreler**
+
+- **on** (`bool`): `true` açar
+
+**Hatalar**: Standart girdi terminal değildir.
+
+## İlk örnek
 
 ```saqut title="use.sqt"
 import { isTTY } from "terminal";
@@ -47,8 +108,6 @@ false
 ## Tuş basışlarını okuma: ham kip
 
 Uçbirim normalde programınıza Enter'dan sonra bütün bir satır verir ve yazdığınızı gösterir. **Ham kipte** (raw mode) her tuş basışı hemen gelir ve ekranda hiçbir şey görünmez.
-
-- `Result<void> setRaw(on : bool)`<br />ham kipi açar ya da kapatır; standart girdi uçbirim değilse hata
 
 Tuşları [`stdin`](/tr/standard-streams/) modülündeki `read` ile okuyun. Ham kipte:
 
@@ -101,9 +160,6 @@ press keys, q ends
 Depodaki `examples/keys.sqt` bu türden daha uzun bir programdır.
 
 ## Pencerenin boyutu
-
-- `struct Size { columns : int; rows : int; }`
-- `Result<Size> size()`<br />karakter hücresi cinsinden en ve boy; programın uçbirimi yoksa hata
 
 ```saqut title="notty.sqt"
 import { setRaw, size, Size } from "terminal";
