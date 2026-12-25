@@ -42,7 +42,8 @@ sözdiziminin donduğu anlamına gelmez.
 | Tek başına çalışan yürütülebilir dosya | Deneysel |
 | gdb ve lldb için hata ayıklama bilgisi | Deneysel |
 | Dosyalar, yollar, standart giriş ve çıkış, kodlamalar, sistem bilgisi, zaman, başka programlar ve sinyaller | Beta |
-| Kendi C kodunuzu çağırma, ağ erişimi | Planlanıyor |
+| `Map`, `Set`, JSON, CSV, XML, düzenli ifadeler, TCP ve HTTP | Beta |
+| saQut'tan C kütüphanesi çağırma | Planlanıyor |
 | Tek dosyalık kurulum | Planlanıyor |
 
 Sonraki sürümle gelecekler [yol haritasında](/tr/roadmap/).
