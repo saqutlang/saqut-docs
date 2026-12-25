@@ -65,7 +65,7 @@ The sidebar in `astro.config.mjs` is the list of pages and their order. Each ent
 | Organizing Code | functions, arrays, strings, structs, enums, optional, errors, lambdas, classes, generics, modules, c-libraries |
 | Many Jobs at Once | threads, spawn, channels, on-message, sending-values, locks, thread-mistakes, what-stops-when, memory |
 | Command Line | cli |
-| Standard Library | string-members, array-members, map, thread-members, math, random, thread-module, memory-module, fs, todo-list, path, buffer, standard-streams, encoding, json, csv, xml, config, regex, serialize, hash, url, net, http, os, sys, terminal, time, process, cli-module, log |
+| Standard Library | string-members, array-members, map, thread-members, math, random, thread-module, memory-module, fs, todo-list, path, buffer, standard-streams, encoding, json, csv, xml, config, regex, serialize, hash, openssl, zlib, sqlite, url, net, http, os, sys, terminal, time, process, cli-module, log |
 
 When a page is renamed or removed, add its old address to `src/redirects.json`, so that search
 results do not end in a 404.
