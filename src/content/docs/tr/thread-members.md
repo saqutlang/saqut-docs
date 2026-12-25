@@ -79,39 +79,13 @@ mutex<T>(value : T)
 
 Aynı anda yalnız bir thread'in kullanabildiği bir değer. Tanıtımı [Kilitler ve atomikler](/tr/locks/) sayfasında. `lock (m as ad) { ... }` ile kullanılır: ötekileri bekler, blok için değere ad verir, kapanan parantezde kilidi açar.
 
+Değere yalnız `lock` ile ulaşılır.
+
 **Parametreler**
 
 - **value** (`T`): ilk değer
 
 **Hatalar**: Bir thread blok içinde panikle durursa o mutex'teki sonraki `lock` da panik verir.
-
-#### Mutex.lock
-
-```saqut signature
-bool lock()
-```
-
-`lock` deyiminin ilk adımıdır. Onu çağırmak yerine `lock` yazın.
-
-#### Mutex.get
-
-```saqut signature
-opt<T> get()
-```
-
-`lock`'un değeri alan adımıdır. Onu çağırmak yerine `lock` yazın.
-
-#### Mutex.unlock
-
-```saqut signature
-void unlock(next : T)
-```
-
-`lock`'un son adımıdır: değeri saklar ve kilidi açar. Onu çağırmak yerine `lock` yazın.
-
-**Parametreler**
-
-- **next** (`T`): saklanacak değer
 
 ### Atomic
 

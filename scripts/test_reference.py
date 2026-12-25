@@ -196,6 +196,11 @@ class ReferenceTest(unittest.TestCase):
         self.assertEqual(entries["Atomic"].signature(), "atomic<T>(value : T)")
         self.assertEqual(entries["Atomic.get"].signature(), "T get()")
 
+    def test_hidden_method(self):
+        entries = reference.read_module(
+            "export class __Mutex<T> { __Mutex() {} public bool lock() { return true; } }")
+        self.assertEqual(list(entries), ["Mutex"])
+
     def test_long_signature_has_one_parameter_per_line(self):
         entries = reference.read_module(
             "export void combine(first : string, second : string) {\n}\n")

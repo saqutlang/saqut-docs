@@ -51,6 +51,13 @@ BUILT_IN = {
     "Atomic": ("atomic<T>(value : T)", ["value"]),
 }
 
+# Public in std, but not something a program should write: left out, with the reason.
+HIDDEN = {
+    "Mutex.lock": "only the `lock` statement calls it",
+    "Mutex.get": "only the `lock` statement calls it",
+    "Mutex.unlock": "only the `lock` statement calls it",
+}
+
 LANGUAGES = (("en", "", "Reference"), ("tr", "tr", "Başvuru"))
 WIDTH = 44  # a longer signature does not fit a phone: one parameter per line
 
@@ -217,6 +224,8 @@ def wrapped(head, parameters):
 
 
 def add_entry(entries, name, block, names):
+    if name in HIDDEN:
+        return
     entries.setdefault(name, Entry(name)).add(block, names)
 
 

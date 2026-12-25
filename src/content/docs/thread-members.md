@@ -79,39 +79,13 @@ mutex<T>(value : T)
 
 A value that one thread at a time may use. [Locks and atomics](/locks/) introduces it. Use it with `lock (m as name) { ... }`: it waits for the others, names the value for the block and unlocks at the closing brace.
 
+The value can be reached only through `lock`.
+
 **Parameters**
 
 - **value** (`T`): the first value
 
 **Errors**: If a thread stops with a panic inside the block, the next `lock` on that mutex panics too.
-
-#### Mutex.lock
-
-```saqut signature
-bool lock()
-```
-
-The first step of the `lock` statement. Write `lock` instead of calling it.
-
-#### Mutex.get
-
-```saqut signature
-opt<T> get()
-```
-
-The step of `lock` that takes the value. Write `lock` instead of calling it.
-
-#### Mutex.unlock
-
-```saqut signature
-void unlock(next : T)
-```
-
-The last step of `lock`: stores the value and unlocks. Write `lock` instead of calling it.
-
-**Parameters**
-
-- **next** (`T`): the value to store
 
 ### Atomic
 
