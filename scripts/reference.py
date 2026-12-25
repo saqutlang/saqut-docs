@@ -58,6 +58,9 @@ HIDDEN = {
     "Mutex.unlock": "only the `lock` statement calls it",
 }
 
+# A program does not call these constructors (another function makes the value), so they are not shown.
+NO_CONSTRUCTOR = {"Database", "Rows", "Value", "GzWriter", "GzReader", "Hasher"}
+
 LANGUAGES = (("en", "", "Reference"), ("tr", "tr", "Başvuru"))
 WIDTH = 44  # a longer signature does not fit a phone: one parameter per line
 
@@ -247,7 +250,7 @@ def read_class(entries, class_name, shown, header, body):
             raise ValueError(f"class {class_name}: member groups are not supported")
         if body[i].text == class_name and body[i + 1].text == "(":
             end = closing(body, i + 1)
-            if not private:
+            if not private and shown not in NO_CONSTRUCTOR:
                 parameters = split_list(body[i + 2:end])
                 constructors.append(wrapped("    " + shown, [joined(p) for p in parameters]) + ";")
                 names += [p[0].text for p in parameters]

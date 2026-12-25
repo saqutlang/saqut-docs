@@ -206,6 +206,10 @@ class ReferenceTest(unittest.TestCase):
             "export class __Mutex<T> { __Mutex() {} public bool lock() { return true; } }")
         self.assertEqual(list(entries), ["Mutex"])
 
+    def test_constructor_that_programs_do_not_call(self):
+        entries = reference.read_module("export class Rows { Rows(db : Db) {} }")
+        self.assertEqual(entries["Rows"].signature(), "class Rows {}")
+
     def test_long_signature_has_one_parameter_per_line(self):
         entries = reference.read_module(
             "export void combine(first : string, second : string) {\n}\n")
