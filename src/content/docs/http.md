@@ -18,9 +18,15 @@ result is a `Result` can fail; [errors](/errors/) shows how to handle that with 
 ### httpListen
 
 ```saqut signature
-Result<HttpServer> httpListen(address : string, port : int)
-Result<HttpServer> httpListen(address : string, port : int,
-    options : HttpServerOptions)
+Result<HttpServer> httpListen(
+    address : string,
+    port : int
+)
+Result<HttpServer> httpListen(
+    address : string,
+    port : int,
+    options : HttpServerOptions
+)
 ```
 
 Opens a web server. It listens at once and receives requests in the background; take them with
@@ -178,7 +184,10 @@ otherwise the body is already in `request.body`.
 #### HttpExchange.start
 
 ```saqut signature
-Result<HttpBody> start(status : int, headers : HttpHeader[])
+Result<HttpBody> start(
+    status : int,
+    headers : HttpHeader[]
+)
 ```
 
 Sends the status and headers now and lets you send the body in pieces. Without a
@@ -201,7 +210,10 @@ bytes.
 #### HttpExchange.replyFile
 
 ```saqut signature
-Result<void> replyFile(path : string, headers : HttpHeader[])
+Result<void> replyFile(
+    path : string,
+    headers : HttpHeader[]
+)
 Result<void> replyFile(path : string)
 ```
 
@@ -224,7 +236,9 @@ already has the file).
 #### HttpExchange.upgrade
 
 ```saqut signature
-Result<Connection> upgrade(headers : HttpHeader[])
+Result<Connection> upgrade(
+    headers : HttpHeader[]
+)
 ```
 
 Answers `101 Switching Protocols` and hands the connection to you. The library writes
@@ -375,7 +389,10 @@ One header line.
 ### textResponse
 
 ```saqut signature
-HttpResponse textResponse(status : int, text : string)
+HttpResponse textResponse(
+    status : int,
+    text : string
+)
 ```
 
 Makes a plain text response in UTF-8. It does not check the status; `reply` does.
@@ -390,7 +407,10 @@ Makes a plain text response in UTF-8. It does not check the status; `reply` does
 ### headerValue
 
 ```saqut signature
-opt<string> headerValue(headers : HttpHeader[], name : string)
+opt<string> headerValue(
+    headers : HttpHeader[],
+    name : string
+)
 ```
 
 Looks for a header by name. Upper and lower case letters are the same.
@@ -405,7 +425,10 @@ Looks for a header by name. Upper and lower case letters are the same.
 ### matchPath
 
 ```saqut signature
-opt<string[]> matchPath(pattern : string, path : string)
+opt<string[]> matchPath(
+    pattern : string,
+    path : string
+)
 ```
 
 Compares a path with a pattern. A part of the pattern that starts with `:` matches any one part
@@ -435,7 +458,10 @@ Gives the content type for a file name, from its extension.
 ### fileResponse
 
 ```saqut signature
-HttpResponse fileResponse(root : string, request : HttpRequest)
+HttpResponse fileResponse(
+    root : string,
+    request : HttpRequest
+)
 ```
 
 Makes a response from a file below a folder, for a whole static site. A folder gives its
@@ -490,8 +516,11 @@ The attributes of a cookie. Every field may be left out; then the attribute is n
 ### setCookie
 
 ```saqut signature
-Result<HttpHeader> setCookie(name : string, value : string,
-    options : CookieOptions)
+Result<HttpHeader> setCookie(
+    name : string,
+    value : string,
+    options : CookieOptions
+)
 ```
 
 Builds the `Set-Cookie` header. Add it to the headers of a response.
@@ -534,7 +563,9 @@ One field of a `multipart/form-data` body.
 ### parseMultipart
 
 ```saqut signature
-Result<FormPart[]> parseMultipart(request : HttpRequest)
+Result<FormPart[]> parseMultipart(
+    request : HttpRequest
+)
 ```
 
 Splits the body of a form with a file field. It works on `request.body`; on a server with
@@ -597,7 +628,9 @@ Gets an address with `GET`. It is `httpFetch` with only `url` set.
 ### httpFetch
 
 ```saqut signature
-Result<HttpResponse> httpFetch(fetch : HttpFetch)
+Result<HttpResponse> httpFetch(
+    fetch : HttpFetch
+)
 ```
 
 Sends a request and collects the whole response. A status such as 404 is not an error.
@@ -674,7 +707,9 @@ Ends the response. A connection whose body was not read to the end is closed.
 ### httpOpen
 
 ```saqut signature
-Result<HttpIncoming> httpOpen(fetch : HttpFetch)
+Result<HttpIncoming> httpOpen(
+    fetch : HttpFetch
+)
 ```
 
 Sends a request and returns as soon as the headers of the response are there. Use it for large

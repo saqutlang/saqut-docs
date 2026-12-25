@@ -19,9 +19,15 @@ olan bir fonksiyon başarısız olabilir; bunu `catch` ve `?` ile karşılamayı
 ### httpListen
 
 ```saqut signature
-Result<HttpServer> httpListen(address : string, port : int)
-Result<HttpServer> httpListen(address : string, port : int,
-    options : HttpServerOptions)
+Result<HttpServer> httpListen(
+    address : string,
+    port : int
+)
+Result<HttpServer> httpListen(
+    address : string,
+    port : int,
+    options : HttpServerOptions
+)
 ```
 
 Bir web sunucusu açar. Hemen dinlemeye başlar ve istekleri arka planda alır; onları
@@ -179,7 +185,10 @@ sunucularda gövde zaten `request.body` içindedir.
 #### HttpExchange.start
 
 ```saqut signature
-Result<HttpBody> start(status : int, headers : HttpHeader[])
+Result<HttpBody> start(
+    status : int,
+    headers : HttpHeader[]
+)
 ```
 
 Durumu ve başlıkları hemen gönderir, gövdeyi parça parça göndermenizi sağlar. `Content-Length`
@@ -201,7 +210,10 @@ başlığı yoksa gövde herhangi bir uzunlukta olabilir. Varsa tam o kadar bayt
 #### HttpExchange.replyFile
 
 ```saqut signature
-Result<void> replyFile(path : string, headers : HttpHeader[])
+Result<void> replyFile(
+    path : string,
+    headers : HttpHeader[]
+)
 Result<void> replyFile(path : string)
 ```
 
@@ -224,7 +236,9 @@ işlerini de yapar.
 #### HttpExchange.upgrade
 
 ```saqut signature
-Result<Connection> upgrade(headers : HttpHeader[])
+Result<Connection> upgrade(
+    headers : HttpHeader[]
+)
 ```
 
 `101 Switching Protocols` yanıtını verir ve bağlantıyı size devreder. `Connection: Upgrade`
@@ -375,7 +389,10 @@ Bir başlık satırı.
 ### textResponse
 
 ```saqut signature
-HttpResponse textResponse(status : int, text : string)
+HttpResponse textResponse(
+    status : int,
+    text : string
+)
 ```
 
 UTF-8 düz metin yanıtı yapar. Durumu denetlemez; onu `reply` denetler.
@@ -390,7 +407,10 @@ UTF-8 düz metin yanıtı yapar. Durumu denetlemez; onu `reply` denetler.
 ### headerValue
 
 ```saqut signature
-opt<string> headerValue(headers : HttpHeader[], name : string)
+opt<string> headerValue(
+    headers : HttpHeader[],
+    name : string
+)
 ```
 
 Bir başlığı adıyla arar. Büyük ve küçük harf fark etmez.
@@ -405,7 +425,10 @@ Bir başlığı adıyla arar. Büyük ve küçük harf fark etmez.
 ### matchPath
 
 ```saqut signature
-opt<string[]> matchPath(pattern : string, path : string)
+opt<string[]> matchPath(
+    pattern : string,
+    path : string
+)
 ```
 
 Bir yolu bir kalıpla karşılaştırır. Kalıbın `:` ile başlayan parçası, yolun boş olmayan herhangi
@@ -435,7 +458,10 @@ Dosya adının uzantısından içerik tipini verir.
 ### fileResponse
 
 ```saqut signature
-HttpResponse fileResponse(root : string, request : HttpRequest)
+HttpResponse fileResponse(
+    root : string,
+    request : HttpRequest
+)
 ```
 
 Bir klasörün altındaki dosyadan yanıt yapar; durağan bir sitenin tamamı için. Klasör kendi
@@ -491,8 +517,11 @@ Bir çerezin öznitelikleri. Her alan verilmeyebilir; verilmeyen öznitelik yaz�
 ### setCookie
 
 ```saqut signature
-Result<HttpHeader> setCookie(name : string, value : string,
-    options : CookieOptions)
+Result<HttpHeader> setCookie(
+    name : string,
+    value : string,
+    options : CookieOptions
+)
 ```
 
 `Set-Cookie` başlığını kurar. Onu bir yanıtın başlıklarına ekleyin.
@@ -535,7 +564,9 @@ struct FormPart {
 ### parseMultipart
 
 ```saqut signature
-Result<FormPart[]> parseMultipart(request : HttpRequest)
+Result<FormPart[]> parseMultipart(
+    request : HttpRequest
+)
 ```
 
 Dosya alanı olan bir formun gövdesini parçalara böler. `request.body` üzerinde çalışır;
@@ -598,7 +629,9 @@ Bir adresi `GET` ile getirir. Yalnız `url` verilmiş bir `httpFetch`'tir.
 ### httpFetch
 
 ```saqut signature
-Result<HttpResponse> httpFetch(fetch : HttpFetch)
+Result<HttpResponse> httpFetch(
+    fetch : HttpFetch
+)
 ```
 
 İsteği gönderir ve yanıtın tamamını toplar. 404 gibi bir durum hata değildir. `timeout` hepsinin
@@ -675,7 +708,9 @@ Yanıtı bitirir. Gövdesi sonuna kadar okunmamış bir bağlantı kapatılır.
 ### httpOpen
 
 ```saqut signature
-Result<HttpIncoming> httpOpen(fetch : HttpFetch)
+Result<HttpIncoming> httpOpen(
+    fetch : HttpFetch
+)
 ```
 
 İsteği gönderir ve yanıtın başlıkları gelir gelmez döner. Büyük indirmeler için kullanın.
