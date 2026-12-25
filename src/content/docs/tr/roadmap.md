@@ -44,7 +44,7 @@ saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 <ul class="roadmap-done" aria-label="Araçlar: hazır">
 <li><a href="/tr/cli/"><code>build</code>: tek dosyalık çalıştırılabilir program</a></li>
 <li><a href="/tr/c-libraries/">C kütüphanelerini kullanma</a> (sonraki sürümle)</li>
-<li>SQLite, zlib ve OpenSSL modülleri (sonraki sürümle)</li>
+<li><a href="/tr/sqlite/">SQLite</a>, <a href="/tr/zlib/">zlib</a> ve <a href="/tr/openssl/">OpenSSL</a> modülleri (sonraki sürümle)</li>
 <li><code>--cpu</code>: hedef işlemciyi seçme (sonraki sürümle)</li>
 <li><code>/** */</code> ile yazdığın açıklamalar editörde (sonraki sürümle)</li>
 <li><a href="/tr/cli/"><code>bench --profile</code>: süreyi hangi fonksiyonlar alıyor</a></li>

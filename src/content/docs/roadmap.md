@@ -44,7 +44,7 @@ What saQut can do today, and what it will gain if you wait a little.
 <ul class="roadmap-done" aria-label="Tools: available">
 <li><a href="/cli/"><code>build</code>: a single executable file</a></li>
 <li><a href="/c-libraries/">Using C libraries</a> (with the next release)</li>
-<li>SQLite, zlib and OpenSSL modules (with the next release)</li>
+<li><a href="/sqlite/">SQLite</a>, <a href="/zlib/">zlib</a> and <a href="/openssl/">OpenSSL</a> modules (with the next release)</li>
 <li><code>--cpu</code>: choose the target processor (with the next release)</li>
 <li>Your <code>/** */</code> comments shown in the editor (with the next release)</li>
 <li><a href="/cli/"><code>bench --profile</code>: which functions take the time</a></li>

@@ -153,6 +153,12 @@ nav.sidebar {
 	/* half of the gap to the next row, so that no spot between two rows is dead */
 	inset: -2px 0;
 }
+/* The theme drops this space below 64rem because it hides the sidebar there; the site keeps it. */
+@media (min-width: 50rem) and (max-width: 64rem) {
+	:root[data-has-sidebar] .main-frame {
+		padding-inline-start: var(--sl-sidebar-width);
+	}
+}
 @media (min-width: 64rem) {
 	.sidebar-content {
 		width: 100%;
