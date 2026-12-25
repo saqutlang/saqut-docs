@@ -49,6 +49,8 @@ int main() {
 
 Kilit olmasaydı 4000 toplama birbirinin üzerine yazabilirdi. Kilitle sonuç her zaman 4000'dir. Bloğu kısa tutun: diğer thread'ler onu bekler.
 
+Bir thread `lock` bloğunun içinde panic verirse değer yarım değişmiş olabilir. Mutex o zaman **zehirlenir**: sonraki her `lock` panic verir. Panic verebilecek denetimleri `lock`'tan önce yapın. Bkz. [ne olunca ne durur](/tr/what-stops-when/#lock-içinde-panic).
+
 ## atomic
 
 **Atomic**, işlemleri yarıda kesilemeyen tek bir değerdir. Sayaç ve bayrak için kullanılır. `int`, `long`, `uint` ve `bool` için vardır.

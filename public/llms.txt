@@ -79,6 +79,7 @@
 - [url](https://saqut.com/url/): Take web addresses apart, join them and build query strings.
 - [Variables and Constants](https://saqut.com/variables/): A variable is a named place that holds a value; a constant is a name whose value is set once.
 - [What is saQut](https://saqut.com/what-is-saqut/): What saQut 2 is, what it gives you, and which parts work today.
+- [What Stops When](https://saqut.com/what-stops-when/): Which event is only an error, which ends one thread, and which ends the whole program.
 - [while Loop](https://saqut.com/while-loop/): while repeats a block as long as a condition is true.
 - [xml](https://saqut.com/xml/): Read, build and write XML documents.
 - [yield](https://saqut.com/yield/): yield is a shorter way to fill a variable from an if, a switch or a loop.
@@ -158,6 +159,7 @@
 - [url](https://saqut.com/tr/url/): Web adreslerini parçalayın, birleştirin ve sorgu dizesi kurun.
 - [Değişkenler ve Sabitler](https://saqut.com/tr/variables/): Değişken bir değer tutan adlı bir yerdir; sabit, değeri bir kez verilen addır.
 - [saQut Nedir](https://saqut.com/tr/what-is-saqut/): saQut 2 nedir, size ne sunar ve bugün hangi parçaları çalışır.
+- [Ne Olunca Ne Durur](https://saqut.com/tr/what-stops-when/): Hangi olay yalnız bir hata verir, hangisi bir thread'i, hangisi bütün programı bitirir.
 - [while Döngüsü](https://saqut.com/tr/while-loop/): while, koşul doğru olduğu sürece bloğu yineler.
 - [xml](https://saqut.com/tr/xml/): XML belgelerini okumak, kurmak ve yazmak.
 - [yield](https://saqut.com/tr/yield/): yield, bir değişkeni if, switch ya da döngüden doldurmanın kısa yoludur.

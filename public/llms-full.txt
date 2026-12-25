@@ -4306,7 +4306,7 @@ Next: [opt and empty values](/optional/).
 
 ## /errors/
 
-saQut has two kinds of failure. A failure you **expect** (bad input, a division by zero you can foresee) is returned as a value of type **`Result<T>`**: either a `T` or an error. A **mistake** in the program (an index outside an array) stops it with a **panic**.
+saQut has two kinds of failure. A failure you **expect** (bad input, a division by zero you can foresee) is returned as a value of type **`Result<T>`**: either a `T` or an error. A **mistake** in the program (an index outside an array) stops with a **panic**.
 
 ```saqut title="first.sqt"
 Result<int> divide(a : int, b : int) {
@@ -4473,7 +4473,7 @@ go on
 
 ## panic
 
-A panic cannot be caught; there is no `try`. The program ends with exit code 101. Prevent it by checking first.
+A panic cannot be caught; there is no `try`. In `main` it ends the program with exit code 101. In a thread started with [`spawn`](/spawn/) it ends only that thread. Prevent it by checking first. The whole list is in [what stops when](/what-stops-when/).
 
 ```saqut title="panic.sqt"
 int main() {
@@ -5063,6 +5063,8 @@ Members of `File`:
 - `Result<void> truncate(size : long)`<br />cut or extend the file
 - `Result<void> sync()`<br />wait until the data is on the disk
 - `void close()`<br />closing twice does nothing
+
+Close what you open: a thread that ends normally leaves its files open. If a thread dies of a panic, the files it owns are closed ([what stops when](/what-stops-when/)).
 
 ```saqut title="handle.sqt"
 import { openWrite, openRead, openAppend, openUpdate, File } from "fs";
@@ -6679,7 +6681,7 @@ part 3
 | `maxConnections` | connections open at once | 1024 |
 | `streamBodies` | `accept` returns before the body arrives; read it with `exchange.read(max)` | false |
 
-A request over a limit is answered by the server and never reaches your program. You must answer a request within 60 seconds, or the connection is closed.
+A request over a limit is answered by the server and never reaches your program. You must answer a request within 60 seconds, or the connection is closed. If the thread that holds the request dies of a panic, there is no 60 second wait: the client gets `500` at once ([what stops when](/what-stops-when/)).
 
 ```saqut title="limits.sqt"
 import { httpListen, httpFetch, textResponse, HttpServer, HttpExchange, HttpResponse, HttpFetch,
@@ -7891,6 +7893,8 @@ int main() {
 - `t` cannot be taken out of the block.
 
 Without the lock the 4000 additions could overwrite one another. With it the result is always 4000. Keep the block short: the other threads wait for it.
+
+If a thread panics inside a `lock` block, the value may be half changed. The mutex is then **poisoned**: every later `lock` on it panics. Do the checks that could panic before the `lock`. See [what stops when](/what-stops-when/#panic-inside-lock).
 
 ## atomic
 
@@ -9176,7 +9180,7 @@ hello
 - `tcpConnect(host, port, timeout)` connects. The timeout is in milliseconds.
 - `read(max)` waits for at least one byte and gives at most `max`. An empty array means the other side has finished.
 - `write(data)` writes all of the data.
-- `close()` closes the connection. Whoever opens it closes it.
+- `close()` closes the connection. Whoever opens it closes it. If a thread dies of a panic, the connections and listeners it owns are closed for you; a thread that ends normally closes nothing. See [what stops when](/what-stops-when/).
 
 ## Members
 
@@ -10389,7 +10393,7 @@ pear
 0
 ```
 
-A started program keeps running after yours ends. Call `kill` if you want it stopped.
+A started program keeps running after yours ends. Call `kill` if you want it stopped. The same is true when the thread that started it dies of a panic: the program is not killed, but its pipes are closed. If it writes to its output after that, the signal `SIGPIPE` can end it ([what stops when](/what-stops-when/)).
 
 ```saqut title="stop.sqt"
 import { startProcess, Process } from "process";
@@ -11191,6 +11195,10 @@ int main() {
 5
 ```
 
+## Open files and connections
+
+An open file or connection has an owner too: the thread that opened it. When you move it with `spawn` or `send`, the receiving thread becomes the owner; with `copy` the owner stays the same. This matters when a thread panics: only what it owns is closed. See [what stops when](/what-stops-when/#who-owns-it).
+
 ## Common mistakes
 
 Using a value after it was moved:
@@ -11535,6 +11543,8 @@ main ends
 A spawned function is a top level function returning `void`. A lambda or a method cannot be spawned.
 
 For small work a loop is faster than a thread: [when not to use spawn](/thread-mistakes/#when-not-to-use-spawn).
+
+If the new thread panics, only that thread ends and `main` goes on: [what stops when](/what-stops-when/).
 
 ## Several threads
 
@@ -12992,6 +13002,8 @@ main goes on
 panic: array index out of bounds at dies.sqt:3:14 (thread spawned at dies.sqt:8:5)
 ```
 
+The files and connections that the dead thread owns are closed. See [what stops when](/what-stops-when/).
+
 ## Waiting inside a lock
 
 Other threads that want the same lock wait as long as you are inside. Do the slow work outside the `lock` block.
@@ -13169,6 +13181,7 @@ Threads are in beta.
 4. [Sending values](/sending-values/): who owns a value
 5. [Locks and atomics](/locks/): data that several threads change
 6. [Common thread mistakes](/thread-mistakes/)
+7. [What stops when](/what-stops-when/): what a panic ends and closes
 
 ## /time/
 
@@ -14385,6 +14398,529 @@ What the next release brings is on the [roadmap](/roadmap/).
 
 saQut 2 is released under the
 [MIT license](https://github.com/saqutlang/saqut/blob/v2/LICENSE).
+
+## /what-stops-when/
+
+When something goes wrong, one of three things happens:
+
+- **An error**: nothing stops. The function gives you a [`Result`](/errors/) and you decide what to do.
+- **A thread stops**: that [thread](/threads/) ends with a **panic** (a stop caused by a mistake in the program, which cannot be caught). The other threads go on.
+- **The program stops**: everything ends. The exit code (the number the program leaves to the system) is 101.
+
+| Event | Result | How to prevent it |
+|---|---|---|
+| Work that gives a `Result` fails: no such file, connection lost, text is not a number | error | `catch`, `?` or `??` |
+| Index out of bounds, division by zero or stack overflow in a thread started with `spawn` | only that thread | check first: `i < list.length`, `b != 0`, an end for the recursion |
+| Panic in an `onMessage` callback of such a thread | only that thread, with all its callbacks | the same |
+| Panic inside a `lock` block | that thread; after it, every thread that locks that mutex panics too | check outside the `lock` for anything that could panic |
+| Panic in `main` or in a callback of `main` | the whole program | give the risky work to another thread with `spawn` |
+| `main` waits on a channel for a thread that died | the whole program (deadlock), or an endless wait | send a `Result` from the thread |
+| A separate program that you started crashes | not even an error: you get its exit code | check the exit code |
+
+## Result: the program goes on
+
+```saqut title="result.sqt"
+import { readFile } from "fs";
+
+int main() {
+    let data : byte[] = readFile("missing.txt") catch e {
+        print(e.message);
+        yield [];
+    };
+    let n : int = int.parse("x") ?? 0;
+    print(n);
+    print("still running");
+    return 0;
+}
+```
+
+```text output
+readFile "missing.txt": No such file or directory
+0
+still running
+```
+
+## Panic in a spawned thread
+
+The message is printed, that thread ends and `main` goes on. The exit code of the program stays the number `main` returns (0 here). So the message is the only sign that a thread died.
+
+Going past the end of an array:
+
+```saqut title="index.sqt" exit=0
+void broken() {
+    let empty : int[] = [];
+    print(empty[0]);
+}
+
+int main() {
+    spawn broken();
+    print("main goes on");
+    return 0;
+}
+```
+
+```text panic
+main goes on
+panic: array index out of bounds at index.sqt:3:11 (thread spawned at index.sqt:7:5)
+```
+
+Dividing by zero:
+
+```saqut title="div.sqt" exit=0
+void broken(by : int) {
+    print(10 / by);
+}
+
+int main() {
+    spawn broken(0);
+    print("main goes on");
+    return 0;
+}
+```
+
+```text panic
+main goes on
+panic: division by zero or INT_MIN / -1 at div.sqt:2:11 (thread spawned at div.sqt:6:5)
+```
+
+Stack overflow. The **stack** is the limited memory that holds function calls; a function that keeps calling itself fills it. Today this message shows `<unknown>:0:0` instead of a line number.
+
+```saqut title="stack.sqt" exit=0
+int endless(n : int) {
+    return endless(n + 1) * 3 + 1;
+}
+
+void broken() {
+    print(endless(0));
+}
+
+int main() {
+    spawn broken();
+    print("main goes on");
+    return 0;
+}
+```
+
+```text panic
+main goes on
+panic: stack overflow at <unknown>:0:0 (thread spawned at stack.sqt:10:5)
+```
+
+## Panic in an onMessage callback
+
+All [`onMessage`](/on-message/) callbacks of a thread belong to that thread. If one panics, all of them end. The callback set up for `words` does not run any more:
+
+```saqut title="cb.sqt" exit=0
+import { sleep } from "thread";
+
+void listen(numbers : channel<int>, words : channel<string>) {
+    words.onMessage(void(word : string) {
+        print(word);
+    });
+    numbers.onMessage(void(i : int) {
+        let empty : int[] = [];
+        print(empty[i]);
+    });
+}
+
+int main() {
+    let numbers : channel<int> = channel<int>(1);
+    let words : channel<string> = channel<string>(1);
+    spawn listen(numbers, words);
+    numbers.send(0);
+    sleep(100);
+    words.send("anyone there?");
+    words.close();
+    numbers.close();
+    print("main goes on");
+    return 0;
+}
+```
+
+```text panic
+panic: array index out of bounds at cb.sqt:9:15 (thread spawned at cb.sqt:16:5)
+main goes on
+```
+
+## Panic inside lock
+
+A panic cuts the [`lock`](/locks/) block in half, so the protected value may be half done. That is why the mutex is **poisoned**: every later `lock` panics. If `main` does it, the program ends.
+
+```saqut title="lock.sqt"
+void hold(m : mutex<int>, ready : channel<bool>) {
+    lock (m as v) {
+        ready.send(true);
+        let empty : int[] = [];
+        v = empty[0];
+    }
+}
+
+int main() {
+    let m : mutex<int> = mutex<int>(5);
+    let ready : channel<bool> = channel<bool>(1);
+    spawn hold(m, ready);
+    let ok : bool = ready.receive() ?? false;
+    lock (m as v) {
+        print(v);
+    }
+    return 0;
+}
+```
+
+```text panic
+panic: array index out of bounds at lock.sqt:5:13 (thread spawned at lock.sqt:12:5)
+panic: mutex is poisoned at lock.sqt:14:5
+```
+
+## Panic in main: the program ends
+
+The other thread is cut off; `slow thread: done` is never printed.
+
+```saqut title="main.sqt"
+import { sleep } from "thread";
+
+void slow() {
+    sleep(1000);
+    print("slow thread: done");
+}
+
+int main() {
+    spawn slow();
+    let empty : int[] = [];
+    print(empty[0]);
+    return 0;
+}
+```
+
+```text panic
+panic: array index out of bounds at main.sqt:11:11
+```
+
+## Waiting for a thread that died
+
+`main` waits for the answer on a [channel](/channels/), but the thread that should write it is dead. If every thread is waiting, the program sees it and stops with a **deadlock** (everyone waits for someone else):
+
+```saqut title="dead.sqt"
+void average(total : int, count : int, out : channel<int>) {
+    out.send(total / count);
+}
+
+int main() {
+    let out : channel<int> = channel<int>(1);
+    spawn average(10, 0, out);
+    print(out.receive() ?? 0);
+    return 0;
+}
+```
+
+```text panic
+panic: division by zero or INT_MIN / -1 at dead.sqt:2:14 (thread spawned at dead.sqt:7:5)
+fatal: all green threads are asleep (deadlock)
+```
+
+It does not always end this way. If another thread waits for something from the network (a server inside `accept`, for example), the program does not stop; `main` waits for ever.
+
+The fix: turn the case that can go wrong into a `Result` and send that through the channel. The thread does not die and the answer always arrives.
+
+```saqut title="fixed.sqt"
+Result<int> divide(total : int, count : int) {
+    if (count == 0) {
+        return Error("count is zero");
+    }
+    return total / count;
+}
+
+void average(total : int, count : int, out : channel<Result<int>>) {
+    out.send(divide(total, count));
+}
+
+int main() {
+    let out : channel<Result<int>> = channel<Result<int>>(1);
+    spawn average(10, 0, out);
+    let answer : Result<int> = out.receive() else {
+        return 1;
+    };
+    let value : int = answer catch e {
+        print(e.message);
+        yield 0;
+    };
+    print(value);
+    return 0;
+}
+```
+
+```text output
+count is zero
+0
+```
+
+## When a separate program crashes
+
+A program you start with [`process`](/process/) is a separate **process**: it has its own memory. Its crash does not touch yours. Here `sh` kills itself with the signal for an invalid memory access (11); the exit code is 128 + 11.
+
+```saqut title="proc.sqt"
+import { exec, ExecResult } from "process";
+
+Result<void> run() {
+    let crashed : ExecResult = exec("sh", ["-c", "kill -SEGV $$"])?;
+    print(crashed.code);
+    print("the program goes on");
+    return;
+}
+
+int main() {
+    run() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text output
+139
+the program goes on
+```
+
+## What happens to open things on a panic
+
+When a thread dies of a panic, the files, connections, servers and HTTP requests that it opened and still holds are closed. The other side does not wait for ever:
+
+```saqut title="closes.sqt" exit=0
+import { tcpListen, tcpConnect, Listener, Connection } from "net";
+
+void talk(connection : Connection) {
+    let data : byte[] = [];
+    print(data[0]);
+}
+
+Result<void> run() {
+    let server : Listener = tcpListen("127.0.0.1", 0)?;
+    let client : Connection = tcpConnect("127.0.0.1", server.port, 5000)?;
+    let accepted : Connection = server.accept()? else {
+        return;
+    };
+    spawn talk(accepted);
+    let answer : byte[] = client.read(100)?;
+    if (answer.isEmpty()) {
+        print("the connection was closed");
+    }
+    client.close();
+    server.close();
+    return;
+}
+
+int main() {
+    run() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text panic
+panic: array index out of bounds at closes.sqt:5:11 (thread spawned at closes.sqt:14:5)
+the connection was closed
+```
+
+For an HTTP request that was not answered, the client gets `500` (server error) at once:
+
+```saqut title="h500.sqt" exit=0
+import { httpListen, httpGet, HttpServer, HttpExchange, HttpResponse } from "http";
+
+void handle(exchange : HttpExchange) {
+    let names : string[] = [];
+    print(names[0]);
+}
+
+void serve(server : HttpServer) {
+    while (true) {
+        let exchange : HttpExchange = server.accept() catch e {
+            print(e.message);
+            return;
+        } else {
+            break;
+        };
+        spawn handle(exchange);
+    }
+}
+
+Result<void> run() {
+    let server : HttpServer = httpListen("127.0.0.1", 0)?;
+    spawn serve(copy server);
+    let answer : HttpResponse = httpGet("http://127.0.0.1:" + (server.port as string) + "/")?;
+    print(answer.status);
+    server.close();
+    return;
+}
+
+int main() {
+    run() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text panic
+panic: array index out of bounds at h500.sqt:5:11 (thread spawned at h500.sqt:16:9)
+500
+```
+
+### A normal end closes nothing by itself
+
+If a thread ends without a panic, what it opened stays open. Closing is your job: `close()`. Below, two threads lock a file. The first does not close it, the second does; `tryLock` tells whether the lock could be taken.
+
+```saqut title="normal.sqt"
+import { openWrite, File } from "fs";
+
+void forgets(done : channel<bool>) {
+    let file : File = openWrite("a.lock") catch e {
+        print(e.message);
+        done.send(false);
+        return;
+    };
+    file.lock() catch e {
+        print(e.message);
+    };
+    done.send(true);
+}
+
+void closes(done : channel<bool>) {
+    let file : File = openWrite("b.lock") catch e {
+        print(e.message);
+        done.send(false);
+        return;
+    };
+    file.lock() catch e {
+        print(e.message);
+    };
+    file.close();
+    done.send(true);
+}
+
+Result<void> run() {
+    let done : channel<bool> = channel<bool>(1);
+    spawn forgets(done);
+    let first : bool = done.receive() ?? false;
+    spawn closes(done);
+    let second : bool = done.receive() ?? false;
+
+    let a : File = openWrite("a.lock")?;
+    let b : File = openWrite("b.lock")?;
+    print(a.tryLock()?);
+    print(b.tryLock()?);
+    a.close();
+    b.close();
+    return;
+}
+
+int main() {
+    run() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text output
+false
+true
+```
+
+### Who owns it
+
+A panic closes only what **the dead thread owns**:
+
+- A file or connection that is [moved](/sending-values/) with `spawn` or `send` belongs to the receiving thread.
+- A copy made with `copy` can be used, but the owner does not change.
+- A struct you build by hand, `{id = c.id, ...}`, does not carry the ownership. Send the value that `open...`, `accept` or `tcpConnect` gave you.
+
+```saqut title="owner.sqt" exit=0
+import { openWrite, File } from "fs";
+
+// Takes a file and then panics. The lock on "alive" opens again when this thread is dead.
+void crash(file : File, alive : string, ready : channel<bool>) {
+    let own : File = openWrite(alive) catch e {
+        print(e.message);
+        ready.send(false);
+        return;
+    };
+    own.lock() catch e {
+        print(e.message);
+    };
+    ready.send(true);
+    let empty : int[] = [];
+    print(empty[0]);
+}
+
+// Waits until the thread above is dead, then asks whether `path` is still locked.
+Result<void> report(label : string, alive : string, path : string, ready : channel<bool>) {
+    let started : bool = ready.receive() ?? false;
+    let after : File = openWrite(alive)?;
+    after.lock()?;
+    after.close();
+
+    let other : File = openWrite(path)?;
+    if (other.tryLock()?) {
+        print(label + ": closed");
+    } else {
+        print(label + ": still open");
+    }
+    other.close();
+    return;
+}
+
+Result<void> run() {
+    let ready : channel<bool> = channel<bool>(1);
+
+    let moved : File = openWrite("moved.lock")?;
+    moved.lock()?;
+    spawn crash(moved, "alive1", ready);
+    report("moved", "alive1", "moved.lock", ready)?;
+
+    let copied : File = openWrite("copied.lock")?;
+    copied.lock()?;
+    spawn crash(copy copied, "alive2", ready);
+    report("copied", "alive2", "copied.lock", ready)?;
+    copied.close();
+
+    let original : File = openWrite("rebuilt.lock")?;
+    original.lock()?;
+    let rebuilt : File = {id = original.id, path = original.path};
+    spawn crash(rebuilt, "alive3", ready);
+    report("rebuilt", "alive3", "rebuilt.lock", ready)?;
+    original.close();
+    return;
+}
+
+int main() {
+    run() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text panic
+panic: array index out of bounds at owner.sqt:15:11 (thread spawned at owner.sqt:40:5)
+moved: closed
+panic: array index out of bounds at owner.sqt:15:11 (thread spawned at owner.sqt:45:5)
+copied: still open
+panic: array index out of bounds at owner.sqt:15:11 (thread spawned at owner.sqt:52:5)
+rebuilt: still open
+```
+
+## If you do not want it to stop
+
+- Handle the `Result` of work that can fail with `catch`, `?` or `??`.
+- Check `length` before an index and zero before a division; give recursion an end.
+- Do work that could panic on bad input in a separate thread, not in `main`.
+- If someone waits for an answer, send a `Result` from the thread instead of letting it panic.
+- Do not do work that could panic inside `lock`.
+- Close what you opened with `close()`, or move it to another thread.
+- Run work you do not trust, or that may crash, as a separate program with [`startProcess`](/process/).
+
+Next: [memory](/memory/).
 
 ## /while-loop/
 
@@ -19217,7 +19753,7 @@ Sırada: [opt ve boş değer](/tr/optional/).
 
 ## /tr/errors/
 
-saQut'ta iki tür başarısızlık vardır. **Beklediğiniz** bir başarısızlık (bozuk girdi, öngörebildiğiniz sıfıra bölme) **`Result<T>`** tipinde bir değer olarak döner: ya bir `T` ya da bir hata. Programdaki bir **yanlış** (dizi dışı indeks) ise programı **panic** ile durdurur.
+saQut'ta iki tür başarısızlık vardır. **Beklediğiniz** bir başarısızlık (bozuk girdi, öngörebildiğiniz sıfıra bölme) **`Result<T>`** tipinde bir değer olarak döner: ya bir `T` ya da bir hata. Programdaki bir **yanlış** (dizi dışı indeks) ise **panic** ile durur.
 
 ```saqut title="first.sqt"
 Result<int> divide(a : int, b : int) {
@@ -19384,7 +19920,7 @@ go on
 
 ## panic
 
-Panic yakalanamaz; `try` yoktur. Program 101 çıkış koduyla biter. Önceden denetleyerek önleyin.
+Panic yakalanamaz; `try` yoktur. `main` içinde programı 101 çıkış koduyla bitirir. [`spawn`](/tr/spawn/) ile açılan bir thread'de yalnız o thread biter. Önceden denetleyerek önleyin. Tam liste: [ne olunca ne durur](/tr/what-stops-when/).
 
 ```saqut title="panic.sqt"
 int main() {
@@ -19974,6 +20510,8 @@ Bazen dosyanın tamamını birden istemezsiniz. `File`, nerede kaldığını hat
 - `Result<void> truncate(size : long)`<br />dosyayı kes ya da uzat
 - `Result<void> sync()`<br />veri diske yazılana kadar bekle
 - `void close()`<br />iki kez kapatmak bir şey yapmaz
+
+Açtığınızı kapatın: normal biten thread dosyalarını açık bırakır. Thread panic ile ölürse sahip olduğu dosyalar kapatılır ([ne olunca ne durur](/tr/what-stops-when/)).
 
 ```saqut title="handle.sqt"
 import { openWrite, openRead, openAppend, openUpdate, File } from "fs";
@@ -21590,7 +22128,7 @@ part 3
 | `maxConnections` | aynı anda açık bağlantı | 1024 |
 | `streamBodies` | `accept` gövde gelmeden döner; `exchange.read(max)` ile okunur | false |
 
-Sınırı aşan isteği sunucu kendisi yanıtlar, programınıza hiç ulaşmaz. Bir isteği 60 saniye içinde yanıtlamalısınız, yoksa bağlantı kapatılır.
+Sınırı aşan isteği sunucu kendisi yanıtlar, programınıza hiç ulaşmaz. Bir isteği 60 saniye içinde yanıtlamalısınız, yoksa bağlantı kapatılır. İsteği elinde tutan thread panic ile ölürse 60 saniye beklenmez: istemci hemen `500` alır ([ne olunca ne durur](/tr/what-stops-when/)).
 
 ```saqut title="limits.sqt"
 import { httpListen, httpFetch, textResponse, HttpServer, HttpExchange, HttpResponse, HttpFetch,
@@ -22802,6 +23340,8 @@ int main() {
 - `t` bloğun dışına çıkarılamaz.
 
 Kilit olmasaydı 4000 toplama birbirinin üzerine yazabilirdi. Kilitle sonuç her zaman 4000'dir. Bloğu kısa tutun: diğer thread'ler onu bekler.
+
+Bir thread `lock` bloğunun içinde panic verirse değer yarım değişmiş olabilir. Mutex o zaman **zehirlenir**: sonraki her `lock` panic verir. Panic verebilecek denetimleri `lock`'tan önce yapın. Bkz. [ne olunca ne durur](/tr/what-stops-when/#lock-içinde-panic).
 
 ## atomic
 
@@ -24087,7 +24627,7 @@ hello
 - `tcpConnect(host, port, timeout)` bağlanır. Süre milisaniyedir.
 - `read(max)` en az bir bayt bekler, en çok `max` verir. Boş dizi karşı tarafın bitirdiği demektir.
 - `write(data)` verinin tamamını yazar.
-- `close()` bağlantıyı kapatır. Açan kapatır.
+- `close()` bağlantıyı kapatır. Açan kapatır. Thread panic ile ölürse sahip olduğu bağlantılar ve dinleyiciler sizin yerinize kapatılır; normal biten thread hiçbir şeyi kapatmaz. Bkz. [ne olunca ne durur](/tr/what-stops-when/).
 
 ## Üyeler
 
@@ -25300,7 +25840,7 @@ pear
 0
 ```
 
-Başlatılan program sizinki bitince de çalışmayı sürdürür. Durmasını istiyorsanız `kill` çağırın.
+Başlatılan program sizinki bitince de çalışmayı sürdürür. Durmasını istiyorsanız `kill` çağırın. Onu başlatan thread panic ile ölünce de öyledir: program öldürülmez, ama boruları kapatılır. Bundan sonra çıktısına yazarsa `SIGPIPE` sinyali onu bitirebilir ([ne olunca ne durur](/tr/what-stops-when/)).
 
 ```saqut title="stop.sqt"
 import { startProcess, Process } from "process";
@@ -26102,6 +26642,10 @@ int main() {
 5
 ```
 
+## Açık dosya ve bağlantılar
+
+Açık bir dosyanın ya da bağlantının da sahibi vardır: onu açan thread. `spawn` ya da `send` ile taşırsanız alan thread sahip olur; `copy` ile sahip değişmez. Bu, bir thread panic verdiğinde önemlidir: yalnız sahip olduğu şeyler kapatılır. Bkz. [ne olunca ne durur](/tr/what-stops-when/#sahibi-kim).
+
 ## Sık yapılan yanlışlar
 
 Taşınan değeri kullanmak:
@@ -26446,6 +26990,8 @@ main ends
 Başlatılan fonksiyon en üst düzeyde tanımlı ve `void` döndüren bir fonksiyon olmalıdır. Lambda ya da metot başlatılamaz.
 
 Küçük işte döngü thread'den hızlıdır: [ne zaman spawn kullanmamalı](/tr/thread-mistakes/#ne-zaman-spawn-kullanmamalı).
+
+Yeni thread panic verirse yalnız o biter, `main` sürer: [ne olunca ne durur](/tr/what-stops-when/).
 
 ## Birden çok thread
 
@@ -27903,6 +28449,8 @@ main goes on
 panic: array index out of bounds at dies.sqt:3:14 (thread spawned at dies.sqt:8:5)
 ```
 
+Ölen thread'in sahip olduğu dosyalar ve bağlantılar kapatılır. Bkz. [ne olunca ne durur](/tr/what-stops-when/).
+
 ## Kilit içinde beklemek
 
 Aynı kilidi isteyen diğer thread'ler siz içeride oldukça bekler. Yavaş işi `lock` bloğunun dışında yapın.
@@ -28080,6 +28628,7 @@ Thread desteği beta aşamasındadır.
 4. [Değer göndermek](/tr/sending-values/): değerin sahibi kim
 5. [Kilitler ve atomikler](/tr/locks/): birden çok thread'in değiştirdiği veri
 6. [Sık yapılan thread yanlışları](/tr/thread-mistakes/)
+7. [Ne olunca ne durur](/tr/what-stops-when/): panic neyi bitirir, neyi kapatır
 
 ## /tr/time/
 
@@ -29295,6 +29844,529 @@ Sonraki sürümle gelecekler [yol haritasında](/tr/roadmap/).
 ## Lisans
 
 saQut 2 [MIT lisansı](https://github.com/saqutlang/saqut/blob/v2/LICENSE) ile yayımlanır.
+
+## /tr/what-stops-when/
+
+Bir şey ters gittiğinde üç sonuçtan biri olur:
+
+- **Hata**: kimse durmaz. Fonksiyon size bir [`Result`](/tr/errors/) verir, ne yapacağınıza siz karar verirsiniz.
+- **Thread durur**: o [thread](/tr/threads/) **panic** ile biter (panic, programdaki bir yanlış yüzünden yakalanamayan duruştur). Öteki thread'ler sürer.
+- **Program durur**: her şey biter. Çıkış kodu (programın sisteme bıraktığı sayı) 101 olur.
+
+| Olay | Sonuç | Nasıl önlenir |
+|---|---|---|
+| `Result` veren bir iş başarısız: dosya yok, bağlantı koptu, metin sayı değil | hata | `catch`, `?` ya da `??` |
+| `spawn` ile açılan thread'de dizi sınırı, sıfıra bölme ya da yığın taşması | yalnız o thread | önce denetleyin: `i < list.length`, `b != 0`, özyinelemeye bir son |
+| Aynı thread'in `onMessage` geri çağrısında panic | yalnız o thread, bütün geri çağrılarıyla | aynı |
+| `lock` bloğunun içinde panic | o thread; sonra o mutex'i kilitleyen her thread de panic verir | panic verebilecek işi `lock` dışında denetleyin |
+| `main`'de ya da `main`'in geri çağrısında panic | bütün program | riskli işi `spawn` ile ayrı thread'e verin |
+| `main`, ölen thread'den kanala değer bekliyor | bütün program (kilitlenme) ya da sonsuz bekleme | thread'den `Result` gönderin |
+| Ayrı başlattığınız bir program çöker | hata bile değil: çıkış kodu gelir | çıkış kodunu denetleyin |
+
+## Result: program sürer
+
+```saqut title="result.sqt"
+import { readFile } from "fs";
+
+int main() {
+    let data : byte[] = readFile("missing.txt") catch e {
+        print(e.message);
+        yield [];
+    };
+    let n : int = int.parse("x") ?? 0;
+    print(n);
+    print("still running");
+    return 0;
+}
+```
+
+```text output
+readFile "missing.txt": No such file or directory
+0
+still running
+```
+
+## spawn thread'inde panic
+
+İleti yazılır, o thread biter, `main` sürer. Programın çıkış kodu `main`'in döndürdüğü sayı olarak kalır (burada 0). Yani bir thread'in öldüğünü yalnız iletiden anlarsınız.
+
+Dizinin dışına çıkmak:
+
+```saqut title="index.sqt" exit=0
+void broken() {
+    let empty : int[] = [];
+    print(empty[0]);
+}
+
+int main() {
+    spawn broken();
+    print("main goes on");
+    return 0;
+}
+```
+
+```text panic
+main goes on
+panic: array index out of bounds at index.sqt:3:11 (thread spawned at index.sqt:7:5)
+```
+
+Sıfıra bölmek:
+
+```saqut title="div.sqt" exit=0
+void broken(by : int) {
+    print(10 / by);
+}
+
+int main() {
+    spawn broken(0);
+    print("main goes on");
+    return 0;
+}
+```
+
+```text panic
+main goes on
+panic: division by zero or INT_MIN / -1 at div.sqt:2:11 (thread spawned at div.sqt:6:5)
+```
+
+Yığın taşması. **Yığın**, fonksiyon çağrılarının tutulduğu sınırlı bellektir; kendini durmadan çağıran fonksiyon onu doldurur. Bu iletide bugün satır numarası yerine `<unknown>:0:0` yazar.
+
+```saqut title="stack.sqt" exit=0
+int endless(n : int) {
+    return endless(n + 1) * 3 + 1;
+}
+
+void broken() {
+    print(endless(0));
+}
+
+int main() {
+    spawn broken();
+    print("main goes on");
+    return 0;
+}
+```
+
+```text panic
+main goes on
+panic: stack overflow at <unknown>:0:0 (thread spawned at stack.sqt:10:5)
+```
+
+## onMessage geri çağrısında panic
+
+Bir thread'in bütün [`onMessage`](/tr/on-message/) geri çağrıları o thread'e aittir. Biri panic verirse hepsi biter. Burada `words` için kurulan geri çağrı artık çalışmaz:
+
+```saqut title="cb.sqt" exit=0
+import { sleep } from "thread";
+
+void listen(numbers : channel<int>, words : channel<string>) {
+    words.onMessage(void(word : string) {
+        print(word);
+    });
+    numbers.onMessage(void(i : int) {
+        let empty : int[] = [];
+        print(empty[i]);
+    });
+}
+
+int main() {
+    let numbers : channel<int> = channel<int>(1);
+    let words : channel<string> = channel<string>(1);
+    spawn listen(numbers, words);
+    numbers.send(0);
+    sleep(100);
+    words.send("anyone there?");
+    words.close();
+    numbers.close();
+    print("main goes on");
+    return 0;
+}
+```
+
+```text panic
+panic: array index out of bounds at cb.sqt:9:15 (thread spawned at cb.sqt:16:5)
+main goes on
+```
+
+## lock içinde panic
+
+Panic, [`lock`](/tr/locks/) bloğunu yarıda keser; korunan değer yarım kalmış olabilir. Bu yüzden mutex **zehirlenir**: sonraki her `lock` panic verir. Bunu yapan `main` ise program biter.
+
+```saqut title="lock.sqt"
+void hold(m : mutex<int>, ready : channel<bool>) {
+    lock (m as v) {
+        ready.send(true);
+        let empty : int[] = [];
+        v = empty[0];
+    }
+}
+
+int main() {
+    let m : mutex<int> = mutex<int>(5);
+    let ready : channel<bool> = channel<bool>(1);
+    spawn hold(m, ready);
+    let ok : bool = ready.receive() ?? false;
+    lock (m as v) {
+        print(v);
+    }
+    return 0;
+}
+```
+
+```text panic
+panic: array index out of bounds at lock.sqt:5:13 (thread spawned at lock.sqt:12:5)
+panic: mutex is poisoned at lock.sqt:14:5
+```
+
+## main'de panic: program biter
+
+Öteki thread'in işi yarıda kalır; `slow thread: done` hiç yazılmaz.
+
+```saqut title="main.sqt"
+import { sleep } from "thread";
+
+void slow() {
+    sleep(1000);
+    print("slow thread: done");
+}
+
+int main() {
+    spawn slow();
+    let empty : int[] = [];
+    print(empty[0]);
+    return 0;
+}
+```
+
+```text panic
+panic: array index out of bounds at main.sqt:11:11
+```
+
+## Ölen thread'i beklemek
+
+`main` cevabı bir [kanaldan](/tr/channels/) bekliyor, ama cevabı yazacak thread öldü. Bütün thread'ler beklemedeyse program bunu görür ve **kilitlenme** (herkes birbirini bekliyor) diyerek durur:
+
+```saqut title="dead.sqt"
+void average(total : int, count : int, out : channel<int>) {
+    out.send(total / count);
+}
+
+int main() {
+    let out : channel<int> = channel<int>(1);
+    spawn average(10, 0, out);
+    print(out.receive() ?? 0);
+    return 0;
+}
+```
+
+```text panic
+panic: division by zero or INT_MIN / -1 at dead.sqt:2:14 (thread spawned at dead.sqt:7:5)
+fatal: all green threads are asleep (deadlock)
+```
+
+Bu her zaman böyle bitmez. Başka bir thread ağdan bir şey bekliyorsa (örneğin `accept` içindeki bir sunucu) program durmaz; `main` sonsuza kadar bekler.
+
+Düzeltmesi: yanlış olabilecek durumu `Result` yapıp kanaldan gönderin. Thread ölmez, cevap her zaman gelir.
+
+```saqut title="fixed.sqt"
+Result<int> divide(total : int, count : int) {
+    if (count == 0) {
+        return Error("count is zero");
+    }
+    return total / count;
+}
+
+void average(total : int, count : int, out : channel<Result<int>>) {
+    out.send(divide(total, count));
+}
+
+int main() {
+    let out : channel<Result<int>> = channel<Result<int>>(1);
+    spawn average(10, 0, out);
+    let answer : Result<int> = out.receive() else {
+        return 1;
+    };
+    let value : int = answer catch e {
+        print(e.message);
+        yield 0;
+    };
+    print(value);
+    return 0;
+}
+```
+
+```text output
+count is zero
+0
+```
+
+## Ayrı bir program çökerse
+
+[`process`](/tr/process/) ile başlattığınız program ayrı bir **süreçtir**: kendi belleği vardır. Çökmesi sizinkine dokunmaz. Burada `sh` kendini geçersiz bellek erişimi sinyaliyle (11) öldürür; çıkış kodu 128 + 11 olur.
+
+```saqut title="proc.sqt"
+import { exec, ExecResult } from "process";
+
+Result<void> run() {
+    let crashed : ExecResult = exec("sh", ["-c", "kill -SEGV $$"])?;
+    print(crashed.code);
+    print("the program goes on");
+    return;
+}
+
+int main() {
+    run() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text output
+139
+the program goes on
+```
+
+## Panic olunca açık şeylere ne olur
+
+Thread panic ile ölünce açtığı ve elinde kalan dosyalar, bağlantılar, sunucular ve HTTP istekleri kapatılır. Karşı taraf sonsuza kadar beklemez:
+
+```saqut title="closes.sqt" exit=0
+import { tcpListen, tcpConnect, Listener, Connection } from "net";
+
+void talk(connection : Connection) {
+    let data : byte[] = [];
+    print(data[0]);
+}
+
+Result<void> run() {
+    let server : Listener = tcpListen("127.0.0.1", 0)?;
+    let client : Connection = tcpConnect("127.0.0.1", server.port, 5000)?;
+    let accepted : Connection = server.accept()? else {
+        return;
+    };
+    spawn talk(accepted);
+    let answer : byte[] = client.read(100)?;
+    if (answer.isEmpty()) {
+        print("the connection was closed");
+    }
+    client.close();
+    server.close();
+    return;
+}
+
+int main() {
+    run() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text panic
+panic: array index out of bounds at closes.sqt:5:11 (thread spawned at closes.sqt:14:5)
+the connection was closed
+```
+
+Yanıtlanmamış bir HTTP isteğinde istemci hemen `500` (sunucu hatası) alır:
+
+```saqut title="h500.sqt" exit=0
+import { httpListen, httpGet, HttpServer, HttpExchange, HttpResponse } from "http";
+
+void handle(exchange : HttpExchange) {
+    let names : string[] = [];
+    print(names[0]);
+}
+
+void serve(server : HttpServer) {
+    while (true) {
+        let exchange : HttpExchange = server.accept() catch e {
+            print(e.message);
+            return;
+        } else {
+            break;
+        };
+        spawn handle(exchange);
+    }
+}
+
+Result<void> run() {
+    let server : HttpServer = httpListen("127.0.0.1", 0)?;
+    spawn serve(copy server);
+    let answer : HttpResponse = httpGet("http://127.0.0.1:" + (server.port as string) + "/")?;
+    print(answer.status);
+    server.close();
+    return;
+}
+
+int main() {
+    run() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text panic
+panic: array index out of bounds at h500.sqt:5:11 (thread spawned at h500.sqt:16:9)
+500
+```
+
+### Normal bitişte hiçbir şey kendiliğinden kapanmaz
+
+Thread hatasız biterse açtıkları açık kalır. Kapatmak sizin işinizdir: `close()`. Aşağıda iki thread bir dosyayı kilitler. İlki kapatmaz, ikincisi kapatır; `tryLock` kilidi alıp alamadığını söyler.
+
+```saqut title="normal.sqt"
+import { openWrite, File } from "fs";
+
+void forgets(done : channel<bool>) {
+    let file : File = openWrite("a.lock") catch e {
+        print(e.message);
+        done.send(false);
+        return;
+    };
+    file.lock() catch e {
+        print(e.message);
+    };
+    done.send(true);
+}
+
+void closes(done : channel<bool>) {
+    let file : File = openWrite("b.lock") catch e {
+        print(e.message);
+        done.send(false);
+        return;
+    };
+    file.lock() catch e {
+        print(e.message);
+    };
+    file.close();
+    done.send(true);
+}
+
+Result<void> run() {
+    let done : channel<bool> = channel<bool>(1);
+    spawn forgets(done);
+    let first : bool = done.receive() ?? false;
+    spawn closes(done);
+    let second : bool = done.receive() ?? false;
+
+    let a : File = openWrite("a.lock")?;
+    let b : File = openWrite("b.lock")?;
+    print(a.tryLock()?);
+    print(b.tryLock()?);
+    a.close();
+    b.close();
+    return;
+}
+
+int main() {
+    run() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text output
+false
+true
+```
+
+### Sahibi kim
+
+Panic yalnız **ölen thread'in sahip olduğu** şeyleri kapatır:
+
+- `spawn` ya da `send` ile [taşınan](/tr/sending-values/) (move) dosya ya da bağlantı alan thread'in olur.
+- `copy` ile verilen kopya kullanılabilir, ama sahibi değişmez.
+- `{id = c.id, ...}` diye elle kurduğunuz struct sahipliği taşımaz. `open...`, `accept` ya da `tcpConnect`'in verdiği değerin kendisini gönderin.
+
+```saqut title="owner.sqt" exit=0
+import { openWrite, File } from "fs";
+
+// Takes a file and then panics. The lock on "alive" opens again when this thread is dead.
+void crash(file : File, alive : string, ready : channel<bool>) {
+    let own : File = openWrite(alive) catch e {
+        print(e.message);
+        ready.send(false);
+        return;
+    };
+    own.lock() catch e {
+        print(e.message);
+    };
+    ready.send(true);
+    let empty : int[] = [];
+    print(empty[0]);
+}
+
+// Waits until the thread above is dead, then asks whether `path` is still locked.
+Result<void> report(label : string, alive : string, path : string, ready : channel<bool>) {
+    let started : bool = ready.receive() ?? false;
+    let after : File = openWrite(alive)?;
+    after.lock()?;
+    after.close();
+
+    let other : File = openWrite(path)?;
+    if (other.tryLock()?) {
+        print(label + ": closed");
+    } else {
+        print(label + ": still open");
+    }
+    other.close();
+    return;
+}
+
+Result<void> run() {
+    let ready : channel<bool> = channel<bool>(1);
+
+    let moved : File = openWrite("moved.lock")?;
+    moved.lock()?;
+    spawn crash(moved, "alive1", ready);
+    report("moved", "alive1", "moved.lock", ready)?;
+
+    let copied : File = openWrite("copied.lock")?;
+    copied.lock()?;
+    spawn crash(copy copied, "alive2", ready);
+    report("copied", "alive2", "copied.lock", ready)?;
+    copied.close();
+
+    let original : File = openWrite("rebuilt.lock")?;
+    original.lock()?;
+    let rebuilt : File = {id = original.id, path = original.path};
+    spawn crash(rebuilt, "alive3", ready);
+    report("rebuilt", "alive3", "rebuilt.lock", ready)?;
+    original.close();
+    return;
+}
+
+int main() {
+    run() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text panic
+panic: array index out of bounds at owner.sqt:15:11 (thread spawned at owner.sqt:40:5)
+moved: closed
+panic: array index out of bounds at owner.sqt:15:11 (thread spawned at owner.sqt:45:5)
+copied: still open
+panic: array index out of bounds at owner.sqt:15:11 (thread spawned at owner.sqt:52:5)
+rebuilt: still open
+```
+
+## Çökmesin istiyorsanız
+
+- Başarısız olabilecek işin `Result`'ını `catch`, `?` ya da `??` ile ele alın.
+- Dizi indeksinden önce `length`, bölmeden önce sıfır denetimi yapın; özyinelemenin bir sonu olsun.
+- Yanlış girdiyle panic verebilecek işi `main`'de değil, ayrı bir thread'de yapın.
+- Cevap bekleyen biri varsa thread'den `Result` gönderin, panic'e bırakmayın.
+- `lock` içinde panic verebilecek iş yapmayın.
+- Açtığınızı `close()` ile kapatın, ya da başka thread'e taşıyın.
+- Güvenmediğiniz ya da çökebilecek bir işi ayrı bir program olarak [`startProcess`](/tr/process/) ile çalıştırın.
+
+Sırada: [bellek](/tr/memory/).
 
 ## /tr/while-loop/
 
