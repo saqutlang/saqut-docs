@@ -15,6 +15,8 @@ Every name the `http` module exports. A name is imported like this:
 `import { httpListen, HttpServer } from "http";`. Methods need no import. A function whose
 result is a `Result` can fail; [errors](/errors/) shows how to handle that with `catch` and `?`.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### httpListen
 
 ```saqut signature
@@ -45,6 +47,8 @@ Opens a web server. It listens at once and receives requests in the background; 
 - The address is not a numeric IP address, or the port is outside 0 to 65535.
 - A field of `options` is below its smallest value.
 - The system refuses, for example because the port is already in use.
+
+**Error type**: `InvalidArgument` for a bad address, port or option; otherwise the system's reason.
 
 ### HttpServerOptions
 
@@ -158,6 +162,8 @@ Sends the whole response. The server writes `Content-Length` and `Connection` it
 
 After an error about the status or a header the exchange can still be answered.
 
+**Error type**: `InvalidArgument` for a status, header or length that is not allowed, `Closed` when it is already answered or the client has gone; otherwise the system's reason.
+
 #### HttpExchange.read
 
 ```saqut signature
@@ -180,6 +186,8 @@ otherwise the body is already in `request.body`.
 - The exchange is already answered, or another thread is reading the body.
 - The client stops sending or closes the connection before the body is complete.
 - The body is not valid or is larger than `maxBody`.
+
+**Error type**: `InvalidArgument` for a bad `max`, `Other` without `streamBodies`, `Closed` when it is answered or the client has gone; otherwise the system's reason.
 
 #### HttpExchange.start
 
@@ -207,6 +215,8 @@ bytes.
 - The exchange is already answered, or another thread is reading the request body.
 - The headers cannot be sent.
 
+**Error type**: `InvalidArgument` for a status, header or length that is not allowed, `Closed` when it is already answered or the client has gone; otherwise the system's reason.
+
 #### HttpExchange.replyFile
 
 ```saqut signature
@@ -233,6 +243,8 @@ already has the file).
 - A header is not allowed.
 - The exchange is already answered, or the client has gone.
 
+**Error type**: `InvalidArgument` when there is no file, or for a status or header that is not allowed; otherwise the system's reason.
+
 #### HttpExchange.upgrade
 
 ```saqut signature
@@ -256,6 +268,8 @@ Answers `101 Switching Protocols` and hands the connection to you. The library w
 - A header is not allowed.
 - The client sent data before the answer.
 - The exchange is already answered, or the client has gone.
+
+**Error type**: `InvalidData` when the request does not ask for it; otherwise the system's reason.
 
 ### HttpBody
 
@@ -293,6 +307,8 @@ Sends a piece of the body at once. It waits while the client does not take the d
 - The status is 204 or 304, which have no body.
 - Another thread is writing the body.
 
+**Error type**: `InvalidArgument` for more than the declared length, `Closed` when the body is closed or the client has gone; otherwise the system's reason.
+
 #### HttpBody.close
 
 ```saqut signature
@@ -306,6 +322,8 @@ Ends the body. Always call it.
 - Fewer bytes were written than the declared `Content-Length`; the connection is closed.
 - The body is already closed, or another thread is writing it.
 - The end cannot be sent, for example because the client has gone.
+
+**Error type**: `Closed` when it is already closed or the client has gone; otherwise the system's reason.
 
 ### HttpRequest
 
@@ -350,6 +368,8 @@ Decodes the body of a simple browser form.
 **Returns**: an array of `QueryPair` (`name`, `value`) from the [url](/url/) module.
 
 **Errors**: the `Content-Type` of the request is not `application/x-www-form-urlencoded`.
+
+**Error type**: `InvalidData`.
 
 ### HttpResponse
 
@@ -540,6 +560,8 @@ Builds the `Set-Cookie` header. Add it to the headers of a response.
 - The `path` or `domain` option holds a character that is not allowed.
 - The `sameSite` option is not one of the three words.
 
+**Error type**: `InvalidArgument`.
+
 ### FormPart
 
 ```saqut signature
@@ -583,6 +605,8 @@ Splits the body of a form with a file field. It works on `request.body`; on a se
 - The body is cut off or badly formed.
 - There are more than 1000 parts, or the headers of a part are longer than 8192 bytes.
 
+**Error type**: `Other`.
+
 ### HttpFetch struct
 
 ```saqut signature
@@ -607,7 +631,7 @@ What the client should ask for. Only `url` is needed.
 - **body** (`opt<byte[]>`, default empty): the content to send.
 - **timeout** (`opt<int>`, default 30000): milliseconds, more than 0.
 - **maxRedirects** (`opt<int>`, default 5): how many redirects are followed, 0 or more. With `0` the redirect itself is returned.
-- **maxBody** (`opt<int>`, default 16 MiB): the largest body that `httpFetch` collects. `httpOpen` does not use it.
+- **maxBody** (`opt<int>`, default 16 MiB, 0 or more): the largest body that `httpFetch` collects. `httpOpen` does not use it.
 
 ### httpGet
 
@@ -650,11 +674,13 @@ another host or port.
 **Errors**
 
 - The address cannot be read, is not `http://` (there is no HTTPS), or holds a user name or a `%` in the host.
-- The method, a header, `timeout` or `maxRedirects` is not allowed.
+- The method, a header, `timeout`, `maxRedirects` or `maxBody` (negative) is not allowed.
 - The host is not found, the connection is refused or breaks, or the response is not valid HTTP.
 - The time is over.
 - There are more redirects than `maxRedirects`.
 - The body is larger than `maxBody`.
+
+**Error type**: `InvalidArgument` for a bad method or option, such as a negative `maxBody`, `Unsupported` for `https://` and other schemes, `InvalidData` for an address that cannot be read, `NotFound` for an unknown host, `TimedOut` when the time is over, `LimitReached` for too many redirects or too large a body; otherwise the system's reason.
 
 ### HttpIncoming
 
@@ -695,6 +721,8 @@ Reads the next piece of the body.
 - The value of `max` is below 1.
 - The response is closed, or another thread is reading it.
 - Nothing arrives within `timeout`, or the connection breaks before the body is complete.
+
+**Error type**: `InvalidArgument` for a bad `max`, `Closed` for a closed response, `TimedOut` when nothing arrives in time, `InvalidData` for a broken response; otherwise the system's reason.
 
 #### HttpIncoming.close
 

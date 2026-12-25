@@ -16,6 +16,8 @@ tableOfContents:
 olan bir fonksiyon başarısız olabilir; bunu `catch` ve `?` ile karşılamayı
 [hatalar](/tr/errors/) sayfası anlatır.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### httpListen
 
 ```saqut signature
@@ -46,6 +48,8 @@ Bir web sunucusu açar. Hemen dinlemeye başlar ve istekleri arka planda alır; 
 - Adres sayısal bir IP adresi değilse ya da port 0 ile 65535 dışındaysa.
 - Bir `options` alanı en küçük değerinin altındaysa.
 - Sistem reddederse, örneğin port zaten kullanılıyorsa.
+
+**Hata tipi**: Hatalı adres, port ya da ayar için `InvalidArgument`; öteki durumlarda sistemin nedeni.
 
 ### HttpServerOptions
 
@@ -159,6 +163,8 @@ Yanıtın tamamını gönderir. `Content-Length` ve `Connection` başlıkların�
 
 Durumla ya da bir başlıkla ilgili hatadan sonra istek yine yanıtlanabilir.
 
+**Hata tipi**: İzin verilmeyen durum kodu, başlık ya da uzunluk için `InvalidArgument`, yanıt verilmişse ya da istemci gitmişse `Closed`; öteki durumlarda sistemin nedeni.
+
 #### HttpExchange.read
 
 ```saqut signature
@@ -181,6 +187,8 @@ sunucularda gövde zaten `request.body` içindedir.
 - İstek zaten yanıtlandıysa ya da gövdeyi başka bir thread okuyorsa.
 - İstemci, gövde bitmeden göndermeyi bırakır ya da bağlantıyı kapatırsa.
 - Gövde geçersizse ya da `maxBody` değerinden büyükse.
+
+**Hata tipi**: Hatalı `max` için `InvalidArgument`, `streamBodies` yoksa `Other`, yanıt verilmişse ya da istemci gitmişse `Closed`; öteki durumlarda sistemin nedeni.
 
 #### HttpExchange.start
 
@@ -206,6 +214,8 @@ başlığı yoksa gövde herhangi bir uzunlukta olabilir. Varsa tam o kadar bayt
 - Durum ya da bir başlık geçersizse ([`reply`](/tr/http/#httpexchangereply) gibi) ya da `Content-Length` bir sayı değilse. İstek yine yanıtlanabilir.
 - İstek zaten yanıtlandıysa ya da başka bir thread istek gövdesini okuyorsa.
 - Başlıklar gönderilemezse.
+
+**Hata tipi**: İzin verilmeyen durum kodu, başlık ya da uzunluk için `InvalidArgument`, yanıt verilmişse ya da istemci gitmişse `Closed`; öteki durumlarda sistemin nedeni.
 
 #### HttpExchange.replyFile
 
@@ -233,6 +243,8 @@ işlerini de yapar.
 - Bir başlık geçersizse.
 - İstek zaten yanıtlandıysa ya da istemci gittiyse.
 
+**Hata tipi**: Dosya yoksa ya da izin verilmeyen durum kodu veya başlık için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 #### HttpExchange.upgrade
 
 ```saqut signature
@@ -256,6 +268,8 @@ başlığını kütüphane yazar.
 - Bir başlık geçersizse.
 - İstemci yanıttan önce veri gönderdiyse.
 - İstek zaten yanıtlandıysa ya da istemci gittiyse.
+
+**Hata tipi**: İstek bunu istemiyorsa `InvalidData`; öteki durumlarda sistemin nedeni.
 
 ### HttpBody
 
@@ -293,6 +307,8 @@ hiçbir şey gönderilmez.
 - Durum gövdesi olmayan 204 ya da 304 ise.
 - Gövdeyi başka bir thread yazıyorsa.
 
+**Hata tipi**: Bildirilen uzunluktan fazlası için `InvalidArgument`, gövde kapalıysa ya da istemci gitmişse `Closed`; öteki durumlarda sistemin nedeni.
+
 #### HttpBody.close
 
 ```saqut signature
@@ -306,6 +322,8 @@ Gövdeyi bitirir. Her zaman çağırın.
 - Bildirilen `Content-Length` değerinden az bayt yazıldıysa; bağlantı kapatılır.
 - Gövde zaten kapalıysa ya da başka bir thread yazıyorsa.
 - Son parça gönderilemezse, örneğin istemci gittiyse.
+
+**Hata tipi**: Zaten kapalıysa ya da istemci gitmişse `Closed`; öteki durumlarda sistemin nedeni.
 
 ### HttpRequest
 
@@ -350,6 +368,8 @@ Basit bir tarayıcı formunun gövdesini çözer.
 **Dönüş**: [url](/tr/url/) modülünün `QueryPair` (`name`, `value`) dizisi.
 
 **Hatalar**: isteğin `Content-Type` değeri `application/x-www-form-urlencoded` değilse.
+
+**Hata tipi**: `InvalidData`.
 
 ### HttpResponse
 
@@ -541,6 +561,8 @@ Result<HttpHeader> setCookie(
 - Verilen `path` ya da `domain` izin verilmeyen bir karakter içeriyorsa.
 - Verilen `sameSite` üç sözcükten biri değilse.
 
+**Hata tipi**: `InvalidArgument`.
+
 ### FormPart
 
 ```saqut signature
@@ -584,6 +606,8 @@ Dosya alanı olan bir formun gövdesini parçalara böler. `request.body` üzeri
 - Gövde yarıda kesilmişse ya da bozuksa.
 - 1000'den çok parça varsa ya da bir parçanın başlıkları 8192 bayttan uzunsa.
 
+**Hata tipi**: `Other`.
+
 ### HttpFetch struct
 
 ```saqut signature
@@ -608,7 +632,7 @@ struct HttpFetch {
 - **body** (`opt<byte[]>`, varsayılan boş): gönderilecek içerik.
 - **timeout** (`opt<int>`, varsayılan 30000): milisaniye, 0'dan büyük.
 - **maxRedirects** (`opt<int>`, varsayılan 5): kaç yönlendirmenin izleneceği, 0 ya da daha çok. `0` verilirse yönlendirmenin kendisi döner.
-- **maxBody** (`opt<int>`, varsayılan 16 MiB): `httpFetch`'in toplayacağı en büyük gövde. `httpOpen` bunu kullanmaz.
+- **maxBody** (`opt<int>`, varsayılan 16 MiB, en az 0): `httpFetch`'in toplayacağı en büyük gövde. `httpOpen` bunu kullanmaz.
 
 ### httpGet
 
@@ -651,11 +675,13 @@ başka bir makineye ya da porta gönderilmez.
 **Hatalar**
 
 - Adres okunamıyorsa, `http://` değilse (HTTPS yoktur) ya da içinde kullanıcı adı veya makine adında `%` varsa.
-- Yöntem, bir başlık, `timeout` ya da `maxRedirects` geçersizse.
+- Yöntem, bir başlık, `timeout`, `maxRedirects` ya da `maxBody` (eksi) geçersizse.
 - Makine bulunamazsa, bağlantı reddedilir ya da koparsa veya yanıt geçerli HTTP değilse.
 - Süre dolarsa.
 - Yönlendirme sayısı `maxRedirects` değerini aşarsa.
 - Gövde `maxBody` değerinden büyükse.
+
+**Hata tipi**: Hatalı metot ya da ayar (örneğin negatif `maxBody`) için `InvalidArgument`, `https://` ve öteki şemalar için `Unsupported`, okunamayan adres için `InvalidData`, bilinmeyen sunucu için `NotFound`, süre dolunca `TimedOut`, çok fazla yönlendirme ya da çok büyük gövde için `LimitReached`; öteki durumlarda sistemin nedeni.
 
 ### HttpIncoming
 
@@ -696,6 +722,8 @@ Gövdenin sıradaki parçasını okur.
 - Verilen `max` 1'den küçükse.
 - Yanıt kapatılmışsa ya da başka bir thread okuyorsa.
 - Bekleme `timeout` süresini aşarsa ya da bağlantı gövde bitmeden koparsa.
+
+**Hata tipi**: Hatalı `max` için `InvalidArgument`, kapalı yanıt için `Closed`, süre içinde bir şey gelmezse `TimedOut`, bozuk yanıt için `InvalidData`; öteki durumlarda sistemin nedeni.
 
 #### HttpIncoming.close
 
