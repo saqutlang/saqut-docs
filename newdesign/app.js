@@ -15,6 +15,14 @@ if (calm) root.classList.add('still');
 const play = {};
 // The steps of a scene follow the finger: each one rests with a slow drift in the middle of its
 // share and travels to the next one in the rest, so that no stretch of scrolling looks stuck.
+// On a phone the travel takes nearly the whole share and is almost even: a thumb sees the content
+// go along with it, where a wheel turns in jumps anyway.
+const phone = matchMedia('(max-width: 40rem)');
+const pace = (away) => {
+	if (!phone.matches) return smooth(clamp((away - 0.28) / 0.44));
+	const share = clamp((away - 0.08) / 0.84);
+	return 0.75 * share + 0.25 * smooth(share);
+};
 const travel = (scene, progress) => {
 	const lists = all('.acts', scene);
 	const count = lists[0].children.length;
@@ -24,7 +32,7 @@ const travel = (scene, progress) => {
 			const away = progress * count - 0.5 - index;
 			const first = index === 0 && away < 0;
 			const last = index === count - 1 && away > 0;
-			const far = Math.sign(away) * smooth(clamp((Math.abs(away) - 0.28) / 0.44));
+			const far = Math.sign(away) * pace(Math.abs(away));
 			const offset = 0.14 * away + (first || last ? 0 : 0.86 * far);
 			part.style.setProperty('--off', (-offset).toFixed(4));
 			part.style.opacity = clamp(1.25 - Math.abs(offset) * 2.3).toFixed(3);
@@ -116,7 +124,10 @@ play.race = (scene) => {
 		const now = Math.min(rounds.length - 1, Math.floor(progress * rounds.length));
 		if (scene.dataset.act !== String(now)) label(list, rounds[now]);
 		travel(scene, progress);
-		race(list, rounds[now], smooth(clamp((progress * rounds.length - now) * 1.7 + (now ? 0 : 0.12))));
+		const local = progress * rounds.length - now;
+		// a round ends with short bars again, so that the next one does not start with a jump
+		const leave = now < rounds.length - 1 ? clamp((1 - local) / 0.2) : 1;
+		race(list, rounds[now], smooth(clamp(local * 1.7 + (now ? 0 : 0.12))) * smooth(leave));
 	};
 };
 
@@ -248,7 +259,7 @@ down.addEventListener('click', async () => {
 	const next = stops().find(({ y }) => y > scrollY + 24);
 	if (!next) return;
 	if (calm) return scrollTo({ top: next.y, behavior: 'instant' });
-	if (next.from === undefined) return void glide(next.y, 850);
+	if (next.from === undefined) return void glide(next.y, phone.matches ? 1200 : 850);
 	if (next.from > scrollY && !(await glide(next.from, 700))) return;
 	glide(next.y, 2600);
 });

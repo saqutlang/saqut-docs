@@ -63,11 +63,11 @@ code, pre { font-family: var(--mono); font-variant-ligatures: none; }
 .open { height: 165svh; background: linear-gradient(170deg, #ffdbe6 0%, #ffe9d2 32%, #f1e6ff 66%, var(--paper) 100%); }
 .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .open canvas { position: absolute; inset: 0; width: 100%; height: 100%; mask-image: linear-gradient(90deg, rgb(0 0 0 / calc(0.1 + var(--p, 0) * 3)) 30%, #000 75%); -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / calc(0.1 + var(--p, 0) * 3)) 30%, #000 75%); }
-.open .words { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 1.6rem; padding-top: 3rem; opacity: calc(1 - var(--p, 0) * 2.4); transform: translateY(calc(var(--p, 0) * -9rem)); }
+.open .words { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 1.6rem; padding-top: 3rem; opacity: calc(1 - var(--p, 0) * var(--fade, 2.4)); transform: translateY(calc(var(--p, 0) * -9rem)); }
 .open h1 { max-width: 13ch; }
 .open h1 span { white-space: nowrap; }
 .open .lead { color: var(--ink); max-width: 31rem; }
-.open .mark { position: absolute; right: max(var(--gutter), 6vw); top: 50%; width: min(34vw, 30rem); translate: 0 -50%; transform: translateY(calc(var(--p, 0) * 5rem)) scale(calc(1 - var(--p, 0) * 0.35)); opacity: calc(1 - var(--p, 0) * 1.9); overflow: visible; }
+.open .mark { position: absolute; right: max(var(--gutter), 6vw); top: 50%; width: min(34vw, 30rem); translate: 0 -50%; transform: translateY(calc(var(--p, 0) * 5rem)) scale(calc(1 - var(--p, 0) * 0.35)); opacity: calc(1 - var(--p, 0) * var(--fade, 1.9)); overflow: visible; }
 .open .mark .leaf { transform-origin: 150px 158px; animation: sway 6s ease-in-out infinite; }
 .open .mark .leaf-fly { transform: translate(calc(var(--p, 0) * 260px), calc(var(--p, 0) * 190px)) rotate(calc(var(--p, 0) * 70deg)); transform-origin: 196px 200px; }
 @keyframes sway { 50% { transform: rotate(-7deg); } }
@@ -292,12 +292,12 @@ dialog input:focus { outline: 0; border-color: var(--pink); }
 }
 @media (max-width: 40rem) {
 	/* a thumb scrolls less far than a wheel */
-	.open { height: 145svh; }
+	.open { --fade: 1.15; height: 150svh; }
 	.race { height: 250svh; }
 	.rounds, .keep { height: 185svh; }
 	.flow { height: 240svh; }
-	.catch { height: 260svh; }
-	.tour { height: 330svh; }
+	.catch { height: 280svh; }
+	.tour { --reach: 52svh; height: 400svh; }
 	.race .stage, .rounds .stage, .tour .stage, .flow .stage, .catch .stage { padding-bottom: 4.5rem; }
 	.ten { padding-top: 5rem; gap: 1.8rem; }
 	.bars { gap: 0.35rem; }
