@@ -2836,6 +2836,323 @@ Next: [generics](/generics/).
 
 The words written after a program's name, as in `greet --loud Ada`, are its **command line**. A word that starts with `-` is usually an **option** (`--greeting Hi`) or a **flag**, an option without a value (`--loud`). The other words are **arguments**. The `cli` module reads them for you and writes the help text. It is a module for your own programs; the `saqut` command itself is on the [command line page](/cli/).
 
+## Reference
+
+[`newCli`](/cli-module/#newcli) needs an import from `"cli"`; methods need none. Mistakes in a declaration are reported by [`Cli.parse`](/cli-module/#cliparse).
+
+### newCli
+
+```saqut signature
+Cli newCli(
+    name : string,
+    description : string
+)
+```
+
+Starts the description of a program.
+
+**Parameters**
+
+- **name** (`string`): program name
+- **description** (`string`): the line its help shows
+
+### Cli
+
+```saqut signature
+struct Cli {
+    name : string;
+    description : string;
+    path : string;
+    options : CliOption[];
+    arguments : CliArgument[];
+    commands : Cli[];
+    problems : string[];
+}
+```
+
+A command and what it takes. Make one with [`newCli`](/cli-module/#newcli); fill it with its methods.
+
+**Fields**
+
+- **name** (`string`): name of the program or subcommand
+- **description** (`string`): the line its help shows
+- **path** (`string`): used by the module; do not change
+- **options** (`CliOption[]`): used by the module; do not change
+- **arguments** (`CliArgument[]`): used by the module; do not change
+- **commands** (`Cli[]`): used by the module; do not change
+- **problems** (`string[]`): used by the module; do not change
+
+#### Cli.option
+
+```saqut signature
+void option(
+    name : string,
+    short : string,
+    valueName : string,
+    help : string
+)
+```
+
+Adds an option that takes a value: `--name V`, `--name=V`, `-n V` or `-nV`.
+
+**Parameters**
+
+- **name** (`string`): long name, used as `--name`
+- **short** (`string`): one letter, or `""`
+- **valueName** (`string`): the word for the value in the help
+- **help** (`string`): the line in the help
+
+#### Cli.flag
+
+```saqut signature
+void flag(
+    name : string,
+    short : string,
+    help : string
+)
+```
+
+Adds an option without a value; short ones may be joined, `-vv`.
+
+**Parameters**
+
+- **name** (`string`): long name, used as `--name`
+- **short** (`string`): one letter, or `""`
+- **help** (`string`): the line in the help
+
+#### Cli.argument
+
+```saqut signature
+void argument(name : string, help : string)
+```
+
+Adds the next positional argument; the command line must have it.
+
+**Parameters**
+
+- **name** (`string`): name of the argument
+- **help** (`string`): the line in the help
+
+#### Cli.optionalArgument
+
+```saqut signature
+void optionalArgument(
+    name : string,
+    help : string
+)
+```
+
+Like [`Cli.argument`](/cli-module/#cliargument), but it may be left out.
+
+**Parameters**
+
+- **name** (`string`): name of the argument
+- **help** (`string`): the line in the help
+
+#### Cli.restArguments
+
+```saqut signature
+void restArguments(
+    name : string,
+    help : string
+)
+```
+
+Takes all positional words that are left, none or more.
+
+**Parameters**
+
+- **name** (`string`): name of the argument
+- **help** (`string`): the line in the help
+
+#### Cli.command
+
+```saqut signature
+Cli command(
+    name : string,
+    description : string
+)
+```
+
+Adds a subcommand with its own options and arguments.
+
+**Parameters**
+
+- **name** (`string`): the word on the command line
+- **description** (`string`): the line its help shows
+
+**Returns**: The new [`Cli`](/cli-module/#cli) to declare on.
+
+#### Cli.parse
+
+```saqut signature
+Result<CliResult> parse(words : string[])
+```
+
+Reads the words of a command line, usually `args()` of [`sys`](/sys/). `--help` and `-h` only make [`CliResult.wantsHelp`](/cli-module/#cliresultwantshelp) true. It never prints or stops the program.
+
+**Parameters**
+
+- **words** (`string[]`): the words
+
+**Errors**: A word is wrong or a required argument is missing (the message names it), or the declaration has a mistake.
+
+#### Cli.help
+
+```saqut signature
+string help()
+```
+
+The help text of this command, without a final newline.
+
+### CliResult
+
+```saqut signature
+struct CliResult {
+    root : Cli;
+    reached : Cli;
+    commandNames : string[];
+    declared : string[];
+    found : string[];
+    restWords : string[];
+    optionNames : string[];
+    optionValues : string[];
+    helpWanted : bool;
+}
+```
+
+What [`Cli.parse`](/cli-module/#cliparse) found. Ask it with its methods, not through the fields.
+
+**Fields**
+
+- **root** (`Cli`): used by the module; do not change
+- **reached** (`Cli`): used by the module; do not change
+- **commandNames** (`string[]`): used by the module; do not change
+- **declared** (`string[]`): used by the module; do not change
+- **found** (`string[]`): used by the module; do not change
+- **restWords** (`string[]`): used by the module; do not change
+- **optionNames** (`string[]`): used by the module; do not change
+- **optionValues** (`string[]`): used by the module; do not change
+- **helpWanted** (`bool`): used by the module; do not change
+
+#### CliResult.option
+
+```saqut signature
+opt<string> option(name : string)
+```
+
+The value of an option, the last one if given several times; `null` if not given.
+
+**Parameters**
+
+- **name** (`string`): long name, used as `--name`
+
+**Errors**: Panics if the name was never declared.
+
+#### CliResult.values
+
+```saqut signature
+string[] values(name : string)
+```
+
+Every value of an option, in order.
+
+**Parameters**
+
+- **name** (`string`): long name, used as `--name`
+
+**Errors**: Panics if the name was never declared.
+
+#### CliResult.flag
+
+```saqut signature
+bool flag(name : string)
+```
+
+Says whether the flag or option was given.
+
+**Parameters**
+
+- **name** (`string`): long name, used as `--name`
+
+**Errors**: Panics if the name was never declared.
+
+#### CliResult.count
+
+```saqut signature
+int count(name : string)
+```
+
+How many times it was given: 3 for `-vvv`.
+
+**Parameters**
+
+- **name** (`string`): long name, used as `--name`
+
+**Errors**: Panics if the name was never declared.
+
+#### CliResult.argument
+
+```saqut signature
+opt<string> argument(name : string)
+```
+
+A positional argument by name; `null` if left out.
+
+**Parameters**
+
+- **name** (`string`): name of the argument
+
+**Errors**: Panics if the name was never declared.
+
+#### CliResult.has
+
+```saqut signature
+bool has(name : string)
+```
+
+Says whether the positional argument was given.
+
+**Parameters**
+
+- **name** (`string`): name of the argument
+
+**Errors**: Panics if the name was never declared.
+
+#### CliResult.rest
+
+```saqut signature
+string[] rest()
+```
+
+The words [`Cli.restArguments`](/cli-module/#clirestarguments) took.
+
+#### CliResult.command
+
+```saqut signature
+opt<string> command()
+```
+
+The subcommand named, `"remote add"` for a nested one; `null` if none.
+
+#### CliResult.wantsHelp
+
+```saqut signature
+bool wantsHelp()
+```
+
+True when `--help` or `-h` was given: print [`CliResult.help`](/cli-module/#cliresulthelp) and stop.
+
+#### CliResult.help
+
+```saqut signature
+string help()
+```
+
+The help of the command the line named.
+
+## First example
+
 You describe what the program takes, then give the words to `parse`. [`args()`](/sys/) gives the words; run your program with `saqut run greet.sqt -- --loud Ada`.
 
 ```saqut title="greet.sqt"
@@ -2899,39 +3216,8 @@ Options:
 ## Line by line
 
 - `newCli(name, description)` starts the description.
-- `option(name, short, valueName, help)` takes a value. `short` is one letter or `""`.
-- `flag(name, short, help)` has no value.
-- `restArguments(name, help)` takes all words that are left.
 - `parse(words)` returns a [`Result<CliResult>`](/errors/). It never prints or stops the program.
 - `--help` and `-h` only make `wantsHelp()` true; print `help()` and stop.
-
-## Declaring
-
-On a `Cli`:
-
-- `void option(name : string, short : string, valueName : string, help : string)`
-- `void flag(name : string, short : string, help : string)`
-- `void argument(name : string, help : string)`<br />a positional argument that must be given
-- `void optionalArgument(name : string, help : string)`<br />one that may be left out
-- `void restArguments(name : string, help : string)`<br />all that are left, none or more
-- `Cli command(name : string, description : string)`<br />a subcommand, as in `git commit`
-- `Result<CliResult> parse(words : string[])`
-- `string help()`
-
-The function `Cli newCli(name : string, description : string)` makes a `Cli`.
-
-## Reading the result
-
-On a `CliResult`, ask by the long name:
-
-- `opt<string> option(name)`: the value, the last one if given several times
-- `string[] values(name)`: every value
-- `bool flag(name)`: was it given
-- `int count(name)`: how many times
-- `opt<string> argument(name)`, `bool has(name)`: a positional argument
-- `string[] rest()`: the words of `restArguments`
-- `opt<string> command()`: the subcommand named, `null` if none
-- `bool wantsHelp()`, `string help()`
 
 ## How words may be written
 
@@ -11796,6 +12082,711 @@ Next: [for..in](/for-in/).
 
 The `math` module has small number functions. It is imported by name.
 
+## Reference
+
+Every name needs an import from `"math"`. Angles are in radians (a full turn is `2 * [`PI`](/math/#pi)`). Functions without another type written take and give `double`.
+
+### abs
+
+```saqut signature
+int abs(n : int)
+long abs(n : long)
+double abs(n : double)
+decimal abs(n : decimal)
+```
+
+The number without its sign. For the smallest `int` or `long` it overflows: a panic with `--debug`, else the same number.
+
+**Parameters**
+
+- **n** (`int` or `long` or `double` or `decimal`): the number
+
+### min
+
+```saqut signature
+int min(a : int, b : int)
+long min(a : long, b : long)
+double min(a : double, b : double)
+decimal min(a : decimal, b : decimal)
+```
+
+The smaller of two numbers of the same type.
+
+**Parameters**
+
+- **a** (`int` or `long` or `double` or `decimal`): the first number
+- **b** (`int` or `long` or `double` or `decimal`): the second number
+
+### max
+
+```saqut signature
+int max(a : int, b : int)
+long max(a : long, b : long)
+double max(a : double, b : double)
+decimal max(a : decimal, b : decimal)
+```
+
+The larger of two numbers of the same type.
+
+**Parameters**
+
+- **a** (`int` or `long` or `double` or `decimal`): the first number
+- **b** (`int` or `long` or `double` or `decimal`): the second number
+
+### sqrt
+
+```saqut signature
+double sqrt(n : double)
+```
+
+The square root; NaN for a negative number.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### pow
+
+```saqut signature
+double pow(base : double, exponent : double)
+```
+
+`base` to the power `exponent`.
+
+**Parameters**
+
+- **base** (`double`): the number
+- **exponent** (`double`): the power
+
+### floor
+
+```saqut signature
+double floor(n : double)
+```
+
+The next whole number down.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### ceil
+
+```saqut signature
+double ceil(n : double)
+```
+
+The next whole number up.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### round
+
+```saqut signature
+double round(n : double)
+```
+
+The nearest whole number; halves go away from zero.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### PI
+
+```saqut signature
+const PI : double = 3.141592653589793
+```
+
+The number pi.
+
+### E
+
+```saqut signature
+const E : double = 2.718281828459045
+```
+
+The base of the natural logarithm.
+
+### sin
+
+```saqut signature
+double sin(n : double)
+```
+
+Sine of an angle; NaN for an infinity.
+
+**Parameters**
+
+- **n** (`double`): angle in radians
+
+### cos
+
+```saqut signature
+double cos(n : double)
+```
+
+Cosine of an angle; NaN for an infinity.
+
+**Parameters**
+
+- **n** (`double`): angle in radians
+
+### tan
+
+```saqut signature
+double tan(n : double)
+```
+
+Tangent of an angle; NaN for an infinity.
+
+**Parameters**
+
+- **n** (`double`): angle in radians
+
+### asin
+
+```saqut signature
+double asin(n : double)
+```
+
+The angle whose sine is `n`, from -PI/2 to PI/2; NaN outside -1 to 1.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### acos
+
+```saqut signature
+double acos(n : double)
+```
+
+The angle whose cosine is `n`, from 0 to PI; NaN outside -1 to 1.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### atan
+
+```saqut signature
+double atan(n : double)
+```
+
+The angle whose tangent is `n`, from -PI/2 to PI/2.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### atan2
+
+```saqut signature
+double atan2(y : double, x : double)
+```
+
+The angle of the point `(x, y)`, from -PI to PI. `y` comes first.
+
+**Parameters**
+
+- **y** (`double`): vertical part
+- **x** (`double`): horizontal part
+
+### sinh
+
+```saqut signature
+double sinh(n : double)
+```
+
+Hyperbolic sine.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### cosh
+
+```saqut signature
+double cosh(n : double)
+```
+
+Hyperbolic cosine.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### tanh
+
+```saqut signature
+double tanh(n : double)
+```
+
+Hyperbolic tangent.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### exp
+
+```saqut signature
+double exp(n : double)
+```
+
+`E` to the power `n`.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### log
+
+```saqut signature
+double log(n : double)
+```
+
+The natural logarithm; -INFINITY for 0, NaN for a negative number.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### log2
+
+```saqut signature
+double log2(n : double)
+```
+
+The logarithm to base 2; -INFINITY for 0, NaN for a negative number.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### log10
+
+```saqut signature
+double log10(n : double)
+```
+
+The logarithm to base 10; -INFINITY for 0, NaN for a negative number.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### log1p
+
+```saqut signature
+double log1p(n : double)
+```
+
+`log(1 + n)`, precise also when `n` is close to 0.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### expm1
+
+```saqut signature
+double expm1(n : double)
+```
+
+`exp(n) - 1`, precise also when `n` is close to 0.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### cbrt
+
+```saqut signature
+double cbrt(n : double)
+```
+
+The cube root, also of a negative number.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### hypot
+
+```saqut signature
+double hypot(a : double, b : double)
+```
+
+`sqrt(a*a + b*b)` without overflow in between.
+
+**Parameters**
+
+- **a** (`double`): one side
+- **b** (`double`): other side
+
+### trunc
+
+```saqut signature
+double trunc(n : double)
+```
+
+The whole part: the fraction is cut off.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### fract
+
+```saqut signature
+double fract(n : double)
+```
+
+The fraction, with the sign of `n`; `fract(-1.25)` is -0.25.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### sign
+
+```saqut signature
+int sign(n : int)
+long sign(n : long)
+double sign(n : double)
+decimal sign(n : decimal)
+```
+
+-1, 0 or 1 for a negative, zero or positive number. A `double` gives -1.0 or 1.0; zero and NaN come back unchanged.
+
+**Parameters**
+
+- **n** (`int` or `long` or `double` or `decimal`): the number
+
+### mod
+
+```saqut signature
+int mod(a : int, b : int)
+long mod(a : long, b : long)
+double mod(a : double, b : double)
+```
+
+The remainder of division rounded down; it has the sign of `b`: `mod(-7, 3)` is 2, while `-7 % 3` is -1.
+
+**Parameters**
+
+- **a** (`int` or `long` or `double`): the number divided
+- **b** (`int` or `long` or `double`): the divisor
+
+**Errors**: A zero divisor panics for `int` and `long`; `double` gives NaN.
+
+### clamp
+
+```saqut signature
+int clamp(
+    value : int,
+    low : int,
+    high : int
+)
+long clamp(
+    value : long,
+    low : long,
+    high : long
+)
+double clamp(
+    value : double,
+    low : double,
+    high : double
+)
+decimal clamp(
+    value : decimal,
+    low : decimal,
+    high : decimal
+)
+```
+
+`value`, kept between `low` and `high`. A NaN stays NaN.
+
+**Parameters**
+
+- **value** (`int` or `long` or `double` or `decimal`): the number
+- **low** (`int` or `long` or `double` or `decimal`): lower limit
+- **high** (`int` or `long` or `double` or `decimal`): upper limit
+
+**Errors**: Panics if `low` is greater than `high`.
+
+### lerp
+
+```saqut signature
+double lerp(
+    a : double,
+    b : double,
+    t : double
+)
+```
+
+The point between `a` and `b`: `t` 0 gives `a`, 1 gives `b`. `t` is not limited.
+
+**Parameters**
+
+- **a** (`double`): start
+- **b** (`double`): end
+- **t** (`double`): how far
+
+### toRadians
+
+```saqut signature
+double toRadians(degrees : double)
+```
+
+Degrees to radians.
+
+**Parameters**
+
+- **degrees** (`double`): angle in degrees
+
+### toDegrees
+
+```saqut signature
+double toDegrees(radians : double)
+```
+
+Radians to degrees.
+
+**Parameters**
+
+- **radians** (`double`): angle in radians
+
+### isNaN
+
+```saqut signature
+bool isNaN(n : double)
+```
+
+Says whether `n` is NaN ("not a number"); `==` never finds that.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### isInfinite
+
+```saqut signature
+bool isInfinite(n : double)
+```
+
+Says whether `n` is `INFINITY` or `-INFINITY`.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### isFinite
+
+```saqut signature
+bool isFinite(n : double)
+```
+
+Says whether `n` is neither infinite nor NaN.
+
+**Parameters**
+
+- **n** (`double`): the number
+
+### INFINITY
+
+```saqut signature
+const INFINITY : double = 1.0 / 0.0
+```
+
+Larger than every number.
+
+### NAN
+
+```saqut signature
+const NAN : double = 0.0 / 0.0
+```
+
+"Not a number"; equal to nothing, itself included.
+
+### INT_MIN
+
+```saqut signature
+const INT_MIN : int = -2147483648
+```
+
+The smallest `int`.
+
+### INT_MAX
+
+```saqut signature
+const INT_MAX : int = 2147483647
+```
+
+The largest `int`.
+
+### LONG_MIN
+
+```saqut signature
+const LONG_MIN : long = -9223372036854775808
+```
+
+The smallest `long`.
+
+### LONG_MAX
+
+```saqut signature
+const LONG_MAX : long = 9223372036854775807
+```
+
+The largest `long`.
+
+### DOUBLE_MAX
+
+```saqut signature
+const DOUBLE_MAX : double =
+    1.7976931348623157e308
+```
+
+The largest finite `double`.
+
+### DOUBLE_EPSILON
+
+```saqut signature
+const DOUBLE_EPSILON : double =
+    2.220446049250313e-16
+```
+
+The distance from 1.0 to the next larger `double`.
+
+### gcd
+
+```saqut signature
+int gcd(a : int, b : int)
+long gcd(a : long, b : long)
+```
+
+The greatest common divisor, never negative; `gcd(0, 0)` is 0.
+
+**Parameters**
+
+- **a** (`int` or `long`): the first number
+- **b** (`int` or `long`): the second number
+
+### lcm
+
+```saqut signature
+int lcm(a : int, b : int)
+long lcm(a : long, b : long)
+```
+
+The least common multiple, never negative; 0 if one of them is 0. A result that does not fit panics with `--debug`, else it wraps.
+
+**Parameters**
+
+- **a** (`int` or `long`): the first number
+- **b** (`int` or `long`): the second number
+
+### countOnes
+
+```saqut signature
+int countOnes(value : uint)
+int countOnes(value : ulong)
+```
+
+How many bits are 1.
+
+**Parameters**
+
+- **value** (`uint` or `ulong`): the number
+
+### leadingZeros
+
+```saqut signature
+int leadingZeros(value : uint)
+int leadingZeros(value : ulong)
+```
+
+The 0 bits above the highest 1; the width of the type for 0.
+
+**Parameters**
+
+- **value** (`uint` or `ulong`): the number
+
+### trailingZeros
+
+```saqut signature
+int trailingZeros(value : uint)
+int trailingZeros(value : ulong)
+```
+
+The 0 bits below the lowest 1; the width of the type for 0.
+
+**Parameters**
+
+- **value** (`uint` or `ulong`): the number
+
+### rotateLeft
+
+```saqut signature
+uint rotateLeft(value : uint, count : int)
+ulong rotateLeft(value : ulong, count : int)
+```
+
+Moves the bits up; those that fall out come back below.
+
+**Parameters**
+
+- **value** (`uint` or `ulong`): the bits
+- **count** (`int`): how many places; a negative one turns the other way
+
+### rotateRight
+
+```saqut signature
+uint rotateRight(value : uint, count : int)
+ulong rotateRight(
+    value : ulong,
+    count : int
+)
+```
+
+Moves the bits down; those that fall out come back above.
+
+**Parameters**
+
+- **value** (`uint` or `ulong`): the bits
+- **count** (`int`): how many places; a negative one turns the other way
+
+### bitsOf
+
+```saqut signature
+ulong bitsOf(value : double)
+```
+
+The 64 bits of a `double` as a `ulong`.
+
+**Parameters**
+
+- **value** (`double`): the number
+
+### fromBits
+
+```saqut signature
+double fromBits(bits : ulong)
+```
+
+The `double` with these bits.
+
+**Parameters**
+
+- **bits** (`ulong`): the bits
+
+## First example
+
 ```saqut title="first.sqt"
 import { abs, min, max, sqrt } from "math";
 
@@ -11814,20 +12805,6 @@ int main() {
 9
 4
 ```
-
-| Signature | What it gives |
-|---|---|
-| `abs(n)` for `int`, `long`, `double` | the value without its sign |
-| `min(a, b)` for `int`, `long`, `double` | the smaller one |
-| `max(a, b)` for `int`, `long`, `double` | the larger one |
-| `double sqrt(n : double)` | the square root; the result is not a number (NaN) for a negative number |
-| `double pow(base : double, exponent : double)` | `base` to the power `exponent` |
-| `double floor(n : double)` | the next whole number down |
-| `double ceil(n : double)` | the next whole number up |
-| `double round(n : double)` | the nearest whole number; halves go away from zero |
-| `PI`, `E` | the two constants, as `double` |
-
-Both arguments of `min` and `max` have the same type.
 
 ```saqut title="types.sqt"
 import { abs, max } from "math";
@@ -11891,20 +12868,6 @@ int main() {
 
 ## More functions
 
-The same module has the other usual functions. They take and give `double` unless the table says otherwise; angles are in **radians** (a full turn is `2 * PI`).
-
-| Signature | What it gives |
-|---|---|
-| `sin`, `cos`, `tan`, `asin`, `acos`, `atan` `(n)` | trigonometry and its inverses |
-| `atan2(y, x)` | the angle of the point `(x, y)` |
-| `sinh`, `cosh`, `tanh` `(n)` | hyperbolic functions |
-| `toRadians(degrees)`, `toDegrees(radians)` | change the unit of an angle |
-| `exp(n)`, `log(n)`, `log2(n)`, `log10(n)` | `E` to the power `n`; logarithms |
-| `log1p(n)`, `expm1(n)` | `log(1 + n)` and `exp(n) - 1`, precise for small `n` |
-| `cbrt(n)`, `hypot(a, b)` | cube root; length of the long side of a right triangle |
-| `trunc(n)`, `fract(n)` | the whole part and the fraction part |
-| `lerp(a, b, t)` | the point between `a` and `b`; `t` 0 gives `a`, 1 gives `b` |
-
 ```saqut title="math.sqt"
 import { sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, PI } from "math";
 import { exp, log, log2, log10, log1p, expm1, cbrt, hypot, trunc, fract, lerp, toRadians, toDegrees } from "math";
@@ -11962,21 +12925,6 @@ int main() {
 Calculations with `double` are not exact; the cube root of 27 above is one example.
 
 ## Whole numbers, bits and limits
-
-| Signature | What it gives |
-|---|---|
-| `sign(n)` for `int`, `long`, `double`, `decimal` | -1, 0 or 1 |
-| `mod(a, b)` for `int`, `long`, `double` | the remainder that is never negative for a positive `b`; `%` keeps the sign of `a` |
-| `clamp(value, low, high)` for `int`, `long`, `double`, `decimal` | the value, kept between the limits |
-| `gcd(a, b)`, `lcm(a, b)` for `int`, `long` | greatest common divisor, least common multiple |
-| `countOnes`, `leadingZeros`, `trailingZeros` `(value)` for `uint`, `ulong` | counts of bits |
-| `rotateLeft`, `rotateRight` `(value, count)` for `uint`, `ulong` | bits moved round |
-| `isNaN`, `isInfinite`, `isFinite` `(n : double)` | what kind of number it is |
-| `ulong bitsOf(double)`, `double fromBits(ulong)` | the 64 bits of a `double` and back |
-| `INFINITY`, `NAN` | `double` constants |
-| `INT_MIN`, `INT_MAX`, `LONG_MIN`, `LONG_MAX`, `DOUBLE_MAX`, `DOUBLE_EPSILON` | limits of the types |
-
-`abs`, `min` and `max` also work for `decimal`.
 
 ```saqut title="ints.sqt"
 import { sign, mod, clamp, gcd, lcm, countOnes, leadingZeros, trailingZeros, rotateLeft, rotateRight, isNaN, isInfinite, isFinite, bitsOf, fromBits, sqrt } from "math";
@@ -13514,15 +14462,141 @@ Next: [errors](/errors/).
 
 The `os` module tells you about the machine the program runs on.
 
-- `string osName()`<br />name of the operating system
-- `string osArch()`<br />processor architecture
-- `string osHostname()`<br />name of the computer
-- `opt<string> osUser()`<br />user name, or null
-- `long memoryTotal()`<br />memory of the machine, in bytes
-- `long memoryAvailable()`<br />memory available, in bytes
-- `long processMemory()`<br />memory used by this program, in bytes
-
 None of them returns a `Result`; `osUser` is `null` when there is no name.
+
+## Reference
+
+Every name needs an import from `"os"`. None returns a `Result`.
+
+### osName
+
+```saqut signature
+string osName()
+```
+
+The name of the operating system, `"linux"`.
+
+### osArch
+
+```saqut signature
+string osArch()
+```
+
+The machine type as the kernel names it, such as `"x86_64"`.
+
+### osHostname
+
+```saqut signature
+string osHostname()
+```
+
+The name of the computer.
+
+### osUser
+
+```saqut signature
+opt<string> osUser()
+```
+
+The name of the user running the program, or `null`.
+
+### memoryTotal
+
+```saqut signature
+long memoryTotal()
+```
+
+Memory of the machine in bytes; 0 if unknown.
+
+### memoryAvailable
+
+```saqut signature
+long memoryAvailable()
+```
+
+Memory a new program could use without swapping, in bytes.
+
+### processMemory
+
+```saqut signature
+long processMemory()
+```
+
+Memory this program has in RAM, in bytes.
+
+### homeDirectory
+
+```saqut signature
+opt<string> homeDirectory()
+```
+
+The user's home directory, or `null`.
+
+### tempDirectory
+
+```saqut signature
+string tempDirectory()
+```
+
+Where temporary files go: `TMPDIR`, else `/tmp`. It is not checked that it exists.
+
+### uptime
+
+```saqut signature
+long uptime()
+```
+
+Milliseconds since the machine started, sleep included.
+
+### osVersion
+
+```saqut signature
+string osVersion()
+```
+
+Name of the distribution, such as `"Arch Linux"`; `"Linux"` if unknown.
+
+### kernelVersion
+
+```saqut signature
+string kernelVersion()
+```
+
+The release of the running kernel.
+
+### loadAverage
+
+```saqut signature
+double[] loadAverage()
+```
+
+Average number of running or waiting tasks over 1, 5 and 15 minutes; empty if unknown.
+
+### userId
+
+```saqut signature
+int userId()
+```
+
+The number of the user running the program.
+
+### groupId
+
+```saqut signature
+int groupId()
+```
+
+The number of that user's group.
+
+### cpuModel
+
+```saqut signature
+opt<string> cpuModel()
+```
+
+The name of the processor, or `null`.
+
+## First example
 
 ```saqut title="use.sqt"
 import { osName, osArch, memoryTotal, memoryAvailable, processMemory } from "os";
@@ -13546,14 +14620,6 @@ true
 The amounts of memory differ from machine to machine and from run to run, so the example only compares them. `print(memoryTotal().toString());` shows the number of bytes. `osHostname()` and `osUser() ?? "unknown"` give the names on your computer.
 
 ## More about the computer
-
-- `opt<string> homeDirectory()`<br />the user's home directory
-- `string tempDirectory()`<br />where temporary files go (`TMPDIR` or `/tmp`)
-- `long uptime()`<br />milliseconds since the machine started
-- `string osVersion()`, `string kernelVersion()`<br />name of the distribution and release of the kernel
-- `double[] loadAverage()`<br />how busy the machine was over 1, 5 and 15 minutes; empty if unknown
-- `int userId()`, `int groupId()`<br />the numbers of the user and group running the program
-- `opt<string> cpuModel()`<br />the name of the processor, or `null`
 
 ```saqut title="more.sqt"
 import { homeDirectory, tempDirectory, uptime, osVersion, kernelVersion, loadAverage, userId, groupId, cpuModel } from "os";
@@ -13587,15 +14653,151 @@ true
 
 The `path` module works on the **text** of paths. It does not look at the disk.
 
-- `string join(parts : string[])`<br />joins parts into one path
-- `string normalize(path : string)`<br />tidies a path
-- `string dirname(path : string)`<br />the directory part
-- `string basename(path : string)`<br />the last part
-- `string extension(path : string)`<br />the extension with its dot: `.txt`; `a.tar.gz` gives `.gz`, `.bashrc` gives the empty text
-- `bool isAbsolute(path : string)`<br />does it start at the root
-- `string separator()`<br />the character between parts
-
 None of them returns a `Result`.
+
+## Reference
+
+Every name needs an import from `"path"`. None looks at the disk and only [`relative`](/path/#relative) can fail.
+
+### join
+
+```saqut signature
+string join(parts : string[])
+```
+
+Puts the parts together with `/` and normalizes. Empty parts are skipped; an absolute part drops what came before.
+
+**Parameters**
+
+- **parts** (`string[]`): the parts
+
+### dirname
+
+```saqut signature
+string dirname(path : string)
+```
+
+Everything before the last name; `.` if there is nothing.
+
+**Parameters**
+
+- **path** (`string`): the path text
+
+### basename
+
+```saqut signature
+string basename(path : string)
+```
+
+The last name of the path.
+
+**Parameters**
+
+- **path** (`string`): the path text
+
+### extension
+
+```saqut signature
+string extension(path : string)
+```
+
+The extension with its dot: `.gz` for `a.tar.gz`; empty for `.bashrc`.
+
+**Parameters**
+
+- **path** (`string`): the path text
+
+### separator
+
+```saqut signature
+string separator()
+```
+
+The character between the parts, `/`.
+
+### isAbsolute
+
+```saqut signature
+bool isAbsolute(path : string)
+```
+
+Says whether the path starts at the root.
+
+**Parameters**
+
+- **path** (`string`): the path text
+
+### normalize
+
+```saqut signature
+string normalize(path : string)
+```
+
+Tidies a path: repeated `/` and `.` go away, `name/..` cancels. A final `/` stays; a path that cancels out is `.`.
+
+**Parameters**
+
+- **path** (`string`): the path text
+
+### split
+
+```saqut signature
+string[] split(path : string)
+```
+
+The names one by one; a leading `/` is its own piece.
+
+**Parameters**
+
+- **path** (`string`): the path text
+
+### relative
+
+```saqut signature
+Result<string> relative(
+    from_ : string,
+    to : string
+)
+```
+
+The way from one directory to another, by the text alone: from `a/b` to `a/c` is `../c`.
+
+**Parameters**
+
+- **from_** (`string`): starting directory
+- **to** (`string`): target
+
+**Errors**: One path is absolute and the other is not, or a name behind `..` is not known.
+
+### stem
+
+```saqut signature
+string stem(path : string)
+```
+
+The last name without its extension: `b.tar` for `a/b.tar.gz`.
+
+**Parameters**
+
+- **path** (`string`): the path text
+
+### withExtension
+
+```saqut signature
+string withExtension(
+    path : string,
+    extension_ : string
+)
+```
+
+The path with another extension.
+
+**Parameters**
+
+- **path** (`string`): the path text
+- **extension_** (`string`): new extension, with or without the dot; empty removes it
+
+## First example
 
 ```saqut title="use.sqt"
 import { join, dirname, basename, extension, isAbsolute, separator, normalize } from "path";
@@ -13624,11 +14826,6 @@ photos/cat.png
 ```
 
 ## Splitting and changing names
-
-- `string[] split(path : string)`<br />the names one by one; a leading `/` is its own piece
-- `Result<string> relative(from_ : string, to : string)`<br />the way from one directory to another, by the text alone
-- `string stem(path : string)`<br />the last name without its extension
-- `string withExtension(path : string, extension_ : string)`<br />another extension; an empty one removes it
 
 ```saqut title="more.sqt"
 import { split, relative, stem, withExtension } from "path";
@@ -14487,15 +15684,248 @@ The `random` module gives numbers you cannot predict in advance. There are **two
 
 The fast kind can be predicted by someone who sees some of its output. Never use it for a secret.
 
-## Fast randomness
+## Reference
 
-- `int randomInt(low : int, high : int)`<br />from `low` to `high`, both included, each equally likely
-- `long randomLong(low : long, high : long)`<br />the same for `long`
-- `double randomDouble()`<br />0 up to but not including 1
-- `bool randomBool()`<br />`true` or `false`
-- `byte[] randomBytes(count : int)`<br />`count` bytes
-- `void shuffle<T>(items : T[])`<br />puts the elements in a random order, in place
-- `opt<T> pick<T>(items : T[])`<br />one element, or `null` for an empty array
+Names need an import from `"random"`; methods of [`Random`](/random/#random) need none. Only [`secureBytes`](/random/#securebytes), [`secureInt`](/random/#secureint) and [`uuid`](/random/#uuid) are safe for secrets.
+
+### randomInt
+
+```saqut signature
+int randomInt(low : int, high : int)
+```
+
+A whole number from `low` to `high`, both included, each equally likely.
+
+**Parameters**
+
+- **low** (`int`): smallest possible value
+- **high** (`int`): largest possible value, included
+
+**Errors**: Panics if `low` is greater than `high`.
+
+### pick
+
+```saqut signature
+opt<T> pick<T>(items : T[])
+```
+
+One element of the array, `null` for an empty one.
+
+**Parameters**
+
+- **items** (`T[]`): the array
+
+### shuffle
+
+```saqut signature
+void shuffle<T>(items : T[])
+```
+
+Puts the elements in a random order, in place.
+
+**Parameters**
+
+- **items** (`T[]`): the array
+
+### Random
+
+```saqut signature
+class Random {
+    Random(seed : ulong);
+}
+```
+
+A generator of your own: the same seed gives the same sequence on every computer. One object belongs to one thread.
+
+**Parameters**
+
+- **seed** (`ulong`): the starting number
+
+#### Random.nextUlong
+
+```saqut signature
+ulong nextUlong()
+```
+
+The next 64 bits of the sequence.
+
+#### Random.randomInt
+
+```saqut signature
+int randomInt(low : int, high : int)
+```
+
+As [`randomInt`](/random/#randomint), from this sequence.
+
+**Parameters**
+
+- **low** (`int`): smallest possible value
+- **high** (`int`): largest possible value, included
+
+**Errors**: Panics if `low` is greater than `high`.
+
+#### Random.randomLong
+
+```saqut signature
+long randomLong(low : long, high : long)
+```
+
+As [`randomLong`](/random/#randomlong), from this sequence.
+
+**Parameters**
+
+- **low** (`long`): smallest possible value
+- **high** (`long`): largest possible value, included
+
+**Errors**: Panics if `low` is greater than `high`.
+
+#### Random.randomDouble
+
+```saqut signature
+double randomDouble()
+```
+
+As [`randomDouble`](/random/#randomdouble), from this sequence.
+
+#### Random.randomBool
+
+```saqut signature
+bool randomBool()
+```
+
+As [`randomBool`](/random/#randombool), from this sequence.
+
+#### Random.randomBytes
+
+```saqut signature
+byte[] randomBytes(count : int)
+```
+
+As [`randomBytes`](/random/#randombytes), from this sequence.
+
+**Parameters**
+
+- **count** (`int`): how many bytes
+
+**Errors**: Panics if `count` is negative.
+
+### uuid
+
+```saqut signature
+Result<string> uuid()
+```
+
+A new random identifier (UUID version 4), 36 characters in lower case.
+
+**Errors**: The system cannot give random bytes.
+
+### secureInt
+
+```saqut signature
+Result<int> secureInt(low : int, high : int)
+```
+
+Like [`randomInt`](/random/#randomint), fit for secrets.
+
+**Parameters**
+
+- **low** (`int`): smallest possible value
+- **high** (`int`): largest possible value, included
+
+**Errors**: The system cannot give random bytes. Panics if `low` is greater than `high`.
+
+### secureBytes
+
+```saqut signature
+Result<byte[]> secureBytes(count : int)
+```
+
+`count` bytes fit for passwords, keys and tokens, from the operating system.
+
+**Parameters**
+
+- **count** (`int`): how many bytes
+
+**Errors**: The system cannot give them. Panics if `count` is negative.
+
+### randomLong
+
+```saqut signature
+long randomLong(low : long, high : long)
+```
+
+Like [`randomInt`](/random/#randomint), for `long`.
+
+**Parameters**
+
+- **low** (`long`): smallest possible value
+- **high** (`long`): largest possible value, included
+
+**Errors**: Panics if `low` is greater than `high`.
+
+### randomDouble
+
+```saqut signature
+double randomDouble()
+```
+
+A number from 0 up to, not including, 1.
+
+### randomBool
+
+```saqut signature
+bool randomBool()
+```
+
+`true` or `false`.
+
+### randomBytes
+
+```saqut signature
+byte[] randomBytes(count : int)
+```
+
+`count` random bytes.
+
+**Parameters**
+
+- **count** (`int`): how many bytes
+
+**Errors**: Panics if `count` is negative.
+
+### shuffleWith
+
+```saqut signature
+void shuffleWith<T>(
+    items : T[],
+    generator : Random
+)
+```
+
+Like [`shuffle`](/random/#shuffle), in the order a seeded generator gives.
+
+**Parameters**
+
+- **items** (`T[]`): the array
+- **generator** (`Random`): a [`Random`](/random/#random)
+
+### pickWith
+
+```saqut signature
+opt<T> pickWith<T>(
+    items : T[],
+    generator : Random
+)
+```
+
+Like [`pick`](/random/#pick), chosen by a seeded generator.
+
+**Parameters**
+
+- **items** (`T[]`): the array
+- **generator** (`Random`): a [`Random`](/random/#random)
+
+## Fast randomness
 
 ```saqut title="first.sqt"
 import { randomInt, pick, shuffle } from "random";
@@ -14549,11 +15979,6 @@ The values differ on every run, so these examples only check that they are in ra
 
 A **seed** is a starting number. The same seed gives the same sequence, on every computer. This is useful when a test or a game must be replayed.
 
-`class Random` is made with `new Random(seed)`, where `seed` is a `ulong`. It has `randomInt`, `randomLong`, `randomDouble`, `randomBool`, `randomBytes` and `ulong nextUlong()` (the next 64 bits). These work with a seeded generator too:
-
-- `void shuffleWith<T>(items : T[], generator : Random)`
-- `opt<T> pickWith<T>(items : T[], generator : Random)`
-
 ```saqut title="seeded.sqt"
 import { Random, shuffleWith, pickWith } from "random";
 
@@ -14589,15 +16014,9 @@ Q K J A
 K
 ```
 
-One `Random` object belongs to one thread.
-
 ## Safe randomness
 
 These ask the operating system. They return a [`Result`](/errors/) because that request can fail.
-
-- `Result<byte[]> secureBytes(count : int)`<br />`count` safe bytes
-- `Result<int> secureInt(low : int, high : int)`<br />from `low` to `high`, both included
-- `Result<string> uuid()`<br />a new **UUID**, an identifier of 36 characters such as `3f2a...`, made so that two are practically never the same
 
 ```saqut title="secure.sqt"
 import { secureBytes, secureInt, uuid } from "random";
@@ -14677,6 +16096,157 @@ true
 
 A **regular expression** is a short text that describes a pattern, for example "one or more digits". The `regex` module finds, replaces and splits text with such patterns.
 
+## Reference
+
+Names need an import from `"regex"`; methods need none.
+
+### compileRegex
+
+```saqut signature
+Result<Regex> compileRegex(
+    pattern : string,
+    flags : string
+)
+Result<Regex> compileRegex(pattern : string)
+```
+
+Turns a pattern into a [`Regex`](/regex/#regex).
+
+**Parameters**
+
+- **pattern** (`string`): the regular expression
+- **flags** (`string`): letters: `i` ignores case, `m` makes `^` and `$` work at every line, `s` lets `.` match a line break
+
+**Errors**: The pattern or a flag is invalid; the message says where.
+
+### Regex
+
+```saqut signature
+struct Regex {
+    ops : int[];
+    first : int[];
+    second : int[];
+    classes : int[][];
+    word : int[];
+    names : string[];
+    multiline : bool;
+    depth : int;
+}
+```
+
+A compiled pattern, made by [`compileRegex`](/regex/#compileregex). It is a plain value: a thread gets its own copy.
+
+**Fields**
+
+- **ops** (`int[]`): used by the module; do not change
+- **first** (`int[]`): used by the module; do not change
+- **second** (`int[]`): used by the module; do not change
+- **classes** (`int[][]`): used by the module; do not change
+- **word** (`int[]`): used by the module; do not change
+- **names** (`string[]`): used by the module; do not change
+- **multiline** (`bool`): used by the module; do not change
+- **depth** (`int`): used by the module; do not change
+
+#### Regex.matches
+
+```saqut signature
+bool matches(text : string)
+```
+
+Says whether the pattern is found anywhere; write `^` and `$` to ask about the whole text.
+
+**Parameters**
+
+- **text** (`string`): the text to search
+
+#### Regex.find
+
+```saqut signature
+opt<Match> find(text : string)
+```
+
+The first match, or `null`.
+
+**Parameters**
+
+- **text** (`string`): the text to search
+
+#### Regex.findAll
+
+```saqut signature
+Match[] findAll(text : string)
+```
+
+Every match from left to right, without overlaps.
+
+**Parameters**
+
+- **text** (`string`): the text to search
+
+#### Regex.replace
+
+```saqut signature
+string replace(
+    text : string,
+    replacement : string
+)
+```
+
+Replaces every match.
+
+**Parameters**
+
+- **text** (`string`): the text to search
+- **replacement** (`string`): new text; `$1` is the first group, `$0` the whole match, `${name}` a named group, `$$` a dollar
+
+#### Regex.split
+
+```saqut signature
+string[] split(text : string)
+```
+
+The pieces between the matches. Groups of the pattern are put between the pieces.
+
+**Parameters**
+
+- **text** (`string`): the text to search
+
+### Match
+
+```saqut signature
+struct Match {
+    text : string;
+    start : int;
+    end : int;
+    groups : opt<string>[];
+    names : string[];
+}
+```
+
+One match. Positions are letters, so `text.slice(m.start, m.end) == m.text`.
+
+**Fields**
+
+- **text** (`string`): what was matched
+- **start** (`int`): first letter of the match
+- **end** (`int`): the letter after the match
+- **groups** (`opt<string>[]`): the groups; `groups[0]` is the first; `null` if a group took no part
+- **names** (`string[]`): the name of each group, empty for none
+
+#### Match.group
+
+```saqut signature
+opt<string> group(name : string)
+```
+
+The text of a named group; `null` if it took no part or there is none.
+
+**Parameters**
+
+- **name** (`string`): name of the group
+
+## First example
+
 ```saqut title="first.sqt"
 import { compileRegex, Regex, Match } from "regex";
 
@@ -14732,13 +16302,6 @@ Back references (`\1`) and look around (`(?=...)`) do not exist. In return, a se
 
 ## Making a Regex
 
-- `Result<Regex> compileRegex(pattern : string)`
-- `Result<Regex> compileRegex(pattern : string, flags : string)`
-
-The flags are letters: `i` ignores upper and lower case, `m` makes `^` and `$` work at every line, `s` lets `.` match a line break.
-
-A `Regex` is a plain value; a thread gets its own copy.
-
 ```saqut title="flags.sqt"
 import { compileRegex, Regex } from "regex";
 
@@ -14770,21 +16333,6 @@ true
 ```
 
 ## Searching
-
-- `bool matches(text : string)`<br />is the pattern found anywhere in the text; use `^` and `$` to ask about the whole
-- `opt<Match> find(text : string)`<br />the first match, or `null`
-- `Match[] findAll(text : string)`<br />every match from left to right, without overlaps
-
-A `Match` has these fields:
-
-- `text : string`<br />what was matched
-- `start : int`, `end : int`<br />positions in letters, as `slice` counts them
-- `groups : opt<string>[]`<br />the groups; `groups[0]` is the first; a group that took no part is `null`
-- `names : string[]`<br />the name of each group, empty for none
-
-and one member:
-
-- `opt<string> group(name : string)`<br />the group with this name, or `null`
 
 ```saqut title="groups.sqt"
 import { compileRegex, Regex, Match } from "regex";
@@ -14824,11 +16372,6 @@ year
 ```
 
 ## Replacing and splitting
-
-- `string replace(text : string, replacement : string)`<br />every match replaced
-- `string[] split(text : string)`<br />the pieces between the matches
-
-In the replacement, `$1` is the first group, `$0` the whole match, `$name` or `${name}` a named group and `$$` a dollar. When the pattern of `split` has groups, their text is put between the pieces.
 
 ```saqut title="all.sqt"
 import { compileRegex, Regex, Match } from "regex";
@@ -16862,10 +18405,99 @@ Next: [while loop](/while-loop/).
 
 The `sys` module gives a program what it was started with.
 
-- `opt<string> env(name : string)`<br />an environment variable, or null if it is not set
-- `string[] args()`<br />the arguments of the program; the program name is not among them
-
 An **environment variable** is a named text the operating system passes to programs. Arguments are written after `--`.
+
+## Reference
+
+Every name needs an import from `"sys"`.
+
+### args
+
+```saqut signature
+string[] args()
+```
+
+The arguments of the program, without its own name: `saqut run a.sqt -- x y` gives `x`, `y`.
+
+### env
+
+```saqut signature
+opt<string> env(name : string)
+```
+
+The value of an environment variable; `null` if there is none. An empty value is not `null`.
+
+**Parameters**
+
+- **name** (`string`): the variable
+
+### EnvEntry
+
+```saqut signature
+struct EnvEntry {
+    name : string;
+    value : string;
+}
+```
+
+One environment variable.
+
+**Fields**
+
+- **name** (`string`): its name
+- **value** (`string`): its value
+
+### allEnv
+
+```saqut signature
+EnvEntry[] allEnv()
+```
+
+Every environment variable, in no particular order.
+
+### setEnv
+
+```saqut signature
+Result<void> setEnv(
+    name : string,
+    value : string
+)
+```
+
+Sets a variable for this program and for programs it starts afterwards. System libraries inside the program (time zone, name lookup) keep the values it was started with.
+
+**Parameters**
+
+- **name** (`string`): the variable
+- **value** (`string`): new value
+
+**Errors**: The system refuses the name or value.
+
+### removeEnv
+
+```saqut signature
+Result<void> removeEnv(name : string)
+```
+
+Removes a variable; a missing one is not an error.
+
+**Parameters**
+
+- **name** (`string`): the variable
+
+**Errors**: The system refuses the name.
+
+### executablePath
+
+```saqut signature
+Result<string> executablePath()
+```
+
+The full path of the running file; with `saqut run` it is saqut itself.
+
+**Errors**: The system cannot tell.
+
+## First example
 
 ```saqut title="use.sqt"
 import { env, args } from "sys";
@@ -16899,12 +18531,6 @@ two words
 ```
 
 ## Changing variables and finding the program
-
-- `struct EnvEntry { name : string; value : string; }`
-- `EnvEntry[] allEnv()`<br />every environment variable, in no particular order
-- `Result<void> setEnv(name : string, value : string)`<br />sets one for this program and for programs it starts afterwards
-- `Result<void> removeEnv(name : string)`<br />removes it; a missing one is not an error
-- `Result<string> executablePath()`<br />the file that is running; with `saqut run` that is saqut itself
 
 Libraries of the system inside your program, for example the time zone, keep seeing the values the program was started with.
 
@@ -16948,10 +18574,69 @@ setEnv "A=B": a variable name must not be empty or contain `=`
 
 A **terminal** is the text window you type commands in. The `terminal` module asks about it.
 
-- `bool isTTY()`<br />true when standard output is a terminal, not a file or a pipe
-- `bool isErrorTTY()`<br />the same for standard error
-
 It helps a program decide whether to print decorations that make no sense in a file.
+
+## Reference
+
+Names need an import from `"terminal"`.
+
+### isTTY
+
+```saqut signature
+bool isTTY()
+```
+
+Says whether standard output is a terminal, not a file or a pipe.
+
+### isErrorTTY
+
+```saqut signature
+bool isErrorTTY()
+```
+
+The same for standard error.
+
+### size
+
+```saqut signature
+Result<Size> size()
+```
+
+The size of the terminal now.
+
+**Errors**: Standard output, input and error are none of them a terminal, or the terminal does not tell.
+
+### Size struct
+
+```saqut signature
+struct Size {
+    columns : int;
+    rows : int;
+}
+```
+
+The size of a terminal, in character cells.
+
+**Fields**
+
+- **columns** (`int`): width
+- **rows** (`int`): height
+
+### setRaw
+
+```saqut signature
+Result<void> setRaw(on : bool)
+```
+
+Turns raw mode on or off; see [raw mode](/terminal/#reading-key-presses-raw-mode).
+
+**Parameters**
+
+- **on** (`bool`): `true` turns it on
+
+**Errors**: Standard input is not a terminal.
+
+## First example
 
 ```saqut title="use.sqt"
 import { isTTY } from "terminal";
@@ -16990,8 +18675,6 @@ false
 ## Reading key presses: raw mode
 
 Normally the terminal gives your program a whole line after Enter, and shows what you type. In **raw mode** each key press arrives at once and nothing is shown.
-
-- `Result<void> setRaw(on : bool)`<br />turns raw mode on or off; an error when standard input is not a terminal
 
 Read the keys with `read` from [`stdin`](/standard-streams/). In raw mode:
 
@@ -17044,9 +18727,6 @@ press keys, q ends
 The repository's `examples/keys.sqt` is a longer program of this kind.
 
 ## The size of the window
-
-- `struct Size { columns : int; rows : int; }`
-- `Result<Size> size()`<br />the width and height in character cells; an error when the program has no terminal
 
 ```saqut title="notty.sqt"
 import { setRaw, size, Size } from "terminal";
@@ -17802,10 +19482,524 @@ Threads are in beta.
 
 The `time` module has two clocks, a date type, text formats and time zones.
 
-## The two clocks
+## Reference
 
-- `long nowMillis()`<br />wall clock time, in milliseconds since the start of 1970 (UTC)
-- `long monotonicNanos()`<br />a clock for measuring durations, in nanoseconds
+Every name needs an import from `"time"`; methods need none. The calendar is the Gregorian one and there are no leap seconds.
+
+### now
+
+```saqut signature
+DateTime now()
+```
+
+This moment in the computer's time zone.
+
+### utcNow
+
+```saqut signature
+DateTime utcNow()
+```
+
+This moment in UTC.
+
+### newDate
+
+```saqut signature
+Result<DateTime> newDate(
+    year : int,
+    month : int,
+    day : int
+)
+```
+
+Midnight UTC of a day.
+
+**Parameters**
+
+- **year** (`int`): 1 to 9999
+- **month** (`int`): 1 to 12
+- **day** (`int`): a day that exists in that month
+
+**Errors**: The day does not exist, or a number is out of range.
+
+### newDateTime
+
+```saqut signature
+Result<DateTime> newDateTime(
+    year : int,
+    month : int,
+    day : int,
+    hour : int,
+    minute : int,
+    second : int
+)
+Result<DateTime> newDateTime(
+    year : int,
+    month : int,
+    day : int,
+    hour : int,
+    minute : int,
+    second : int,
+    millisecond : int
+)
+Result<DateTime> newDateTime(
+    year : int,
+    month : int,
+    day : int,
+    hour : int,
+    minute : int,
+    second : int,
+    millisecond : int,
+    offset : int
+)
+```
+
+A date and a time of day.
+
+**Parameters**
+
+- **year** (`int`): 1 to 9999
+- **month** (`int`): 1 to 12
+- **day** (`int`): a day that exists in that month
+- **hour** (`int`): 0 to 23
+- **minute** (`int`): 0 to 59
+- **second** (`int`): 0 to 59
+- **millisecond** (`int`): 0 to 999; the default is 0
+- **offset** (`int`): minutes east of UTC, at most 23:59 either way; the default is 0
+
+**Errors**: The day does not exist, or a number is out of range.
+
+### DateTime
+
+```saqut signature
+struct DateTime {
+    year : int;
+    month : int;
+    day : int;
+    hour : int;
+    minute : int;
+    second : int;
+    millisecond : int;
+    offset : int;
+}
+```
+
+A date and a time of day, as a clock at a fixed `offset` from UTC shows it. In a value you build or change by hand, a number outside its range counts into the next larger unit (month 13 is January of the next year).
+
+**Fields**
+
+- **year** (`int`): the year
+- **month** (`int`): 1 to 12
+- **day** (`int`): day of the month
+- **hour** (`int`): 0 to 23
+- **minute** (`int`): 0 to 59
+- **second** (`int`): 0 to 59
+- **millisecond** (`int`): 0 to 999
+- **offset** (`int`): minutes east of UTC; `+03:00` is 180
+
+#### DateTime.toMillis
+
+```saqut signature
+long toMillis()
+```
+
+The moment as milliseconds since 1970 UTC.
+
+#### DateTime.weekday
+
+```saqut signature
+Weekday weekday()
+```
+
+The day of the week, a [`Weekday`](/time/#weekday).
+
+#### DateTime.dayOfYear
+
+```saqut signature
+int dayOfYear()
+```
+
+The number of the day in its year, 1 to 366.
+
+#### DateTime.addMillis
+
+```saqut signature
+DateTime addMillis(millis : long)
+```
+
+A new value that many milliseconds later; negative goes back. Like all the `add` methods it keeps the offset.
+
+**Parameters**
+
+- **millis** (`long`): milliseconds to add
+
+#### DateTime.addDays
+
+```saqut signature
+DateTime addDays(days : int)
+```
+
+Later by days of 24 hours.
+
+**Parameters**
+
+- **days** (`int`): days to add
+
+#### DateTime.addMonths
+
+```saqut signature
+DateTime addMonths(months : int)
+```
+
+The same day and time `months` later. A day the new month does not have becomes its last one: January 31 plus one month is February 28 or 29.
+
+**Parameters**
+
+- **months** (`int`): months to add
+
+#### DateTime.addYears
+
+```saqut signature
+DateTime addYears(years : int)
+```
+
+The same day and time years later; February 29 plus one year is February 28.
+
+**Parameters**
+
+- **years** (`int`): years to add
+
+#### DateTime.startOfDay
+
+```saqut signature
+DateTime startOfDay()
+```
+
+00:00 of the same day, at the same offset.
+
+#### DateTime.format
+
+```saqut signature
+string format(pattern : string)
+string format(
+    pattern : string,
+    names : DateNames
+)
+```
+
+Writes the value as text following a pattern; the letters are listed under [Writing a date as text](/time/#writing-a-date-as-text).
+
+**Parameters**
+
+- **pattern** (`string`): for example `yyyy-MM-dd`
+- **names** (`DateNames`): other names for months and days; the default is English
+
+#### DateTime.toIsoString
+
+```saqut signature
+string toIsoString()
+```
+
+The form `2026-12-25T13:04:05.000+03:00` (RFC 3339), `Z` for UTC.
+
+#### DateTime.toString
+
+```saqut signature
+string toString()
+```
+
+The same text as [`DateTime.toIsoString`](/time/#datetimetoisostring); `print(date)` writes it.
+
+#### DateTime.toHttpDate
+
+```saqut signature
+string toHttpDate()
+```
+
+The form of web headers, always in GMT: `Sun, 06 Nov 1994 08:49:37 GMT`.
+
+#### DateTime.toLocal
+
+```saqut signature
+DateTime toLocal()
+```
+
+The same moment as the computer's zone shows it.
+
+#### DateTime.toUtc
+
+```saqut signature
+DateTime toUtc()
+```
+
+The same moment in UTC.
+
+#### DateTime.withLocalOffset
+
+```saqut signature
+DateTime withLocalOffset()
+```
+
+Keeps the date and clock reading and treats them as local time. A time the clock skips moves forward by the gap; of a time shown twice the earlier one is taken.
+
+### parseIsoDate
+
+```saqut signature
+Result<DateTime> parseIsoDate(text : string)
+```
+
+Reads `2026-12-25T13:04:05.5+03:00`, or a date alone (midnight UTC). A time needs its seconds and its offset.
+
+**Parameters**
+
+- **text** (`string`): the text to read
+
+**Errors**: The text has another form or names a date that does not exist. The message says where.
+
+### nowMillis
+
+```saqut signature
+long nowMillis()
+```
+
+Wall clock time: milliseconds since 1970-01-01 UTC. It can jump when the clock is set.
+
+### monotonicNanos
+
+```saqut signature
+long monotonicNanos()
+```
+
+A clock for measuring durations, in nanoseconds. It never goes back.
+
+### Weekday
+
+```saqut signature
+enum Weekday {
+    Monday,
+    Tuesday,
+    Wednesday,
+    Thursday,
+    Friday,
+    Saturday,
+    Sunday
+}
+```
+
+The days of the week; `Monday as int` is 0.
+
+**Values**
+
+- **Monday**: first day
+- **Tuesday**: second day
+- **Wednesday**: third day
+- **Thursday**: fourth day
+- **Friday**: fifth day
+- **Saturday**: sixth day
+- **Sunday**: seventh day
+
+### fromMillis
+
+```saqut signature
+DateTime fromMillis(millis : long)
+DateTime fromMillis(
+    millis : long,
+    offset : int
+)
+```
+
+The moment `millis` milliseconds after 1970, in UTC or as a clock `offset` minutes east shows it.
+
+**Parameters**
+
+- **millis** (`long`): milliseconds since 1970
+- **offset** (`int`): minutes east of UTC; the default is 0
+
+### isLeapYear
+
+```saqut signature
+bool isLeapYear(year : int)
+```
+
+Says whether the year has a February 29.
+
+**Parameters**
+
+- **year** (`int`): the year
+
+### daysInMonth
+
+```saqut signature
+int daysInMonth(year : int, month : int)
+```
+
+The number of days of a month, 28 to 31.
+
+**Parameters**
+
+- **year** (`int`): the year
+- **month** (`int`): the month
+
+### differenceMillis
+
+```saqut signature
+long differenceMillis(
+    a : DateTime,
+    b : DateTime
+)
+```
+
+`a - b` in milliseconds; positive when `a` is later.
+
+**Parameters**
+
+- **a** (`DateTime`): the first moment
+- **b** (`DateTime`): the second moment
+
+### differenceDays
+
+```saqut signature
+long differenceDays(
+    a : DateTime,
+    b : DateTime
+)
+```
+
+The whole periods of 24 hours in `a - b`, rounded toward 0. For calendar days compare the [`DateTime.startOfDay`](/time/#datetimestartofday) of both.
+
+**Parameters**
+
+- **a** (`DateTime`): the first moment
+- **b** (`DateTime`): the second moment
+
+### compare
+
+```saqut signature
+int compare(a : DateTime, b : DateTime)
+```
+
+-1, 0 or 1: `a` is earlier than, the same moment as, or later than `b`. Offsets do not matter.
+
+**Parameters**
+
+- **a** (`DateTime`): the first moment
+- **b** (`DateTime`): the second moment
+
+### DateNames
+
+```saqut signature
+struct DateNames {
+    months : string[];
+    shortMonths : string[];
+    weekdays : string[];
+    shortWeekdays : string[];
+    dayPeriods : string[];
+}
+```
+
+The names a pattern writes and reads.
+
+**Fields**
+
+- **months** (`string[]`): 12 month names (`MMMM`)
+- **shortMonths** (`string[]`): 12 short names (`MMM`)
+- **weekdays** (`string[]`): 7 day names from Monday (`EEEE`)
+- **shortWeekdays** (`string[]`): 7 short names (`EEE`)
+- **dayPeriods** (`string[]`): the two halves of the day (`a`)
+
+**Errors**: A list that is too short panics when the missing name is needed.
+
+### englishDateNames
+
+```saqut signature
+DateNames englishDateNames()
+```
+
+The English names, to use or to change.
+
+### parseHttpDate
+
+```saqut signature
+Result<DateTime> parseHttpDate(
+    text : string
+)
+```
+
+Reads the date of a web header, including the two old forms.
+
+**Parameters**
+
+- **text** (`string`): the text to read
+
+**Errors**: The text is not such a date, or the day of the week does not fit the date.
+
+### parseDateTime
+
+```saqut signature
+Result<DateTime> parseDateTime(
+    text : string,
+    pattern : string
+)
+Result<DateTime> parseDateTime(
+    text : string,
+    pattern : string,
+    names : DateNames
+)
+```
+
+Reads a text written with a pattern of [`DateTime.format`](/time/#datetimeformat); the whole text must match. Parts the pattern does not have come from 1970-01-01 00:00 UTC.
+
+**Parameters**
+
+- **text** (`string`): the text to read
+- **pattern** (`string`): the form of the text
+- **names** (`DateNames`): other names; the default is English
+
+**Errors**: The text does not match, the date does not exist, the parts contradict each other, or a quote in the pattern is not closed.
+
+### localOffset
+
+```saqut signature
+int localOffset(millis : long)
+```
+
+The offset of the computer's zone at that moment, in minutes.
+
+**Parameters**
+
+- **millis** (`long`): milliseconds since 1970
+
+### zoneOffset
+
+```saqut signature
+Result<int> zoneOffset(
+    name : string,
+    millis : long
+)
+```
+
+The offset of a named zone at that moment, in minutes.
+
+**Parameters**
+
+- **name** (`string`): a zone such as `Europe/Istanbul`
+- **millis** (`long`): milliseconds since 1970
+
+**Errors**: There is no such zone, or the name has `..` or starts with `/`.
+
+### formatDuration
+
+```saqut signature
+string formatDuration(millis : long)
+```
+
+A length of time for people: `345ms`, `2m 03s`, `1h 02m 03s`. From one minute on milliseconds are left out.
+
+**Parameters**
+
+- **millis** (`long`): the duration in milliseconds
+
+## The two clocks
 
 The **wall clock** tells what time it is and can be changed, for example when the computer's clock is corrected. The **monotonic** clock never goes back, so use it to measure how long something takes: read it twice and subtract.
 
@@ -17837,15 +20031,6 @@ true
 The times themselves differ on every run.
 
 ## Dates
-
-A `DateTime` is a date and a time of day. Its fields are `year`, `month`, `day`, `hour`, `minute`, `second`, `millisecond` and `offset`. The **offset** says how far the clock is from UTC, in minutes; east is positive, so `180` means `+03:00`. **UTC** is the common reference time of the world.
-
-- `Result<DateTime> newDate(year, month, day)`<br />midnight UTC; an error for a day that does not exist or a year outside 1 to 9999
-- `Result<DateTime> newDateTime(year, month, day, hour, minute, second)`
-- `Result<DateTime> newDateTime(..., second, millisecond)`
-- `Result<DateTime> newDateTime(..., second, millisecond, offset)`
-- `Weekday weekday()`<br />`Monday` to `Sunday`; `Monday as int` is 0
-- `int dayOfYear()`<br />1 to 366
 
 ```saqut title="date.sqt"
 import { newDate, newDateTime, DateTime, Weekday } from "time";
@@ -17887,15 +20072,7 @@ true
 expected a day from 1 to 28 for month 2 of 2026, found 30
 ```
 
-`print` of a date, `toString()` and `toIsoString()` give the same text.
-
 ## Writing a date as text
-
-- `string format(pattern : string)`
-- `string format(pattern : string, names : DateNames)`<br />with other names for months and days
-- `DateNames englishDateNames()`
-- `string toIsoString()`, `string toString()`<br />the form `2026-12-25T13:04:05.000+03:00` (RFC 3339, ISO 8601)
-- `string toHttpDate()`<br />the form used in web headers, always in GMT
 
 In a pattern, a run of one letter stands for a part of the date:
 
@@ -17946,16 +20123,7 @@ Thu 5 Mar 26
 Thu, 05 Mar 2026 14:07:09 GMT
 ```
 
-`DateNames` holds `months`, the days from Monday and the two halves of the day, so you can replace them with names of another language.
-
 ## Reading a date from text
-
-- `Result<DateTime> parseIsoDate(text : string)`<br />`2026-12-25T13:04:05+03:00`, or a date alone (midnight UTC)
-- `Result<DateTime> parseHttpDate(text : string)`<br />the date of a web header
-- `Result<DateTime> parseDateTime(text : string, pattern : string)`<br />the pattern is that of `format`; the whole text must match
-- `Result<DateTime> parseDateTime(text : string, pattern : string, names : DateNames)`
-
-Parts that the pattern does not have are taken from 1970-01-01 00:00 UTC.
 
 ```saqut title="parse.sqt"
 import { parseIsoDate, parseHttpDate, parseDateTime, englishDateNames, DateTime } from "time";
@@ -17991,14 +20159,6 @@ parseIsoDate: line 1, column 3: expected a digit, found `/`
 ```
 
 ## Calculating
-
-- `addMillis(n)`, `addDays(n)`, `addMonths(n)`, `addYears(n)`<br />a new `DateTime`; January 31 plus one month is February 28 or 29
-- `startOfDay()`<br />00:00 of the same day
-- `long toMillis()`<br />the moment as milliseconds since 1970
-- `long differenceMillis(a, b)`, `long differenceDays(a, b)`<br />`a - b`
-- `int compare(a, b)`<br />-1, 0 or 1; offsets do not matter
-- `bool isLeapYear(year)`, `int daysInMonth(year, month)`
-- `string formatDuration(millis)`<br />a length of time for people: `345ms`, `2m 03s`, `1h 02m 03s`
 
 ```saqut title="math.sqt"
 import { newDate, compare, differenceMillis, differenceDays, isLeapYear, daysInMonth, formatDuration, DateTime } from "time";
@@ -18047,11 +20207,6 @@ true
 
 ## Time zones
 
-- `DateTime fromMillis(millis)`<br />that moment in UTC
-- `DateTime fromMillis(millis, offset)`<br />that moment as a clock `offset` minutes east shows it
-- `Result<int> zoneOffset(name : string, millis : long)`<br />the offset of a named zone such as `Europe/Istanbul` at that moment
-- `int localOffset(millis : long)`<br />the offset of the computer's zone
-
 The zones come from the files in `/usr/share/zoneinfo` and follow the `TZ` variable.
 
 ```saqut title="zone.sqt"
@@ -18087,10 +20242,6 @@ zoneOffset "Mars/Base": unknown time zone
 ```
 
 For the computer's own zone:
-
-- `DateTime now()`, `DateTime utcNow()`<br />this moment, local or UTC
-- `toLocal()`, `toUtc()`<br />the same moment shown in the other zone
-- `withLocalOffset()`<br />keeps the date and clock reading and treats them as local time
 
 `now`, `utcNow` and the other functions are imported; `toLocal`, `toUtc` and `withLocalOffset` are members of `DateTime` and are called on a value.
 
@@ -18583,6 +20734,118 @@ Next: [if and else](/if-else/).
 
 A **URL** is a web address. It has parts: a *scheme* (`http`), a *host* (`example.com`), an optional *port*, a *path*, an optional *query* (after `?`) and a *fragment* (after `#`). The `url` module takes addresses apart and builds them. It does not connect anywhere; [`http`](/http/) does that.
 
+## Reference
+
+Names need an import from `"url"`; methods need none.
+
+### parseUrl
+
+```saqut signature
+Result<Url> parseUrl(text : string)
+```
+
+Takes an absolute address apart.
+
+**Parameters**
+
+- **text** (`string`): the address
+
+**Errors**: No `scheme://`, no host (only `file` may have none), or a character that is not allowed.
+
+### Url
+
+```saqut signature
+struct Url {
+    scheme : string;
+    user : opt<string>;
+    host : string;
+    port : opt<int>;
+    path : string;
+    query : opt<string>;
+    fragment : opt<string>;
+}
+```
+
+A parsed address. `scheme` and `host` are lower case; `path`, `query` and `fragment` stay percent encoded, without `?` and `#`.
+
+**Fields**
+
+- **scheme** (`string`): such as `http`
+- **user** (`opt<string>`): the user part, if any
+- **host** (`string`): the host; IPv6 without brackets
+- **port** (`opt<int>`): the port, if written
+- **path** (`string`): `.` and `..` are already resolved
+- **query** (`opt<string>`): the part after `?`, if any
+- **fragment** (`opt<string>`): the part after `#`, if any
+
+#### Url.toString
+
+```saqut signature
+string toString()
+```
+
+The address as text.
+
+### resolveUrl
+
+```saqut signature
+Result<string> resolveUrl(
+    base : string,
+    reference : string
+)
+```
+
+The address that a link means on a page.
+
+**Parameters**
+
+- **base** (`string`): address of the page
+- **reference** (`string`): the link, for example a `Location` header
+
+**Errors**: The base or the link is not a valid address.
+
+### parseQuery
+
+```saqut signature
+QueryPair[] parseQuery(text : string)
+```
+
+The pairs of `a=1&b=2`, decoded, in order and with repeats. A part without `=` has an empty value.
+
+**Parameters**
+
+- **text** (`string`): the query without `?`
+
+### buildQuery
+
+```saqut signature
+string buildQuery(pairs : QueryPair[])
+```
+
+Builds a query string; a space becomes `+`.
+
+**Parameters**
+
+- **pairs** (`QueryPair[]`): the names and values
+
+### QueryPair
+
+```saqut signature
+struct QueryPair {
+    name : string;
+    value : string;
+}
+```
+
+One decoded name and value of a query string.
+
+**Fields**
+
+- **name** (`string`): the name
+- **value** (`string`): the value
+
+## First example
+
 ```saqut title="parts.sqt"
 import { parseUrl, Url } from "url";
 
@@ -18621,18 +20884,6 @@ http://ada@example.com:8080/a/c%20d?q=1&x=#top
 ## Line by line
 
 `parseUrl(text)` returns a [`Result<Url>`](/errors/). The scheme and host are made lower case, and `.` and `..` in the path are resolved. The path, query and fragment stay as written, with their `%20` codes. `toString()` writes the address as text again.
-
-The `Url` struct has `scheme`, `user`, `host`, `port`, `path`, `query` and `fragment`. `user`, `port`, `query` and `fragment` are [`opt`](/optional/), because an address may not have them.
-
-## Members
-
-- `Result<Url> parseUrl(text : string)`
-- `string toString()` on a `Url`
-- `Result<string> resolveUrl(base : string, reference : string)`<br />what a link on the page `base` points to
-- `QueryPair[] parseQuery(text : string)`<br />the pairs of `a=1&b=2`, decoded; no leading `?`
-- `string buildQuery(pairs : QueryPair[])`<br />the reverse
-
-A `QueryPair` has `name` and `value`.
 
 ## Links
 
@@ -22918,6 +25169,323 @@ Sırada: [generic'ler](/tr/generics/).
 
 Programın adından sonra yazılan sözcükler, `greet --loud Ada`'daki gibi, onun **komut satırıdır**. `-` ile başlayan sözcük genellikle bir **seçenek** (`--greeting Hi`) ya da değersiz seçenek olan **bayraktır** (`--loud`). Öteki sözcükler **argümandır**. `cli` modülü bunları sizin için okur ve yardım metnini yazar. Bu, kendi programlarınız içindir; `saqut` komutunun kendisi [komut satırı sayfasındadır](/tr/cli/).
 
+## Başvuru
+
+[`newCli`](/tr/cli-module/#newcli) `"cli"`'den import ister; metotlar istemez. Bildirimdeki hataları [`Cli.parse`](/tr/cli-module/#cliparse) bildirir.
+
+### newCli
+
+```saqut signature
+Cli newCli(
+    name : string,
+    description : string
+)
+```
+
+Bir programın tanımını başlatır.
+
+**Parametreler**
+
+- **name** (`string`): program adı
+- **description** (`string`): yardımda görünen satır
+
+### Cli
+
+```saqut signature
+struct Cli {
+    name : string;
+    description : string;
+    path : string;
+    options : CliOption[];
+    arguments : CliArgument[];
+    commands : Cli[];
+    problems : string[];
+}
+```
+
+Bir komut ve aldıkları. [`newCli`](/tr/cli-module/#newcli) ile kurulur, metotlarıyla doldurulur.
+
+**Alanlar**
+
+- **name** (`string`): programın ya da alt komutun adı
+- **description** (`string`): yardımda görünen satır
+- **path** (`string`): modülün kendi alanı; değiştirmeyin
+- **options** (`CliOption[]`): modülün kendi alanı; değiştirmeyin
+- **arguments** (`CliArgument[]`): modülün kendi alanı; değiştirmeyin
+- **commands** (`Cli[]`): modülün kendi alanı; değiştirmeyin
+- **problems** (`string[]`): modülün kendi alanı; değiştirmeyin
+
+#### Cli.option
+
+```saqut signature
+void option(
+    name : string,
+    short : string,
+    valueName : string,
+    help : string
+)
+```
+
+Değer alan bir seçenek ekler: `--name V`, `--name=V`, `-n V` ya da `-nV`.
+
+**Parametreler**
+
+- **name** (`string`): uzun ad, `--name` olarak yazılır
+- **short** (`string`): tek harf ya da `""`
+- **valueName** (`string`): yardımda değerin adı
+- **help** (`string`): yardımdaki satır
+
+#### Cli.flag
+
+```saqut signature
+void flag(
+    name : string,
+    short : string,
+    help : string
+)
+```
+
+Değersiz bir seçenek ekler; kısalar birleşir, `-vv`.
+
+**Parametreler**
+
+- **name** (`string`): uzun ad, `--name` olarak yazılır
+- **short** (`string`): tek harf ya da `""`
+- **help** (`string`): yardımdaki satır
+
+#### Cli.argument
+
+```saqut signature
+void argument(name : string, help : string)
+```
+
+Sıradaki konumlu argümanı ekler; komut satırında olmalıdır.
+
+**Parametreler**
+
+- **name** (`string`): argümanın adı
+- **help** (`string`): yardımdaki satır
+
+#### Cli.optionalArgument
+
+```saqut signature
+void optionalArgument(
+    name : string,
+    help : string
+)
+```
+
+[`Cli.argument`](/tr/cli-module/#cliargument) gibi ama yazılmayabilir.
+
+**Parametreler**
+
+- **name** (`string`): argümanın adı
+- **help** (`string`): yardımdaki satır
+
+#### Cli.restArguments
+
+```saqut signature
+void restArguments(
+    name : string,
+    help : string
+)
+```
+
+Kalan bütün konumlu sözcükleri alır; hiç de olabilir.
+
+**Parametreler**
+
+- **name** (`string`): argümanın adı
+- **help** (`string`): yardımdaki satır
+
+#### Cli.command
+
+```saqut signature
+Cli command(
+    name : string,
+    description : string
+)
+```
+
+Kendi seçenek ve argümanları olan bir alt komut ekler.
+
+**Parametreler**
+
+- **name** (`string`): komut satırındaki sözcük
+- **description** (`string`): yardımda görünen satır
+
+**Dönüş**: Üzerine bildirim yapılacak yeni [`Cli`](/tr/cli-module/#cli).
+
+#### Cli.parse
+
+```saqut signature
+Result<CliResult> parse(words : string[])
+```
+
+Komut satırı sözcüklerini okur; genellikle [`sys`](/tr/sys/) `args()`. `--help` ve `-h` yalnız [`CliResult.wantsHelp`](/tr/cli-module/#cliresultwantshelp) değerini `true` yapar. Yazdırmaz, programı durdurmaz.
+
+**Parametreler**
+
+- **words** (`string[]`): sözcükler
+
+**Hatalar**: Bir sözcük yanlıştır ya da zorunlu argüman eksiktir (ileti adını söyler) ya da bildirimde hata vardır.
+
+#### Cli.help
+
+```saqut signature
+string help()
+```
+
+Bu komutun yardım metni, sondaki satır sonu olmadan.
+
+### CliResult
+
+```saqut signature
+struct CliResult {
+    root : Cli;
+    reached : Cli;
+    commandNames : string[];
+    declared : string[];
+    found : string[];
+    restWords : string[];
+    optionNames : string[];
+    optionValues : string[];
+    helpWanted : bool;
+}
+```
+
+[`Cli.parse`](/tr/cli-module/#cliparse)'ın bulduğu. Alanlardan değil metotlardan sorun.
+
+**Alanlar**
+
+- **root** (`Cli`): modülün kendi alanı; değiştirmeyin
+- **reached** (`Cli`): modülün kendi alanı; değiştirmeyin
+- **commandNames** (`string[]`): modülün kendi alanı; değiştirmeyin
+- **declared** (`string[]`): modülün kendi alanı; değiştirmeyin
+- **found** (`string[]`): modülün kendi alanı; değiştirmeyin
+- **restWords** (`string[]`): modülün kendi alanı; değiştirmeyin
+- **optionNames** (`string[]`): modülün kendi alanı; değiştirmeyin
+- **optionValues** (`string[]`): modülün kendi alanı; değiştirmeyin
+- **helpWanted** (`bool`): modülün kendi alanı; değiştirmeyin
+
+#### CliResult.option
+
+```saqut signature
+opt<string> option(name : string)
+```
+
+Seçeneğin değeri; birkaç kez verildiyse sonuncusu; verilmediyse `null`.
+
+**Parametreler**
+
+- **name** (`string`): uzun ad, `--name` olarak yazılır
+
+**Hatalar**: Ad hiç bildirilmediyse panik verir.
+
+#### CliResult.values
+
+```saqut signature
+string[] values(name : string)
+```
+
+Seçeneğin bütün değerleri, sırayla.
+
+**Parametreler**
+
+- **name** (`string`): uzun ad, `--name` olarak yazılır
+
+**Hatalar**: Ad hiç bildirilmediyse panik verir.
+
+#### CliResult.flag
+
+```saqut signature
+bool flag(name : string)
+```
+
+Bayrağın ya da seçeneğin verilip verilmediğini söyler.
+
+**Parametreler**
+
+- **name** (`string`): uzun ad, `--name` olarak yazılır
+
+**Hatalar**: Ad hiç bildirilmediyse panik verir.
+
+#### CliResult.count
+
+```saqut signature
+int count(name : string)
+```
+
+Kaç kez verildiği: `-vvv` için 3.
+
+**Parametreler**
+
+- **name** (`string`): uzun ad, `--name` olarak yazılır
+
+**Hatalar**: Ad hiç bildirilmediyse panik verir.
+
+#### CliResult.argument
+
+```saqut signature
+opt<string> argument(name : string)
+```
+
+Adıyla konumlu argüman; yazılmadıysa `null`.
+
+**Parametreler**
+
+- **name** (`string`): argümanın adı
+
+**Hatalar**: Ad hiç bildirilmediyse panik verir.
+
+#### CliResult.has
+
+```saqut signature
+bool has(name : string)
+```
+
+Konumlu argümanın verilip verilmediğini söyler.
+
+**Parametreler**
+
+- **name** (`string`): argümanın adı
+
+**Hatalar**: Ad hiç bildirilmediyse panik verir.
+
+#### CliResult.rest
+
+```saqut signature
+string[] rest()
+```
+
+[`Cli.restArguments`](/tr/cli-module/#clirestarguments)'ın aldığı sözcükler.
+
+#### CliResult.command
+
+```saqut signature
+opt<string> command()
+```
+
+Adı geçen alt komut; iç içeyse `"remote add"`; yoksa `null`.
+
+#### CliResult.wantsHelp
+
+```saqut signature
+bool wantsHelp()
+```
+
+`--help` ya da `-h` verildiyse `true`: [`CliResult.help`](/tr/cli-module/#cliresulthelp) yazdırıp durun.
+
+#### CliResult.help
+
+```saqut signature
+string help()
+```
+
+Satırda adı geçen komutun yardımı.
+
+## İlk örnek
+
 Programın ne aldığını tarif eder, sonra sözcükleri `parse`'a verirsiniz. Sözcükleri [`args()`](/tr/sys/) verir; programı `saqut run greet.sqt -- --loud Ada` diye çalıştırın.
 
 ```saqut title="greet.sqt"
@@ -22981,39 +25549,8 @@ Options:
 ## Satır satır
 
 - `newCli(name, description)` tarifi başlatır.
-- `option(name, short, valueName, help)` değer alır. `short` tek harf ya da `""`.
-- `flag(name, short, help)` değersizdir.
-- `restArguments(name, help)` kalan tüm sözcükleri alır.
 - `parse(words)` bir [`Result<CliResult>`](/tr/errors/) döndürür. Hiçbir şey yazdırmaz, programı durdurmaz.
 - `--help` ve `-h` yalnız `wantsHelp()`'i true yapar; `help()`'i yazdırıp durun.
-
-## Tarif etme
-
-Bir `Cli` üzerinde:
-
-- `void option(name : string, short : string, valueName : string, help : string)`
-- `void flag(name : string, short : string, help : string)`
-- `void argument(name : string, help : string)`<br />verilmesi zorunlu konum argümanı
-- `void optionalArgument(name : string, help : string)`<br />atlanabilen argüman
-- `void restArguments(name : string, help : string)`<br />kalanların hepsi, sıfır ya da daha çok
-- `Cli command(name : string, description : string)`<br />`git commit` gibi alt komut
-- `Result<CliResult> parse(words : string[])`
-- `string help()`
-
-`Cli newCli(name : string, description : string)` fonksiyonu bir `Cli` yapar.
-
-## Sonucu okuma
-
-Bir `CliResult` üzerinde, uzun adla sorun:
-
-- `opt<string> option(name)`: değer; birden çok verildiyse sonuncusu
-- `string[] values(name)`: tüm değerler
-- `bool flag(name)`: verildi mi
-- `int count(name)`: kaç kez
-- `opt<string> argument(name)`, `bool has(name)`: konum argümanı
-- `string[] rest()`: `restArguments` sözcükleri
-- `opt<string> command()`: adı geçen alt komut, yoksa `null`
-- `bool wantsHelp()`, `string help()`
 
 ## Sözcükler nasıl yazılabilir
 
@@ -31879,6 +34416,711 @@ Sırada: [for..in](/tr/for-in/).
 
 `math` modülünde küçük sayı fonksiyonları vardır. Adıyla içe aktarılır.
 
+## Başvuru
+
+Her ad `"math"`'tan import ister. Açılar radyandır (tam tur `2 * [`PI`](/tr/math/#pi)`). Başka tip yazmayan fonksiyonlar `double` alır ve verir.
+
+### abs
+
+```saqut signature
+int abs(n : int)
+long abs(n : long)
+double abs(n : double)
+decimal abs(n : decimal)
+```
+
+Sayının işaretsiz hali. En küçük `int` ya da `long` için taşar: `--debug` ile panik, yoksa sayının kendisi.
+
+**Parametreler**
+
+- **n** (`int` ya da `long` ya da `double` ya da `decimal`): sayı
+
+### min
+
+```saqut signature
+int min(a : int, b : int)
+long min(a : long, b : long)
+double min(a : double, b : double)
+decimal min(a : decimal, b : decimal)
+```
+
+Aynı tipte iki sayının küçüğü.
+
+**Parametreler**
+
+- **a** (`int` ya da `long` ya da `double` ya da `decimal`): birinci sayı
+- **b** (`int` ya da `long` ya da `double` ya da `decimal`): ikinci sayı
+
+### max
+
+```saqut signature
+int max(a : int, b : int)
+long max(a : long, b : long)
+double max(a : double, b : double)
+decimal max(a : decimal, b : decimal)
+```
+
+Aynı tipte iki sayının büyüğü.
+
+**Parametreler**
+
+- **a** (`int` ya da `long` ya da `double` ya da `decimal`): birinci sayı
+- **b** (`int` ya da `long` ya da `double` ya da `decimal`): ikinci sayı
+
+### sqrt
+
+```saqut signature
+double sqrt(n : double)
+```
+
+Karekök; negatif sayıda NaN.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### pow
+
+```saqut signature
+double pow(base : double, exponent : double)
+```
+
+`base` üzeri `exponent`.
+
+**Parametreler**
+
+- **base** (`double`): taban
+- **exponent** (`double`): üs
+
+### floor
+
+```saqut signature
+double floor(n : double)
+```
+
+Aşağıdaki en yakın tam sayı.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### ceil
+
+```saqut signature
+double ceil(n : double)
+```
+
+Yukarıdaki en yakın tam sayı.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### round
+
+```saqut signature
+double round(n : double)
+```
+
+En yakın tam sayı; yarımlar sıfırdan uzağa gider.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### PI
+
+```saqut signature
+const PI : double = 3.141592653589793
+```
+
+Pi sayısı.
+
+### E
+
+```saqut signature
+const E : double = 2.718281828459045
+```
+
+Doğal logaritmanın tabanı.
+
+### sin
+
+```saqut signature
+double sin(n : double)
+```
+
+Açının sinüsü; sonsuzda NaN.
+
+**Parametreler**
+
+- **n** (`double`): radyan cinsinden açı
+
+### cos
+
+```saqut signature
+double cos(n : double)
+```
+
+Açının kosinüsü; sonsuzda NaN.
+
+**Parametreler**
+
+- **n** (`double`): radyan cinsinden açı
+
+### tan
+
+```saqut signature
+double tan(n : double)
+```
+
+Açının tanjantı; sonsuzda NaN.
+
+**Parametreler**
+
+- **n** (`double`): radyan cinsinden açı
+
+### asin
+
+```saqut signature
+double asin(n : double)
+```
+
+Sinüsü `n` olan açı, -PI/2 ile PI/2 arası; -1 ile 1 dışında NaN.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### acos
+
+```saqut signature
+double acos(n : double)
+```
+
+Kosinüsü `n` olan açı, 0 ile PI arası; -1 ile 1 dışında NaN.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### atan
+
+```saqut signature
+double atan(n : double)
+```
+
+Tanjantı `n` olan açı, -PI/2 ile PI/2 arası.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### atan2
+
+```saqut signature
+double atan2(y : double, x : double)
+```
+
+`(x, y)` noktasının açısı, -PI ile PI arası. Önce `y` yazılır.
+
+**Parametreler**
+
+- **y** (`double`): dikey bileşen
+- **x** (`double`): yatay bileşen
+
+### sinh
+
+```saqut signature
+double sinh(n : double)
+```
+
+Hiperbolik sinüs.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### cosh
+
+```saqut signature
+double cosh(n : double)
+```
+
+Hiperbolik kosinüs.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### tanh
+
+```saqut signature
+double tanh(n : double)
+```
+
+Hiperbolik tanjant.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### exp
+
+```saqut signature
+double exp(n : double)
+```
+
+`E` üzeri `n`.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### log
+
+```saqut signature
+double log(n : double)
+```
+
+Doğal logaritma; 0 için -INFINITY, negatifte NaN.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### log2
+
+```saqut signature
+double log2(n : double)
+```
+
+2 tabanında logaritma; 0 için -INFINITY, negatifte NaN.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### log10
+
+```saqut signature
+double log10(n : double)
+```
+
+10 tabanında logaritma; 0 için -INFINITY, negatifte NaN.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### log1p
+
+```saqut signature
+double log1p(n : double)
+```
+
+`log(1 + n)`; `n` sıfıra yakınken de hassas.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### expm1
+
+```saqut signature
+double expm1(n : double)
+```
+
+`exp(n) - 1`; `n` sıfıra yakınken de hassas.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### cbrt
+
+```saqut signature
+double cbrt(n : double)
+```
+
+Küpkök; negatif sayıda da.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### hypot
+
+```saqut signature
+double hypot(a : double, b : double)
+```
+
+Arada taşma olmadan `sqrt(a*a + b*b)`.
+
+**Parametreler**
+
+- **a** (`double`): bir kenar
+- **b** (`double`): öteki kenar
+
+### trunc
+
+```saqut signature
+double trunc(n : double)
+```
+
+Tam kısım: kesir atılır.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### fract
+
+```saqut signature
+double fract(n : double)
+```
+
+Kesir kısmı, `n`'nin işaretiyle; `fract(-1.25)` -0.25'tir.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### sign
+
+```saqut signature
+int sign(n : int)
+long sign(n : long)
+double sign(n : double)
+decimal sign(n : decimal)
+```
+
+Negatif, sıfır, pozitif için -1, 0, 1. `double` -1.0 ya da 1.0 verir; sıfır ve NaN aynen döner.
+
+**Parametreler**
+
+- **n** (`int` ya da `long` ya da `double` ya da `decimal`): sayı
+
+### mod
+
+```saqut signature
+int mod(a : int, b : int)
+long mod(a : long, b : long)
+double mod(a : double, b : double)
+```
+
+Aşağı yuvarlanan bölmenin kalanı; işareti `b`'ninkidir: `mod(-7, 3)` 2'dir, `-7 % 3` ise -1.
+
+**Parametreler**
+
+- **a** (`int` ya da `long` ya da `double`): bölünen
+- **b** (`int` ya da `long` ya da `double`): bölen
+
+**Hatalar**: Sıfır bölen `int` ve `long`'da panik verir; `double` NaN verir.
+
+### clamp
+
+```saqut signature
+int clamp(
+    value : int,
+    low : int,
+    high : int
+)
+long clamp(
+    value : long,
+    low : long,
+    high : long
+)
+double clamp(
+    value : double,
+    low : double,
+    high : double
+)
+decimal clamp(
+    value : decimal,
+    low : decimal,
+    high : decimal
+)
+```
+
+`value`'yu `low` ile `high` arasında tutar. NaN, NaN kalır.
+
+**Parametreler**
+
+- **value** (`int` ya da `long` ya da `double` ya da `decimal`): sayı
+- **low** (`int` ya da `long` ya da `double` ya da `decimal`): alt sınır
+- **high** (`int` ya da `long` ya da `double` ya da `decimal`): üst sınır
+
+**Hatalar**: `low`, `high`'dan büyükse panik verir.
+
+### lerp
+
+```saqut signature
+double lerp(
+    a : double,
+    b : double,
+    t : double
+)
+```
+
+`a` ile `b` arasındaki nokta: `t` 0 iken `a`, 1 iken `b`. `t` sınırlanmaz.
+
+**Parametreler**
+
+- **a** (`double`): başlangıç
+- **b** (`double`): bitiş
+- **t** (`double`): ne kadar yol
+
+### toRadians
+
+```saqut signature
+double toRadians(degrees : double)
+```
+
+Dereceyi radyana çevirir.
+
+**Parametreler**
+
+- **degrees** (`double`): derece cinsinden açı
+
+### toDegrees
+
+```saqut signature
+double toDegrees(radians : double)
+```
+
+Radyanı dereceye çevirir.
+
+**Parametreler**
+
+- **radians** (`double`): radyan cinsinden açı
+
+### isNaN
+
+```saqut signature
+bool isNaN(n : double)
+```
+
+`n`'nin NaN ("sayı değil") olup olmadığını söyler; `==` bunu bulamaz.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### isInfinite
+
+```saqut signature
+bool isInfinite(n : double)
+```
+
+`n`'nin `INFINITY` ya da `-INFINITY` olup olmadığını söyler.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### isFinite
+
+```saqut signature
+bool isFinite(n : double)
+```
+
+`n`'nin ne sonsuz ne NaN olduğunu söyler.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### INFINITY
+
+```saqut signature
+const INFINITY : double = 1.0 / 0.0
+```
+
+Her sayıdan büyük.
+
+### NAN
+
+```saqut signature
+const NAN : double = 0.0 / 0.0
+```
+
+"Sayı değil"; kendisi dahil hiçbir şeye eşit değil.
+
+### INT_MIN
+
+```saqut signature
+const INT_MIN : int = -2147483648
+```
+
+En küçük `int`.
+
+### INT_MAX
+
+```saqut signature
+const INT_MAX : int = 2147483647
+```
+
+En büyük `int`.
+
+### LONG_MIN
+
+```saqut signature
+const LONG_MIN : long = -9223372036854775808
+```
+
+En küçük `long`.
+
+### LONG_MAX
+
+```saqut signature
+const LONG_MAX : long = 9223372036854775807
+```
+
+En büyük `long`.
+
+### DOUBLE_MAX
+
+```saqut signature
+const DOUBLE_MAX : double =
+    1.7976931348623157e308
+```
+
+En büyük sonlu `double`.
+
+### DOUBLE_EPSILON
+
+```saqut signature
+const DOUBLE_EPSILON : double =
+    2.220446049250313e-16
+```
+
+1.0 ile bir sonraki `double` arasındaki fark.
+
+### gcd
+
+```saqut signature
+int gcd(a : int, b : int)
+long gcd(a : long, b : long)
+```
+
+En büyük ortak bölen; negatif olmaz, `gcd(0, 0)` 0'dır.
+
+**Parametreler**
+
+- **a** (`int` ya da `long`): birinci sayı
+- **b** (`int` ya da `long`): ikinci sayı
+
+### lcm
+
+```saqut signature
+int lcm(a : int, b : int)
+long lcm(a : long, b : long)
+```
+
+En küçük ortak kat; negatif olmaz, biri 0 ise 0. Sığmayan sonuç `--debug` ile panik verir, yoksa başa sarar.
+
+**Parametreler**
+
+- **a** (`int` ya da `long`): birinci sayı
+- **b** (`int` ya da `long`): ikinci sayı
+
+### countOnes
+
+```saqut signature
+int countOnes(value : uint)
+int countOnes(value : ulong)
+```
+
+Kaç bitin 1 olduğu.
+
+**Parametreler**
+
+- **value** (`uint` ya da `ulong`): sayı
+
+### leadingZeros
+
+```saqut signature
+int leadingZeros(value : uint)
+int leadingZeros(value : ulong)
+```
+
+En yüksek 1'in üstündeki 0 bit sayısı; 0 için tipin genişliği.
+
+**Parametreler**
+
+- **value** (`uint` ya da `ulong`): sayı
+
+### trailingZeros
+
+```saqut signature
+int trailingZeros(value : uint)
+int trailingZeros(value : ulong)
+```
+
+En düşük 1'in altındaki 0 bit sayısı; 0 için tipin genişliği.
+
+**Parametreler**
+
+- **value** (`uint` ya da `ulong`): sayı
+
+### rotateLeft
+
+```saqut signature
+uint rotateLeft(value : uint, count : int)
+ulong rotateLeft(value : ulong, count : int)
+```
+
+Bitleri yukarı kaydırır; taşanlar alttan geri girer.
+
+**Parametreler**
+
+- **value** (`uint` ya da `ulong`): bitler
+- **count** (`int`): kaç basamak; negatif ters yöne döndürür
+
+### rotateRight
+
+```saqut signature
+uint rotateRight(value : uint, count : int)
+ulong rotateRight(
+    value : ulong,
+    count : int
+)
+```
+
+Bitleri aşağı kaydırır; taşanlar üstten geri girer.
+
+**Parametreler**
+
+- **value** (`uint` ya da `ulong`): bitler
+- **count** (`int`): kaç basamak; negatif ters yöne döndürür
+
+### bitsOf
+
+```saqut signature
+ulong bitsOf(value : double)
+```
+
+Bir `double`'ın 64 biti, `ulong` olarak.
+
+**Parametreler**
+
+- **value** (`double`): sayı
+
+### fromBits
+
+```saqut signature
+double fromBits(bits : ulong)
+```
+
+Bu bitlere sahip `double`.
+
+**Parametreler**
+
+- **bits** (`ulong`): bitler
+
+## İlk örnek
+
 ```saqut title="first.sqt"
 import { abs, min, max, sqrt } from "math";
 
@@ -31897,20 +35139,6 @@ int main() {
 9
 4
 ```
-
-| İmza | Verdiği |
-|---|---|
-| `int`, `long`, `double` için `abs(n)` | işaretsiz değer |
-| `int`, `long`, `double` için `min(a, b)` | küçük olan |
-| `int`, `long`, `double` için `max(a, b)` | büyük olan |
-| `double sqrt(n : double)` | karekök; negatif sayıda sonuç sayı değildir (NaN) |
-| `double pow(base : double, exponent : double)` | `base` üssü `exponent` |
-| `double floor(n : double)` | aşağıdaki ilk tam sayı |
-| `double ceil(n : double)` | yukarıdaki ilk tam sayı |
-| `double round(n : double)` | en yakın tam sayı; buçuklar sıfırdan uzağa |
-| `PI`, `E` | iki sabit, `double` |
-
-`min` ve `max`'ın iki argümanı aynı tipte olur.
 
 ```saqut title="types.sqt"
 import { abs, max } from "math";
@@ -31974,20 +35202,6 @@ int main() {
 
 ## Diğer fonksiyonlar
 
-Aynı modülde öteki bilinen fonksiyonlar da vardır. Tabloda başka yazmıyorsa `double` alır ve verir; açılar **radyan** cinsindendir (tam tur `2 * PI`).
-
-| İmza | Ne verir |
-|---|---|
-| `sin`, `cos`, `tan`, `asin`, `acos`, `atan` `(n)` | trigonometri ve tersleri |
-| `atan2(y, x)` | `(x, y)` noktasının açısı |
-| `sinh`, `cosh`, `tanh` `(n)` | hiperbolik fonksiyonlar |
-| `toRadians(degrees)`, `toDegrees(radians)` | açının birimini değiştirir |
-| `exp(n)`, `log(n)`, `log2(n)`, `log10(n)` | `E` üssü `n`; logaritmalar |
-| `log1p(n)`, `expm1(n)` | `log(1 + n)` ve `exp(n) - 1`, küçük `n` için daha kesin |
-| `cbrt(n)`, `hypot(a, b)` | küp kök; dik üçgenin uzun kenarı |
-| `trunc(n)`, `fract(n)` | tam kısım ve kesir kısmı |
-| `lerp(a, b, t)` | `a` ile `b` arasındaki nokta; `t` 0 ise `a`, 1 ise `b` |
-
 ```saqut title="math.sqt"
 import { sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, PI } from "math";
 import { exp, log, log2, log10, log1p, expm1, cbrt, hypot, trunc, fract, lerp, toRadians, toDegrees } from "math";
@@ -32045,21 +35259,6 @@ int main() {
 `double` ile hesaplar kesin değildir; yukarıdaki 27'nin küp kökü buna bir örnektir.
 
 ## Tam sayılar, bitler ve sınırlar
-
-| İmza | Ne verir |
-|---|---|
-| `sign(n)`: `int`, `long`, `double`, `decimal` | -1, 0 ya da 1 |
-| `mod(a, b)`: `int`, `long`, `double` | pozitif `b` için hiç negatif olmayan kalan; `%` ise `a`'nın işaretini taşır |
-| `clamp(value, low, high)`: `int`, `long`, `double`, `decimal` | sınırların arasında tutulan değer |
-| `gcd(a, b)`, `lcm(a, b)`: `int`, `long` | en büyük ortak bölen, en küçük ortak kat |
-| `countOnes`, `leadingZeros`, `trailingZeros` `(value)`: `uint`, `ulong` | bit sayıları |
-| `rotateLeft`, `rotateRight` `(value, count)`: `uint`, `ulong` | bitleri döndürerek kaydırır |
-| `isNaN`, `isInfinite`, `isFinite` `(n : double)` | sayının ne tür olduğu |
-| `ulong bitsOf(double)`, `double fromBits(ulong)` | bir `double`'ın 64 biti ve geri dönüşü |
-| `INFINITY`, `NAN` | `double` sabitleri |
-| `INT_MIN`, `INT_MAX`, `LONG_MIN`, `LONG_MAX`, `DOUBLE_MAX`, `DOUBLE_EPSILON` | tiplerin sınırları |
-
-`abs`, `min` ve `max` `decimal` ile de çalışır.
 
 ```saqut title="ints.sqt"
 import { sign, mod, clamp, gcd, lcm, countOnes, leadingZeros, trailingZeros, rotateLeft, rotateRight, isNaN, isInfinite, isFinite, bitsOf, fromBits, sqrt } from "math";
@@ -33601,15 +36800,141 @@ Sırada: [hatalar](/tr/errors/).
 
 `os` modülü programın çalıştığı makineyi anlatır.
 
-- `string osName()`<br />işletim sisteminin adı
-- `string osArch()`<br />işlemci mimarisi
-- `string osHostname()`<br />bilgisayarın adı
-- `opt<string> osUser()`<br />kullanıcı adı ya da null
-- `long memoryTotal()`<br />makinenin belleği, bayt
-- `long memoryAvailable()`<br />kullanılabilir bellek, bayt
-- `long processMemory()`<br />bu programın kullandığı bellek, bayt
-
 Hiçbiri `Result` döndürmez; `osUser` ad yoksa `null` verir.
+
+## Başvuru
+
+Her ad `"os"`'tan import ister. Hiçbiri `Result` döndürmez.
+
+### osName
+
+```saqut signature
+string osName()
+```
+
+İşletim sisteminin adı, `"linux"`.
+
+### osArch
+
+```saqut signature
+string osArch()
+```
+
+Çekirdeğin verdiği makine türü, örneğin `"x86_64"`.
+
+### osHostname
+
+```saqut signature
+string osHostname()
+```
+
+Bilgisayarın adı.
+
+### osUser
+
+```saqut signature
+opt<string> osUser()
+```
+
+Programı çalıştıran kullanıcının adı ya da `null`.
+
+### memoryTotal
+
+```saqut signature
+long memoryTotal()
+```
+
+Makinenin belleği, bayt; bilinmiyorsa 0.
+
+### memoryAvailable
+
+```saqut signature
+long memoryAvailable()
+```
+
+Yeni bir programın takas yapmadan kullanabileceği bellek, bayt.
+
+### processMemory
+
+```saqut signature
+long processMemory()
+```
+
+Bu programın RAM'de tuttuğu bellek, bayt.
+
+### homeDirectory
+
+```saqut signature
+opt<string> homeDirectory()
+```
+
+Kullanıcının ev dizini ya da `null`.
+
+### tempDirectory
+
+```saqut signature
+string tempDirectory()
+```
+
+Geçici dosyaların yeri: `TMPDIR`, yoksa `/tmp`. Var olduğu denetlenmez.
+
+### uptime
+
+```saqut signature
+long uptime()
+```
+
+Makine açıldığından beri milisaniye, uyku süresi dahil.
+
+### osVersion
+
+```saqut signature
+string osVersion()
+```
+
+Dağıtımın adı, örneğin `"Arch Linux"`; bilinmiyorsa `"Linux"`.
+
+### kernelVersion
+
+```saqut signature
+string kernelVersion()
+```
+
+Çalışan çekirdeğin sürümü.
+
+### loadAverage
+
+```saqut signature
+double[] loadAverage()
+```
+
+Son 1, 5 ve 15 dakikada çalışan ya da bekleyen iş sayısının ortalaması; bilinmiyorsa boş.
+
+### userId
+
+```saqut signature
+int userId()
+```
+
+Programı çalıştıran kullanıcının numarası.
+
+### groupId
+
+```saqut signature
+int groupId()
+```
+
+O kullanıcının grup numarası.
+
+### cpuModel
+
+```saqut signature
+opt<string> cpuModel()
+```
+
+İşlemcinin adı ya da `null`.
+
+## İlk örnek
 
 ```saqut title="use.sqt"
 import { osName, osArch, memoryTotal, memoryAvailable, processMemory } from "os";
@@ -33633,14 +36958,6 @@ true
 Bellek miktarları makineden makineye ve çalıştırmadan çalıştırmaya değişir; bu yüzden örnek onları yalnız karşılaştırır. Bayt sayısını `print(memoryTotal().toString());` gösterir. `osHostname()` ve `osUser() ?? "unknown"` bilgisayarınızdaki adları verir.
 
 ## Bilgisayar hakkında daha fazlası
-
-- `opt<string> homeDirectory()`<br />kullanıcının ev dizini
-- `string tempDirectory()`<br />geçici dosyaların gittiği yer (`TMPDIR` ya da `/tmp`)
-- `long uptime()`<br />makine açıldığından beri geçen milisaniye
-- `string osVersion()`, `string kernelVersion()`<br />dağıtımın adı ve çekirdeğin sürümü
-- `double[] loadAverage()`<br />son 1, 5 ve 15 dakikada makinenin yoğunluğu; bilinmiyorsa boş
-- `int userId()`, `int groupId()`<br />programı çalıştıran kullanıcının ve grubun numarası
-- `opt<string> cpuModel()`<br />işlemcinin adı ya da `null`
 
 ```saqut title="more.sqt"
 import { homeDirectory, tempDirectory, uptime, osVersion, kernelVersion, loadAverage, userId, groupId, cpuModel } from "os";
@@ -33674,15 +36991,151 @@ true
 
 `path` modülü yolların **metni** üzerinde çalışır. Diske bakmaz.
 
-- `string join(parts : string[])`<br />parçaları tek yolda birleştirir
-- `string normalize(path : string)`<br />yolu sadeleştirir
-- `string dirname(path : string)`<br />dizin bölümü
-- `string basename(path : string)`<br />son bölüm
-- `string extension(path : string)`<br />noktasıyla birlikte uzantı: `.txt`; `a.tar.gz` için `.gz`, `.bashrc` için boş metin
-- `bool isAbsolute(path : string)`<br />kökten mi başlıyor
-- `string separator()`<br />bölümler arasındaki karakter
-
 Hiçbiri `Result` döndürmez.
+
+## Başvuru
+
+Her ad `"path"`'ten import ister. Hiçbiri diske bakmaz; yalnız [`relative`](/tr/path/#relative) hata verebilir.
+
+### join
+
+```saqut signature
+string join(parts : string[])
+```
+
+Parçaları `/` ile birleştirip düzenler. Boş parçalar atlanır; mutlak parça öncekileri siler.
+
+**Parametreler**
+
+- **parts** (`string[]`): parçalar
+
+### dirname
+
+```saqut signature
+string dirname(path : string)
+```
+
+Son addan önceki her şey; yoksa `.`.
+
+**Parametreler**
+
+- **path** (`string`): yol metni
+
+### basename
+
+```saqut signature
+string basename(path : string)
+```
+
+Yolun son adı.
+
+**Parametreler**
+
+- **path** (`string`): yol metni
+
+### extension
+
+```saqut signature
+string extension(path : string)
+```
+
+Noktasıyla uzantı: `a.tar.gz` için `.gz`; `.bashrc` için boş.
+
+**Parametreler**
+
+- **path** (`string`): yol metni
+
+### separator
+
+```saqut signature
+string separator()
+```
+
+Parçalar arasındaki karakter, `/`.
+
+### isAbsolute
+
+```saqut signature
+bool isAbsolute(path : string)
+```
+
+Yolun kökten başlayıp başlamadığını söyler.
+
+**Parametreler**
+
+- **path** (`string`): yol metni
+
+### normalize
+
+```saqut signature
+string normalize(path : string)
+```
+
+Yolu derler: yinelenen `/` ve `.` gider, `ad/..` birbirini götürür. Sondaki `/` kalır; tamamen sadeleşen yol `.` olur.
+
+**Parametreler**
+
+- **path** (`string`): yol metni
+
+### split
+
+```saqut signature
+string[] split(path : string)
+```
+
+Adlar tek tek; baştaki `/` ayrı bir parçadır.
+
+**Parametreler**
+
+- **path** (`string`): yol metni
+
+### relative
+
+```saqut signature
+Result<string> relative(
+    from_ : string,
+    to : string
+)
+```
+
+Yalnız metne bakarak bir dizinden ötekine yol: `a/b`'den `a/c`'ye `../c`.
+
+**Parametreler**
+
+- **from_** (`string`): başlangıç dizini
+- **to** (`string`): hedef
+
+**Hatalar**: Yollardan biri mutlak, öteki değildir ya da `..` arkasındaki ad bilinmez.
+
+### stem
+
+```saqut signature
+string stem(path : string)
+```
+
+Uzantısız son ad: `a/b.tar.gz` için `b.tar`.
+
+**Parametreler**
+
+- **path** (`string`): yol metni
+
+### withExtension
+
+```saqut signature
+string withExtension(
+    path : string,
+    extension_ : string
+)
+```
+
+Yolu başka uzantıyla verir.
+
+**Parametreler**
+
+- **path** (`string`): yol metni
+- **extension_** (`string`): yeni uzantı, noktalı ya da noktasız; boş olursa kaldırır
+
+## İlk örnek
 
 ```saqut title="use.sqt"
 import { join, dirname, basename, extension, isAbsolute, separator, normalize } from "path";
@@ -33711,11 +37164,6 @@ photos/cat.png
 ```
 
 ## Adları ayırma ve değiştirme
-
-- `string[] split(path : string)`<br />adlar tek tek; baştaki `/` ayrı bir parçadır
-- `Result<string> relative(from_ : string, to : string)`<br />bir dizinden diğerine giden yol, yalnız metne bakarak
-- `string stem(path : string)`<br />uzantısız son ad
-- `string withExtension(path : string, extension_ : string)`<br />başka bir uzantı; boş verilirse kaldırır
 
 ```saqut title="more.sqt"
 import { split, relative, stem, withExtension } from "path";
@@ -34574,15 +38022,248 @@ Sırada: [değişkenler ve sabitler](/tr/variables/).
 
 Hızlı türün çıktısının bir kısmını gören biri devamını tahmin edebilir. Onu hiçbir sır için kullanmayın.
 
-## Hızlı rastgelelik
+## Başvuru
 
-- `int randomInt(low : int, high : int)`<br />`low`'dan `high`'a, ikisi de dahil, hepsi eşit olasılıkla
-- `long randomLong(low : long, high : long)`<br />aynısı `long` için
-- `double randomDouble()`<br />0 dahil, 1 hariç arasında
-- `bool randomBool()`<br />`true` ya da `false`
-- `byte[] randomBytes(count : int)`<br />`count` bayt
-- `void shuffle<T>(items : T[])`<br />öğeleri yerinde rastgele sıraya koyar
-- `opt<T> pick<T>(items : T[])`<br />öğelerden biri; boş dizide `null`
+Adlar `"random"`'dan import ister; [`Random`](/tr/random/#random) metotları istemez. Gizli değerler için yalnız [`secureBytes`](/tr/random/#securebytes), [`secureInt`](/tr/random/#secureint) ve [`uuid`](/tr/random/#uuid) güvenlidir.
+
+### randomInt
+
+```saqut signature
+int randomInt(low : int, high : int)
+```
+
+`low` ile `high` arasında (ikisi dahil), eşit olasılıklı tam sayı.
+
+**Parametreler**
+
+- **low** (`int`): en küçük değer
+- **high** (`int`): en büyük değer, dahil
+
+**Hatalar**: `low`, `high`'dan büyükse panik verir.
+
+### pick
+
+```saqut signature
+opt<T> pick<T>(items : T[])
+```
+
+Dizinin bir elemanı; boş dizide `null`.
+
+**Parametreler**
+
+- **items** (`T[]`): dizi
+
+### shuffle
+
+```saqut signature
+void shuffle<T>(items : T[])
+```
+
+Elemanları yerinde rastgele sıraya koyar.
+
+**Parametreler**
+
+- **items** (`T[]`): dizi
+
+### Random
+
+```saqut signature
+class Random {
+    Random(seed : ulong);
+}
+```
+
+Kendi üreteciniz: aynı tohum her bilgisayarda aynı diziyi verir. Bir nesne bir thread'e aittir.
+
+**Parametreler**
+
+- **seed** (`ulong`): başlangıç sayısı
+
+#### Random.nextUlong
+
+```saqut signature
+ulong nextUlong()
+```
+
+Dizinin sıradaki 64 biti.
+
+#### Random.randomInt
+
+```saqut signature
+int randomInt(low : int, high : int)
+```
+
+[`randomInt`](/tr/random/#randomint) gibi, bu diziden.
+
+**Parametreler**
+
+- **low** (`int`): en küçük değer
+- **high** (`int`): en büyük değer, dahil
+
+**Hatalar**: `low`, `high`'dan büyükse panik verir.
+
+#### Random.randomLong
+
+```saqut signature
+long randomLong(low : long, high : long)
+```
+
+[`randomLong`](/tr/random/#randomlong) gibi, bu diziden.
+
+**Parametreler**
+
+- **low** (`long`): en küçük değer
+- **high** (`long`): en büyük değer, dahil
+
+**Hatalar**: `low`, `high`'dan büyükse panik verir.
+
+#### Random.randomDouble
+
+```saqut signature
+double randomDouble()
+```
+
+[`randomDouble`](/tr/random/#randomdouble) gibi, bu diziden.
+
+#### Random.randomBool
+
+```saqut signature
+bool randomBool()
+```
+
+[`randomBool`](/tr/random/#randombool) gibi, bu diziden.
+
+#### Random.randomBytes
+
+```saqut signature
+byte[] randomBytes(count : int)
+```
+
+[`randomBytes`](/tr/random/#randombytes) gibi, bu diziden.
+
+**Parametreler**
+
+- **count** (`int`): kaç bayt
+
+**Hatalar**: `count` negatifse panik verir.
+
+### uuid
+
+```saqut signature
+Result<string> uuid()
+```
+
+Yeni rastgele bir kimlik (UUID sürüm 4), 36 küçük harfli karakter.
+
+**Hatalar**: Sistem rastgele bayt veremez.
+
+### secureInt
+
+```saqut signature
+Result<int> secureInt(low : int, high : int)
+```
+
+[`randomInt`](/tr/random/#randomint) gibi, gizli değerler için uygun.
+
+**Parametreler**
+
+- **low** (`int`): en küçük değer
+- **high** (`int`): en büyük değer, dahil
+
+**Hatalar**: Sistem rastgele bayt veremezse hata. `low`, `high`'dan büyükse panik.
+
+### secureBytes
+
+```saqut signature
+Result<byte[]> secureBytes(count : int)
+```
+
+Parola, anahtar ve jeton için uygun `count` bayt; işletim sisteminden gelir.
+
+**Parametreler**
+
+- **count** (`int`): kaç bayt
+
+**Hatalar**: Sistem veremezse hata. `count` negatifse panik.
+
+### randomLong
+
+```saqut signature
+long randomLong(low : long, high : long)
+```
+
+[`randomInt`](/tr/random/#randomint) gibi, `long` için.
+
+**Parametreler**
+
+- **low** (`long`): en küçük değer
+- **high** (`long`): en büyük değer, dahil
+
+**Hatalar**: `low`, `high`'dan büyükse panik verir.
+
+### randomDouble
+
+```saqut signature
+double randomDouble()
+```
+
+0'dan 1'e kadar (1 hariç) bir sayı.
+
+### randomBool
+
+```saqut signature
+bool randomBool()
+```
+
+`true` ya da `false`.
+
+### randomBytes
+
+```saqut signature
+byte[] randomBytes(count : int)
+```
+
+`count` rastgele bayt.
+
+**Parametreler**
+
+- **count** (`int`): kaç bayt
+
+**Hatalar**: `count` negatifse panik verir.
+
+### shuffleWith
+
+```saqut signature
+void shuffleWith<T>(
+    items : T[],
+    generator : Random
+)
+```
+
+[`shuffle`](/tr/random/#shuffle) gibi; sırayı tohumlu üreteç belirler.
+
+**Parametreler**
+
+- **items** (`T[]`): dizi
+- **generator** (`Random`): bir [`Random`](/tr/random/#random)
+
+### pickWith
+
+```saqut signature
+opt<T> pickWith<T>(
+    items : T[],
+    generator : Random
+)
+```
+
+[`pick`](/tr/random/#pick) gibi; seçimi tohumlu üreteç yapar.
+
+**Parametreler**
+
+- **items** (`T[]`): dizi
+- **generator** (`Random`): bir [`Random`](/tr/random/#random)
+
+## Hızlı rastgelelik
 
 ```saqut title="first.sqt"
 import { randomInt, pick, shuffle } from "random";
@@ -34636,11 +38317,6 @@ Değerler her çalıştırmada değişir, bu yüzden örnekler yalnız aralıkta
 
 **Tohum** (seed), başlangıç sayısıdır. Aynı tohum her bilgisayarda aynı diziyi verir. Bir testi ya da oyunu aynen tekrar oynatmak gerektiğinde işe yarar.
 
-`class Random`, `new Random(seed)` ile yapılır; `seed` bir `ulong`'dur. `randomInt`, `randomLong`, `randomDouble`, `randomBool`, `randomBytes` ve `ulong nextUlong()` (sonraki 64 bit) üyeleri vardır. Tohumlu üreteçle şunlar da çalışır:
-
-- `void shuffleWith<T>(items : T[], generator : Random)`
-- `opt<T> pickWith<T>(items : T[], generator : Random)`
-
 ```saqut title="seeded.sqt"
 import { Random, shuffleWith, pickWith } from "random";
 
@@ -34676,15 +38352,9 @@ Q K J A
 K
 ```
 
-Bir `Random` nesnesi tek bir iş parçacığına aittir.
-
 ## Güvenli rastgelelik
 
 Bunlar işletim sistemine sorar. İstek başarısız olabileceği için [`Result`](/tr/errors/) döndürürler.
-
-- `Result<byte[]> secureBytes(count : int)`<br />`count` güvenli bayt
-- `Result<int> secureInt(low : int, high : int)`<br />`low`'dan `high`'a, ikisi de dahil
-- `Result<string> uuid()`<br />yeni bir **UUID**: `3f2a...` gibi 36 karakterlik bir kimlik; ikisinin aynı çıkması pratikte olmaz
 
 ```saqut title="secure.sqt"
 import { secureBytes, secureInt, uuid } from "random";
@@ -34764,6 +38434,157 @@ true
 
 **Düzenli ifade**, bir kalıbı anlatan kısa bir metindir; örneğin "bir ya da daha çok rakam". `regex` modülü böyle kalıplarla metinde arar, değiştirir ve metni böler.
 
+## Başvuru
+
+Adlar `"regex"`'ten import ister; metotlar istemez.
+
+### compileRegex
+
+```saqut signature
+Result<Regex> compileRegex(
+    pattern : string,
+    flags : string
+)
+Result<Regex> compileRegex(pattern : string)
+```
+
+Kalıbı bir [`Regex`](/tr/regex/#regex) yapar.
+
+**Parametreler**
+
+- **pattern** (`string`): düzenli ifade
+- **flags** (`string`): harfler: `i` büyük-küçük harfi yok sayar, `m` `^` ve `$`'ı her satırda çalıştırır, `s` `.`'nın satır sonunu da eşlemesini sağlar
+
+**Hatalar**: Kalıp ya da bayrak geçersizdir; ileti yerini söyler.
+
+### Regex
+
+```saqut signature
+struct Regex {
+    ops : int[];
+    first : int[];
+    second : int[];
+    classes : int[][];
+    word : int[];
+    names : string[];
+    multiline : bool;
+    depth : int;
+}
+```
+
+[`compileRegex`](/tr/regex/#compileregex) ile üretilen derlenmiş kalıp. Düz bir değerdir: her thread kendi kopyasını alır.
+
+**Alanlar**
+
+- **ops** (`int[]`): modülün kendi alanı; değiştirmeyin
+- **first** (`int[]`): modülün kendi alanı; değiştirmeyin
+- **second** (`int[]`): modülün kendi alanı; değiştirmeyin
+- **classes** (`int[][]`): modülün kendi alanı; değiştirmeyin
+- **word** (`int[]`): modülün kendi alanı; değiştirmeyin
+- **names** (`string[]`): modülün kendi alanı; değiştirmeyin
+- **multiline** (`bool`): modülün kendi alanı; değiştirmeyin
+- **depth** (`int`): modülün kendi alanı; değiştirmeyin
+
+#### Regex.matches
+
+```saqut signature
+bool matches(text : string)
+```
+
+Kalıbın metnin herhangi bir yerinde olup olmadığını söyler; tüm metin için `^` ve `$` yazın.
+
+**Parametreler**
+
+- **text** (`string`): aranacak metin
+
+#### Regex.find
+
+```saqut signature
+opt<Match> find(text : string)
+```
+
+İlk eşleşme ya da `null`.
+
+**Parametreler**
+
+- **text** (`string`): aranacak metin
+
+#### Regex.findAll
+
+```saqut signature
+Match[] findAll(text : string)
+```
+
+Soldan sağa, üst üste binmeyen bütün eşleşmeler.
+
+**Parametreler**
+
+- **text** (`string`): aranacak metin
+
+#### Regex.replace
+
+```saqut signature
+string replace(
+    text : string,
+    replacement : string
+)
+```
+
+Her eşleşmeyi değiştirir.
+
+**Parametreler**
+
+- **text** (`string`): aranacak metin
+- **replacement** (`string`): yeni metin; `$1` ilk grup, `$0` tüm eşleşme, `${name}` adlı grup, `$$` dolar işareti
+
+#### Regex.split
+
+```saqut signature
+string[] split(text : string)
+```
+
+Eşleşmeler arasındaki parçalar. Kalıptaki gruplar parçaların arasına konur.
+
+**Parametreler**
+
+- **text** (`string`): aranacak metin
+
+### Match
+
+```saqut signature
+struct Match {
+    text : string;
+    start : int;
+    end : int;
+    groups : opt<string>[];
+    names : string[];
+}
+```
+
+Tek bir eşleşme. Konumlar harf sayar: `text.slice(m.start, m.end) == m.text`.
+
+**Alanlar**
+
+- **text** (`string`): eşleşen metin
+- **start** (`int`): eşleşmenin ilk harfi
+- **end** (`int`): eşleşmeden sonraki harf
+- **groups** (`opt<string>[]`): gruplar; `groups[0]` birincidir; katılmayan grup `null`
+- **names** (`string[]`): her grubun adı, adsızsa boş
+
+#### Match.group
+
+```saqut signature
+opt<string> group(name : string)
+```
+
+Adlı grubun metni; katılmadıysa ya da yoksa `null`.
+
+**Parametreler**
+
+- **name** (`string`): grubun adı
+
+## İlk örnek
+
 ```saqut title="first.sqt"
 import { compileRegex, Regex, Match } from "regex";
 
@@ -34819,13 +38640,6 @@ Geri başvuru (`\1`) ve ileri/geri bakış (`(?=...)`) yoktur. Buna karşılık 
 
 ## Regex yapmak
 
-- `Result<Regex> compileRegex(pattern : string)`
-- `Result<Regex> compileRegex(pattern : string, flags : string)`
-
-Bayraklar harftir: `i` büyük küçük harf ayrımını kaldırır, `m` `^` ve `$`'ın her satırda çalışmasını sağlar, `s` `.`'nın satır sonunu da eşlemesine izin verir.
-
-`Regex` düz bir değerdir; bir iş parçacığı kendi kopyasını alır.
-
 ```saqut title="flags.sqt"
 import { compileRegex, Regex } from "regex";
 
@@ -34857,21 +38671,6 @@ true
 ```
 
 ## Arama
-
-- `bool matches(text : string)`<br />kalıp metnin herhangi bir yerinde var mı; bütün metni sormak için `^` ve `$` yazın
-- `opt<Match> find(text : string)`<br />ilk eşleşme ya da `null`
-- `Match[] findAll(text : string)`<br />soldan sağa, üst üste binmeyen bütün eşleşmeler
-
-`Match` alanları:
-
-- `text : string`<br />eşleşen metin
-- `start : int`, `end : int`<br />`slice`'ın saydığı gibi harf cinsinden konumlar
-- `groups : opt<string>[]`<br />gruplar; `groups[0]` ilk gruptur; eşleşmeye katılmayan grup `null`'dır
-- `names : string[]`<br />her grubun adı, adı yoksa boş
-
-ve bir üyesi:
-
-- `opt<string> group(name : string)`<br />bu adlı grup ya da `null`
 
 ```saqut title="groups.sqt"
 import { compileRegex, Regex, Match } from "regex";
@@ -34911,11 +38710,6 @@ year
 ```
 
 ## Değiştirme ve bölme
-
-- `string replace(text : string, replacement : string)`<br />her eşleşme değiştirilir
-- `string[] split(text : string)`<br />eşleşmeler arasındaki parçalar
-
-Yeni metinde `$1` ilk grup, `$0` bütün eşleşme, `$ad` ya da `${ad}` adlı grup, `$$` ise bir dolar işaretidir. `split` kalıbında grup varsa grupların metni parçaların arasına konur.
 
 ```saqut title="all.sqt"
 import { compileRegex, Regex, Match } from "regex";
@@ -36949,10 +40743,99 @@ Sırada: [while döngüsü](/tr/while-loop/).
 
 `sys` modülü programa başlatılırken verilenleri sunar.
 
-- `opt<string> env(name : string)`<br />bir ortam değişkeni; tanımlı değilse null
-- `string[] args()`<br />programın argümanları; program adı bunların içinde değildir
-
 **Ortam değişkeni**, işletim sisteminin programlara verdiği adlı bir metindir. Argümanlar `--`'den sonra yazılır.
+
+## Başvuru
+
+Her ad `"sys"`'ten import ister.
+
+### args
+
+```saqut signature
+string[] args()
+```
+
+Programın argümanları, kendi adı olmadan: `saqut run a.sqt -- x y`, `x`, `y` verir.
+
+### env
+
+```saqut signature
+opt<string> env(name : string)
+```
+
+Ortam değişkeninin değeri; yoksa `null`. Boş değer `null` değildir.
+
+**Parametreler**
+
+- **name** (`string`): değişken
+
+### EnvEntry
+
+```saqut signature
+struct EnvEntry {
+    name : string;
+    value : string;
+}
+```
+
+Bir ortam değişkeni.
+
+**Alanlar**
+
+- **name** (`string`): adı
+- **value** (`string`): değeri
+
+### allEnv
+
+```saqut signature
+EnvEntry[] allEnv()
+```
+
+Bütün ortam değişkenleri, belli bir sıra olmadan.
+
+### setEnv
+
+```saqut signature
+Result<void> setEnv(
+    name : string,
+    value : string
+)
+```
+
+Bu program ve sonradan başlattığı programlar için değişken ayarlar. Program içindeki sistem kütüphaneleri (saat dilimi, ad çözme) başlangıç değerlerini görmeye devam eder.
+
+**Parametreler**
+
+- **name** (`string`): değişken
+- **value** (`string`): yeni değer
+
+**Hatalar**: Sistem adı ya da değeri kabul etmez.
+
+### removeEnv
+
+```saqut signature
+Result<void> removeEnv(name : string)
+```
+
+Değişkeni siler; olmaması hata değildir.
+
+**Parametreler**
+
+- **name** (`string`): değişken
+
+**Hatalar**: Sistem adı kabul etmez.
+
+### executablePath
+
+```saqut signature
+Result<string> executablePath()
+```
+
+Çalışan dosyanın tam yolu; `saqut run` ile saqut'un kendisidir.
+
+**Hatalar**: Sistem söyleyemez.
+
+## İlk örnek
 
 ```saqut title="use.sqt"
 import { env, args } from "sys";
@@ -36986,12 +40869,6 @@ two words
 ```
 
 ## Değişkenleri değiştirme ve programı bulma
-
-- `struct EnvEntry { name : string; value : string; }`
-- `EnvEntry[] allEnv()`<br />bütün ortam değişkenleri, belirli bir sıra yok
-- `Result<void> setEnv(name : string, value : string)`<br />bu program ve sonradan başlattıkları için bir değişken koyar
-- `Result<void> removeEnv(name : string)`<br />kaldırır; olmayanı kaldırmak hata değildir
-- `Result<string> executablePath()`<br />çalışan dosya; `saqut run` ile saqut'un kendisidir
 
 Programınızın içindeki sistem kütüphaneleri, örneğin saat dilimi, programın başlatıldığı değerleri görmeye devam eder.
 
@@ -37035,10 +40912,69 @@ setEnv "A=B": a variable name must not be empty or contain `=`
 
 **Uçbirim** (terminal), komut yazdığınız metin penceresidir. `terminal` modülü onunla ilgili sorular sorar.
 
-- `bool isTTY()`<br />standart çıktı bir uçbirimse true; dosya ya da boruysa false
-- `bool isErrorTTY()`<br />aynısı standart hata için
-
 Dosyaya yazılırken anlamsız olan süslemeleri yazıp yazmamaya karar vermeye yarar.
+
+## Başvuru
+
+Adlar `"terminal"`'den import ister.
+
+### isTTY
+
+```saqut signature
+bool isTTY()
+```
+
+Standart çıktının dosya ya da boru değil terminal olup olmadığını söyler.
+
+### isErrorTTY
+
+```saqut signature
+bool isErrorTTY()
+```
+
+Aynısı standart hata için.
+
+### size
+
+```saqut signature
+Result<Size> size()
+```
+
+Terminalin şu anki boyutu.
+
+**Hatalar**: Standart çıktı, girdi ve hatanın hiçbiri terminal değildir ya da terminal boyutu söylemez.
+
+### Size struct
+
+```saqut signature
+struct Size {
+    columns : int;
+    rows : int;
+}
+```
+
+Terminalin karakter hücresi olarak boyutu.
+
+**Alanlar**
+
+- **columns** (`int`): genişlik
+- **rows** (`int`): yükseklik
+
+### setRaw
+
+```saqut signature
+Result<void> setRaw(on : bool)
+```
+
+Ham kipi açar ya da kapatır; bkz. [ham kip](/tr/terminal/#tuş-basışlarını-okuma-ham-kip).
+
+**Parametreler**
+
+- **on** (`bool`): `true` açar
+
+**Hatalar**: Standart girdi terminal değildir.
+
+## İlk örnek
 
 ```saqut title="use.sqt"
 import { isTTY } from "terminal";
@@ -37077,8 +41013,6 @@ false
 ## Tuş basışlarını okuma: ham kip
 
 Uçbirim normalde programınıza Enter'dan sonra bütün bir satır verir ve yazdığınızı gösterir. **Ham kipte** (raw mode) her tuş basışı hemen gelir ve ekranda hiçbir şey görünmez.
-
-- `Result<void> setRaw(on : bool)`<br />ham kipi açar ya da kapatır; standart girdi uçbirim değilse hata
 
 Tuşları [`stdin`](/tr/standard-streams/) modülündeki `read` ile okuyun. Ham kipte:
 
@@ -37131,9 +41065,6 @@ press keys, q ends
 Depodaki `examples/keys.sqt` bu türden daha uzun bir programdır.
 
 ## Pencerenin boyutu
-
-- `struct Size { columns : int; rows : int; }`
-- `Result<Size> size()`<br />karakter hücresi cinsinden en ve boy; programın uçbirimi yoksa hata
 
 ```saqut title="notty.sqt"
 import { setRaw, size, Size } from "terminal";
@@ -37889,10 +41820,524 @@ Thread desteği beta aşamasındadır.
 
 `time` modülünde iki saat, bir tarih tipi, metin biçimleri ve saat dilimleri vardır.
 
-## İki saat
+## Başvuru
 
-- `long nowMillis()`<br />duvar saati: 1970 yılının başından (UTC) bu yana geçen milisaniye
-- `long monotonicNanos()`<br />süre ölçmek için saat, nanosaniye
+Her ad `"time"`'dan import ister; metotlar istemez. Takvim Miladi takvimdir, artık saniye yoktur.
+
+### now
+
+```saqut signature
+DateTime now()
+```
+
+Şu an, bilgisayarın saat diliminde.
+
+### utcNow
+
+```saqut signature
+DateTime utcNow()
+```
+
+Şu an, UTC olarak.
+
+### newDate
+
+```saqut signature
+Result<DateTime> newDate(
+    year : int,
+    month : int,
+    day : int
+)
+```
+
+Bir günün UTC gece yarısı.
+
+**Parametreler**
+
+- **year** (`int`): 1-9999
+- **month** (`int`): 1-12
+- **day** (`int`): o ayda var olan bir gün
+
+**Hatalar**: Gün yoktur ya da bir sayı aralık dışıdır.
+
+### newDateTime
+
+```saqut signature
+Result<DateTime> newDateTime(
+    year : int,
+    month : int,
+    day : int,
+    hour : int,
+    minute : int,
+    second : int
+)
+Result<DateTime> newDateTime(
+    year : int,
+    month : int,
+    day : int,
+    hour : int,
+    minute : int,
+    second : int,
+    millisecond : int
+)
+Result<DateTime> newDateTime(
+    year : int,
+    month : int,
+    day : int,
+    hour : int,
+    minute : int,
+    second : int,
+    millisecond : int,
+    offset : int
+)
+```
+
+Bir tarih ve saat.
+
+**Parametreler**
+
+- **year** (`int`): 1-9999
+- **month** (`int`): 1-12
+- **day** (`int`): o ayda var olan bir gün
+- **hour** (`int`): 0-23
+- **minute** (`int`): 0-59
+- **second** (`int`): 0-59
+- **millisecond** (`int`): 0-999; varsayılan 0
+- **offset** (`int`): UTC'nin doğusuna dakika, iki yönde en çok 23:59; varsayılan 0
+
+**Hatalar**: Gün yoktur ya da bir sayı aralık dışıdır.
+
+### DateTime
+
+```saqut signature
+struct DateTime {
+    year : int;
+    month : int;
+    day : int;
+    hour : int;
+    minute : int;
+    second : int;
+    millisecond : int;
+    offset : int;
+}
+```
+
+UTC'den sabit bir `offset` uzaktaki saatin gösterdiği tarih ve saat. Elle kurduğunuz ya da değiştirdiğiniz değerde aralık dışı sayı bir üst birime taşar (13. ay, sonraki yılın ocak ayıdır).
+
+**Alanlar**
+
+- **year** (`int`): yıl
+- **month** (`int`): 1-12
+- **day** (`int`): ayın günü
+- **hour** (`int`): 0-23
+- **minute** (`int`): 0-59
+- **second** (`int`): 0-59
+- **millisecond** (`int`): 0-999
+- **offset** (`int`): UTC'nin doğusuna dakika; `+03:00`, 180'dir
+
+#### DateTime.toMillis
+
+```saqut signature
+long toMillis()
+```
+
+Anı 1970 UTC'den beri milisaniye olarak verir.
+
+#### DateTime.weekday
+
+```saqut signature
+Weekday weekday()
+```
+
+Haftanın günü, bir [`Weekday`](/tr/time/#weekday).
+
+#### DateTime.dayOfYear
+
+```saqut signature
+int dayOfYear()
+```
+
+Yılın kaçıncı günü, 1-366.
+
+#### DateTime.addMillis
+
+```saqut signature
+DateTime addMillis(millis : long)
+```
+
+O kadar milisaniye sonrasını yeni değer olarak verir; negatif geri gider. Bütün `add` metotları gibi offset'i korur.
+
+**Parametreler**
+
+- **millis** (`long`): eklenecek milisaniye
+
+#### DateTime.addDays
+
+```saqut signature
+DateTime addDays(days : int)
+```
+
+24 saatlik günler kadar sonrası.
+
+**Parametreler**
+
+- **days** (`int`): eklenecek gün
+
+#### DateTime.addMonths
+
+```saqut signature
+DateTime addMonths(months : int)
+```
+
+`months` ay sonraki aynı gün ve saat. Yeni ayda o gün yoksa ayın son günü olur: 31 Ocak artı bir ay, 28 ya da 29 Şubat'tır.
+
+**Parametreler**
+
+- **months** (`int`): eklenecek ay
+
+#### DateTime.addYears
+
+```saqut signature
+DateTime addYears(years : int)
+```
+
+Yıllar sonraki aynı gün ve saat; 29 Şubat artı bir yıl, 28 Şubat'tır.
+
+**Parametreler**
+
+- **years** (`int`): eklenecek yıl
+
+#### DateTime.startOfDay
+
+```saqut signature
+DateTime startOfDay()
+```
+
+Aynı günün 00:00'ı, aynı offset'te.
+
+#### DateTime.format
+
+```saqut signature
+string format(pattern : string)
+string format(
+    pattern : string,
+    names : DateNames
+)
+```
+
+Değeri bir kalıba göre metin yapar; harfler [Tarihi metin olarak yazma](/tr/time/#tarihi-metin-olarak-yazma) bölümünde.
+
+**Parametreler**
+
+- **pattern** (`string`): örneğin `yyyy-MM-dd`
+- **names** (`DateNames`): ay ve gün için başka adlar; varsayılan İngilizce
+
+#### DateTime.toIsoString
+
+```saqut signature
+string toIsoString()
+```
+
+`2026-12-25T13:04:05.000+03:00` biçimi (RFC 3339), UTC için `Z`.
+
+#### DateTime.toString
+
+```saqut signature
+string toString()
+```
+
+[`DateTime.toIsoString`](/tr/time/#datetimetoisostring) ile aynı metin; `print(date)` bunu yazar.
+
+#### DateTime.toHttpDate
+
+```saqut signature
+string toHttpDate()
+```
+
+Web başlıklarındaki biçim, her zaman GMT: `Sun, 06 Nov 1994 08:49:37 GMT`.
+
+#### DateTime.toLocal
+
+```saqut signature
+DateTime toLocal()
+```
+
+Aynı anı bilgisayarın diliminde gösterir.
+
+#### DateTime.toUtc
+
+```saqut signature
+DateTime toUtc()
+```
+
+Aynı an, UTC olarak.
+
+#### DateTime.withLocalOffset
+
+```saqut signature
+DateTime withLocalOffset()
+```
+
+Tarih ve saat okumasını korur, onu yerel saat sayar. Saatin atladığı bir an boşluk kadar ileri gider; iki kez görünen saatte öncekisi alınır.
+
+### parseIsoDate
+
+```saqut signature
+Result<DateTime> parseIsoDate(text : string)
+```
+
+`2026-12-25T13:04:05.5+03:00` biçimini ya da yalnız tarihi (UTC gece yarısı) okur. Saat yazılmışsa saniye ve offset gerekir.
+
+**Parametreler**
+
+- **text** (`string`): okunacak metin
+
+**Hatalar**: Metin başka biçimdedir ya da olmayan bir tarih verir. İleti yerini söyler.
+
+### nowMillis
+
+```saqut signature
+long nowMillis()
+```
+
+Duvar saati: 1970-01-01 UTC'den beri geçen milisaniye. Saat ayarlanınca sıçrayabilir.
+
+### monotonicNanos
+
+```saqut signature
+long monotonicNanos()
+```
+
+Süre ölçmek için saat, nanosaniye cinsinden. Geri gitmez.
+
+### Weekday
+
+```saqut signature
+enum Weekday {
+    Monday,
+    Tuesday,
+    Wednesday,
+    Thursday,
+    Friday,
+    Saturday,
+    Sunday
+}
+```
+
+Haftanın günleri; `Monday as int` 0'dır.
+
+**Değerler**
+
+- **Monday**: birinci gün
+- **Tuesday**: ikinci gün
+- **Wednesday**: üçüncü gün
+- **Thursday**: dördüncü gün
+- **Friday**: beşinci gün
+- **Saturday**: altıncı gün
+- **Sunday**: yedinci gün
+
+### fromMillis
+
+```saqut signature
+DateTime fromMillis(millis : long)
+DateTime fromMillis(
+    millis : long,
+    offset : int
+)
+```
+
+1970'ten `millis` milisaniye sonraki an; UTC olarak ya da `offset` dakika doğudaki saatin gösterdiği gibi.
+
+**Parametreler**
+
+- **millis** (`long`): 1970'ten beri milisaniye
+- **offset** (`int`): UTC'nin doğusuna dakika; varsayılan 0
+
+### isLeapYear
+
+```saqut signature
+bool isLeapYear(year : int)
+```
+
+Yılda 29 Şubat olup olmadığını söyler.
+
+**Parametreler**
+
+- **year** (`int`): yıl
+
+### daysInMonth
+
+```saqut signature
+int daysInMonth(year : int, month : int)
+```
+
+Ayın gün sayısı, 28-31.
+
+**Parametreler**
+
+- **year** (`int`): yıl
+- **month** (`int`): ay
+
+### differenceMillis
+
+```saqut signature
+long differenceMillis(
+    a : DateTime,
+    b : DateTime
+)
+```
+
+Milisaniye cinsinden `a - b`; `a` sonraysa pozitif.
+
+**Parametreler**
+
+- **a** (`DateTime`): birinci an
+- **b** (`DateTime`): ikinci an
+
+### differenceDays
+
+```saqut signature
+long differenceDays(
+    a : DateTime,
+    b : DateTime
+)
+```
+
+`a - b` içindeki tam 24 saatlik süre sayısı, sıfıra doğru yuvarlanır. Takvim günü için ikisinin [`DateTime.startOfDay`](/tr/time/#datetimestartofday) değerini karşılaştırın.
+
+**Parametreler**
+
+- **a** (`DateTime`): birinci an
+- **b** (`DateTime`): ikinci an
+
+### compare
+
+```saqut signature
+int compare(a : DateTime, b : DateTime)
+```
+
+-1, 0 ya da 1: `a`, `b`'den önce, aynı an ya da sonradır. Offset önemsizdir.
+
+**Parametreler**
+
+- **a** (`DateTime`): birinci an
+- **b** (`DateTime`): ikinci an
+
+### DateNames
+
+```saqut signature
+struct DateNames {
+    months : string[];
+    shortMonths : string[];
+    weekdays : string[];
+    shortWeekdays : string[];
+    dayPeriods : string[];
+}
+```
+
+Kalıbın yazdığı ve okuduğu adlar.
+
+**Alanlar**
+
+- **months** (`string[]`): 12 ay adı (`MMMM`)
+- **shortMonths** (`string[]`): 12 kısa ad (`MMM`)
+- **weekdays** (`string[]`): pazartesiden başlayan 7 gün adı (`EEEE`)
+- **shortWeekdays** (`string[]`): 7 kısa ad (`EEE`)
+- **dayPeriods** (`string[]`): günün iki yarısı (`a`)
+
+**Hatalar**: Kısa bir liste, eksik ad gerektiğinde panik verir.
+
+### englishDateNames
+
+```saqut signature
+DateNames englishDateNames()
+```
+
+İngilizce adlar; olduğu gibi ya da değiştirerek kullanılır.
+
+### parseHttpDate
+
+```saqut signature
+Result<DateTime> parseHttpDate(
+    text : string
+)
+```
+
+Web başlığındaki tarihi, iki eski biçimiyle birlikte okur.
+
+**Parametreler**
+
+- **text** (`string`): okunacak metin
+
+**Hatalar**: Metin böyle bir tarih değildir ya da gün adı tarihe uymaz.
+
+### parseDateTime
+
+```saqut signature
+Result<DateTime> parseDateTime(
+    text : string,
+    pattern : string
+)
+Result<DateTime> parseDateTime(
+    text : string,
+    pattern : string,
+    names : DateNames
+)
+```
+
+[`DateTime.format`](/tr/time/#datetimeformat) kalıbıyla yazılmış metni okur; metnin tamamı uymalıdır. Kalıpta olmayan parçalar 1970-01-01 00:00 UTC'den alınır.
+
+**Parametreler**
+
+- **text** (`string`): okunacak metin
+- **pattern** (`string`): metnin biçimi
+- **names** (`DateNames`): başka adlar; varsayılan İngilizce
+
+**Hatalar**: Metin uymaz, tarih yoktur, parçalar çelişir ya da kalıptaki tırnak kapanmamıştır.
+
+### localOffset
+
+```saqut signature
+int localOffset(millis : long)
+```
+
+Bilgisayarın diliminin o andaki offset'i, dakika olarak.
+
+**Parametreler**
+
+- **millis** (`long`): 1970'ten beri milisaniye
+
+### zoneOffset
+
+```saqut signature
+Result<int> zoneOffset(
+    name : string,
+    millis : long
+)
+```
+
+Adı verilen dilimin o andaki offset'i, dakika olarak.
+
+**Parametreler**
+
+- **name** (`string`): `Europe/Istanbul` gibi bir dilim
+- **millis** (`long`): 1970'ten beri milisaniye
+
+**Hatalar**: Böyle bir dilim yoktur ya da adda `..` vardır veya `/` ile başlar.
+
+### formatDuration
+
+```saqut signature
+string formatDuration(millis : long)
+```
+
+İnsan için süre metni: `345ms`, `2m 03s`, `1h 02m 03s`. Bir dakikadan sonra milisaniye yazılmaz.
+
+**Parametreler**
+
+- **millis** (`long`): süre, milisaniye olarak
+
+## İki saat
 
 **Duvar saati** saatin kaç olduğunu söyler ve değiştirilebilir, örneğin bilgisayarın saati düzeltildiğinde. **Tekdüze** (monotonic) saat hiç geri gitmez; bir işin ne kadar sürdüğünü ölçmek için onu iki kez okuyup farkını alın.
 
@@ -37924,15 +42369,6 @@ true
 Sürelerin kendisi her çalıştırmada farklıdır.
 
 ## Tarihler
-
-`DateTime`, bir tarih ve günün saatidir. Alanları `year`, `month`, `day`, `hour`, `minute`, `second`, `millisecond` ve `offset`'tir. **offset**, saatin UTC'den dakika cinsinden farkıdır; doğu artıdır, yani `180` `+03:00` demektir. **UTC**, dünyanın ortak referans saatidir.
-
-- `Result<DateTime> newDate(year, month, day)`<br />UTC gece yarısı; var olmayan bir gün ya da 1 ile 9999 dışında bir yıl hata verir
-- `Result<DateTime> newDateTime(year, month, day, hour, minute, second)`
-- `Result<DateTime> newDateTime(..., second, millisecond)`
-- `Result<DateTime> newDateTime(..., second, millisecond, offset)`
-- `Weekday weekday()`<br />`Monday` ile `Sunday` arası; `Monday as int` 0'dır
-- `int dayOfYear()`<br />1 ile 366 arası
 
 ```saqut title="date.sqt"
 import { newDate, newDateTime, DateTime, Weekday } from "time";
@@ -37974,15 +42410,7 @@ true
 expected a day from 1 to 28 for month 2 of 2026, found 30
 ```
 
-Bir tarihi `print` etmek, `toString()` ve `toIsoString()` aynı metni verir.
-
 ## Tarihi metin olarak yazma
-
-- `string format(pattern : string)`
-- `string format(pattern : string, names : DateNames)`<br />ay ve gün adları başka
-- `DateNames englishDateNames()`
-- `string toIsoString()`, `string toString()`<br />`2026-12-25T13:04:05.000+03:00` biçimi (RFC 3339, ISO 8601)
-- `string toHttpDate()`<br />web başlıklarında kullanılan biçim, hep GMT
 
 Kalıpta aynı harfin art arda yazılışı tarihin bir parçasını temsil eder:
 
@@ -38033,16 +42461,7 @@ Thu 5 Mar 26
 Thu, 05 Mar 2026 14:07:09 GMT
 ```
 
-`DateNames` ayları, pazartesiden başlayan günleri ve günün iki yarısını tutar; başka bir dilin adlarıyla değiştirebilirsiniz.
-
 ## Metinden tarih okuma
-
-- `Result<DateTime> parseIsoDate(text : string)`<br />`2026-12-25T13:04:05+03:00` ya da yalnız tarih (UTC gece yarısı)
-- `Result<DateTime> parseHttpDate(text : string)`<br />web başlığındaki tarih
-- `Result<DateTime> parseDateTime(text : string, pattern : string)`<br />kalıp `format`'ınkiyle aynıdır; metnin tamamı uymalıdır
-- `Result<DateTime> parseDateTime(text : string, pattern : string, names : DateNames)`
-
-Kalıpta olmayan parçalar 1970-01-01 00:00 UTC'den alınır.
 
 ```saqut title="parse.sqt"
 import { parseIsoDate, parseHttpDate, parseDateTime, englishDateNames, DateTime } from "time";
@@ -38078,14 +42497,6 @@ parseIsoDate: line 1, column 3: expected a digit, found `/`
 ```
 
 ## Hesaplama
-
-- `addMillis(n)`, `addDays(n)`, `addMonths(n)`, `addYears(n)`<br />yeni bir `DateTime`; 31 Ocak artı bir ay 28 ya da 29 Şubat olur
-- `startOfDay()`<br />aynı günün 00:00'ı
-- `long toMillis()`<br />anın 1970'ten beri milisaniyesi
-- `long differenceMillis(a, b)`, `long differenceDays(a, b)`<br />`a - b`
-- `int compare(a, b)`<br />-1, 0 ya da 1; farklar (offset) önemsizdir
-- `bool isLeapYear(year)`, `int daysInMonth(year, month)`
-- `string formatDuration(millis)`<br />insanlar için süre: `345ms`, `2m 03s`, `1h 02m 03s`
 
 ```saqut title="math.sqt"
 import { newDate, compare, differenceMillis, differenceDays, isLeapYear, daysInMonth, formatDuration, DateTime } from "time";
@@ -38134,11 +42545,6 @@ true
 
 ## Saat dilimleri
 
-- `DateTime fromMillis(millis)`<br />o an, UTC olarak
-- `DateTime fromMillis(millis, offset)`<br />o an, `offset` dakika doğudaki bir saatin gösterdiği gibi
-- `Result<int> zoneOffset(name : string, millis : long)`<br />`Europe/Istanbul` gibi adı olan bir dilimin o andaki farkı
-- `int localOffset(millis : long)`<br />bilgisayarın diliminin farkı
-
 Dilimler `/usr/share/zoneinfo` altındaki dosyalardan gelir ve `TZ` değişkenine uyar.
 
 ```saqut title="zone.sqt"
@@ -38174,10 +42580,6 @@ zoneOffset "Mars/Base": unknown time zone
 ```
 
 Bilgisayarın kendi dilimi için:
-
-- `DateTime now()`, `DateTime utcNow()`<br />şu an, yerel ya da UTC
-- `toLocal()`, `toUtc()`<br />aynı an, öteki dilimde gösterilmiş hali
-- `withLocalOffset()`<br />tarih ve saat okumasını tutar ve onu yerel saat sayar
 
 `now`, `utcNow` ve öteki işlevler import edilir; `toLocal`, `toUtc` ve `withLocalOffset` `DateTime`'ın üyeleridir, bir değer üzerinde çağrılır.
 
@@ -38670,6 +43072,118 @@ Sırada: [if ve else](/tr/if-else/).
 
 **URL** web adresidir. Parçaları vardır: *şema* (`http`), *sunucu adı* (`example.com`), isteğe bağlı *port*, *yol*, isteğe bağlı *sorgu* (`?` sonrası) ve *parça* (`#` sonrası). `url` modülü adresleri böler ve kurar. Hiçbir yere bağlanmaz; onu [`http`](/tr/http/) yapar.
 
+## Başvuru
+
+Adlar `"url"`'den import ister; metotlar istemez.
+
+### parseUrl
+
+```saqut signature
+Result<Url> parseUrl(text : string)
+```
+
+Tam bir adresi parçalarına ayırır.
+
+**Parametreler**
+
+- **text** (`string`): adres
+
+**Hatalar**: `scheme://` yoktur, host yoktur (yalnız `file` hostsuz olabilir) ya da izin verilmeyen karakter vardır.
+
+### Url
+
+```saqut signature
+struct Url {
+    scheme : string;
+    user : opt<string>;
+    host : string;
+    port : opt<int>;
+    path : string;
+    query : opt<string>;
+    fragment : opt<string>;
+}
+```
+
+Parçalanmış adres. `scheme` ve `host` küçük harftir; `path`, `query`, `fragment` yüzde kodlu kalır, `?` ve `#` olmadan.
+
+**Alanlar**
+
+- **scheme** (`string`): `http` gibi
+- **user** (`opt<string>`): varsa kullanıcı kısmı
+- **host** (`string`): sunucu; IPv6 köşeli parantezsiz
+- **port** (`opt<int>`): yazıldıysa port
+- **path** (`string`): `.` ve `..` çözülmüş halde
+- **query** (`opt<string>`): varsa `?`'den sonrası
+- **fragment** (`opt<string>`): varsa `#`'ten sonrası
+
+#### Url.toString
+
+```saqut signature
+string toString()
+```
+
+Adresi metin olarak verir.
+
+### resolveUrl
+
+```saqut signature
+Result<string> resolveUrl(
+    base : string,
+    reference : string
+)
+```
+
+Bir sayfadaki bağlantının gösterdiği adres.
+
+**Parametreler**
+
+- **base** (`string`): sayfanın adresi
+- **reference** (`string`): bağlantı, örneğin `Location` başlığı
+
+**Hatalar**: Taban ya da bağlantı geçerli adres değildir.
+
+### parseQuery
+
+```saqut signature
+QueryPair[] parseQuery(text : string)
+```
+
+`a=1&b=2` çiftleri; çözülmüş, sırayla, tekrarlarla. `=` olmayan parçanın değeri boştur.
+
+**Parametreler**
+
+- **text** (`string`): `?` olmadan sorgu
+
+### buildQuery
+
+```saqut signature
+string buildQuery(pairs : QueryPair[])
+```
+
+Sorgu dizesi kurar; boşluk `+` olur.
+
+**Parametreler**
+
+- **pairs** (`QueryPair[]`): adlar ve değerler
+
+### QueryPair
+
+```saqut signature
+struct QueryPair {
+    name : string;
+    value : string;
+}
+```
+
+Sorgu dizesinin çözülmüş bir ad-değer çifti.
+
+**Alanlar**
+
+- **name** (`string`): ad
+- **value** (`string`): değer
+
+## İlk örnek
+
 ```saqut title="parts.sqt"
 import { parseUrl, Url } from "url";
 
@@ -38708,18 +43222,6 @@ http://ada@example.com:8080/a/c%20d?q=1&x=#top
 ## Satır satır
 
 `parseUrl(text)` bir [`Result<Url>`](/tr/errors/) döndürür. Şema ve sunucu adı küçük harfe çevrilir, yoldaki `.` ve `..` çözülür. Yol, sorgu ve parça, `%20` kodlarıyla birlikte yazıldığı gibi kalır. `toString()` adresi yeniden metin yapar.
-
-`Url` struct'ında `scheme`, `user`, `host`, `port`, `path`, `query` ve `fragment` vardır. `user`, `port`, `query` ve `fragment` [`opt`](/tr/optional/)'tur, çünkü bir adreste bulunmayabilir.
-
-## Üyeler
-
-- `Result<Url> parseUrl(text : string)`
-- `Url` üzerinde `string toString()`
-- `Result<string> resolveUrl(base : string, reference : string)`<br />`base` sayfasındaki bir bağlantının gösterdiği adres
-- `QueryPair[] parseQuery(text : string)`<br />`a=1&b=2` çiftleri, çözülmüş; baştaki `?` olmadan
-- `string buildQuery(pairs : QueryPair[])`<br />tersi
-
-`QueryPair`'de `name` ve `value` vardır.
 
 ## Bağlantılar
 
