@@ -276,10 +276,9 @@ class ReferenceTest(unittest.TestCase):
         self.change("public/llms.txt", "(https://saqut.com/tr/m/)", "")
         self.assert_found("llms.txt: /tr/m/ is missing")
 
-    def test_module_without_section_is_not_an_error(self):
+    def test_module_without_section_is_an_error(self):
         (self.std / "other.sqt").write_text("export void f() {\n}\n", encoding="utf-8")
-        problems, converted, waiting = reference.check(self.std, self.root)
-        self.assertEqual((problems, converted, waiting), ([], ["m"], [("other", 1)]))
+        self.assert_found("`other` has no reference section")
 
 
 if __name__ == "__main__":

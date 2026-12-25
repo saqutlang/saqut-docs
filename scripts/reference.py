@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keep the "Reference" section of the module pages in step with std/*.sqt.
 
-A converted page has `## Reference` (`## Başvuru` under tr/). Below it every exported struct,
+Every std module with an export has a page with `## Reference` (`## Başvuru` under tr/). Below it every exported struct,
 class, enum, const and function has a `###` heading with its name; a method has the heading
 `Type.method` (`####`). Under each heading is one signature block:
 
@@ -476,7 +476,7 @@ def check(std, root):
     docs = root / "src" / "content" / "docs"
     llms = root / "public" / "llms.txt"
     index = llms.read_text(encoding="utf-8") if llms.exists() else ""
-    problems, waiting, converted = [], [], []
+    problems, converted = [], []
     modules = sorted(path.stem for path in std.glob("*.sqt"))
     for slug, names in sorted(pages_of(modules).items()):
         entries = entries_of(std, names)
@@ -487,7 +487,8 @@ def check(std, root):
                 texts[language] = path.read_text(encoding="utf-8")
                 found[language] = read_page(texts[language], title)
         if all(sections is None for sections in found.values()):
-            waiting += [(module, len(entries_of(std, [module]))) for module in names]
+            problems += [f"{slug}.md: `{module}` has no reference section" for module in names
+                         if entries_of(std, [module])]
             continue
         converted.append(slug)
         for language, folder, title in LANGUAGES:
@@ -506,7 +507,7 @@ def check(std, root):
                 only = sorted(set(english) ^ set(turkish))
                 problems.append(f"{slug}: the two languages list different entries "
                                 + (f"({', '.join(only)})" if only else "(other order)"))
-    return problems, converted, sorted(waiting)
+    return problems, converted
 
 
 def write(std, root, module):
@@ -560,12 +561,9 @@ def main():
     if args.write:
         write(args.std, args.root, args.write)
         return
-    problems, converted, waiting = check(args.std, args.root)
+    problems, converted = check(args.std, args.root)
     for problem in problems:
         print(problem)
-    if waiting:
-        print(f"not converted yet: {len(waiting)} modules (exported entries of each)")
-        print("  " + ", ".join(f"{module} {count}" for module, count in waiting))
     print(f"{len(converted)} converted pages ({', '.join(converted) or '-'}), {len(problems)} problems")
     sys.exit(1 if problems else 0)
 
