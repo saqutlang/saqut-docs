@@ -148,7 +148,7 @@ En çok `count` açılmış bayt okur.
 
 **Dönüş**: baytlar; sonda boş dizi.
 
-**Hatalar**: Dosya kapalı, bozuk, kesik, gzip değil ya da okunamıyor.
+**Hatalar**: Dosya kapalı, bozuk, kesik, gzip değil ya da okunamıyor. Dosyanın yalnız son birkaç baytı (sağlaması) eksikse eski zlib sürümleri bunu bildirmez; aldığınız veri yine tamdır.
 
 **Hata tipi**: `Closed`; eksi `count`'ta `InvalidArgument`, bozuk dosyada `InvalidData`, ötekilerde `Other`.
 

@@ -148,7 +148,7 @@ Reads at most `count` unpacked bytes.
 
 **Returns**: the bytes; an empty array at the end.
 
-**Errors**: The file is closed, damaged, cut or not a gzip file, or cannot be read.
+**Errors**: The file is closed, damaged, cut or not a gzip file, or cannot be read. If only the last few bytes of the file (its checksum) are missing, older versions of zlib do not report it; the data you get is whole.
 
 **Error type**: `Closed`, `InvalidArgument` for a negative `count`, `InvalidData` for a bad file, otherwise `Other`.
 
