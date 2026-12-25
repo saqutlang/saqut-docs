@@ -65,7 +65,7 @@ The sidebar in `astro.config.mjs` is the list of pages and their order. Each ent
 | Organizing Code | functions, arrays, strings, structs, enums, optional, errors, lambdas, classes, generics, modules |
 | Many Jobs at Once | threads, spawn, channels, on-message, sending-values, locks, thread-mistakes, memory |
 | Command Line | cli |
-| Standard Library | string-members, array-members, math, thread-module, memory-module, fs, todo-list, path, standard-streams, encoding, os, sys, terminal, time, process |
+| Standard Library | string-members, array-members, map, thread-members, math, random, thread-module, memory-module, fs, todo-list, path, buffer, standard-streams, encoding, json, csv, xml, config, regex, serialize, hash, url, net, http, os, sys, terminal, time, process, cli-module, log |
 
 When a page is renamed or removed, add its old address to `src/redirects.json`, so that search
 results do not end in a 404.
@@ -103,8 +103,7 @@ describe only what runs.
   frontmatter. That flag adds the notice and the menu badge; `check-examples.py
   --upcoming` shows when its examples start to work. Then delete the flag and add results.
 - Do not write an output you have not seen or that the decisions do not fix.
-- Do not document networking, crypto, TLS, HTTP, compression, IPC, JSON or XML; only the
-  one "later" sentence on `roadmap`.
+- Do not document TLS (HTTPS), compression or IPC; only the one "later" sentence on `roadmap`.
 - No speed claims and no benchmark numbers.
 - No personal names, e-mail addresses or user paths.
 
