@@ -1,6 +1,8 @@
 ---
 title: "random"
 description: "Rastgele sayılar: tekrarlanabilir olanlar ve sırlar için güvenli olanlar."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 `random` modülü önceden bilemeyeceğiniz sayılar verir. **İki türü** vardır ve hangisini kullandığınız önemlidir:
@@ -12,15 +14,248 @@ description: "Rastgele sayılar: tekrarlanabilir olanlar ve sırlar için güven
 
 Hızlı türün çıktısının bir kısmını gören biri devamını tahmin edebilir. Onu hiçbir sır için kullanmayın.
 
-## Hızlı rastgelelik
+## Başvuru
 
-- `int randomInt(low : int, high : int)`<br />`low`'dan `high`'a, ikisi de dahil, hepsi eşit olasılıkla
-- `long randomLong(low : long, high : long)`<br />aynısı `long` için
-- `double randomDouble()`<br />0 dahil, 1 hariç arasında
-- `bool randomBool()`<br />`true` ya da `false`
-- `byte[] randomBytes(count : int)`<br />`count` bayt
-- `void shuffle<T>(items : T[])`<br />öğeleri yerinde rastgele sıraya koyar
-- `opt<T> pick<T>(items : T[])`<br />öğelerden biri; boş dizide `null`
+Adlar `"random"`'dan import ister; [`Random`](/tr/random/#random) metotları istemez. Gizli değerler için yalnız [`secureBytes`](/tr/random/#securebytes), [`secureInt`](/tr/random/#secureint) ve [`uuid`](/tr/random/#uuid) güvenlidir.
+
+### randomInt
+
+```saqut signature
+int randomInt(low : int, high : int)
+```
+
+`low` ile `high` arasında (ikisi dahil), eşit olasılıklı tam sayı.
+
+**Parametreler**
+
+- **low** (`int`): en küçük değer
+- **high** (`int`): en büyük değer, dahil
+
+**Hatalar**: `low`, `high`'dan büyükse panik verir.
+
+### pick
+
+```saqut signature
+opt<T> pick<T>(items : T[])
+```
+
+Dizinin bir elemanı; boş dizide `null`.
+
+**Parametreler**
+
+- **items** (`T[]`): dizi
+
+### shuffle
+
+```saqut signature
+void shuffle<T>(items : T[])
+```
+
+Elemanları yerinde rastgele sıraya koyar.
+
+**Parametreler**
+
+- **items** (`T[]`): dizi
+
+### Random
+
+```saqut signature
+class Random {
+    Random(seed : ulong);
+}
+```
+
+Kendi üreteciniz: aynı tohum her bilgisayarda aynı diziyi verir. Bir nesne bir thread'e aittir.
+
+**Parametreler**
+
+- **seed** (`ulong`): başlangıç sayısı
+
+#### Random.nextUlong
+
+```saqut signature
+ulong nextUlong()
+```
+
+Dizinin sıradaki 64 biti.
+
+#### Random.randomInt
+
+```saqut signature
+int randomInt(low : int, high : int)
+```
+
+[`randomInt`](/tr/random/#randomint) gibi, bu diziden.
+
+**Parametreler**
+
+- **low** (`int`): en küçük değer
+- **high** (`int`): en büyük değer, dahil
+
+**Hatalar**: `low`, `high`'dan büyükse panik verir.
+
+#### Random.randomLong
+
+```saqut signature
+long randomLong(low : long, high : long)
+```
+
+[`randomLong`](/tr/random/#randomlong) gibi, bu diziden.
+
+**Parametreler**
+
+- **low** (`long`): en küçük değer
+- **high** (`long`): en büyük değer, dahil
+
+**Hatalar**: `low`, `high`'dan büyükse panik verir.
+
+#### Random.randomDouble
+
+```saqut signature
+double randomDouble()
+```
+
+[`randomDouble`](/tr/random/#randomdouble) gibi, bu diziden.
+
+#### Random.randomBool
+
+```saqut signature
+bool randomBool()
+```
+
+[`randomBool`](/tr/random/#randombool) gibi, bu diziden.
+
+#### Random.randomBytes
+
+```saqut signature
+byte[] randomBytes(count : int)
+```
+
+[`randomBytes`](/tr/random/#randombytes) gibi, bu diziden.
+
+**Parametreler**
+
+- **count** (`int`): kaç bayt
+
+**Hatalar**: `count` negatifse panik verir.
+
+### uuid
+
+```saqut signature
+Result<string> uuid()
+```
+
+Yeni rastgele bir kimlik (UUID sürüm 4), 36 küçük harfli karakter.
+
+**Hatalar**: Sistem rastgele bayt veremez.
+
+### secureInt
+
+```saqut signature
+Result<int> secureInt(low : int, high : int)
+```
+
+[`randomInt`](/tr/random/#randomint) gibi, gizli değerler için uygun.
+
+**Parametreler**
+
+- **low** (`int`): en küçük değer
+- **high** (`int`): en büyük değer, dahil
+
+**Hatalar**: Sistem rastgele bayt veremezse hata. `low`, `high`'dan büyükse panik.
+
+### secureBytes
+
+```saqut signature
+Result<byte[]> secureBytes(count : int)
+```
+
+Parola, anahtar ve jeton için uygun `count` bayt; işletim sisteminden gelir.
+
+**Parametreler**
+
+- **count** (`int`): kaç bayt
+
+**Hatalar**: Sistem veremezse hata. `count` negatifse panik.
+
+### randomLong
+
+```saqut signature
+long randomLong(low : long, high : long)
+```
+
+[`randomInt`](/tr/random/#randomint) gibi, `long` için.
+
+**Parametreler**
+
+- **low** (`long`): en küçük değer
+- **high** (`long`): en büyük değer, dahil
+
+**Hatalar**: `low`, `high`'dan büyükse panik verir.
+
+### randomDouble
+
+```saqut signature
+double randomDouble()
+```
+
+0'dan 1'e kadar (1 hariç) bir sayı.
+
+### randomBool
+
+```saqut signature
+bool randomBool()
+```
+
+`true` ya da `false`.
+
+### randomBytes
+
+```saqut signature
+byte[] randomBytes(count : int)
+```
+
+`count` rastgele bayt.
+
+**Parametreler**
+
+- **count** (`int`): kaç bayt
+
+**Hatalar**: `count` negatifse panik verir.
+
+### shuffleWith
+
+```saqut signature
+void shuffleWith<T>(
+    items : T[],
+    generator : Random
+)
+```
+
+[`shuffle`](/tr/random/#shuffle) gibi; sırayı tohumlu üreteç belirler.
+
+**Parametreler**
+
+- **items** (`T[]`): dizi
+- **generator** (`Random`): bir [`Random`](/tr/random/#random)
+
+### pickWith
+
+```saqut signature
+opt<T> pickWith<T>(
+    items : T[],
+    generator : Random
+)
+```
+
+[`pick`](/tr/random/#pick) gibi; seçimi tohumlu üreteç yapar.
+
+**Parametreler**
+
+- **items** (`T[]`): dizi
+- **generator** (`Random`): bir [`Random`](/tr/random/#random)
+
+## Hızlı rastgelelik
 
 ```saqut title="first.sqt"
 import { randomInt, pick, shuffle } from "random";
@@ -74,11 +309,6 @@ Değerler her çalıştırmada değişir, bu yüzden örnekler yalnız aralıkta
 
 **Tohum** (seed), başlangıç sayısıdır. Aynı tohum her bilgisayarda aynı diziyi verir. Bir testi ya da oyunu aynen tekrar oynatmak gerektiğinde işe yarar.
 
-`class Random`, `new Random(seed)` ile yapılır; `seed` bir `ulong`'dur. `randomInt`, `randomLong`, `randomDouble`, `randomBool`, `randomBytes` ve `ulong nextUlong()` (sonraki 64 bit) üyeleri vardır. Tohumlu üreteçle şunlar da çalışır:
-
-- `void shuffleWith<T>(items : T[], generator : Random)`
-- `opt<T> pickWith<T>(items : T[], generator : Random)`
-
 ```saqut title="seeded.sqt"
 import { Random, shuffleWith, pickWith } from "random";
 
@@ -114,15 +344,9 @@ Q K J A
 K
 ```
 
-Bir `Random` nesnesi tek bir iş parçacığına aittir.
-
 ## Güvenli rastgelelik
 
 Bunlar işletim sistemine sorar. İstek başarısız olabileceği için [`Result`](/tr/errors/) döndürürler.
-
-- `Result<byte[]> secureBytes(count : int)`<br />`count` güvenli bayt
-- `Result<int> secureInt(low : int, high : int)`<br />`low`'dan `high`'a, ikisi de dahil
-- `Result<string> uuid()`<br />yeni bir **UUID**: `3f2a...` gibi 36 karakterlik bir kimlik; ikisinin aynı çıkması pratikte olmaz
 
 ```saqut title="secure.sqt"
 import { secureBytes, secureInt, uuid } from "random";
