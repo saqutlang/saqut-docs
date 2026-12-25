@@ -50,6 +50,7 @@
 - [net](https://saqut.com/net/): Open TCP connections and listen for them.
 - [Number Types](https://saqut.com/numbers/): saQut has five whole number types, and double and decimal for numbers with a fraction.
 - [onMessage](https://saqut.com/on-message/): onMessage registers a lambda that runs for every value arriving on a channel.
+- [openssl](https://saqut.com/openssl/): Digests, HMAC and secure random bytes from OpenSSL.
 - [Operators](https://saqut.com/operators/): Operators compute a new value from one or two values; precedence decides the order.
 - [opt and Empty Values](https://saqut.com/optional/): opt<T> is a value of type T that may also be empty.
 - [os](https://saqut.com/os/): Information about the computer and its memory.
@@ -62,6 +63,7 @@
 - [Sending Values](https://saqut.com/sending-values/): Sending a value hands it over; write copy or share to keep using it.
 - [serialize](https://saqut.com/serialize/): Turn values into bytes and back, for caches and temporary storage.
 - [spawn](https://saqut.com/spawn/): spawn starts a function as a new thread.
+- [sqlite](https://saqut.com/sqlite/): A database in one file, through the SQLite library.
 - [stdin, stdout and stderr](https://saqut.com/standard-streams/): Read the program's input and write to its output and error streams.
 - [string](https://saqut.com/string-members/): Every member of the string type.
 - [String Operations](https://saqut.com/strings/): Search, cut, split and join text.
@@ -84,6 +86,7 @@
 - [while Loop](https://saqut.com/while-loop/): while repeats a block as long as a condition is true.
 - [xml](https://saqut.com/xml/): Read, build and write XML documents.
 - [yield](https://saqut.com/yield/): yield is a shorter way to fill a variable from an if, a switch or a loop.
+- [zlib](https://saqut.com/zlib/): Compression of bytes and .gz files.
 
 ## Turkish Pages
 
@@ -131,6 +134,7 @@
 - [net](https://saqut.com/tr/net/): TCP bağlantısı açın, gelen bağlantıları dinleyin.
 - [Sayı Tipleri](https://saqut.com/tr/numbers/): saQut'ta beş tam sayı tipi, küsuratlı sayılar için de double ve decimal vardır.
 - [onMessage](https://saqut.com/tr/on-message/): onMessage, kanala gelen her değer için çalışacak bir lambda kaydeder.
+- [openssl](https://saqut.com/tr/openssl/): OpenSSL ile özet, HMAC ve güvenli rastgele bayt.
 - [Operatörler](https://saqut.com/tr/operators/): Operatörler bir ya da iki değerden yeni bir değer hesaplar; sırayı öncelik belirler.
 - [opt ve Boş Değer](https://saqut.com/tr/optional/): opt<T>, boş da olabilen T tipinde bir değerdir.
 - [os](https://saqut.com/tr/os/): Bilgisayar ve belleği hakkında bilgi.
@@ -143,6 +147,7 @@
 - [Değer Göndermek](https://saqut.com/tr/sending-values/): Gönderilen değer alıcıya geçer; kullanmayı sürdürmek için copy ya da share yazın.
 - [serialize](https://saqut.com/tr/serialize/): Değerleri bayta çevirip geri alma; önbellek ve geçici saklama için.
 - [spawn](https://saqut.com/tr/spawn/): spawn bir fonksiyonu yeni bir thread olarak başlatır.
+- [sqlite](https://saqut.com/tr/sqlite/): SQLite kütüphanesiyle tek dosyalık veritabanı.
 - [stdin, stdout ve stderr](https://saqut.com/tr/standard-streams/): Programın girdisini okuyun, çıktı ve hata akışlarına yazın.
 - [string](https://saqut.com/tr/string-members/): string tipinin bütün üyeleri.
 - [String İşlemleri](https://saqut.com/tr/strings/): Metinde arama, kesme, bölme ve birleştirme.
@@ -165,6 +170,7 @@
 - [while Döngüsü](https://saqut.com/tr/while-loop/): while, koşul doğru olduğu sürece bloğu yineler.
 - [xml](https://saqut.com/tr/xml/): XML belgelerini okumak, kurmak ve yazmak.
 - [yield](https://saqut.com/tr/yield/): yield, bir değişkeni if, switch ya da döngüden doldurmanın kısa yoludur.
+- [zlib](https://saqut.com/tr/zlib/): Baytları ve .gz dosyalarını sıkıştırma.
 
 ## Additional Resources
 
