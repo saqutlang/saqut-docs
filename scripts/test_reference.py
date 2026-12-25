@@ -242,6 +242,17 @@ class ReferenceTest(unittest.TestCase):
         self.change("src/content/docs/tr/m.md", "### Box\n", "### Box struct\n")
         self.assertEqual(self.problems(), [])
 
+    def test_method_under_another_entry(self):
+        for path in ("src/content/docs/m.md", "src/content/docs/tr/m.md"):
+            page = self.root / path
+            text = page.read_text(encoding="utf-8")
+            start, end = text.index("#### Box.close"), text.index("### Color")
+            method = text[start:end]
+            text = text[:start] + text[end:]
+            at = text.index("### LIMIT")
+            page.write_text(text[:at] + method + text[at:], encoding="utf-8")
+        self.assert_found("`Box.close` does not stand under `Box`")
+
     def test_page_not_in_llms(self):
         self.change("public/llms.txt", "(https://saqut.com/tr/m/)", "")
         self.assert_found("llms.txt: /tr/m/ is missing")

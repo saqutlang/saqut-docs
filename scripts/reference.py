@@ -414,10 +414,14 @@ def repeated_addresses(text):
 
 def check_page(where, text, sections, entries):
     lines = text.split("\n")
-    problems, seen = [], set()
+    problems, seen, owner = [], set(), None
     for address in repeated_addresses(text):
         problems.append(f"{where}: two headings have the address #{address}")
     for section in sections:
+        if section.level == 3:
+            owner = section.name
+        elif section.level == 4 and section.name.split(".")[0] != owner:
+            problems.append(f"{where}: `{section.name}` does not stand under `{section.name.split('.')[0]}`")
         entry = entries.get(section.name)
         if section.name in seen:
             problems.append(f"{where}: `{section.name}` has two entries")
