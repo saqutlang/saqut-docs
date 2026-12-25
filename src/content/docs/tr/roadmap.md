@@ -1,10 +1,105 @@
 ---
 title: "Yol Haritası"
-description: "Beta'dan sonra gelebilecekler."
+description: "saQut'ta bugün neler var, sırada ne var."
+tableOfContents: false
 ---
 
-saQut 2 beta aşamasında. Bu sitede anlatılan her şey bugün çalışır.
+Solda saQut'un bugün yapabildikleri, sağda biraz beklersen ekleneceklerin listesi var.
 
-## Daha sonra
-
-TLS (HTTPS), sıkıştırma ve süreçler arası iletişim ileride gelebilir; bunlarla ilgili bir karar ya da söz yoktur. O zamana kadar saQut ile yazılan bir web sunucusu, HTTPS işini üstlenen nginx gibi bir sunucunun arkasında durur.
+<div class="roadmap not-content">
+<div class="roadmap-grid">
+<section class="roadmap-column" aria-labelledby="roadmap-today">
+<h2 id="roadmap-today">Bugün</h2>
+<p class="roadmap-note">Şu an kullanılabilir.</p>
+<ol class="roadmap-line">
+<li class="roadmap-version roadmap-current">
+<h3>2.0 <span class="roadmap-badge">beta</span></h3>
+<h4>Dil</h4>
+<ul class="roadmap-done" aria-label="Dil: hazır">
+<li>LLVM ile makine kodu</li>
+<li><a href="/tr/classes/">Class'lar ve interface'ler</a></li>
+<li><a href="/tr/generics/">Generic'ler</a></li>
+<li><a href="/tr/errors/">Hatalar <code>Result</code> değeri olarak</a></li>
+<li><a href="/tr/memory/">Referans sayarak bellek yönetimi</a></li>
+</ul>
+<h4>Thread'ler</h4>
+<ul class="roadmap-done" aria-label="Thread'ler: hazır">
+<li><a href="/tr/threads/">Green thread'ler</a></li>
+<li><a href="/tr/channels/">Kanallar</a></li>
+<li><a href="/tr/locks/">Kilitler ve atomikler</a></li>
+</ul>
+<h4>Standart kütüphane</h4>
+<ul class="roadmap-done" aria-label="Standart kütüphane: hazır">
+<li><a href="/tr/map/">Map ve Set</a></li>
+<li><a href="/tr/net/">TCP</a> ve <a href="/tr/http/">HTTP</a></li>
+<li><a href="/tr/json/">JSON</a>, <a href="/tr/xml/">XML</a>, <a href="/tr/csv/">CSV</a></li>
+<li><a href="/tr/config/">INI, dotenv ve TOML dosyaları</a></li>
+<li><a href="/tr/regex/">Düzenli ifadeler (regex)</a></li>
+<li><a href="/tr/time/">Takvim ve saat dilimleri</a></li>
+<li><a href="/tr/url/">URL</a>, <a href="/tr/hash/">özetler</a>, <a href="/tr/encoding/">kodlamalar</a></li>
+<li><a href="/tr/buffer/">İkili veri</a>, <a href="/tr/serialize/">serileştirme</a></li>
+<li><a href="/tr/random/">Rastgele sayılar</a>, <a href="/tr/cli-module/">komut satırı seçenekleri</a>, <a href="/tr/log/">günlük</a></li>
+</ul>
+<h4>Araçlar</h4>
+<ul class="roadmap-done" aria-label="Araçlar: hazır">
+<li><a href="/tr/cli/"><code>build</code>: tek dosyalık çalıştırılabilir program</a></li>
+<li><code>--cpu</code>: hedef işlemciyi seçme</li>
+<li><a href="/tr/cli/"><code>bench --profile</code>: süreyi hangi fonksiyonlar alıyor</a></li>
+<li><a href="/tr/cli/"><code>ir --why</code>: derleyici neyi hızlandırdı</a></li>
+</ul>
+</li>
+<li class="roadmap-version">
+<h3>1.0.1</h3>
+<p>Thread'ler; baştan yazılan dil sunucusu ve VS Code eklentisi.</p>
+</li>
+<li class="roadmap-version">
+<h3>1.0.0</h3>
+<p>İlk kararlı sürüm.</p>
+</li>
+<li class="roadmap-version">
+<h3>0.9.4</h3>
+<p>Deneysel JIT'te <code>try</code>/<code>catch</code>.</p>
+</li>
+<li class="roadmap-version">
+<h3>0.8.0</h3>
+<p>İlk açık önizleme: derleyici, sanal makine, hata iletileri, ilk editör ve hata ayıklayıcı desteği.</p>
+</li>
+</ol>
+</section>
+<section class="roadmap-column" aria-labelledby="roadmap-next">
+<h2 id="roadmap-next">Sırada</h2>
+<p class="roadmap-note">Henüz saQut'ta yok. Planlanan sırayla.</p>
+<ol class="roadmap-todo" aria-label="Henüz yok">
+<li>
+<h3>C kütüphanelerini kullanma</h3>
+<p>Sisteminde kurulu kütüphaneleri saQut kodundan çağırırsın (FFI).</p>
+</li>
+<li>
+<h3>İlk kütüphaneler</h3>
+<p>Sıkıştırma için zlib, OpenSSL (önce özetler), pencere ve oyun için SDL3, bir de MySQL.</p>
+</li>
+<li>
+<h3>SQLite</h3>
+<p>Verini tek dosyalık bir veritabanında, sunucu çalıştırmadan saklarsın.</p>
+</li>
+<li>
+<h3>HTTPS</h3>
+<p>Şifreli web bağlantıları; o zamana kadar saQut web sunucusu nginx gibi bir sunucunun arkasında durur.</p>
+</li>
+<li>
+<h3>Yapay zekâ araçları için MCP sunucusu</h3>
+<p>Yapay zekâ yardımcısı, projendeki fonksiyon ve tipleri dosyaları baştan sona okumadan bulur.</p>
+</li>
+<li>
+<h3>Getter ve setter</h3>
+<p>Class'ta bir metodu alan gibi okuyup yazarsın.</p>
+</li>
+<li>
+<h3>Editörde yeniden adlandırma</h3>
+<p>Bir adı bir kez değiştirirsin, öteki dosyalardakiler dahil her kullanımı değişir.</p>
+</li>
+</ol>
+<p class="roadmap-note">Sıra değişebilir.</p>
+</section>
+</div>
+</div>
