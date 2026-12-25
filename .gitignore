@@ -19,3 +19,7 @@ pnpm-debug.log*
 
 # macOS-specific files
 .DS_Store
+
+# upload to the web server, only on the owner's computer
+scripts/deploy.py
+scripts/.deploy-state.json
