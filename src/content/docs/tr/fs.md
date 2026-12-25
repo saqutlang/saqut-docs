@@ -502,7 +502,7 @@ Boş bir dizini siler.
 Result<void> removeAll(path : string)
 ```
 
-Dizini içindeki her şeyle siler. Sormaz. Sembolik bağın kendisi silinir, gösterdiği değil.
+Dizini içindeki her şeyle siler; tek bir dosyayı da siler. Sormaz. Sembolik bağın kendisi silinir, gösterdiği değil.
 
 **Parametreler**
 

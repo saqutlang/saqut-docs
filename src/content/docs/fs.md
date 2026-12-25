@@ -502,7 +502,7 @@ Removes an empty directory.
 Result<void> removeAll(path : string)
 ```
 
-Removes a directory with everything in it. It does not ask. A symbolic link is removed, not what it points to.
+Removes a directory with everything in it; a single file is removed too. It does not ask. A symbolic link is removed, not what it points to.
 
 **Parameters**
 
