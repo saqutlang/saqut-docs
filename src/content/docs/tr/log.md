@@ -11,6 +11,8 @@ tableOfContents:
 
 `LogLevel`, `Logger`, `newLogger` ve `logToFile` `"log"`'dan import ister; metotlar istemez. Dosyaya yazılamayan satır nedeniyle birlikte standart hataya gider, program sürer.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### newLogger
 
 ```saqut signature
@@ -41,6 +43,8 @@ Dosyaya ekleyerek yazan, gerekirse dosyayı oluşturan, renksiz logger.
 - **level** (`LogLevel`): varsayılan `Info`
 
 **Hatalar**: Dosya açılamaz.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### Logger
 
@@ -267,7 +271,7 @@ Result<void> run() {
     log.debug("not written: the file logger starts at Info");
 
     let done : channel<int> = channel<int>(1);
-    spawn work(copy log.with("thread", "a"), done);
+    spawn work(log.with("thread", "a"), done);
     done.receive();
     log.close();
 
@@ -290,9 +294,6 @@ false
 true
 INFO  worker ran thread=a
 ```
-
-`with` ile yapılmış bir dosya logger'ında, onu saklamasanız bile `copy` yazın: yazmazsanız program `value is still referenced elsewhere` diye durur.
-
 ## Sık yapılan yanlış
 
 Günlük dosyasının klasörü var olmalıdır:

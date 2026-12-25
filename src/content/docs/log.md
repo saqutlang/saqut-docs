@@ -11,6 +11,8 @@ A **log** is the list of messages a program writes about what it is doing. The `
 
 `LogLevel`, `Logger`, `newLogger` and `logToFile` need an import from `"log"`; methods need none. A line that cannot be written to the file goes to standard error with the reason, and the program continues.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### newLogger
 
 ```saqut signature
@@ -41,6 +43,8 @@ A logger that appends to a file, creating it; without colors.
 - **level** (`LogLevel`): the default is `Info`
 
 **Errors**: The file cannot be opened.
+
+**Error type**: The system's reason.
 
 ### Logger
 
@@ -267,7 +271,7 @@ Result<void> run() {
     log.debug("not written: the file logger starts at Info");
 
     let done : channel<int> = channel<int>(1);
-    spawn work(copy log.with("thread", "a"), done);
+    spawn work(log.with("thread", "a"), done);
     done.receive();
     log.close();
 
@@ -290,9 +294,6 @@ false
 true
 INFO  worker ran thread=a
 ```
-
-For a file logger made with `with`, write `copy` even when you do not keep it: without it the program stops with `value is still referenced elsewhere`.
-
 ## Common mistake
 
 The folder of the log file must exist:
