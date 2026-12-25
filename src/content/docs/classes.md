@@ -444,6 +444,35 @@ int main() {
 2
 ```
 
+## Printing an object
+
+`print` writes the text that the public `toString()` of a class gives. A class without one cannot be printed.
+
+```saqut title="class_text.sqt"
+class Point {
+    private x : int;
+    private y : int;
+
+    Point(x : int, y : int) {
+        this.x = x;
+        this.y = y;
+    }
+
+    public string toString() {
+        return "(" + this.x.toString() + ", " + this.y.toString() + ")";
+    }
+}
+
+int main() {
+    print(new Point(3, 4));
+    return 0;
+}
+```
+
+```text output
+(3, 4)
+```
+
 ## Exercise
 
 Write a lamp that turns on and off each time it is pressed.

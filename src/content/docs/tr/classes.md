@@ -444,6 +444,35 @@ int main() {
 2
 ```
 
+## Nesneyi yazdırma
+
+`print`, sınıfın `public` olan `toString()` metodunun verdiği metni yazar. Bu metodu olmayan bir sınıf yazdırılamaz.
+
+```saqut title="class_text.sqt"
+class Point {
+    private x : int;
+    private y : int;
+
+    Point(x : int, y : int) {
+        this.x = x;
+        this.y = y;
+    }
+
+    public string toString() {
+        return "(" + this.x.toString() + ", " + this.y.toString() + ")";
+    }
+}
+
+int main() {
+    print(new Point(3, 4));
+    return 0;
+}
+```
+
+```text output
+(3, 4)
+```
+
 ## Alıştırma
 
 Her basışta açılıp kapanan bir lamba yazın.
