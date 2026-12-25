@@ -100,6 +100,51 @@ age
 7
 ```
 
+## Tipi kendiniz yazmak
+
+Derleyici `T`'yi argümanlardan bulur. Bunu gösteren bir argüman yoksa işlev adından sonra `<` ile `>` arasına yazın. [`serialize`](/tr/serialize/) modülündeki `deserialize<City>(data)` böyle bir çağrıdır.
+
+```saqut title="explicit.sqt"
+import { serialize, deserialize } from "serialize";
+
+T[] emptyList<T>() {
+    let list : T[] = [];
+    return list;
+}
+
+int main() {
+    let names : string[] = emptyList<string>();
+    names.push("Ada");
+    let data : byte[] = serialize<string[]>(names);
+    let back : string[] = deserialize<string[]>(data) ?? emptyList<string>();
+    print(back.toString());
+    return 0;
+}
+```
+
+```text output
+["Ada"]
+```
+
+`Serializable` üçüncü bir kısıttır: sayılar, `bool`, metin, `decimal`, enum'lar, struct'lar ve bunların dizileri ile opsiyonelleri. Sınıflar, işlevler, kanallar, kilitler ve atomikler serileştirilemez.
+
+```saqut title="serializable.sqt"
+import { serialize } from "serialize";
+
+int sizeOf<T : Serializable>(value : T) {
+    return serialize(value).length;
+}
+
+int main() {
+    print(sizeOf<int[]>([1, 2, 3]) > 0);
+    return 0;
+}
+```
+
+```text output
+true
+```
+
 ## Sık yapılan yanlış
 
 ```saqut title="noconstraint.sqt"

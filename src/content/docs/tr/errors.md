@@ -143,6 +143,31 @@ warn.sqt:9:5: warning: the `Result<void>` of this call is ignored: a failure wou
 
 Uyarı programı durdurmaz. Hatayı `catch`, `?` ya da `??` ile ele alın.
 
+## Deyim olarak catch ve else
+
+Yukarıda `catch`'i deyim olarak gördünüz: `save(-1) catch e { ... };`. Blok `yield` istemez, başarı değeri bırakılır. [Opsiyonel](/tr/optional/) veren bir çağrıda aynı şey `else` ile yapılır: değer yoksa blok çalışır.
+
+```saqut title="elsestmt.sqt"
+int main() {
+    let numbers : int[] = [4];
+    numbers.pop() else {
+        print("nothing to remove");
+    };
+    numbers.pop() else {
+        print("nothing to remove");
+    };
+    print("go on");
+    return 0;
+}
+```
+
+```text output
+nothing to remove
+go on
+```
+
+`else` yalnız opsiyonel değerler içindir; `Result` için `catch` kullanın.
+
 ## panic
 
 Panic yakalanamaz; `try` yoktur. Program 101 çıkış koduyla biter. Önceden denetleyerek önleyin.

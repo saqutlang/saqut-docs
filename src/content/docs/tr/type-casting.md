@@ -153,6 +153,29 @@ int main() {
 invalid UTF-8 at byte 2
 ```
 
+## bool'dan metne ve onaltılık
+
+`as string` bir `bool` üzerinde de çalışır ve `true` ya da `false` verir. `as<hexadecimal>` bir tam sayıyı 16 tabanında yazar ya da okur; negatif sayıda saklandığı bitler görünür.
+
+```saqut title="boolstr.sqt"
+int main() {
+    let ok : bool = 3 > 2;
+    let text : string = "ok: " + (ok as string);
+    print(text);
+    print(255 as<hexadecimal> string);
+    print("7f" as<hexadecimal> int);
+    print(-1 as<hexadecimal> string);
+    return 0;
+}
+```
+
+```text output
+ok: true
+ff
+127
+ffffffff
+```
+
 ## Sık yapılan yanlışlar
 
 Tam olarak sayı olmayan metin panic verir. Boşluk ve `+` kabul edilmez:

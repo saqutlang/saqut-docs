@@ -146,3 +146,80 @@ a-b-c
 ```
 
 Bir üye ya da `for..in` gezerken dizinin eleman sayısını değiştirmek panic verir. `T.create(n)` ve `T.create(n, value)` temel tiplerde dizi kurar; negatif `n` panic verir. `join`, `string[]` üyesidir.
+
+## Diğer üyeler
+
+| Üye | Verdiği | Hata |
+|---|---|---|
+| `sort(compare)` | sizin işlevinize göre sıralar: negatif sonuç ilkini öne alır | |
+| `swap(i, j)` | iki elemanın yerini değiştirir | aralık dışıysa panik |
+| `binarySearch(x)` | artan sıralı dizide yer, `opt<int>`; sıralı değilse anlamsız | |
+| `lastIndexOf(x)`, `findLast(f)` | sondan arar; `opt` | |
+| `equals(other)` | aynı uzunluk ve eşit elemanlar | |
+| `min()`, `max()`, `minBy(key)`, `maxBy(key)` | en küçük ya da en büyük; `opt<T>` | |
+| `sum()` | sayı dizileri için | |
+| `take(n)`, `skip(n)` | ilk `n` tanesi ya da onlardan sonrası | `n` negatifse panik |
+| `chunk(size)` | `size` elemanlık parçalar | `size` 1'den küçükse panik |
+| `partition(f)` | iki dizi: `f`'nin kabul ettikleri, sonra diğerleri | |
+| `flatMap(f)` | `f`'nin verdiği diziler art arda | |
+| `distinct()` | tekrarsız; çok büyük dizilerde yavaş | |
+| `zip(other)` | iki dizinin çiftleri, kısa olanın uzunluğunda | |
+
+Karşılaştıran üyeler `Equatable` ya da `Comparable` eleman ister. `zip` `first` ve `second` alanlı `Pair<A, B>` değerleri verir; `int[] range(start, stop)` `start`'tan `stop`'a kadar (`stop` hariç) sayıları verir. İkisini kullanırken import edin: `import { range, Pair } from "array";`.
+
+```saqut title="arr.sqt"
+import { range, Pair } from "array";
+
+int main() {
+    let a : int[] = [3, 1, 4, 1, 5];
+    a.sort(int(x : int, y : int) { return y - x; });
+    print(a.toString());
+    a.swap(0, 4);
+    print(a.toString());
+    a.sort();
+    print(a.binarySearch(4) ?? -1);
+    print(a.lastIndexOf(1) ?? -1);
+    print(a.findLast(bool(n : int) { return n < 4; }) ?? -1);
+    print(a.equals([1, 1, 3, 4, 5]).toString());
+    print(a.min() ?? 0);
+    print(a.max() ?? 0);
+    print(a.minBy(int(n : int) { return -n; }) ?? 0);
+    print(a.maxBy(int(n : int) { return -n; }) ?? 0);
+    print(a.sum());
+    print(a.take(2).toString());
+    print(a.skip(3).toString());
+    print(a.chunk(2).length);
+    let parts : int[][] = a.partition(bool(n : int) { return n > 2; });
+    print(parts[0].toString() + " " + parts[1].toString());
+    print(a.flatMap(int[](n : int) { return [n, n]; }).length);
+    print(a.distinct().toString());
+    let pairs : Pair<int, string>[] = a.zip(["a", "b"]);
+    print(pairs[1].first);
+    print(pairs[1].second);
+    print(range(2, 6).toString());
+    return 0;
+}
+```
+
+```text output
+[5, 4, 3, 1, 1]
+[1, 4, 3, 1, 5]
+3
+1
+3
+true
+1
+5
+5
+1
+14
+[1, 1]
+[4, 5]
+3
+[3, 4, 5] [1, 1]
+10
+[1, 3, 4, 5]
+1
+b
+[2, 3, 4, 5]
+```

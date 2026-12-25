@@ -49,6 +49,8 @@ printf 'apple\npear\n' | saqut run lines.sqt
 
 Satırları elle yazıp girdiyi Ctrl+D ile de bitirebilirsiniz.
 
+`readAll` girdinin UTF-8 metin olup olmadığını **denetlemez**; geçersiz baytlar metnin içine girer. Bu önemliyse `readBytes` ile okuyup [`utf8`](/tr/encoding/) `decode` ile çevirin.
+
 ## stdout ve stderr
 
 İki modülde de aynı iki fonksiyon vardır:

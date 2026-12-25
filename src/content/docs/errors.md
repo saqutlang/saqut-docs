@@ -143,6 +143,31 @@ warn.sqt:9:5: warning: the `Result<void>` of this call is ignored: a failure wou
 
 A warning does not stop the program. Handle the error with `catch`, `?` or `??`.
 
+## catch and else as statements
+
+You saw `catch` used as a statement above: `save(-1) catch e { ... };`. The block needs no `yield`, and a success value is dropped. The same works with `else` for a call that gives an [optional](/optional/): the block runs when there is no value.
+
+```saqut title="elsestmt.sqt"
+int main() {
+    let numbers : int[] = [4];
+    numbers.pop() else {
+        print("nothing to remove");
+    };
+    numbers.pop() else {
+        print("nothing to remove");
+    };
+    print("go on");
+    return 0;
+}
+```
+
+```text output
+nothing to remove
+go on
+```
+
+`else` is only for optional values; for a `Result` use `catch`.
+
 ## panic
 
 A panic cannot be caught; there is no `try`. The program ends with exit code 101. Prevent it by checking first.
