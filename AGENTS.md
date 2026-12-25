@@ -62,7 +62,7 @@ The sidebar in `astro.config.mjs` is the list of pages and their order. Each ent
 | Introduction | what-is-saqut, getting-started, hello-world, editor-setup, roadmap |
 | Basics | program, variables, data-types, numbers, decimal, bool, text, operators, type-casting |
 | Decisions and Loops | if-else, conditions, switch, while-loop, for-loop, for-in, break-continue, yield |
-| Organizing Code | functions, arrays, strings, structs, enums, optional, errors, lambdas, classes, generics, modules |
+| Organizing Code | functions, arrays, strings, structs, enums, optional, errors, lambdas, classes, generics, modules, c-libraries |
 | Many Jobs at Once | threads, spawn, channels, on-message, sending-values, locks, thread-mistakes, what-stops-when, memory |
 | Command Line | cli |
 | Standard Library | string-members, array-members, map, thread-members, math, random, thread-module, memory-module, fs, todo-list, path, buffer, standard-streams, encoding, json, csv, xml, config, regex, serialize, hash, url, net, http, os, sys, terminal, time, process, cli-module, log |

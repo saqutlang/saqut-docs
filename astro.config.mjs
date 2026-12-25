@@ -199,6 +199,7 @@ export default defineConfig({
 						page('classes', 'Classes and Interfaces', 'Sınıflar ve Interface'),
 						page('generics', 'Generics', 'Generic'),
 						page('modules', 'Modules', 'Modüller'),
+						page('c-libraries', 'Using C Libraries', 'C Kütüphanesi Kullanma'),
 					],
 				},
 				{
