@@ -1,14 +1,105 @@
 ---
 title: "sys"
 description: "Environment variables and program arguments."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 The `sys` module gives a program what it was started with.
 
-- `opt<string> env(name : string)`<br />an environment variable, or null if it is not set
-- `string[] args()`<br />the arguments of the program; the program name is not among them
-
 An **environment variable** is a named text the operating system passes to programs. Arguments are written after `--`.
+
+## Reference
+
+Every name needs an import from `"sys"`.
+
+### args
+
+```saqut signature
+string[] args()
+```
+
+The arguments of the program, without its own name: `saqut run a.sqt -- x y` gives `x`, `y`.
+
+### env
+
+```saqut signature
+opt<string> env(name : string)
+```
+
+The value of an environment variable; `null` if there is none. An empty value is not `null`.
+
+**Parameters**
+
+- **name** (`string`): the variable
+
+### EnvEntry
+
+```saqut signature
+struct EnvEntry {
+    name : string;
+    value : string;
+}
+```
+
+One environment variable.
+
+**Fields**
+
+- **name** (`string`): its name
+- **value** (`string`): its value
+
+### allEnv
+
+```saqut signature
+EnvEntry[] allEnv()
+```
+
+Every environment variable, in no particular order.
+
+### setEnv
+
+```saqut signature
+Result<void> setEnv(
+    name : string,
+    value : string
+)
+```
+
+Sets a variable for this program and for programs it starts afterwards. System libraries inside the program (time zone, name lookup) keep the values it was started with.
+
+**Parameters**
+
+- **name** (`string`): the variable
+- **value** (`string`): new value
+
+**Errors**: The system refuses the name or value.
+
+### removeEnv
+
+```saqut signature
+Result<void> removeEnv(name : string)
+```
+
+Removes a variable; a missing one is not an error.
+
+**Parameters**
+
+- **name** (`string`): the variable
+
+**Errors**: The system refuses the name.
+
+### executablePath
+
+```saqut signature
+Result<string> executablePath()
+```
+
+The full path of the running file; with `saqut run` it is saqut itself.
+
+**Errors**: The system cannot tell.
+
+## First example
 
 ```saqut title="use.sqt"
 import { env, args } from "sys";
@@ -42,12 +133,6 @@ two words
 ```
 
 ## Changing variables and finding the program
-
-- `struct EnvEntry { name : string; value : string; }`
-- `EnvEntry[] allEnv()`<br />every environment variable, in no particular order
-- `Result<void> setEnv(name : string, value : string)`<br />sets one for this program and for programs it starts afterwards
-- `Result<void> removeEnv(name : string)`<br />removes it; a missing one is not an error
-- `Result<string> executablePath()`<br />the file that is running; with `saqut run` that is saqut itself
 
 Libraries of the system inside your program, for example the time zone, keep seeing the values the program was started with.
 
