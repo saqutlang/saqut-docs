@@ -187,6 +187,12 @@ class ReferenceTest(unittest.TestCase):
         self.assertEqual(entries["Bag"].signature(),
                          "class Bag<K : Hashable> {\n    int size;\n    Bag();\n}")
 
+    def test_long_signature_has_one_parameter_per_line(self):
+        entries = reference.read_module(
+            "export void combine(first : string, second : string) {\n}\n")
+        self.assertEqual(entries["combine"].signature(),
+                         "void combine(\n    first : string,\n    second : string\n)")
+
     def test_written_pages_are_clean_and_stable(self):
         self.assertEqual(self.problems(), [])
         page = self.root / "src" / "content" / "docs" / "m.md"

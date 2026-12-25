@@ -45,7 +45,7 @@ SHOWN_AS = {
 }
 
 LANGUAGES = (("en", "", "Reference"), ("tr", "tr", "Başvuru"))
-WIDTH = 80
+WIDTH = 44  # a longer signature does not fit a phone: one parameter per line
 
 TOKEN = re.compile(r"""
       (?P<comment>//[^\n]*|/\*.*?\*/)
@@ -202,16 +202,11 @@ def function_of(header):
 
 def wrapped(head, parameters):
     line = f"{head}({', '.join(parameters)})"
-    if len(line) <= WIDTH:
+    if len(line) <= WIDTH or not parameters:
         return line
-    lines, current = [], head + "("
-    for i, parameter in enumerate(parameters):
-        piece = parameter + (", " if i + 1 < len(parameters) else ")")
-        if not current.endswith("(") and len(current) + len(piece.rstrip()) > WIDTH:
-            lines.append(current.rstrip())
-            current = "    "
-        current += piece
-    return "\n".join(lines + [current])
+    indent = head[:len(head) - len(head.lstrip())]
+    inner = ",\n".join(f"{indent}    {parameter}" for parameter in parameters)
+    return f"{head}(\n{inner}\n{indent})"
 
 
 def add_entry(entries, name, block, names):
