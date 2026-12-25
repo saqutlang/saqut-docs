@@ -1,9 +1,328 @@
 ---
 title: "cli"
 description: "Programınızın komut satırındaki seçenekleri ve argümanları okuyun."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 Programın adından sonra yazılan sözcükler, `greet --loud Ada`'daki gibi, onun **komut satırıdır**. `-` ile başlayan sözcük genellikle bir **seçenek** (`--greeting Hi`) ya da değersiz seçenek olan **bayraktır** (`--loud`). Öteki sözcükler **argümandır**. `cli` modülü bunları sizin için okur ve yardım metnini yazar. Bu, kendi programlarınız içindir; `saqut` komutunun kendisi [komut satırı sayfasındadır](/tr/cli/).
+
+## Başvuru
+
+[`newCli`](/tr/cli-module/#newcli) `"cli"`'den import ister; metotlar istemez. Bildirimdeki hataları [`Cli.parse`](/tr/cli-module/#cliparse) bildirir.
+
+### newCli
+
+```saqut signature
+Cli newCli(
+    name : string,
+    description : string
+)
+```
+
+Bir programın tanımını başlatır.
+
+**Parametreler**
+
+- **name** (`string`): program adı
+- **description** (`string`): yardımda görünen satır
+
+### Cli
+
+```saqut signature
+struct Cli {
+    name : string;
+    description : string;
+    path : string;
+    options : CliOption[];
+    arguments : CliArgument[];
+    commands : Cli[];
+    problems : string[];
+}
+```
+
+Bir komut ve aldıkları. [`newCli`](/tr/cli-module/#newcli) ile kurulur, metotlarıyla doldurulur.
+
+**Alanlar**
+
+- **name** (`string`): programın ya da alt komutun adı
+- **description** (`string`): yardımda görünen satır
+- **path** (`string`): modülün kendi alanı; değiştirmeyin
+- **options** (`CliOption[]`): modülün kendi alanı; değiştirmeyin
+- **arguments** (`CliArgument[]`): modülün kendi alanı; değiştirmeyin
+- **commands** (`Cli[]`): modülün kendi alanı; değiştirmeyin
+- **problems** (`string[]`): modülün kendi alanı; değiştirmeyin
+
+#### Cli.option
+
+```saqut signature
+void option(
+    name : string,
+    short : string,
+    valueName : string,
+    help : string
+)
+```
+
+Değer alan bir seçenek ekler: `--name V`, `--name=V`, `-n V` ya da `-nV`.
+
+**Parametreler**
+
+- **name** (`string`): uzun ad, `--name` olarak yazılır
+- **short** (`string`): tek harf ya da `""`
+- **valueName** (`string`): yardımda değerin adı
+- **help** (`string`): yardımdaki satır
+
+#### Cli.flag
+
+```saqut signature
+void flag(
+    name : string,
+    short : string,
+    help : string
+)
+```
+
+Değersiz bir seçenek ekler; kısalar birleşir, `-vv`.
+
+**Parametreler**
+
+- **name** (`string`): uzun ad, `--name` olarak yazılır
+- **short** (`string`): tek harf ya da `""`
+- **help** (`string`): yardımdaki satır
+
+#### Cli.argument
+
+```saqut signature
+void argument(name : string, help : string)
+```
+
+Sıradaki konumlu argümanı ekler; komut satırında olmalıdır.
+
+**Parametreler**
+
+- **name** (`string`): argümanın adı
+- **help** (`string`): yardımdaki satır
+
+#### Cli.optionalArgument
+
+```saqut signature
+void optionalArgument(
+    name : string,
+    help : string
+)
+```
+
+[`Cli.argument`](/tr/cli-module/#cliargument) gibi ama yazılmayabilir.
+
+**Parametreler**
+
+- **name** (`string`): argümanın adı
+- **help** (`string`): yardımdaki satır
+
+#### Cli.restArguments
+
+```saqut signature
+void restArguments(
+    name : string,
+    help : string
+)
+```
+
+Kalan bütün konumlu sözcükleri alır; hiç de olabilir.
+
+**Parametreler**
+
+- **name** (`string`): argümanın adı
+- **help** (`string`): yardımdaki satır
+
+#### Cli.command
+
+```saqut signature
+Cli command(
+    name : string,
+    description : string
+)
+```
+
+Kendi seçenek ve argümanları olan bir alt komut ekler.
+
+**Parametreler**
+
+- **name** (`string`): komut satırındaki sözcük
+- **description** (`string`): yardımda görünen satır
+
+**Dönüş**: Üzerine bildirim yapılacak yeni [`Cli`](/tr/cli-module/#cli).
+
+#### Cli.parse
+
+```saqut signature
+Result<CliResult> parse(words : string[])
+```
+
+Komut satırı sözcüklerini okur; genellikle [`sys`](/tr/sys/) `args()`. `--help` ve `-h` yalnız [`CliResult.wantsHelp`](/tr/cli-module/#cliresultwantshelp) değerini `true` yapar. Yazdırmaz, programı durdurmaz.
+
+**Parametreler**
+
+- **words** (`string[]`): sözcükler
+
+**Hatalar**: Bir sözcük yanlıştır ya da zorunlu argüman eksiktir (ileti adını söyler) ya da bildirimde hata vardır.
+
+#### Cli.help
+
+```saqut signature
+string help()
+```
+
+Bu komutun yardım metni, sondaki satır sonu olmadan.
+
+### CliResult
+
+```saqut signature
+struct CliResult {
+    root : Cli;
+    reached : Cli;
+    commandNames : string[];
+    declared : string[];
+    found : string[];
+    restWords : string[];
+    optionNames : string[];
+    optionValues : string[];
+    helpWanted : bool;
+}
+```
+
+[`Cli.parse`](/tr/cli-module/#cliparse)'ın bulduğu. Alanlardan değil metotlardan sorun.
+
+**Alanlar**
+
+- **root** (`Cli`): modülün kendi alanı; değiştirmeyin
+- **reached** (`Cli`): modülün kendi alanı; değiştirmeyin
+- **commandNames** (`string[]`): modülün kendi alanı; değiştirmeyin
+- **declared** (`string[]`): modülün kendi alanı; değiştirmeyin
+- **found** (`string[]`): modülün kendi alanı; değiştirmeyin
+- **restWords** (`string[]`): modülün kendi alanı; değiştirmeyin
+- **optionNames** (`string[]`): modülün kendi alanı; değiştirmeyin
+- **optionValues** (`string[]`): modülün kendi alanı; değiştirmeyin
+- **helpWanted** (`bool`): modülün kendi alanı; değiştirmeyin
+
+#### CliResult.option
+
+```saqut signature
+opt<string> option(name : string)
+```
+
+Seçeneğin değeri; birkaç kez verildiyse sonuncusu; verilmediyse `null`.
+
+**Parametreler**
+
+- **name** (`string`): uzun ad, `--name` olarak yazılır
+
+**Hatalar**: Ad hiç bildirilmediyse panik verir.
+
+#### CliResult.values
+
+```saqut signature
+string[] values(name : string)
+```
+
+Seçeneğin bütün değerleri, sırayla.
+
+**Parametreler**
+
+- **name** (`string`): uzun ad, `--name` olarak yazılır
+
+**Hatalar**: Ad hiç bildirilmediyse panik verir.
+
+#### CliResult.flag
+
+```saqut signature
+bool flag(name : string)
+```
+
+Bayrağın ya da seçeneğin verilip verilmediğini söyler.
+
+**Parametreler**
+
+- **name** (`string`): uzun ad, `--name` olarak yazılır
+
+**Hatalar**: Ad hiç bildirilmediyse panik verir.
+
+#### CliResult.count
+
+```saqut signature
+int count(name : string)
+```
+
+Kaç kez verildiği: `-vvv` için 3.
+
+**Parametreler**
+
+- **name** (`string`): uzun ad, `--name` olarak yazılır
+
+**Hatalar**: Ad hiç bildirilmediyse panik verir.
+
+#### CliResult.argument
+
+```saqut signature
+opt<string> argument(name : string)
+```
+
+Adıyla konumlu argüman; yazılmadıysa `null`.
+
+**Parametreler**
+
+- **name** (`string`): argümanın adı
+
+**Hatalar**: Ad hiç bildirilmediyse panik verir.
+
+#### CliResult.has
+
+```saqut signature
+bool has(name : string)
+```
+
+Konumlu argümanın verilip verilmediğini söyler.
+
+**Parametreler**
+
+- **name** (`string`): argümanın adı
+
+**Hatalar**: Ad hiç bildirilmediyse panik verir.
+
+#### CliResult.rest
+
+```saqut signature
+string[] rest()
+```
+
+[`Cli.restArguments`](/tr/cli-module/#clirestarguments)'ın aldığı sözcükler.
+
+#### CliResult.command
+
+```saqut signature
+opt<string> command()
+```
+
+Adı geçen alt komut; iç içeyse `"remote add"`; yoksa `null`.
+
+#### CliResult.wantsHelp
+
+```saqut signature
+bool wantsHelp()
+```
+
+`--help` ya da `-h` verildiyse `true`: [`CliResult.help`](/tr/cli-module/#cliresulthelp) yazdırıp durun.
+
+#### CliResult.help
+
+```saqut signature
+string help()
+```
+
+Satırda adı geçen komutun yardımı.
+
+## İlk örnek
 
 Programın ne aldığını tarif eder, sonra sözcükleri `parse`'a verirsiniz. Sözcükleri [`args()`](/tr/sys/) verir; programı `saqut run greet.sqt -- --loud Ada` diye çalıştırın.
 
@@ -68,39 +387,8 @@ Options:
 ## Satır satır
 
 - `newCli(name, description)` tarifi başlatır.
-- `option(name, short, valueName, help)` değer alır. `short` tek harf ya da `""`.
-- `flag(name, short, help)` değersizdir.
-- `restArguments(name, help)` kalan tüm sözcükleri alır.
 - `parse(words)` bir [`Result<CliResult>`](/tr/errors/) döndürür. Hiçbir şey yazdırmaz, programı durdurmaz.
 - `--help` ve `-h` yalnız `wantsHelp()`'i true yapar; `help()`'i yazdırıp durun.
-
-## Tarif etme
-
-Bir `Cli` üzerinde:
-
-- `void option(name : string, short : string, valueName : string, help : string)`
-- `void flag(name : string, short : string, help : string)`
-- `void argument(name : string, help : string)`<br />verilmesi zorunlu konum argümanı
-- `void optionalArgument(name : string, help : string)`<br />atlanabilen argüman
-- `void restArguments(name : string, help : string)`<br />kalanların hepsi, sıfır ya da daha çok
-- `Cli command(name : string, description : string)`<br />`git commit` gibi alt komut
-- `Result<CliResult> parse(words : string[])`
-- `string help()`
-
-`Cli newCli(name : string, description : string)` fonksiyonu bir `Cli` yapar.
-
-## Sonucu okuma
-
-Bir `CliResult` üzerinde, uzun adla sorun:
-
-- `opt<string> option(name)`: değer; birden çok verildiyse sonuncusu
-- `string[] values(name)`: tüm değerler
-- `bool flag(name)`: verildi mi
-- `int count(name)`: kaç kez
-- `opt<string> argument(name)`, `bool has(name)`: konum argümanı
-- `string[] rest()`: `restArguments` sözcükleri
-- `opt<string> command()`: adı geçen alt komut, yoksa `null`
-- `bool wantsHelp()`, `string help()`
 
 ## Sözcükler nasıl yazılabilir
 

@@ -1,19 +1,563 @@
 ---
 title: "Diziler"
 description: "Dizi tipinin bütün üyeleri."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 `T[]`'in bütün üyeleri. Tanıtımı [Diziler](/tr/arrays/) sayfasında.
 
-## Bakma
+## Başvuru
 
-| Üye | Verdiği |
-|---|---|
-| `length` | eleman sayısı |
-| `isEmpty()` | boş olup olmadığı |
-| `first()`, `last()` | `opt<T>`: boş dizide `null` |
-| `contains(x)`, `indexOf(x)` | arama; `indexOf` `opt<int>` verir. Eleman [`Equatable`](/tr/generics/) olmalı |
-| `toString()`, `toString(n)` | ilk 100 (ya da `n`) elemanın metni |
+Dizi üyeleri import istemez. Yalnız [`Pair`](/tr/array-members/#pair) ve [`range`](/tr/array-members/#range) ister: `import { range, Pair } from "array";`. `T`, eleman tipidir.
+
+İkisi daha dilin kendisindedir:
+
+- `length : int`: eleman sayısı.<br />`push(value)`: sona ekler.
+
+Bir üye ya da `for..in` gezerken eleman sayısını değiştirmek panik verir. `T.create(n)` ve `T.create(n, value)` temel tiplerde dizi kurar; negatif `n` panik verir.
+
+Karşılaştıran üyeler elemanların [`Equatable` ya da `Comparable`](/tr/generics/) olmasını ister.
+
+### isEmpty
+
+```saqut signature
+bool isEmpty<T>()
+```
+
+Dizinin boş olup olmadığını söyler.
+
+### first
+
+```saqut signature
+opt<T> first<T>()
+```
+
+İlk elemanı verir, boş dizide `null`.
+
+### last
+
+```saqut signature
+opt<T> last<T>()
+```
+
+Son elemanı verir, boş dizide `null`.
+
+### pop
+
+```saqut signature
+opt<T> pop<T>()
+```
+
+Son elemanı çıkarıp verir, boş dizide `null`.
+
+### insert
+
+```saqut signature
+void insert<T>(index : int, value : T)
+```
+
+`value`'yu `index` konumunun önüne koyar; `index == length` sona ekler.
+
+**Parametreler**
+
+- **index** (`int`): konum, 0 ile `length` arası
+- **value** (`T`): eklenecek eleman
+
+**Hatalar**: `index` bunun dışındaysa panik verir.
+
+### removeAt
+
+```saqut signature
+T removeAt<T>(index : int)
+```
+
+`index`'teki elemanı çıkarıp verir.
+
+**Parametreler**
+
+- **index** (`int`): elemanın konumu
+
+**Hatalar**: `index` aralık dışındaysa panik verir.
+
+### indexOf
+
+```saqut signature
+opt<int> indexOf<T : Equatable>(wanted : T)
+```
+
+İlk `wanted`'ın konumunu verir, yoksa `null`.
+
+**Parametreler**
+
+- **wanted** (`T`): aranan eleman
+
+### contains
+
+```saqut signature
+bool contains<T : Equatable>(wanted : T)
+```
+
+`wanted`'ın dizide olup olmadığını söyler.
+
+**Parametreler**
+
+- **wanted** (`T`): aranan eleman
+
+### find
+
+```saqut signature
+opt<T> find<T>(matches : bool(T))
+```
+
+`matches`'in kabul ettiği ilk elemanı verir, yoksa `null`.
+
+**Parametreler**
+
+- **matches** (`bool(T)`): sınamanız; `true` kabul eder
+
+### findIndex
+
+```saqut signature
+opt<int> findIndex<T>(matches : bool(T))
+```
+
+[`find`](/tr/array-members/#find) gibidir ama konumu verir.
+
+**Parametreler**
+
+- **matches** (`bool(T)`): sınamanız
+
+### filter
+
+```saqut signature
+T[] filter<T>(keep : bool(T))
+```
+
+`keep`'in kabul ettiği elemanlarla yeni bir dizi verir.
+
+**Parametreler**
+
+- **keep** (`bool(T)`): sınamanız
+
+### map
+
+```saqut signature
+U[] map<T, U>(transform : U(T))
+```
+
+Her elemana `transform` uygulanmış yeni bir dizi verir.
+
+**Parametreler**
+
+- **transform** (`U(T)`): fonksiyonunuz
+
+### forEach
+
+```saqut signature
+void forEach<T>(action : void(T))
+```
+
+Her eleman için sırayla `action`'ı çağırır.
+
+**Parametreler**
+
+- **action** (`void(T)`): fonksiyonunuz
+
+### reduce
+
+```saqut signature
+A reduce<T, A>(initial : A, step : A(A, T))
+```
+
+Tek bir değer kurar: `initial` ile başlar, `step`'i o ana kadarki değer ve her elemanla çağırır.
+
+**Parametreler**
+
+- **initial** (`A`): başlangıç değeri, boş dizide aynen döner
+- **step** (`A(A, T)`): fonksiyonunuz
+
+### sort
+
+```saqut signature
+void sort<T : Comparable>()
+void sort<T>(compare : int(T, T))
+```
+
+Dizinin kendisini sıralar; eşit elemanlar sıralarını korur. `compare` verilmezse küçükten büyüğe sıralar.
+
+**Parametreler**
+
+- **compare** (`int(T, T)`): sıranız: negatif ilk argümanın önce geleceğini, 0 eşitliği, pozitif ikincinin önce geleceğini söyler
+
+**Hatalar**: `compare` ile: fonksiyon dizinin uzunluğunu değiştirirse panik verir.
+
+### sortBy
+
+```saqut signature
+void sortBy<T, K : Comparable>(key : K(T))
+```
+
+Dizinin kendisini, `key`'in her eleman için verdiği değere göre küçükten büyüğe sıralar.
+
+**Parametreler**
+
+- **key** (`K(T)`): sıralanacak değeri verir
+
+### slice
+
+```saqut signature
+T[] slice<T>(start : int, stop : int)
+```
+
+`start`'tan `stop`'a kadar (`stop` hariç) elemanları yeni bir dizi olarak verir.
+
+**Parametreler**
+
+- **start** (`int`): alınan ilk eleman
+- **stop** (`int`): alınmayan ilk eleman
+
+**Hatalar**: `0 <= start <= stop <= length` değilse panik verir.
+
+### join
+
+```saqut signature
+string join(separator : string)
+```
+
+Bir `string[]`'i, aralarına `separator` koyarak tek metin yapar.
+
+**Parametreler**
+
+- **separator** (`string`): elemanlar arasına konan metin
+
+### toString
+
+```saqut signature
+string toString<T>()
+string toString<T>(count : int)
+```
+
+`[1, 2, 3]` biçiminde metin verir. En çok 100, ya da `count` kadar eleman gösterir; sonra `... N more` yazar.
+
+**Parametreler**
+
+- **count** (`int`): gösterilecek eleman sayısı
+
+### clear
+
+```saqut signature
+void clear<T>()
+```
+
+Bütün elemanları siler.
+
+### fill
+
+```saqut signature
+void fill<T>(value : T)
+```
+
+Her elemanı `value` yapar.
+
+**Parametreler**
+
+- **value** (`T`): yeni değer
+
+### any
+
+```saqut signature
+bool any<T>(matches : bool(T))
+```
+
+`matches`'in en az bir elemanı kabul edip etmediğini söyler; boş dizide `false`.
+
+**Parametreler**
+
+- **matches** (`bool(T)`): sınamanız
+
+### all
+
+```saqut signature
+bool all<T>(matches : bool(T))
+```
+
+`matches`'in her elemanı kabul edip etmediğini söyler; boş dizide `true`.
+
+**Parametreler**
+
+- **matches** (`bool(T)`): sınamanız
+
+### count
+
+```saqut signature
+int count<T>(matches : bool(T))
+```
+
+`matches`'in kabul ettiği elemanları sayar.
+
+**Parametreler**
+
+- **matches** (`bool(T)`): sınamanız
+
+### concat
+
+```saqut signature
+T[] concat<T>(other : T[])
+```
+
+Bu dizinin ardına `other`'ı ekleyip yeni dizi verir.
+
+**Parametreler**
+
+- **other** (`T[]`): sona eklenen dizi
+
+### reverse
+
+```saqut signature
+void reverse<T>()
+```
+
+Dizinin kendisini ters çevirir.
+
+### swap
+
+```saqut signature
+void swap<T>(first : int, second : int)
+```
+
+İki elemanın yerini değiştirir.
+
+**Parametreler**
+
+- **first** (`int`): birinin konumu
+- **second** (`int`): ötekinin konumu
+
+**Hatalar**: Konum aralık dışındaysa panik verir.
+
+### binarySearch
+
+```saqut signature
+opt<int> binarySearch<T : Comparable>(
+    wanted : T
+)
+```
+
+Küçükten büyüğe sıralı dizide hızlı arama. `wanted`'ın ilk konumunu verir, yoksa `null`. Sırasız dizide cevabın anlamı yoktur.
+
+**Parametreler**
+
+- **wanted** (`T`): aranan eleman
+
+### lastIndexOf
+
+```saqut signature
+opt<int> lastIndexOf<T : Equatable>(
+    wanted : T
+)
+```
+
+Son `wanted`'ın konumunu verir, yoksa `null`.
+
+**Parametreler**
+
+- **wanted** (`T`): aranan eleman
+
+### findLast
+
+```saqut signature
+opt<T> findLast<T>(matches : bool(T))
+```
+
+`matches`'in kabul ettiği son elemanı verir, yoksa `null`.
+
+**Parametreler**
+
+- **matches** (`bool(T)`): sınamanız
+
+### equals
+
+```saqut signature
+bool equals<T : Equatable>(other : T[])
+```
+
+İki dizinin aynı uzunlukta ve aynı sırada eşit elemanlı olup olmadığını söyler.
+
+**Parametreler**
+
+- **other** (`T[]`): karşılaştırılan dizi
+
+### min
+
+```saqut signature
+opt<T> min<T : Comparable>()
+```
+
+En küçük elemanı verir, boş dizide `null`.
+
+### max
+
+```saqut signature
+opt<T> max<T : Comparable>()
+```
+
+En büyük elemanı verir, boş dizide `null`.
+
+### minBy
+
+```saqut signature
+opt<T> minBy<T, K : Comparable>(key : K(T))
+```
+
+`key` değeri en küçük elemanı verir, yoksa `null`.
+
+**Parametreler**
+
+- **key** (`K(T)`): karşılaştırılacak değeri verir
+
+### maxBy
+
+```saqut signature
+opt<T> maxBy<T, K : Comparable>(key : K(T))
+```
+
+`key` değeri en büyük elemanı verir, yoksa `null`.
+
+**Parametreler**
+
+- **key** (`K(T)`): karşılaştırılacak değeri verir
+
+### sum
+
+```saqut signature
+int sum()
+uint sum()
+long sum()
+ulong sum()
+double sum()
+decimal sum()
+```
+
+Sayı dizisinin elemanlarını toplar; boş dizide 0. Taşma `+` gibi davranır.
+
+### take
+
+```saqut signature
+T[] take<T>(count : int)
+```
+
+İlk `count` elemanı verir, daha azsa hepsini.
+
+**Parametreler**
+
+- **count** (`int`): kaç tane
+
+**Hatalar**: `count` negatifse panik verir.
+
+### skip
+
+```saqut signature
+T[] skip<T>(count : int)
+```
+
+İlk `count` elemandan sonrakileri verir; daha azsa boş dizi.
+
+**Parametreler**
+
+- **count** (`int`): atlanacak sayı
+
+**Hatalar**: `count` negatifse panik verir.
+
+### chunk
+
+```saqut signature
+T[][] chunk<T>(size : int)
+```
+
+Diziyi `size` elemanlı parçalara böler; sonuncusu kısa olabilir.
+
+**Parametreler**
+
+- **size** (`int`): bir parçadaki eleman sayısı
+
+**Hatalar**: `size` 1'den küçükse panik verir.
+
+### partition
+
+```saqut signature
+T[][] partition<T>(matches : bool(T))
+```
+
+İki dizi verir: önce `matches`'in kabul ettikleri, sonra ötekiler.
+
+**Parametreler**
+
+- **matches** (`bool(T)`): sınamanız
+
+### flatMap
+
+```saqut signature
+U[] flatMap<T, U>(transform : U[](T))
+```
+
+Her eleman için `transform`'u çağırır ve verdiği dizileri birleştirir.
+
+**Parametreler**
+
+- **transform** (`U[](T)`): bir eleman için dizi verir
+
+### distinct
+
+```saqut signature
+T[] distinct<T : Equatable>()
+```
+
+Tekrarsız elemanları ilk görüldükleri sırayla verir. Çok büyük dizilerde yavaştır.
+
+### Pair
+
+```saqut signature
+struct Pair<A, B> {
+    first : A;
+    second : B;
+}
+```
+
+İki değer bir arada; [`zip`](/tr/array-members/#zip) verir.
+
+**Alanlar**
+
+- **first** (`A`): bu diziden gelen değer
+- **second** (`B`): öteki diziden gelen değer
+
+### zip
+
+```saqut signature
+Pair<T, U>[] zip<T, U>(other : U[])
+```
+
+İki dizinin elemanlarını yan yana eşler; kısa olanın uzunluğu kadar.
+
+**Parametreler**
+
+- **other** (`U[]`): ikinci dizi
+
+### range
+
+```saqut signature
+int[] range(start : int, stop : int)
+```
+
+`start`'tan `stop`'a kadar (`stop` hariç) sayıları verir; `stop`, `start`'tan büyük değilse boştur.
+
+**Parametreler**
+
+- **start** (`int`): ilk sayı
+- **stop** (`int`): bitiş, dahil değil
+
+## Örnekler
+
+### Bakma
 
 ```saqut title="read.sqt"
 int main() {
@@ -41,16 +585,7 @@ true
 [4, 1, ... 1 more]
 ```
 
-## Değiştirme
-
-| Üye | Yaptığı | Hata |
-|---|---|---|
-| `push(x)` | sona ekler | |
-| `pop()` | sondakini çıkarır; `opt<T>` | |
-| `insert(i, x)` | `i` indeksinin önüne ekler, `0 <= i <= length` | dışında panic |
-| `removeAt(i)` | `i`. elemanı silip döndürür | aralık dışında panic |
-| `sort()`, `sortBy(key)` | küçükten büyüğe, eşitlerin sırasını koruyarak | |
-| `reverse()`, `fill(x)`, `clear()` | | |
+### Değiştirme
 
 ```saqut title="change.sqt"
 int main() {
@@ -82,17 +617,7 @@ int main() {
 0
 ```
 
-## Yeni değer üretme
-
-| Üye | Verdiği | Hata |
-|---|---|---|
-| `slice(start, stop)` | `start`'tan `stop`'a kadar elemanlar | `0 <= start <= stop <= length` değilse panic |
-| `concat(other)` | bu dizi ve ardından `other` | |
-| `map(f)`, `filter(f)` | yeni dizi | |
-| `find(f)`, `findIndex(f)` | `opt` | |
-| `any(f)`, `all(f)`, `count(f)` | `f`'nin kabul ettiği elemanlarla ilgili | |
-| `reduce(start, f)` | hepsinden kurulan tek değer | |
-| `forEach(f)` | her biri için `f`'yi çalıştırır | |
+### Yeni değer üretme
 
 ```saqut title="make.sqt"
 int main() {
@@ -144,30 +669,6 @@ int main() {
 a-b-c
 [1, 4, 9]
 ```
-
-Bir üye ya da `for..in` gezerken dizinin eleman sayısını değiştirmek panic verir. `T.create(n)` ve `T.create(n, value)` temel tiplerde dizi kurar; negatif `n` panic verir. `join`, `string[]` üyesidir.
-
-## Diğer üyeler
-
-| Üye | Verdiği | Hata |
-|---|---|---|
-| `sort(compare)` | sizin işlevinize göre sıralar: negatif sonuç ilkini öne alır | |
-| `swap(i, j)` | iki elemanın yerini değiştirir | aralık dışıysa panik |
-| `binarySearch(x)` | artan sıralı dizide yer, `opt<int>`; sıralı değilse anlamsız | |
-| `lastIndexOf(x)`, `findLast(f)` | sondan arar; `opt` | |
-| `equals(other)` | aynı uzunluk ve eşit elemanlar | |
-| `min()`, `max()`, `minBy(key)`, `maxBy(key)` | en küçük ya da en büyük; `opt<T>` | |
-| `sum()` | sayı dizileri için | |
-| `take(n)`, `skip(n)` | ilk `n` tanesi ya da onlardan sonrası | `n` negatifse panik |
-| `chunk(size)` | `size` elemanlık parçalar | `size` 1'den küçükse panik |
-| `partition(f)` | iki dizi: `f`'nin kabul ettikleri, sonra diğerleri | |
-| `flatMap(f)` | `f`'nin verdiği diziler art arda | |
-| `distinct()` | tekrarsız; çok büyük dizilerde yavaş | |
-| `zip(other)` | iki dizinin çiftleri, kısa olanın uzunluğunda | |
-
-Karşılaştıran üyeler `Equatable` ya da `Comparable` eleman ister. `zip` `first` ve `second` alanlı `Pair<A, B>` değerleri verir; `int[] range(start, stop)` `start`'tan `stop`'a kadar (`stop` hariç) sayıları verir. İkisini kullanırken import edin: `import { range, Pair } from "array";`.
-
-- `struct Pair<A, B>`<br />`first : A`, `second : B`; `zip`'in verdiği değer
 
 ```saqut title="arr.sqt"
 import { range, Pair } from "array";

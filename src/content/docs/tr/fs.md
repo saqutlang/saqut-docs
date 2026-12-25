@@ -1,16 +1,906 @@
 ---
 title: "fs"
 description: "Dosya ve dizin okuyun, yazın ve yönetin."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 `fs` modülü dosya ve dizinlerle çalışır. Başarısız olabilen işlem [`Result`](/tr/errors/) döndürür.
 
+## Başvuru
+
+`fs` modülünün dışa aktardığı bütün adlar. Metotlar için import gerekmez. **Hatalar** altında "sistem reddederse" yazan yerde neden iletidedir; örneğin olmayan dosya ya da eksik izin.
+
+### readFile
+
+```saqut signature
+Result<byte[]> readFile(path : string)
+Result<byte[]> readFile(
+    path : string,
+    offset : long,
+    size : int
+)
+```
+
+Dosyanın tamamını ya da `offset` konumundan `size` bayt okur. Dosya sonunda daha az, sonrasında hiç bayt gelmez.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+- **offset** (`long`): başlangıç, bayt olarak, 0 ya da daha büyük
+- **size** (`int`): en çok kaç bayt, 0 ya da daha büyük
+
+**Dönüş**: baytlar.
+
+**Hatalar**: Sistem reddederse ya da `offset` veya `size` eksiyse.
+
+### writeFile
+
+```saqut signature
+Result<void> writeFile(
+    path : string,
+    data : byte[]
+)
+```
+
+Dosyayı yazar: yoksa oluşturur, varsa içeriğini değiştirir. Var olan dosya izinlerini korur.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+- **data** (`byte[]`): yeni içerik
+
+**Hatalar**: Sistem reddederse.
+
+### appendFile
+
+```saqut signature
+Result<void> appendFile(
+    path : string,
+    data : byte[]
+)
+```
+
+Dosyanın sonuna veri ekler; dosya yoksa oluşturur.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+- **data** (`byte[]`): eklenecek baytlar
+
+**Hatalar**: Sistem reddederse.
+
+### existsFile
+
+```saqut signature
+bool existsFile(path : string)
+```
+
+Bu adda bir dosya ya da dizin var mı?
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Dönüş**: `true` ya da `false`.
+
+### isFile
+
+```saqut signature
+bool isFile(path : string)
+```
+
+Dosya mı?
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Dönüş**: `true` ya da `false`.
+
+### isDirectory
+
+```saqut signature
+bool isDirectory(path : string)
+```
+
+Dizin mi?
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Dönüş**: `true` ya da `false`.
+
+### File
+
+```saqut signature
+struct File {
+    id : long;
+    path : string;
+}
+```
+
+Nerede kaldığını hatırlayan açık bir dosya. İşiniz bitince kapatın.
+
+**Alanlar**
+
+- **id** (`long`): kütüphanenin kullandığı sayı; değiştirmeyin
+- **path** (`string`): açılırken verilen yol
+
+#### File.read
+
+```saqut signature
+Result<byte[]> read(max : int)
+```
+
+Sıradaki baytları okur.
+
+**Parametreler**
+
+- **max** (`int`): en çok bayt sayısı, en az 1
+
+**Dönüş**: baytlar; dosya sonunda boş dizi.
+
+**Hatalar**: Verilen `max` 1'den küçükse, dosya kapalıysa ya da sistem reddederse.
+
+#### File.readLine
+
+```saqut signature
+Result<opt<string>> readLine()
+```
+
+Sıradaki satırı `\n` olmadan okur. Önündeki `\r` kalır.
+
+**Dönüş**: satır; dosya sonunda `null`.
+
+**Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+#### File.write
+
+```saqut signature
+Result<void> write(data : byte[])
+```
+
+Verinin tamamını bulunulan konuma yazar.
+
+**Parametreler**
+
+- **data** (`byte[]`): baytlar
+
+**Hatalar**: Dosya yalnız okumak için açılmışsa ya da kapalıysa veya sistem reddederse.
+
+#### File.seek
+
+```saqut signature
+Result<void> seek(position : long)
+```
+
+Bir konuma gider. Konum dosya sonunun ötesinde olabilir.
+
+**Parametreler**
+
+- **position** (`long`): baştan bayt, 0 ya da daha büyük
+
+**Hatalar**: Konum eksiyse ya da dosya kapalıysa.
+
+#### File.position
+
+```saqut signature
+Result<long> position()
+```
+
+Sonraki okuma ya da yazmanın yerini sorar.
+
+**Dönüş**: baştan bayt.
+
+**Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+#### File.truncate
+
+```saqut signature
+Result<void> truncate(size : long)
+```
+
+Dosyayı keser ya da (sıfırlarla) uzatır. Konum değişmez.
+
+**Parametreler**
+
+- **size** (`long`): yeni boyut, bayt, 0 ya da daha büyük
+
+**Hatalar**: Boyut eksiyse, dosya kapalıysa ya da sistem reddederse.
+
+#### File.sync
+
+```saqut signature
+Result<void> sync()
+```
+
+Yazılan veri diske gerçekten ulaşana kadar bekler.
+
+**Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+#### File.tryLock
+
+```saqut signature
+Result<bool> tryLock()
+```
+
+Başka tutan yoksa dosyanın kilidini alır. Kilit yalnız onu isteyenleri dışarıda tutar.
+
+**Dönüş**: başkası tutuyorsa `false`.
+
+**Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+#### File.lock
+
+```saqut signature
+Result<void> lock()
+```
+
+[`File.tryLock`](/tr/fs/#filetrylock) gibidir, ama kilit boşalana kadar bekler.
+
+**Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+#### File.unlock
+
+```saqut signature
+Result<void> unlock()
+```
+
+Kilidi bırakır.
+
+**Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+#### File.close
+
+```saqut signature
+void close()
+```
+
+Dosyayı kapatır ve kilidini bırakır. İkinci kez kapatmak bir şey yapmaz.
+
+### openRead
+
+```saqut signature
+Result<File> openRead(path : string)
+```
+
+Var olan bir dosyayı okumak için açar.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+
+**Dönüş**: bir [`File`](/tr/fs/#file).
+
+**Hatalar**: Sistem reddederse.
+
+### openWrite
+
+```saqut signature
+Result<File> openWrite(path : string)
+```
+
+Dosyayı yazmak için açar: yoksa oluşturur, varsa içini boşaltır.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+
+**Dönüş**: bir [`File`](/tr/fs/#file).
+
+**Hatalar**: Sistem reddederse.
+
+### openAppend
+
+```saqut signature
+Result<File> openAppend(path : string)
+```
+
+Sonuna yazmak için açar; gerekirse oluşturur. Her yazma sona gider.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+
+**Dönüş**: bir [`File`](/tr/fs/#file).
+
+**Hatalar**: Sistem reddederse.
+
+### openUpdate
+
+```saqut signature
+Result<File> openUpdate(path : string)
+```
+
+Var olan dosyayı boşaltmadan okuyup yazmak için açar.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+
+**Dönüş**: bir [`File`](/tr/fs/#file).
+
+**Hatalar**: Dosya yoksa ya da sistem reddederse.
+
+### list
+
+```saqut signature
+Result<string[]> list(path : string)
+```
+
+Dizindeki adları (yolları değil) listeler.
+
+**Parametreler**
+
+- **path** (`string`): dizin
+
+**Dönüş**: sıralı adlar.
+
+**Hatalar**: Sistem reddederse.
+
+### walk
+
+```saqut signature
+Result<string[]> walk(path : string)
+```
+
+Bir dizinin altındaki her şeyi, her derinlikte listeler. Sembolik bağların içine girmez.
+
+**Parametreler**
+
+- **path** (`string`): dizin
+
+**Dönüş**: her biri `path` ile başlayan sıralı yollar.
+
+**Hatalar**: Yol dizin değilse ya da sistem reddederse.
+
+### mkdir
+
+```saqut signature
+Result<void> mkdir(path : string)
+```
+
+Tek bir dizin oluşturur. Üst dizin var olmalıdır.
+
+**Parametreler**
+
+- **path** (`string`): dizin
+
+**Hatalar**: Üst dizin yoksa, ad zaten varsa ya da sistem reddederse.
+
+### mkdirAll
+
+```saqut signature
+Result<void> mkdirAll(path : string)
+```
+
+Dizini ve eksik bütün üst dizinleri oluşturur. Zaten varsa hata değildir.
+
+**Parametreler**
+
+- **path** (`string`): dizin
+
+**Hatalar**: Yolun bir parçası dosyaysa ya da sistem reddederse.
+
+### removeFile
+
+```saqut signature
+Result<void> removeFile(path : string)
+```
+
+Bir dosyayı ya da sembolik bağı siler; dizini değil.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+
+**Hatalar**: Yol bir dizinse ya da sistem reddederse.
+
+### removeAll
+
+```saqut signature
+Result<void> removeAll(path : string)
+```
+
+Dizini içindeki her şeyle siler; tek bir dosyayı da siler. Sormaz. Sembolik bağın kendisi silinir, gösterdiği değil.
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Hatalar**: Yol yoksa ya da sistem reddederse.
+
+### rmdir
+
+```saqut signature
+Result<void> rmdir(path : string)
+```
+
+Boş bir dizini siler.
+
+**Parametreler**
+
+- **path** (`string`): dizin
+
+**Hatalar**: Dizin boş değilse ya da sistem reddederse.
+
+### copyFile
+
+```saqut signature
+Result<void> copyFile(
+    from_ : string,
+    to : string
+)
+```
+
+Dosyayı kopyalar; hedef varsa yerine geçer.
+
+**Parametreler**
+
+- **from_** (`string`): kopyalanacak dosya
+- **to** (`string`): hedef
+
+**Hatalar**: İki ad aynı dosyaysa ya da sistem reddederse.
+
+### renameFile
+
+```saqut signature
+Result<void> renameFile(
+    from_ : string,
+    to : string
+)
+```
+
+Dosyanın adını değiştirir ya da taşır; hedef varsa yerine geçer.
+
+**Parametreler**
+
+- **from_** (`string`): eski ad
+- **to** (`string`): yeni ad
+
+**Hatalar**: Sistem reddederse.
+
+### copyDirectory
+
+```saqut signature
+Result<void> copyDirectory(
+    from_ : string,
+    to : string
+)
+```
+
+Dizini içindekilerle kopyalar. Bağlar bağ kalır, izinler korunur. Hata olursa kopyalanmış olan kalır.
+
+**Parametreler**
+
+- **from_** (`string`): kopyalanacak dizin
+- **to** (`string`): hedef; var olmamalı, üst dizini var olmalı
+
+**Hatalar**: Kaynak dizin değilse, hedef varsa ya da kaynağın içindeyse veya sistem reddederse.
+
+### createFile
+
+```saqut signature
+Result<void> createFile(path : string)
+```
+
+Yeni boş bir dosya oluşturur.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+
+**Hatalar**: Ad zaten varsa ya da sistem reddederse.
+
+### isEmpty
+
+```saqut signature
+Result<bool> isEmpty(path : string)
+```
+
+İçi boş bir dizin ya da boyutu 0 olan bir dosya mı?
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Dönüş**: `true` ya da `false`.
+
+**Hatalar**: Sistem reddederse.
+
+### fileSize
+
+```saqut signature
+Result<long> fileSize(path : string)
+```
+
+Dosyanın boyutunu sorar.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+
+**Dönüş**: bayt olarak boyut.
+
+**Hatalar**: Yol bir dizinse ya da sistem reddederse.
+
+### modifiedTime
+
+```saqut signature
+Result<long> modifiedTime(path : string)
+```
+
+Son değişiklik zamanını sorar.
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Dönüş**: 1970-01-01 UTC'den bu yana milisaniye.
+
+**Hatalar**: Sistem reddederse.
+
+### FileInfo struct
+
+```saqut signature
+struct FileInfo {
+    size : long;
+    modified : long;
+    mode : int;
+    owner : int;
+    group : int;
+    kind : FileKind;
+}
+```
+
+Bir dosya ya da dizinin ayrıntıları.
+
+**Alanlar**
+
+- **size** (`long`): bayt
+- **modified** (`long`): son değişiklik, 1970 UTC'den bu yana milisaniye
+- **mode** (`int`): izin bitleri, 0 ile 4095 (sekizli 644, 420 eder)
+- **owner** (`int`): sahibin numarası
+- **group** (`int`): grubun numarası
+- **kind** (`FileKind`): bir [`FileKind`](/tr/fs/#filekind)
+
+### FileKind
+
+```saqut signature
+enum FileKind {
+    File,
+    Directory,
+    Symlink,
+    Other
+}
+```
+
+Bir yolun neyi adlandırdığı; [`FileInfo`](/tr/fs/#fileinfo-struct) içindedir.
+
+**Değerler**
+
+- **File**: sıradan dosya
+- **Directory**: dizin
+- **Symlink**: sembolik bağ; yalnız [`linkInfo`](/tr/fs/#linkinfo) bildirir
+- **Other**: başka bir şey, örneğin aygıt
+
+### fileInfo
+
+```saqut signature
+Result<FileInfo> fileInfo(path : string)
+```
+
+Ayrıntıları sorar. Sembolik bağ izlenir.
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Dönüş**: bir [`FileInfo`](/tr/fs/#fileinfo-struct).
+
+**Hatalar**: Sistem reddederse.
+
+### linkInfo
+
+```saqut signature
+Result<FileInfo> linkInfo(path : string)
+```
+
+[`fileInfo`](/tr/fs/#fileinfo) gibidir, bağın kendisi için.
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Dönüş**: bir [`FileInfo`](/tr/fs/#fileinfo-struct).
+
+**Hatalar**: Sistem reddederse.
+
+### setPermissions
+
+```saqut signature
+Result<void> setPermissions(
+    path : string,
+    mode : int
+)
+```
+
+İzin bitlerini değiştirir. Sembolik bağ izlenir.
+
+**Parametreler**
+
+- **path** (`string`): yol
+- **mode** (`int`): 0 ile 4095; sekizli 755, 493 eder
+
+**Hatalar**: Sayı aralık dışındaysa ya da sistem reddederse.
+
+### isExecutable
+
+```saqut signature
+bool isExecutable(path : string)
+```
+
+Bu program dosyayı çalıştırabilir mi?
+
+**Parametreler**
+
+- **path** (`string`): dosya
+
+**Dönüş**: `true` ya da `false`.
+
+### setModifiedTime
+
+```saqut signature
+Result<void> setModifiedTime(
+    path : string,
+    milliseconds : long
+)
+```
+
+Son değişiklik zamanını ayarlar.
+
+**Parametreler**
+
+- **path** (`string`): yol
+- **milliseconds** (`long`): 1970 UTC'den bu yana
+
+**Hatalar**: Sistem reddederse.
+
+### symlink
+
+```saqut signature
+Result<void> symlink(
+    target : string,
+    path : string
+)
+```
+
+Sembolik bağ yapar: başka bir yolu gösteren dosya.
+
+**Parametreler**
+
+- **target** (`string`): gösterdiği yer, yazıldığı gibi
+- **path** (`string`): yeni bağ
+
+**Hatalar**: Sistem reddederse, örneğin ad zaten varsa.
+
+### hardLink
+
+```saqut signature
+Result<void> hardLink(
+    target : string,
+    path : string
+)
+```
+
+Bir dosyaya ikinci bir ad verir.
+
+**Parametreler**
+
+- **target** (`string`): var olan dosya
+- **path** (`string`): ikinci ad
+
+**Hatalar**: Sistem reddederse.
+
+### readLink
+
+```saqut signature
+Result<string> readLink(path : string)
+```
+
+Sembolik bağın nereyi gösterdiğini okur.
+
+**Parametreler**
+
+- **path** (`string`): bağ
+
+**Dönüş**: bağda yazıldığı gibi hedef.
+
+**Hatalar**: Yol bağ değilse ya da sistem reddederse.
+
+### realPath
+
+```saqut signature
+Result<string> realPath(path : string)
+```
+
+Bağlar, `.` ve `..` olmadan tam yolu verir.
+
+**Parametreler**
+
+- **path** (`string`): var olan bir yol
+
+**Dönüş**: yol.
+
+**Hatalar**: Yol yoksa ya da sistem reddederse.
+
+### createTempFile
+
+```saqut signature
+Result<string> createTempFile(
+    prefix : string
+)
+```
+
+Geçici dizinde yalnız size ait yeni boş bir dosya oluşturur. Silmek size düşer.
+
+**Parametreler**
+
+- **prefix** (`string`): adın başı, `/` içermez
+
+**Dönüş**: yol.
+
+**Hatalar**: Önekte `/` varsa ya da sistem reddederse.
+
+### createTempDirectory
+
+```saqut signature
+Result<string> createTempDirectory(
+    prefix : string
+)
+```
+
+[`createTempFile`](/tr/fs/#createtempfile) gibidir, dizin yapar. [`removeAll`](/tr/fs/#removeall) siler.
+
+**Parametreler**
+
+- **prefix** (`string`): adın başı, `/` içermez
+
+**Dönüş**: yol.
+
+**Hatalar**: Önekte `/` varsa ya da sistem reddederse.
+
+### writeFileAtomic
+
+```saqut signature
+Result<void> writeFileAtomic(
+    path : string,
+    data : byte[]
+)
+```
+
+İçeriği, okuyan hiçbir zaman yarım dosya görmeyecek biçimde değiştirir. Var olan dosyanın izinleri korunur.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+- **data** (`byte[]`): yeni içerik
+
+**Hatalar**: Sistem reddederse.
+
+### DiskSpace struct
+
+```saqut signature
+struct DiskSpace {
+    total : long;
+    available : long;
+}
+```
+
+Bir dosya sisteminin alanı, bayt olarak.
+
+**Alanlar**
+
+- **total** (`long`): toplam boyutu
+- **available** (`long`): hâlâ kullanabileceğiniz
+
+### diskSpace
+
+```saqut signature
+Result<DiskSpace> diskSpace(path : string)
+```
+
+Yolun bulunduğu dosya sisteminin alanını sorar.
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Dönüş**: bir [`DiskSpace`](/tr/fs/#diskspace-struct).
+
+**Hatalar**: Sistem reddederse.
+
+### FileChangeKind
+
+```saqut signature
+enum FileChangeKind {
+    Created,
+    Changed,
+    Removed,
+    Renamed,
+    Overflow
+}
+```
+
+Bir [`FileChange`](/tr/fs/#filechange) değerinin türü.
+
+**Değerler**
+
+- **Created**: yeni bir şey, içeri taşınan da
+- **Changed**: içerik ya da öznitelik; birden çok kez gelebilir
+- **Removed**: silindi ya da dışarı taşındı
+- **Renamed**: dizin içinde adı değişti
+- **Overflow**: değişiklikler kayboldu; dizine yeniden bakın
+
+### FileChange
+
+```saqut signature
+struct FileChange {
+    path : string;
+    oldPath : opt<string>;
+    kind : FileChangeKind;
+}
+```
+
+Bir değişiklik; [`watch`](/tr/fs/#watch) verir.
+
+**Alanlar**
+
+- **path** (`string`): izlenen yolla başlayan yol
+- **oldPath** (`opt<string>`): `Renamed` öncesindeki ad, yoksa `null`
+- **kind** (`FileChangeKind`): bir [`FileChangeKind`](/tr/fs/#filechangekind)
+
+### watch
+
+```saqut signature
+Result<channel<FileChange>> watch(
+    path : string
+)
+```
+
+Bir dizinin (ya da tek dosyanın) değişikliklerini oldukça bildirir. Alt dizinlerin içi izlenmez. Durdurmak için kanalı kapatın; yol silinince de biter.
+
+**Parametreler**
+
+- **path** (`string`): izlenecek yol
+
+**Dönüş**: bir `channel<FileChange>`; bkz. [`FileChange`](/tr/fs/#filechange).
+
+**Hatalar**: Sistem reddederse, örneğin yol yoksa.
+
+### glob
+
+```saqut signature
+Result<string[]> glob(pattern : string)
+```
+
+Kalıba uyan yolları bulur: `*` bir adın herhangi harfleri, `?` tek harf, `[a-z]` ve `[!a-z]` bir kümeden biri, `**` istenen sayıda dizin. `.` ile başlayan adlar için kalıp da öyle başlamalıdır.
+
+**Parametreler**
+
+- **pattern** (`string`): kalıp; `/` ile biterse yalnız dizinler
+
+**Dönüş**: sıralı yollar; uyan yoksa boş dizi.
+
+**Hatalar**: Kapanmamış bir `[`.
+
 ## Okuma
 
-- `Result<byte[]> readFile(path : string)`
-- `Result<byte[]> readFile(path : string, offset : long, size : int)`
+Başvuruda: [`readFile`](/tr/fs/#readfile).
 
-İlki dosyanın tamamını, ikincisi `offset` konumundan `size` bayt okur; çok büyük dosyayı parça parça okumak için bunu kullanın. Bir dosyayı azar azar okumak için aşağıdaki [açık dosyalar](#açık-dosyalar) bölümüne bakın. İkisi de bayt verir; metne [`utf8` ya da `latin1`](/tr/encoding/) çevirir. Dosya okunamazsa hata döner.
+`readFile` dosyanın tamamını ya da bir bölümünü okur; çok büyük dosyada ikinci biçimi kullanın. Bir dosyayı azar azar okumak için aşağıdaki [açık dosyalar](#açık-dosyalar) bölümüne bakın. Bayt verir; metne [`utf8` ya da `latin1`](/tr/encoding/) çevirir.
 
 ```saqut title="read.sqt"
 import { readFile, writeFile } from "fs";
@@ -50,12 +940,7 @@ Konum `long` tipindedir; bu yüzden onu bir `long` değişkeninde tutun.
 
 ## Yazma
 
-- `Result<void> writeFile(path : string, data : byte[])`<br />dosyaya yazar: yoksa oluşturur, varsa içeriğini değiştirir
-- `Result<void> appendFile(path : string, data : byte[])`<br />veriyi sona ekler; dosya yoksa oluşturur
-- `Result<void> createFile(path : string)`<br />dosya oluşturur; dosya zaten varsa hata
-- `Result<void> copyFile(from_ : string, to : string)`<br />dosyayı kopyalar; hedefin üstüne yazar
-- `Result<void> renameFile(from_ : string, to : string)`<br />adını değiştirir; hedefin üstüne yazar
-- `Result<void> removeFile(path : string)`<br />dosyayı siler
+Başvuruda: [`writeFile`](/tr/fs/#writefile), [`appendFile`](/tr/fs/#appendfile), [`createFile`](/tr/fs/#createfile), [`copyFile`](/tr/fs/#copyfile), [`renameFile`](/tr/fs/#renamefile), [`removeFile`](/tr/fs/#removefile).
 
 İşlem yapılamazsa hata döner. `Result<void>` değer taşımayan sonuçtur: yalnız başarı ya da hata.
 
@@ -92,12 +977,7 @@ createFile "log.txt": File exists
 
 ## Bir yol hakkında soru sormak
 
-- `bool existsFile(path : string)`<br />bu adda bir dosya ya da dizin var mı
-- `bool isFile(path : string)`<br />dosya mı
-- `bool isDirectory(path : string)`<br />dizin mi
-- `Result<bool> isEmpty(path : string)`<br />dosya ya da dizin boş mu
-- `Result<long> fileSize(path : string)`<br />bayt olarak boyut
-- `Result<long> modifiedTime(path : string)`<br />son değişiklik zamanı, Unix milisaniyesi
+Başvuruda: [`existsFile`](/tr/fs/#existsfile), [`isFile`](/tr/fs/#isfile), [`isDirectory`](/tr/fs/#isdirectory), [`isEmpty`](/tr/fs/#isempty), [`fileSize`](/tr/fs/#filesize), [`modifiedTime`](/tr/fs/#modifiedtime).
 
 `bool` döndürenler hata vermez; diğerleri yol incelenemezse hata döner.
 
@@ -127,11 +1007,7 @@ false
 
 ## Dizinler
 
-- `Result<string[]> list(path : string)`<br />dizindeki adlar (yol değil), sıralı
-- `Result<string[]> walk(path : string)`<br />altındaki her şeyin, her derinlikte, tam yolları; sembolik bağların içine girmez
-- `Result<void> mkdir(path : string)`<br />tek bir dizin oluşturur; üst dizin yoksa ya da ad zaten varsa hata
-- `Result<void> rmdir(path : string)`<br />boş dizini siler
-- `Result<void> removeAll(path : string)`<br />dizini içindekilerle siler
+Başvuruda: [`list`](/tr/fs/#list), [`walk`](/tr/fs/#walk), [`mkdir`](/tr/fs/#mkdir), [`rmdir`](/tr/fs/#rmdir), [`removeAll`](/tr/fs/#removeall).
 
 `rmdir` boş olmayan dizinde hata döner.
 
@@ -175,21 +1051,11 @@ rmdir "out": Directory not empty
 
 Bazen dosyanın tamamını birden istemezsiniz. `File`, nerede kaldığını hatırlayan açık bir dosyadır; satır satır okuyabilir ya da tek bir yerini değiştirebilirsiniz.
 
-- `struct File`
-- `Result<File> openRead(path : string)`<br />var olan dosya, okumak için
-- `Result<File> openWrite(path : string)`<br />yazmak için: dosyayı oluşturur ya da boşaltır
-- `Result<File> openAppend(path : string)`<br />sonuna yazmak için; gerekirse dosyayı oluşturur
-- `Result<File> openUpdate(path : string)`<br />**var olan** dosyayı boşaltmadan okumak ve yazmak için. Dosya oluşturmaz.
+Başvuruda: [`File`](/tr/fs/#file), [`openRead`](/tr/fs/#openread), [`openWrite`](/tr/fs/#openwrite), [`openAppend`](/tr/fs/#openappend), [`openUpdate`](/tr/fs/#openupdate).
 
 `File` üyeleri:
 
-- `Result<byte[]> read(max : int)`<br />en çok `max` bayt; boş dizi sonu gösterir
-- `Result<opt<string>> readLine()`<br />sıradaki satır, satır sonu olmadan; sonda `null`
-- `Result<void> write(data : byte[])`
-- `Result<void> seek(position : long)`, `Result<long> position()`<br />bir bayt konumuna git ya da konumu sor
-- `Result<void> truncate(size : long)`<br />dosyayı kes ya da uzat
-- `Result<void> sync()`<br />veri diske yazılana kadar bekle
-- `void close()`<br />iki kez kapatmak bir şey yapmaz
+Başvuruda: [`File.read`](/tr/fs/#fileread), [`File.readLine`](/tr/fs/#filereadline), [`File.write`](/tr/fs/#filewrite), [`File.seek`](/tr/fs/#fileseek), [`File.position`](/tr/fs/#fileposition), [`File.truncate`](/tr/fs/#filetruncate), [`File.sync`](/tr/fs/#filesync), [`File.close`](/tr/fs/#fileclose).
 
 Açtığınızı kapatın: normal biten thread dosyalarını açık bırakır. Thread panic ile ölürse sahip olduğu dosyalar kapatılır ([ne olunca ne durur](/tr/what-stops-when/)).
 
@@ -251,9 +1117,7 @@ openUpdate "missing.txt": No such file or directory
 
 **Kilit**, iki programın aynı dosya üzerinde aynı anda çalışmasını önler. Yalnız kilidi soran programları dışarıda tutar.
 
-- `Result<bool> tryLock()`<br />kilidi alır; başkası tutuyorsa `false`
-- `Result<void> lock()`<br />boşalana kadar bekler
-- `Result<void> unlock()`
+Başvuruda: [`File.tryLock`](/tr/fs/#filetrylock), [`File.lock`](/tr/fs/#filelock), [`File.unlock`](/tr/fs/#fileunlock).
 
 `close` da kilidi bırakır.
 
@@ -289,17 +1153,7 @@ second holds the lock
 
 ## Ayrıntılar, bağlantılar ve izinler
 
-- `Result<FileInfo> fileInfo(path : string)`<br />boyut, zaman, izinler ve tür; sembolik bağlantı izlenir
-- `Result<FileInfo> linkInfo(path : string)`<br />aynısı bağlantının kendisi için
-- `struct FileInfo { size : long; modified : long; mode : int; owner : int; group : int; kind : FileKind; }`
-- `enum FileKind { File, Directory, Symlink, Other }`
-- `Result<void> setPermissions(path : string, mode : int)`<br />izin bitleri; sekizlik 755, 493 eder
-- `bool isExecutable(path : string)`
-- `Result<void> setModifiedTime(path : string, milliseconds : long)`
-- `Result<void> symlink(target : string, path : string)`<br />**sembolik bağlantı**: başka bir yolu gösteren dosya
-- `Result<void> hardLink(target : string, path : string)`<br />aynı dosyaya ikinci bir ad
-- `Result<string> readLink(path : string)`<br />bağlantının gösterdiği yer
-- `Result<string> realPath(path : string)`<br />bağlantı, `.` ve `..` olmadan tam yol
+Başvuruda: [`fileInfo`](/tr/fs/#fileinfo), [`linkInfo`](/tr/fs/#linkinfo), [`FileInfo`](/tr/fs/#fileinfo-struct), [`FileKind`](/tr/fs/#filekind), [`setPermissions`](/tr/fs/#setpermissions), [`isExecutable`](/tr/fs/#isexecutable), [`setModifiedTime`](/tr/fs/#setmodifiedtime), [`symlink`](/tr/fs/#symlink), [`hardLink`](/tr/fs/#hardlink), [`readLink`](/tr/fs/#readlink), [`realPath`](/tr/fs/#realpath).
 
 ```saqut title="info.sqt"
 import { writeFile, fileInfo, linkInfo, setPermissions, isExecutable, setModifiedTime, modifiedTime, symlink, hardLink, readLink, realPath, FileInfo, FileKind } from "fs";
@@ -349,12 +1203,7 @@ run.sh
 
 ## Başka dizin ve dosya araçları
 
-- `Result<void> mkdirAll(path : string)`<br />eksik üst dizinleri de yapar; varsa hata değildir
-- `Result<string> createTempFile(prefix : string)`, `Result<string> createTempDirectory(prefix : string)`<br />geçici dizinde yeni ve size özel bir tane; siz silersiniz
-- `Result<void> writeFileAtomic(path : string, data : byte[])`<br />içeriği, okuyan hiç yarım dosya görmeyecek biçimde değiştirir
-- `Result<DiskSpace> diskSpace(path : string)`<br />`struct DiskSpace { total : long; available : long; }`, bayt cinsinden
-- `Result<void> copyDirectory(from_ : string, to : string)`<br />bütün bir dizini kopyalar. `to` henüz **olmamalı**; var olan hedef reddedilir.
-- `Result<string[]> glob(pattern : string)`<br />kalıba uyan yollar: `*` tek bir addaki herhangi harfler, `?` tek harf, `[a-z]` kümeden biri, `**` herhangi sayıda dizin
+Başvuruda: [`mkdirAll`](/tr/fs/#mkdirall), [`createTempFile`](/tr/fs/#createtempfile), [`createTempDirectory`](/tr/fs/#createtempdirectory), [`writeFileAtomic`](/tr/fs/#writefileatomic), [`diskSpace`](/tr/fs/#diskspace), [`copyDirectory`](/tr/fs/#copydirectory), [`glob`](/tr/fs/#glob).
 
 ```saqut title="more.sqt"
 import { mkdirAll, createTempFile, createTempDirectory, writeFileAtomic, diskSpace, copyDirectory, glob, readFile, removeFile, removeAll, DiskSpace } from "fs";
@@ -402,9 +1251,7 @@ true
 
 ## Değişiklikleri izleme
 
-- `Result<channel<FileChange>> watch(path : string)`<br />bir dizinin (ya da dosyanın) değişiklikleri, oldukça
-- `struct FileChange { path : string; oldPath : opt<string>; kind : FileChangeKind; }`<br />`oldPath`, `Renamed` için eski addır
-- `enum FileChangeKind { Created, Changed, Removed, Renamed, Overflow }`<br />`Overflow` değişikliklerin kaybolduğu demektir; dizine yeniden bakın
+Başvuruda: [`watch`](/tr/fs/#watch), [`FileChange`](/tr/fs/#filechange), [`FileChangeKind`](/tr/fs/#filechangekind).
 
 Yalnız dizinin kendisi izlenir, alt dizinlerin içi izlenmez. Durdurmak için kanalı kapatın.
 

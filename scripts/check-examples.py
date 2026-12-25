@@ -22,6 +22,7 @@ Words after the language on a saQut fence:
     silent             runs, prints nothing, needs no result block
     module             helper file (needs title=), written next to the next runnable block
     fragment           not compiled; listed in the report
+    signature          the signatures of a reference entry (scripts/reference.py); not compiled
 
 Pages with `draft: true` are not published and are not checked; they are listed.
 
@@ -172,6 +173,8 @@ def collect(docs):
             if block.lang != "saqut":
                 continue
             last = None
+            if "signature" in block.flags:
+                continue
             if "fragment" in block.flags:
                 fragments.append(f"{page}:{block.line}")
             elif "module" in block.flags:

@@ -1,9 +1,165 @@
 ---
 title: "csv"
 description: "Virgülle ayrılmış metin olarak tutulan tabloları okumak ve yazmak."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 **CSV** (virgülle ayrılmış değerler), tablolar için basit bir metin biçimidir: her satır bir kayıt, değerlerin arasında virgül. Hesap tablosu programları bu biçimde kaydedip açabilir. `csv` modülü onu okur ve yazar.
+
+## Başvuru
+
+Adlar `"csv"`'den import ister; metotlar istemez. Her değer metindir: tip tahmini yapılmaz.
+
+### parseCsv
+
+```saqut signature
+Result<Csv> parseCsv(text : string)
+Result<Csv> parseCsv(
+    text : string,
+    separator : string
+)
+```
+
+İlk satırı sütun adları olan tabloyu okur. Tırnaklı değer ayırıcı, satır sonu ve ikilenmiş tırnak (`""`) içerebilir.
+
+**Parametreler**
+
+- **text** (`string`): CSV metni
+- **separator** (`string`): `"` ve satır sonu dışında tek bir ASCII karakter; varsayılan `,`
+
+**Hatalar**: Metin boş ya da bozuktur, satır uzunlukları farklıdır ya da sütun adı boş veya yinelenmiştir. İleti satır ve sütunu söyler. İzin verilmeyen ayırıcı da hatadır.
+
+### Csv
+
+```saqut signature
+struct Csv {
+    header : CsvHeader;
+    records : CsvRow[];
+}
+```
+
+Bir tablo: sütun adları ve satırlar.
+
+**Alanlar**
+
+- **header** (`CsvHeader`): modülün kendi alanı; değiştirmeyin
+- **records** (`CsvRow[]`): modülün kendi alanı; değiştirmeyin
+
+#### Csv.names
+
+```saqut signature
+string[] names()
+```
+
+Sütun adları, sırayla.
+
+#### Csv.rows
+
+```saqut signature
+CsvRow[] rows()
+```
+
+Ad satırı dışındaki satırlar.
+
+#### Csv.toString
+
+```saqut signature
+string toString()
+```
+
+Tabloyu metin yapar: değerler arasında `,`, her satırdan sonra CRLF (görünmeyen iki karakter). Değer yalnız gerektiğinde tırnaklanır.
+
+### CsvRow
+
+```saqut signature
+struct CsvRow {
+    header : CsvHeader;
+    fields : string[];
+}
+```
+
+Bir satır: her sütun için bir değer.
+
+**Alanlar**
+
+- **header** (`CsvHeader`): modülün kendi alanı; değiştirmeyin
+- **fields** (`string[]`): modülün kendi alanı; değiştirmeyin
+
+#### CsvRow.get
+
+```saqut signature
+Result<string> get(name : string)
+```
+
+Bu adlı sütundaki değer.
+
+**Parametreler**
+
+- **name** (`string`): sütun adı
+
+**Hatalar**: Böyle bir sütun yoktur.
+
+#### CsvRow.has
+
+```saqut signature
+bool has(name : string)
+```
+
+Bu adlı sütun olup olmadığını söyler.
+
+**Parametreler**
+
+- **name** (`string`): sütun adı
+
+#### CsvRow.values
+
+```saqut signature
+string[] values()
+```
+
+Satırın bütün değerleri, sütun sırasıyla.
+
+### parseCsvRecords
+
+```saqut signature
+Result<string[][]> parseCsvRecords(
+    text : string
+)
+Result<string[][]> parseCsvRecords(
+    text : string,
+    separator : string
+)
+```
+
+Ad satırı olmayan metni okur; her satır bir kayıttır. Bütün satırlar ilki kadar alan içermelidir.
+
+**Parametreler**
+
+- **text** (`string`): CSV metni
+- **separator** (`string`): `"` ve satır sonu dışında tek bir ASCII karakter; varsayılan `,`
+
+**Hatalar**: Metin boş ya da bozuktur veya satır uzunlukları farklıdır.
+
+### newCsv
+
+```saqut signature
+Result<Csv> newCsv(
+    names : string[],
+    rows : string[][]
+)
+```
+
+Sütun adları ve satırlardan tablo kurar; [`Csv.toString`](/tr/csv/#csvtostring) ile yazılır.
+
+**Parametreler**
+
+- **names** (`string[]`): sütun adları
+- **rows** (`string[][]`): değer satırları
+
+**Hatalar**: Sütun yoktur, ad boş ya da yinelenmiştir veya bir satırın değer sayısı farklıdır.
+
+## İlk örnek
 
 ```saqut title="first.sqt"
 import { parseCsv, Csv, CsvRow } from "csv";
@@ -32,24 +188,6 @@ Kim lives in Izmir
 İlk satır sütun adlarını tutar. `rows` diğer satırları verir, `get` değeri sütun adıyla bulur.
 
 ## Okuma
-
-- `Result<Csv> parseCsv(text : string)`<br />ilk satırı sütun adları olan bir tablo
-- `Result<Csv> parseCsv(text : string, separator : string)`<br />aynısı başka bir ayraçla: `"` ve satır sonu dışında tek bir ASCII karakter
-- `Result<string[][]> parseCsvRecords(text : string)`<br />ad satırı olmayan metin; her satır bir kayıttır
-- `Result<string[][]> parseCsvRecords(text : string, separator : string)`<br />aynısı başka bir ayraçla
-
-Tırnak içindeki bir değer ayracı, satır sonlarını ve iki kez yazılmış tırnakları (`""`) taşıyabilir. Her değer metindir; tip tahmini yapılmaz, gerekirse [`int.parse`](/tr/errors/) gibi işlevlerle dönüştürün.
-
-`Csv` üzerinde:
-
-- `string[] names()`<br />sütun adları
-- `CsvRow[] rows()`<br />ad satırı hariç satırlar
-
-`CsvRow` üzerinde:
-
-- `Result<string> get(name : string)`<br />bu sütundaki değer; öyle bir sütun yoksa hata
-- `bool has(name : string)`<br />bu adda sütun var mı
-- `string[] values()`<br />sütun sırasıyla bütün değerler
 
 ```saqut title="row.sqt"
 import { parseCsv, Csv, CsvRow } from "csv";
@@ -108,11 +246,6 @@ a + b
 ```
 
 ## Yazma
-
-- `Result<Csv> newCsv(names : string[], rows : string[][])`<br />sütun adları ve satırlardan bir tablo
-- `string toString()`<br />tablonun metni
-
-Bir değer yalnız gerektiğinde tırnak içine alınır. Her satır CR ve LF ile biter; bunlar CSV standardının kullandığı, görünmeyen iki karakterdir.
 
 ```saqut title="write.sqt"
 import { newCsv, Csv } from "csv";

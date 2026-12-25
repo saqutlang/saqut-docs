@@ -1,6 +1,8 @@
 ---
 title: "thread"
 description: "Green thread'lerin beklemesini ve çalışmasını yönetin."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 [Thread'leri](/tr/threads/) yöneten fonksiyonlar.
@@ -32,13 +34,69 @@ main
 slow thread
 ```
 
-| İmza | Ne yapar |
-|---|---|
-| `void sleep(milliseconds : int)` | çağıran thread en az bu kadar bekler |
-| `void yieldNow()` | hazır olan diğer thread'ler bir kez çalışır |
-| `int cpuCount()` | işlemci sayısı |
-| `void setMaxRunning(count : int)` | aynı anda en çok bu kadar işletim sistemi thread'i çalışır; en az 1 |
-| `int maxRunning()` | bu sınır |
-| `void setPreemption(on : bool)` | `true` (varsayılan): başkası hazırken 10 ms'den uzun çalışan thread kesilir; `false`: işlemciyi yalnız kendisi bırakır |
-
 Hiçbiri hata döndürmez.
+
+## Başvuru
+
+Bu fonksiyonlar `"thread"`'den import ister.
+
+### sleep
+
+```saqut signature
+void sleep(milliseconds : int)
+```
+
+Çağıran thread'i en az bu kadar bekletir; bu sırada ötekiler çalışır.
+
+**Parametreler**
+
+- **milliseconds** (`int`): bekleme süresi
+
+### yieldNow
+
+```saqut signature
+void yieldNow()
+```
+
+Hazır bekleyen öteki thread'lere bir kez sıra verir.
+
+### cpuCount
+
+```saqut signature
+int cpuCount()
+```
+
+İşlemci sayısını verir.
+
+### setMaxRunning
+
+```saqut signature
+void setMaxRunning(count : int)
+```
+
+Aynı anda en çok kaç işletim sistemi thread'inin çalışacağını ayarlar.
+
+**Parametreler**
+
+- **count** (`int`): sınır; 1'den küçük değerler 1 sayılır
+
+### maxRunning
+
+```saqut signature
+int maxRunning()
+```
+
+Bu sınırı verir.
+
+### setPreemption
+
+```saqut signature
+void setPreemption(on : bool)
+```
+
+`true` (varsayılan) iken, başka biri hazır beklerken 10 ms'den uzun çalışan thread kesilir. `false` iken işlemciyi yalnız kendisi bırakır: bekleyerek, [`sleep`](/tr/thread-module/#sleep) ya da [`yieldNow`](/tr/thread-module/#yieldnow) ile.
+
+**Parametreler**
+
+- **on** (`bool`): kesmeyi açar ya da kapatır
+

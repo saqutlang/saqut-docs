@@ -1,14 +1,105 @@
 ---
 title: "sys"
 description: "Ortam değişkenleri ve program argümanları."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 `sys` modülü programa başlatılırken verilenleri sunar.
 
-- `opt<string> env(name : string)`<br />bir ortam değişkeni; tanımlı değilse null
-- `string[] args()`<br />programın argümanları; program adı bunların içinde değildir
-
 **Ortam değişkeni**, işletim sisteminin programlara verdiği adlı bir metindir. Argümanlar `--`'den sonra yazılır.
+
+## Başvuru
+
+Her ad `"sys"`'ten import ister.
+
+### args
+
+```saqut signature
+string[] args()
+```
+
+Programın argümanları, kendi adı olmadan: `saqut run a.sqt -- x y`, `x`, `y` verir.
+
+### env
+
+```saqut signature
+opt<string> env(name : string)
+```
+
+Ortam değişkeninin değeri; yoksa `null`. Boş değer `null` değildir.
+
+**Parametreler**
+
+- **name** (`string`): değişken
+
+### EnvEntry
+
+```saqut signature
+struct EnvEntry {
+    name : string;
+    value : string;
+}
+```
+
+Bir ortam değişkeni.
+
+**Alanlar**
+
+- **name** (`string`): adı
+- **value** (`string`): değeri
+
+### allEnv
+
+```saqut signature
+EnvEntry[] allEnv()
+```
+
+Bütün ortam değişkenleri, belli bir sıra olmadan.
+
+### setEnv
+
+```saqut signature
+Result<void> setEnv(
+    name : string,
+    value : string
+)
+```
+
+Bu program ve sonradan başlattığı programlar için değişken ayarlar. Program içindeki sistem kütüphaneleri (saat dilimi, ad çözme) başlangıç değerlerini görmeye devam eder.
+
+**Parametreler**
+
+- **name** (`string`): değişken
+- **value** (`string`): yeni değer
+
+**Hatalar**: Sistem adı ya da değeri kabul etmez.
+
+### removeEnv
+
+```saqut signature
+Result<void> removeEnv(name : string)
+```
+
+Değişkeni siler; olmaması hata değildir.
+
+**Parametreler**
+
+- **name** (`string`): değişken
+
+**Hatalar**: Sistem adı kabul etmez.
+
+### executablePath
+
+```saqut signature
+Result<string> executablePath()
+```
+
+Çalışan dosyanın tam yolu; `saqut run` ile saqut'un kendisidir.
+
+**Hatalar**: Sistem söyleyemez.
+
+## İlk örnek
 
 ```saqut title="use.sqt"
 import { env, args } from "sys";
@@ -42,12 +133,6 @@ two words
 ```
 
 ## Değişkenleri değiştirme ve programı bulma
-
-- `struct EnvEntry { name : string; value : string; }`
-- `EnvEntry[] allEnv()`<br />bütün ortam değişkenleri, belirli bir sıra yok
-- `Result<void> setEnv(name : string, value : string)`<br />bu program ve sonradan başlattıkları için bir değişken koyar
-- `Result<void> removeEnv(name : string)`<br />kaldırır; olmayanı kaldırmak hata değildir
-- `Result<string> executablePath()`<br />çalışan dosya; `saqut run` ile saqut'un kendisidir
 
 Programınızın içindeki sistem kütüphaneleri, örneğin saat dilimi, programın başlatıldığı değerleri görmeye devam eder.
 

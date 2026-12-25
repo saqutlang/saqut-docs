@@ -1,9 +1,123 @@
 ---
 title: "url"
 description: "Web adreslerini parçalayın, birleştirin ve sorgu dizesi kurun."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 **URL** web adresidir. Parçaları vardır: *şema* (`http`), *sunucu adı* (`example.com`), isteğe bağlı *port*, *yol*, isteğe bağlı *sorgu* (`?` sonrası) ve *parça* (`#` sonrası). `url` modülü adresleri böler ve kurar. Hiçbir yere bağlanmaz; onu [`http`](/tr/http/) yapar.
+
+## Başvuru
+
+Adlar `"url"`'den import ister; metotlar istemez.
+
+### parseUrl
+
+```saqut signature
+Result<Url> parseUrl(text : string)
+```
+
+Tam bir adresi parçalarına ayırır.
+
+**Parametreler**
+
+- **text** (`string`): adres
+
+**Hatalar**: `scheme://` yoktur, host yoktur (yalnız `file` hostsuz olabilir) ya da izin verilmeyen karakter vardır.
+
+### Url
+
+```saqut signature
+struct Url {
+    scheme : string;
+    user : opt<string>;
+    host : string;
+    port : opt<int>;
+    path : string;
+    query : opt<string>;
+    fragment : opt<string>;
+}
+```
+
+Parçalanmış adres. `scheme` ve `host` küçük harftir; `path`, `query`, `fragment` yüzde kodlu kalır, `?` ve `#` olmadan.
+
+**Alanlar**
+
+- **scheme** (`string`): `http` gibi
+- **user** (`opt<string>`): varsa kullanıcı kısmı
+- **host** (`string`): sunucu; IPv6 köşeli parantezsiz
+- **port** (`opt<int>`): yazıldıysa port
+- **path** (`string`): `.` ve `..` çözülmüş halde
+- **query** (`opt<string>`): varsa `?`'den sonrası
+- **fragment** (`opt<string>`): varsa `#`'ten sonrası
+
+#### Url.toString
+
+```saqut signature
+string toString()
+```
+
+Adresi metin olarak verir.
+
+### resolveUrl
+
+```saqut signature
+Result<string> resolveUrl(
+    base : string,
+    reference : string
+)
+```
+
+Bir sayfadaki bağlantının gösterdiği adres.
+
+**Parametreler**
+
+- **base** (`string`): sayfanın adresi
+- **reference** (`string`): bağlantı, örneğin `Location` başlığı
+
+**Hatalar**: Taban ya da bağlantı geçerli adres değildir.
+
+### parseQuery
+
+```saqut signature
+QueryPair[] parseQuery(text : string)
+```
+
+`a=1&b=2` çiftleri; çözülmüş, sırayla, tekrarlarla. `=` olmayan parçanın değeri boştur.
+
+**Parametreler**
+
+- **text** (`string`): `?` olmadan sorgu
+
+### buildQuery
+
+```saqut signature
+string buildQuery(pairs : QueryPair[])
+```
+
+Sorgu dizesi kurar; boşluk `+` olur.
+
+**Parametreler**
+
+- **pairs** (`QueryPair[]`): adlar ve değerler
+
+### QueryPair
+
+```saqut signature
+struct QueryPair {
+    name : string;
+    value : string;
+}
+```
+
+Sorgu dizesinin çözülmüş bir ad-değer çifti.
+
+**Alanlar**
+
+- **name** (`string`): ad
+- **value** (`string`): değer
+
+## İlk örnek
 
 ```saqut title="parts.sqt"
 import { parseUrl, Url } from "url";
@@ -43,18 +157,6 @@ http://ada@example.com:8080/a/c%20d?q=1&x=#top
 ## Satır satır
 
 `parseUrl(text)` bir [`Result<Url>`](/tr/errors/) döndürür. Şema ve sunucu adı küçük harfe çevrilir, yoldaki `.` ve `..` çözülür. Yol, sorgu ve parça, `%20` kodlarıyla birlikte yazıldığı gibi kalır. `toString()` adresi yeniden metin yapar.
-
-`Url` struct'ında `scheme`, `user`, `host`, `port`, `path`, `query` ve `fragment` vardır. `user`, `port`, `query` ve `fragment` [`opt`](/tr/optional/)'tur, çünkü bir adreste bulunmayabilir.
-
-## Üyeler
-
-- `Result<Url> parseUrl(text : string)`
-- `Url` üzerinde `string toString()`
-- `Result<string> resolveUrl(base : string, reference : string)`<br />`base` sayfasındaki bir bağlantının gösterdiği adres
-- `QueryPair[] parseQuery(text : string)`<br />`a=1&b=2` çiftleri, çözülmüş; baştaki `?` olmadan
-- `string buildQuery(pairs : QueryPair[])`<br />tersi
-
-`QueryPair`'de `name` ve `value` vardır.
 
 ## Bağlantılar
 

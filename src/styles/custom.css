@@ -362,3 +362,8 @@ nav.sidebar {
 .roadmap-later ~ .roadmap-todo li::before {
 	top: 0.45rem;
 }
+
+/* A signature is read, not copied; the button would cover it on a phone (astro.config.mjs). */
+.expressive-code .signature .copy {
+	display: none;
+}

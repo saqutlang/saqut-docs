@@ -1,9 +1,173 @@
 ---
 title: "log"
 description: "Zaman damgalı, düzeyli mesajları standart hataya ya da dosyaya yazın."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 **Log** (günlük), programın ne yaptığını anlatan mesaj listesidir. `log` modülü her mesajın önüne zamanı ve bir **düzey** koyar. Düzey ne kadar ciddi olduğunu söyler: `Debug`, `Info`, `Warn`, `Error`.
+
+## Başvuru
+
+`LogLevel`, `Logger`, `newLogger` ve `logToFile` `"log"`'dan import ister; metotlar istemez. Dosyaya yazılamayan satır nedeniyle birlikte standart hataya gider, program sürer.
+
+### newLogger
+
+```saqut signature
+Logger newLogger(level : LogLevel)
+```
+
+Standart hataya yazan logger. Standart hata terminalse ve `NO_COLOR` ayarlı değilse düzey sözcüğü renklidir.
+
+**Parametreler**
+
+- **level** (`LogLevel`): bunun altındaki satırlar atılır
+
+### logToFile
+
+```saqut signature
+Result<Logger> logToFile(path : string)
+Result<Logger> logToFile(
+    path : string,
+    level : LogLevel
+)
+```
+
+Dosyaya ekleyerek yazan, gerekirse dosyayı oluşturan, renksiz logger.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+- **level** (`LogLevel`): varsayılan `Info`
+
+**Hatalar**: Dosya açılamaz.
+
+### Logger
+
+```saqut signature
+struct Logger {
+    level : LogLevel;
+    fields : string;
+    file : opt<File>;
+    colored : bool;
+}
+```
+
+Satırların nereye ve hangi düzeyden itibaren gideceği. Bir thread'e gönderilebilir.
+
+**Alanlar**
+
+- **level** (`LogLevel`): yazılan en düşük düzey
+- **fields** (`string`): [`Logger.with`](/tr/log/#loggerwith)'in biriktirdiği metin
+- **file** (`opt<File>`): dosya; standart hata için `null`
+- **colored** (`bool`): düzey sözcüğü renkli mi
+
+#### Logger.with
+
+```saqut signature
+Logger with(key : string, value : string)
+Logger with(key : string, value : int)
+Logger with(key : string, value : long)
+Logger with(key : string, value : double)
+Logger with(key : string, value : bool)
+```
+
+Satırları `key=value` ile biten yeni logger; eskisi değişmez.
+
+**Parametreler**
+
+- **key** (`string`): alan adı
+- **value** (`string` ya da `int` ya da `long` ya da `double` ya da `bool`): alan değeri
+
+#### Logger.debug
+
+```saqut signature
+void debug(message : string)
+```
+
+`Debug` düzeyinde bir satır yazar; logger daha yüksekten başlıyorsa yazmaz.
+
+**Parametreler**
+
+- **message** (`string`): satırın metni
+
+#### Logger.info
+
+```saqut signature
+void info(message : string)
+```
+
+`Info` düzeyinde bir satır yazar; logger daha yüksekten başlıyorsa yazmaz.
+
+**Parametreler**
+
+- **message** (`string`): satırın metni
+
+#### Logger.warn
+
+```saqut signature
+void warn(message : string)
+```
+
+`Warn` düzeyinde bir satır yazar; logger daha yüksekten başlıyorsa yazmaz.
+
+**Parametreler**
+
+- **message** (`string`): satırın metni
+
+#### Logger.error
+
+```saqut signature
+void error(message : string)
+```
+
+`Error` düzeyinde bir satır yazar; logger daha yüksekten başlıyorsa yazmaz.
+
+**Parametreler**
+
+- **message** (`string`): satırın metni
+
+#### Logger.isEnabled
+
+```saqut signature
+bool isEnabled(level : LogLevel)
+```
+
+Bu düzeyde satır yazılıp yazılmayacağını söyler; boşa işi atlamak için.
+
+**Parametreler**
+
+- **level** (`LogLevel`): düzey
+
+#### Logger.close
+
+```saqut signature
+void close()
+```
+
+Bu logger'ın ve `with` ile ondan üretilenlerin dosyasını kapatır; standart hata açık kalır.
+
+### LogLevel
+
+```saqut signature
+enum LogLevel {
+    Debug,
+    Info,
+    Warn,
+    Error
+}
+```
+
+Satırın ciddiyeti.
+
+**Değerler**
+
+- **Debug**: ayrıntı
+- **Info**: olağan olaylar
+- **Warn**: tuhaf bir durum
+- **Error**: hata
+
+## İlk örnek
 
 ```saqut fragment title="first.sqt"
 import { newLogger, Logger, LogLevel } from "log";
@@ -35,18 +199,6 @@ Zaman UTC'dir ve her çalıştırmada farklıdır.
 - `with(key, value)` satırları `key=value` ile biten yeni bir logger döndürür. Eski logger değişmez. Değer `string`, `int`, `long`, `double` ya da `bool` olabilir.
 
 Standart hata bir terminalse ve `NO_COLOR` ayarlanmamışsa düzey sözcüğü renklidir.
-
-## Üyeler
-
-- `Logger newLogger(level : LogLevel)`
-- `Result<Logger> logToFile(path : string)`<br />dosyaya ekler, yoksa oluşturur; `Info`'dan başlar, renksizdir
-- `Result<Logger> logToFile(path : string, level : LogLevel)`
-- `Logger with(key : string, value : ...)`
-- `void debug(message : string)`, `void info(...)`, `void warn(...)`, `void error(...)`
-- `bool isEnabled(level : LogLevel)`<br />bu düzeyde satır yazılır mı? Kimsenin görmeyeceği işi atlamak için
-- `void close()`<br />logger'ın (ve `with` ile ondan yapılanların) dosyasını kapatır; standart hata açık kalır
-
-`LogLevel`; `Debug`, `Info`, `Warn`, `Error` değerli bir [enum](/tr/enums/)'dur. `Logger`; `level`, `fields`, `file` ve `colored` alanlı bir [struct](/tr/structs/)'tır.
 
 ## Dosyaya yazma
 

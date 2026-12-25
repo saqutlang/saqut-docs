@@ -1,9 +1,162 @@
 ---
 title: "regex"
 description: "Düzenli ifadelerle metinde aramak, değiştirmek ve metni bölmek."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 **Düzenli ifade**, bir kalıbı anlatan kısa bir metindir; örneğin "bir ya da daha çok rakam". `regex` modülü böyle kalıplarla metinde arar, değiştirir ve metni böler.
+
+## Başvuru
+
+Adlar `"regex"`'ten import ister; metotlar istemez.
+
+### compileRegex
+
+```saqut signature
+Result<Regex> compileRegex(
+    pattern : string,
+    flags : string
+)
+Result<Regex> compileRegex(pattern : string)
+```
+
+Kalıbı bir [`Regex`](/tr/regex/#regex) yapar.
+
+**Parametreler**
+
+- **pattern** (`string`): düzenli ifade
+- **flags** (`string`): harfler: `i` büyük-küçük harfi yok sayar, `m` `^` ve `$`'ı her satırda çalıştırır, `s` `.`'nın satır sonunu da eşlemesini sağlar
+
+**Hatalar**: Kalıp ya da bayrak geçersizdir; ileti yerini söyler.
+
+### Regex
+
+```saqut signature
+struct Regex {
+    ops : int[];
+    first : int[];
+    second : int[];
+    classes : int[][];
+    word : int[];
+    names : string[];
+    multiline : bool;
+    depth : int;
+}
+```
+
+[`compileRegex`](/tr/regex/#compileregex) ile üretilen derlenmiş kalıp. Düz bir değerdir: her thread kendi kopyasını alır.
+
+**Alanlar**
+
+- **ops** (`int[]`): modülün kendi alanı; değiştirmeyin
+- **first** (`int[]`): modülün kendi alanı; değiştirmeyin
+- **second** (`int[]`): modülün kendi alanı; değiştirmeyin
+- **classes** (`int[][]`): modülün kendi alanı; değiştirmeyin
+- **word** (`int[]`): modülün kendi alanı; değiştirmeyin
+- **names** (`string[]`): modülün kendi alanı; değiştirmeyin
+- **multiline** (`bool`): modülün kendi alanı; değiştirmeyin
+- **depth** (`int`): modülün kendi alanı; değiştirmeyin
+
+#### Regex.matches
+
+```saqut signature
+bool matches(text : string)
+```
+
+Kalıbın metnin herhangi bir yerinde olup olmadığını söyler; tüm metin için `^` ve `$` yazın.
+
+**Parametreler**
+
+- **text** (`string`): aranacak metin
+
+#### Regex.find
+
+```saqut signature
+opt<Match> find(text : string)
+```
+
+İlk eşleşme ya da `null`.
+
+**Parametreler**
+
+- **text** (`string`): aranacak metin
+
+#### Regex.findAll
+
+```saqut signature
+Match[] findAll(text : string)
+```
+
+Soldan sağa, üst üste binmeyen bütün eşleşmeler.
+
+**Parametreler**
+
+- **text** (`string`): aranacak metin
+
+#### Regex.replace
+
+```saqut signature
+string replace(
+    text : string,
+    replacement : string
+)
+```
+
+Her eşleşmeyi değiştirir.
+
+**Parametreler**
+
+- **text** (`string`): aranacak metin
+- **replacement** (`string`): yeni metin; `$1` ilk grup, `$0` tüm eşleşme, `${name}` adlı grup, `$$` dolar işareti
+
+#### Regex.split
+
+```saqut signature
+string[] split(text : string)
+```
+
+Eşleşmeler arasındaki parçalar. Kalıptaki gruplar parçaların arasına konur.
+
+**Parametreler**
+
+- **text** (`string`): aranacak metin
+
+### Match
+
+```saqut signature
+struct Match {
+    text : string;
+    start : int;
+    end : int;
+    groups : opt<string>[];
+    names : string[];
+}
+```
+
+Tek bir eşleşme. Konumlar harf sayar: `text.slice(m.start, m.end) == m.text`.
+
+**Alanlar**
+
+- **text** (`string`): eşleşen metin
+- **start** (`int`): eşleşmenin ilk harfi
+- **end** (`int`): eşleşmeden sonraki harf
+- **groups** (`opt<string>[]`): gruplar; `groups[0]` birincidir; katılmayan grup `null`
+- **names** (`string[]`): her grubun adı, adsızsa boş
+
+#### Match.group
+
+```saqut signature
+opt<string> group(name : string)
+```
+
+Adlı grubun metni; katılmadıysa ya da yoksa `null`.
+
+**Parametreler**
+
+- **name** (`string`): grubun adı
+
+## İlk örnek
 
 ```saqut title="first.sqt"
 import { compileRegex, Regex, Match } from "regex";
@@ -60,13 +213,6 @@ Geri başvuru (`\1`) ve ileri/geri bakış (`(?=...)`) yoktur. Buna karşılık 
 
 ## Regex yapmak
 
-- `Result<Regex> compileRegex(pattern : string)`
-- `Result<Regex> compileRegex(pattern : string, flags : string)`
-
-Bayraklar harftir: `i` büyük küçük harf ayrımını kaldırır, `m` `^` ve `$`'ın her satırda çalışmasını sağlar, `s` `.`'nın satır sonunu da eşlemesine izin verir.
-
-`Regex` düz bir değerdir; bir iş parçacığı kendi kopyasını alır.
-
 ```saqut title="flags.sqt"
 import { compileRegex, Regex } from "regex";
 
@@ -98,21 +244,6 @@ true
 ```
 
 ## Arama
-
-- `bool matches(text : string)`<br />kalıp metnin herhangi bir yerinde var mı; bütün metni sormak için `^` ve `$` yazın
-- `opt<Match> find(text : string)`<br />ilk eşleşme ya da `null`
-- `Match[] findAll(text : string)`<br />soldan sağa, üst üste binmeyen bütün eşleşmeler
-
-`Match` alanları:
-
-- `text : string`<br />eşleşen metin
-- `start : int`, `end : int`<br />`slice`'ın saydığı gibi harf cinsinden konumlar
-- `groups : opt<string>[]`<br />gruplar; `groups[0]` ilk gruptur; eşleşmeye katılmayan grup `null`'dır
-- `names : string[]`<br />her grubun adı, adı yoksa boş
-
-ve bir üyesi:
-
-- `opt<string> group(name : string)`<br />bu adlı grup ya da `null`
 
 ```saqut title="groups.sqt"
 import { compileRegex, Regex, Match } from "regex";
@@ -152,11 +283,6 @@ year
 ```
 
 ## Değiştirme ve bölme
-
-- `string replace(text : string, replacement : string)`<br />her eşleşme değiştirilir
-- `string[] split(text : string)`<br />eşleşmeler arasındaki parçalar
-
-Yeni metinde `$1` ilk grup, `$0` bütün eşleşme, `$ad` ya da `${ad}` adlı grup, `$$` ise bir dolar işaretidir. `split` kalıbında grup varsa grupların metni parçaların arasına konur.
 
 ```saqut title="all.sqt"
 import { compileRegex, Regex, Match } from "regex";

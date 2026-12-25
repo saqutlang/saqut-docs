@@ -1,12 +1,47 @@
 ---
 title: "serialize"
 description: "Değerleri bayta çevirip geri alma; önbellek ve geçici saklama için."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
-Bir değeri **serileştirmek** (serialize), onu dosyada saklanabilecek baytlara çevirmektir. **Geri çözmek** (deserialize), o baytlardan değeri yeniden okumaktır. `serialize` modülünde bu iki işlev vardır:
+Bir değeri **serileştirmek** (serialize), onu dosyada saklanabilecek baytlara çevirmektir. **Geri çözmek** (deserialize), o baytlardan değeri yeniden okumaktır.
 
-- `byte[] serialize<T : Serializable>(value : T)`<br />değerin sıkı bayt hali
-- `Result<T> deserialize<T : Serializable>(data : byte[])`<br />baytların tuttuğu değer; başka her bayt dizisi hatadır
+## Başvuru
+
+İki ad da `"serialize"`'den import ister. Tip `Serializable` olmalıdır: bkz. [Neler serileştirilebilir](/tr/serialize/#neler-serileştirilebilir).
+
+### serialize
+
+```saqut signature
+byte[] serialize<T : Serializable>(
+    value : T
+)
+```
+
+Değeri sıkışık baytlara çevirir. İki kez ulaşılan struct ya da dizi bir kez yazılır; döngüler korunur.
+
+**Parametreler**
+
+- **value** (`T`): değer
+
+### deserialize
+
+```saqut signature
+Result<T> deserialize<T : Serializable>(
+    data : byte[]
+)
+```
+
+Değeri geri okur. Tipi siz yazarsınız: `deserialize<City>(data)`.
+
+**Parametreler**
+
+- **data** (`byte[]`): [`serialize`](/tr/serialize/#serialize)'ın verdiği baytlar
+
+**Hatalar**: Baytlar bozuktur ya da başka tipten yazılmıştır.
+
+## İlk örnek
 
 ```saqut title="first.sqt"
 import { serialize, deserialize } from "serialize";

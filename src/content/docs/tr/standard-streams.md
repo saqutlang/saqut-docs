@@ -1,15 +1,91 @@
 ---
 title: "stdin, stdout ve stderr"
 description: "Programın girdisini okuyun, çıktı ve hata akışlarına yazın."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 Program metni **standart girdiden** alır ve **standart çıktıya** yazar. Hata iletileri sonuçlardan ayrılabilsin diye **standart hataya** gider.
 
-## stdin
+## Başvuru
 
-- `Result<opt<string>> readLine()`<br />satır sonu olmadan sonraki satır; girdi bittiyse null
-- `Result<string> readAll()`<br />girdinin tamamı, metin olarak
-- `Result<byte[]> readBytes()`<br />girdi, bayt olarak
+Adları `"stdin"`, `"stdout"` ya da `"stderr"`'den import edin. [`write`](/tr/standard-streams/#write) ve [`writeBytes`](/tr/standard-streams/#writebytes) iki çıktı modülünde de vardır. İkisini birden kullanmak için birini yeniden adlandırın: `import { write as writeError } from "stderr";`.
+
+### readLine
+
+```saqut signature
+Result<opt<string>> readLine()
+```
+
+Girdinin sıradaki satırını `\n` olmadan verir, girdi bittiyse `null`. `\n`'den önceki `\r` kalır.
+
+**Hatalar**: Girdi okunamaz.
+
+### readAll
+
+```saqut signature
+Result<string> readAll()
+```
+
+Girdinin kalanının tamamını metin olarak verir. Girdinin UTF-8 olduğunu denetlemez.
+
+**Hatalar**: Girdi okunamaz.
+
+### readBytes
+
+```saqut signature
+Result<byte[]> readBytes()
+```
+
+Girdinin kalanının tamamını bayt olarak verir.
+
+**Hatalar**: Girdi okunamaz.
+
+### read
+
+```saqut signature
+Result<byte[]> read(max : int)
+```
+
+Bayt gelir gelmez en az bir, en çok `max` bayt verir. Boş dizi girdinin bittiğini söyler.
+
+**Parametreler**
+
+- **max** (`int`): alınacak en çok bayt
+
+**Hatalar**: `max` 1'den küçüktür ya da girdi okunamaz.
+
+### write
+
+```saqut signature
+Result<void> write(text : string)
+Result<void> write(text : string)
+```
+
+Metni olduğu gibi standart çıktıya (`"stdout"`) ya da standart hataya (`"stderr"`) yazar. Satır sonu eklemez.
+
+**Parametreler**
+
+- **text** (`string`): yazılacak metin
+
+**Hatalar**: Akışa yazılamaz; örneğin kapanmış boru ya da dolu disk.
+
+### writeBytes
+
+```saqut signature
+Result<void> writeBytes(data : byte[])
+Result<void> writeBytes(data : byte[])
+```
+
+[`write`](/tr/standard-streams/#write) gibidir, baytlarla.
+
+**Parametreler**
+
+- **data** (`byte[]`): yazılacak baytlar
+
+**Hatalar**: Akışa yazılamaz; örneğin kapanmış boru ya da dolu disk.
+
+## stdin
 
 ```saqut title="lines.sqt"
 import { readLine } from "stdin";
@@ -52,11 +128,6 @@ Satırları elle yazıp girdiyi Ctrl+D ile de bitirebilirsiniz.
 `readAll` girdinin UTF-8 metin olup olmadığını **denetlemez**; geçersiz baytlar metnin içine girer. Bu önemliyse `readBytes` ile okuyup [`utf8`](/tr/encoding/) `decode` ile çevirin.
 
 ## stdout ve stderr
-
-İki modülde de aynı iki fonksiyon vardır:
-
-- `Result<void> write(text : string)`
-- `Result<void> writeBytes(data : byte[])`
 
 `print`'ten farklı olarak `write` tam verdiğiniz metni yazar; satırın bitmesi gereken yere `\n` koyun.
 

@@ -1,23 +1,458 @@
 ---
 title: "string"
 description: "string tipinin bütün üyeleri."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
-`string`'in bütün üyeleri. Konumlar 0'dan başlayarak harfleri (kod noktalarını) sayar. Hiçbir üye metni değiştirmez. Tanıtımı [string işlemleri](/tr/strings/) sayfasında.
+`string` tipinin bütün üyeleri. Konumlar harfleri (kod noktaları) 0'dan sayar. Hiçbir üye metni değiştirmez. Tanıtımı [Metin işlemleri](/tr/strings/) sayfasında.
 
-| İmza | Verdiği | Hata |
-|---|---|---|
-| `length : int` | harf sayısı | |
-| `byteLength : int` | bayt sayısı | |
-| `string at(index : int)` | tek harf | indeks aralık dışıysa panic |
-| `string slice(start : int, stop : int)` | `start`'tan `stop`'a kadar harfler | `0 <= start <= stop <= length` değilse panic |
-| `opt<int> indexOf(part : string)` | ilk eşleşmenin konumu ya da `null` | |
-| `bool contains(part : string)` | geçip geçmediği | |
-| `bool startsWith(prefix : string)` | | |
-| `bool endsWith(suffix : string)` | | |
-| `string[] split(separator : string)` | parçalar; boş ayırıcı harfleri verir | |
-| `string replace(target : string, replacement : string)` | her eşleşme değişir; boş hedef bir şey değiştirmez | |
-| `string trim()` | uçlardaki boşluk, sekme ve satır sonu olmadan | |
+## Başvuru
+
+`string` üyeleri import istemez. Tek istisna [`fromCodePoint`](/tr/string-members/#fromcodepoint).
+
+İki üye daha dilin kendisindedir:
+
+- `length : int`: harf sayısı.<br />`byteLength : int`: bayt sayısı.
+
+[`join`](/tr/array-members/#join) `string[]` üyesidir.
+
+### at
+
+```saqut signature
+string at(index : int)
+```
+
+Bir harfi metin olarak verir.
+
+**Parametreler**
+
+- **index** (`int`): harfin konumu
+
+**Hatalar**: `index` aralık dışındaysa panik verir.
+
+### slice
+
+```saqut signature
+string slice(start : int, stop : int)
+```
+
+`start`'tan `stop`'a kadar (`stop` hariç) olan harfleri yeni bir metin olarak verir.
+
+**Parametreler**
+
+- **start** (`int`): alınan ilk harf
+- **stop** (`int`): alınmayan ilk harf
+
+**Hatalar**: `0 <= start <= stop <= length` değilse panik verir.
+
+### split
+
+```saqut signature
+string[] split(separator : string)
+```
+
+Metni her `separator`'da keser ve parçaları verir. Boş ayırıcı her harf için bir parça verir. Boş metni bölmek tek bir boş parça verir.
+
+**Parametreler**
+
+- **separator** (`string`): kesilecek yer
+
+### indexOf
+
+```saqut signature
+opt<int> indexOf(part : string)
+opt<int> indexOf(part : string, first : int)
+```
+
+İlk `part`'ın konumunu verir, yoksa `null`. İkinci biçim aramaya `first` harfinden başlar. Boş `part` aramanın başladığı yerde bulunur.
+
+**Parametreler**
+
+- **part** (`string`): aranan metin
+- **first** (`int`): başlanacak harf
+
+**Hatalar**: İkinci biçim, `first` `0..length` dışındaysa panik verir.
+
+### lastIndexOf
+
+```saqut signature
+opt<int> lastIndexOf(part : string)
+```
+
+Son `part`'ın konumunu verir, yoksa `null`. Boş `part` sonda bulunur.
+
+**Parametreler**
+
+- **part** (`string`): aranan metin
+
+### contains
+
+```saqut signature
+bool contains(part : string)
+```
+
+`part`'ın metinde geçip geçmediğini söyler.
+
+**Parametreler**
+
+- **part** (`string`): aranan metin
+
+### startsWith
+
+```saqut signature
+bool startsWith(prefix : string)
+```
+
+Metnin `prefix` ile başlayıp başlamadığını söyler.
+
+**Parametreler**
+
+- **prefix** (`string`): beklenen baş
+
+### endsWith
+
+```saqut signature
+bool endsWith(suffix : string)
+```
+
+Metnin `suffix` ile bitip bitmediğini söyler.
+
+**Parametreler**
+
+- **suffix** (`string`): beklenen son
+
+### replace
+
+```saqut signature
+string replace(
+    target : string,
+    replacement : string
+)
+```
+
+Her `target`'ı `replacement` ile değiştirir. Boş `target` hiçbir şeyi değiştirmez.
+
+**Parametreler**
+
+- **target** (`string`): değiştirilecek metin
+- **replacement** (`string`): yeni metin
+
+### replaceFirst
+
+```saqut signature
+string replaceFirst(
+    target : string,
+    replacement : string
+)
+```
+
+Yalnız ilk `target`'ı değiştirir. Boş `target` hiçbir şeyi değiştirmez.
+
+**Parametreler**
+
+- **target** (`string`): değiştirilecek metin
+- **replacement** (`string`): yeni metin
+
+### trim
+
+```saqut signature
+string trim()
+```
+
+İki uçtaki boşluk, sekme ve satır sonlarını (yalnız ASCII) atar.
+
+### trimStart
+
+```saqut signature
+string trimStart()
+```
+
+[`trim`](/tr/string-members/#trim) gibidir, yalnız baştan.
+
+### trimEnd
+
+```saqut signature
+string trimEnd()
+```
+
+[`trim`](/tr/string-members/#trim) gibidir, yalnız sondan.
+
+### toUpper
+
+```saqut signature
+string toUpper()
+string toUpper(language : string)
+```
+
+Metni Unicode kurallarıyla büyük harfe çevirir; bir harf iki olabilir (`ß`, `SS` olur). `"tr"` ya da `"az"` ile `i`, `İ` olur.
+
+**Parametreler**
+
+- **language** (`string`): `"tr"` ya da `"az"`; başka kod genel kuralları verir
+
+### toLower
+
+```saqut signature
+string toLower()
+string toLower(language : string)
+```
+
+Metni Unicode kurallarıyla küçük harfe çevirir. `"tr"` ya da `"az"` ile `I`, `ı` olur.
+
+**Parametreler**
+
+- **language** (`string`): `"tr"` ya da `"az"`; başka kod genel kuralları verir
+
+### parse
+
+```saqut signature
+Result<byte> parse(
+    type : byte,
+    text : string
+)
+Result<int> parse(type : int, text : string)
+Result<uint> parse(
+    type : uint,
+    text : string
+)
+Result<long> parse(
+    type : long,
+    text : string
+)
+Result<ulong> parse(
+    type : ulong,
+    text : string
+)
+Result<double> parse(
+    type : double,
+    text : string
+)
+Result<decimal> parse(
+    type : decimal,
+    text : string
+)
+```
+
+Metinden sayı okur. Tipin üzerine yazılır: `int.parse("7")`. `double` nokta ve üs de kabul eder. Boşluk ve baştaki `+` kabul edilmez.
+
+**Parametreler**
+
+- **type**: noktadan önceki tip
+- **text** (`string`): okunacak metin
+
+**Hatalar**: Metin böyle bir sayı değildir ya da sayı tipe sığmaz. `decimal`, noktadan sonra 18'den çok basamakta da hata verir.
+
+### toString
+
+```saqut signature
+string toString()
+string toString()
+string toString()
+string toString()
+string toString()
+string toString()
+string toString()
+string toString()
+string toString()
+```
+
+Değeri metin olarak verir, `as string` ile aynıdır; `bool`, `true` ya da `false` verir. Sayı tiplerinde, `bool`'da ve `string`'de vardır.
+
+### countOf
+
+```saqut signature
+int countOf(part : string)
+```
+
+`part`'ın kaç kez geçtiğini, üst üste bindirmeden sayar: `"aaaa"` içinde `"aa"` iki kez vardır. Boş `part` 0 sayılır.
+
+**Parametreler**
+
+- **part** (`string`): sayılacak metin
+
+### repeat
+
+```saqut signature
+string repeat(count : int)
+```
+
+Metni art arda `count` kez verir.
+
+**Parametreler**
+
+- **count** (`int`): kaç kez
+
+**Hatalar**: `count` negatifse panik verir.
+
+### padStart
+
+```saqut signature
+string padStart(length : int, fill : string)
+```
+
+Metin `length` harf olana kadar önüne `fill` koyar. Metin yeterince uzunsa ya da `fill` boşsa değişmez.
+
+**Parametreler**
+
+- **length** (`int`): istenen harf sayısı
+- **fill** (`string`): eklenecek metin
+
+### padEnd
+
+```saqut signature
+string padEnd(length : int, fill : string)
+```
+
+[`padStart`](/tr/string-members/#padstart) gibidir ama metnin sonuna ekler.
+
+**Parametreler**
+
+- **length** (`int`): istenen harf sayısı
+- **fill** (`string`): eklenecek metin
+
+### lines
+
+```saqut signature
+string[] lines()
+```
+
+Satırları, satır sonu olmadan verir. En sondaki satır sonu yeni satır eklemez; boş metnin satırı yoktur.
+
+### words
+
+```saqut signature
+string[] words()
+```
+
+Boşluklar arasındaki parçaları verir. Hiçbiri boş değildir.
+
+### removePrefix
+
+```saqut signature
+string removePrefix(prefix : string)
+```
+
+Metni `prefix` olmadan verir; onunla başlamıyorsa metnin kendisini.
+
+**Parametreler**
+
+- **prefix** (`string`): atılacak baş
+
+### removeSuffix
+
+```saqut signature
+string removeSuffix(suffix : string)
+```
+
+Metni `suffix` olmadan verir; onunla bitmiyorsa metnin kendisini.
+
+**Parametreler**
+
+- **suffix** (`string`): atılacak son
+
+### compare
+
+```saqut signature
+int compare(other : string)
+```
+
+-1, 0 ya da 1 verir: metin `other`'dan önce gelir, ona eşittir ya da sonra gelir. Sıra kod noktasına göredir, bir dilin alfabesine göre değil.
+
+**Parametreler**
+
+- **other** (`string`): karşılaştırılan metin
+
+### codePoint
+
+```saqut signature
+uint codePoint()
+```
+
+İlk harfin numarasını verir.
+
+**Hatalar**: Boş metinde panik verir.
+
+### fromCodePoint
+
+```saqut signature
+string fromCodePoint(point : uint)
+```
+
+Bu numaralı harfi verir; [`codePoint`](/tr/string-members/#codepoint)'in tersidir. `import { fromCodePoint } from "string";` ister.
+
+**Parametreler**
+
+- **point** (`uint`): harfin numarası
+
+**Hatalar**: Harf olmayan bir sayıda (vekil çift değeri ya da U+10FFFF üstü) panik verir.
+
+### isDigit
+
+```saqut signature
+bool isDigit()
+```
+
+İlk harfin ASCII rakam (0-9) olup olmadığını söyler. Boş metinde `false`.
+
+### isSpace
+
+```saqut signature
+bool isSpace()
+```
+
+İlk harfin boşluk olup olmadığını söyler; [`trim`](/tr/string-members/#trim)'in atmadığı Unicode boşlukları da sayılır. Boş metinde `false`.
+
+### equalsIgnoreCase
+
+```saqut signature
+bool equalsIgnoreCase(other : string)
+```
+
+İki metnin yalnız büyük-küçük harfte ayrılıp ayrılmadığını söyler. Dil kuralı uygulanmaz: Türkçe `İ` ve `ı`, `i`'ye eşit değildir.
+
+**Parametreler**
+
+- **other** (`string`): karşılaştırılan metin
+
+### isLetter
+
+```saqut signature
+bool isLetter()
+```
+
+İlk harfin herhangi bir alfabenin harfi olup olmadığını söyler. Rakam, işaret ve boş metinde `false`.
+
+### floor
+
+```saqut signature
+decimal floor()
+```
+
+Bir [`decimal`](/tr/decimal/) değerini aşağı yuvarlar.
+
+### ceil
+
+```saqut signature
+decimal ceil()
+```
+
+Bir `decimal` değerini yukarı yuvarlar.
+
+### round
+
+```saqut signature
+decimal round()
+decimal round(digits : int)
+```
+
+Bir `decimal` değerini en yakına yuvarlar, yarımlar sıfırdan uzağa gider. `digits` verilirse noktadan sonra o kadar basamak kalır.
+
+**Parametreler**
+
+- **digits** (`int`): kalacak basamak sayısı, 0-18; dışındaysa yakın sınır sayılır
+
+## Örnekler
 
 ```saqut title="read.sqt"
 int main() {
@@ -71,31 +506,6 @@ bbb
 42
 7
 ```
-
-`join`, `string[]` üyesidir.
-
-## Diğer üyeler
-
-| İmza | Ne verir | Hata |
-|---|---|---|
-| `opt<int> indexOf(part, first : int)` | `first` harfinden itibaren ilk eşleşme | `first` `0..length` dışındaysa panik |
-| `opt<int> lastIndexOf(part)` | son eşleşmenin yeri | |
-| `int countOf(part)` | üst üste binmeden kaç kez geçtiği | |
-| `string replaceFirst(target, replacement)` | yalnız ilk eşleşme değişir | |
-| `string repeat(count)` | metin `count` kez | `count` negatifse panik |
-| `string padStart(length, fill)`, `padEnd(length, fill)` | `length` harf olana kadar doldurur | |
-| `string trimStart()`, `trimEnd()` | yalnız bir ucu kırpar | |
-| `string[] lines()` | satırlar | |
-| `string[] words()` | boşluklar arasındaki parçalar | |
-| `string removePrefix(prefix)`, `removeSuffix(suffix)` | o baş ya da son olmadan | |
-| `int compare(other)` | kod noktası sırasına göre -1, 0 ya da 1 | |
-| `uint codePoint()` | ilk harfin numarası | boş metinde panik |
-| `bool isDigit()`, `isSpace()`, `isLetter()` | ilk harf hakkında; `isDigit` yalnız ASCII | |
-| `string toUpper()`, `toLower()` | Unicode kurallarıyla harf büyüklüğü | |
-| `string toUpper(language)`, `toLower(language)` | `"tr"` ya da `"az"` ile noktalı ve noktasız i | |
-| `bool equalsIgnoreCase(other)` | büyük küçük harf dışında eşit | |
-
-- `string fromCodePoint(point : uint)`<br />`codePoint`'in tersidir; `import { fromCodePoint } from "string";` ile alınır. Harf olmayan bir sayıda panik verir.
 
 ```saqut title="str.sqt"
 import { fromCodePoint } from "string";
@@ -157,8 +567,6 @@ hi
 true
 ```
 
-[`decimal`](/tr/decimal/) tipinin kendi yuvarlama üyeleri vardır: `floor()`, `ceil()`, `round()` ve `round(digits)`.
-
 ```saqut title="dec.sqt"
 int main() {
     let price : decimal = 19.955;
@@ -178,9 +586,3 @@ int main() {
 19.96
 19.955
 ```
-
-## Sayı okumak
-
-- `Result<int> parse(text : string)`
-
-Tipin üzerine yazılır: `int.parse("7")`. `byte`, `uint`, `long`, `ulong`, `double` ve [`decimal`](/tr/decimal/) için de vardır, her biri kendi tipini verir. Metin böyle bir sayı değilse hata verir.

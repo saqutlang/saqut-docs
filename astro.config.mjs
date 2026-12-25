@@ -30,6 +30,20 @@ function themeBlack() {
 	return plugin;
 }
 
+// The signatures of a reference entry (`saqut signature` fences, scripts/reference.py) get a class:
+// custom.css hides their copy button, which would cover the text on a phone.
+const signatureBlocks = {
+	name: 'saqut-signature',
+	hooks: {
+		postprocessRenderedBlock: ({ codeBlock, renderData }) => {
+			if (/(^|\s)signature(\s|$)/.test(codeBlock.meta)) {
+				const properties = renderData.blockAst.properties;
+				properties.className = [properties.className ?? [], 'signature'].flat();
+			}
+		},
+	},
+};
+
 // A sidebar entry. Pages with `upcoming: true` in their frontmatter get the "soon" badge.
 function page(slug, label, tr) {
 	const text = readFileSync(new URL(`./src/content/docs/${slug}.md`, import.meta.url), 'utf8');
@@ -96,6 +110,7 @@ export default defineConfig({
 			// The code colors of plain Starlight; the theme only styles the boxes.
 			expressiveCode: {
 				themes: ['starlight-dark', 'starlight-light'],
+				plugins: [signatureBlocks],
 				shiki: { langs: [{ ...saqutGrammar, name: 'saqut' }] },
 			},
 			// Components the theme would replace and the site keeps. The default Head has no web

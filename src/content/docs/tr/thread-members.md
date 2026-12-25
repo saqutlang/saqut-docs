@@ -1,24 +1,173 @@
 ---
 title: "channel, mutex, atomic"
 description: "Thread'lerin paylaştığı tiplerin bütün üyeleri."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 Bu üç tip [thread'leri](/tr/threads/) birbirine bağlar. Dilin parçasıdırlar, içe aktarma gerekmez. `T`, tuttukları değerin tipidir.
 
-## channel
+## Başvuru
 
-[Kanallar](/tr/channels/) sayfası bunları tanıtır. `channel<int>(4)` 4 değerlik yeri olan bir kanal oluşturur.
+`channel`, `mutex` ve `atomic` dilin parçasıdır: import gerekmez.
 
-| İmza | Ne yapar |
-|---|---|
-| `bool send(value : T)` | değeri koyar, kanal doluysa bekler; kanal kapalıysa `false` |
-| `opt<T> receive()` | bir değer alır, yoksa bekler; kanal kapalı ve boşsa `null` |
-| `void close()` | başka değer gelmeyecek demektir; içindekiler yine alınabilir |
-| `void onMessage(callback : void(T))` | her değer için fonksiyonu çağırır; bkz. [onMessage](/tr/on-message/) |
-| `length : int` | bekleyen değer sayısı |
-| `capacity : int` | kanal oluşturulurken verilen yer |
+### Channel
 
-Bir kanal üzerinde `for..in`, kanal kapanıp boşalana kadar değer alır.
+```saqut signature
+channel<T>(capacity : int)
+```
+
+Thread'ler arasında bir kuyruk; `channel<int>(4)` 4 değerlik yere sahiptir, `channel<int>(0)` hiç yer tutmaz, gönderen ve alan buluşur. Tanıtımı [Channel'lar](/tr/channels/) sayfasında.
+
+Salt okunur iki üyesi vardır: bekleyen değer sayısı `length : int` (okuduktan hemen sonra değişebilir) ve `capacity : int`. Channel üzerinde `for..in`, kapanıp boşalana kadar alır.
+
+**Parametreler**
+
+- **capacity** (`int`): kaç değer sığacağı
+
+**Hatalar**: `capacity` negatifse panik verir.
+
+#### Channel.send
+
+```saqut signature
+bool send(value : T)
+```
+
+Bir değer koyar; channel doluysa bekler.
+
+**Parametreler**
+
+- **value** (`T`): gönderilecek değer
+
+**Dönüş**: Channel kapalıysa `false`.
+
+#### Channel.receive
+
+```saqut signature
+opt<T> receive()
+```
+
+Bir değer alır; yoksa bekler.
+
+**Dönüş**: Değer; channel kapalı ve boşsa `null`.
+
+#### Channel.onMessage
+
+```saqut signature
+void onMessage(callback : void(T))
+```
+
+Her değer için çalışacak bir fonksiyon kaydeder; bkz. [onMessage](/tr/on-message/).
+
+**Parametreler**
+
+- **callback** (`void(T)`): fonksiyonunuz
+
+#### Channel.close
+
+```saqut signature
+void close()
+```
+
+Başka değer gelmeyeceğini bildirir. İçeridekiler yine alınabilir.
+
+### Mutex
+
+```saqut signature
+mutex<T>(value : T)
+```
+
+Aynı anda yalnız bir thread'in kullanabildiği bir değer. Tanıtımı [Kilitler ve atomikler](/tr/locks/) sayfasında. `lock (m as ad) { ... }` ile kullanılır: ötekileri bekler, blok için değere ad verir, kapanan parantezde kilidi açar.
+
+Değere yalnız `lock` ile ulaşılır.
+
+**Parametreler**
+
+- **value** (`T`): ilk değer
+
+**Hatalar**: Bir thread blok içinde panikle durursa o mutex'teki sonraki `lock` da panik verir.
+
+### Atomic
+
+```saqut signature
+atomic<T>(value : T)
+```
+
+Thread'lerin kilitsiz, güvenle değiştirdiği tek değer. `int`, `long`, `uint`, `bool` ve `decimal` için vardır.
+
+**Parametreler**
+
+- **value** (`T`): ilk değer
+
+#### Atomic.get
+
+```saqut signature
+T get()
+```
+
+O andaki değeri verir.
+
+#### Atomic.set
+
+```saqut signature
+void set(next : T)
+```
+
+Değeri değiştirir.
+
+**Parametreler**
+
+- **next** (`T`): yeni değer
+
+#### Atomic.compareExchange
+
+```saqut signature
+bool compareExchange(
+    expected : T,
+    desired : T
+)
+```
+
+Değeri, yalnız `expected`'e eşitse `desired` yapar.
+
+**Parametreler**
+
+- **expected** (`T`): olduğunu düşündüğünüz değer
+- **desired** (`T`): yeni değer
+
+**Dönüş**: Değiştirip değiştirmediği.
+
+#### Atomic.add
+
+```saqut signature
+void add(amount : T)
+```
+
+Değere ekler. `bool`'da yoktur.
+
+**Parametreler**
+
+- **amount** (`T`): eklenecek miktar
+
+**Hatalar**: Taşmada `decimal` her zaman panik verir; `int`, `long` ve `uint` `--debug` ile panik verir, yoksa başa sarar.
+
+#### Atomic.sub
+
+```saqut signature
+void sub(amount : T)
+```
+
+Değerden çıkarır. `bool`'da yoktur.
+
+**Parametreler**
+
+- **amount** (`T`): çıkarılacak miktar
+
+**Hatalar**: Taşmada `decimal` her zaman panik verir; `int`, `long` ve `uint` `--debug` ile panik verir, yoksa başa sarar.
+
+## Örnekler
+
+### Bir kanal
 
 ```saqut title="channel.sqt"
 void sender(numbers : channel<int>) {
@@ -52,15 +201,7 @@ true
 false
 ```
 
-## mutex
-
-[Kilitler ve atomikler](/tr/locks/) sayfası bunu tanıtır. `mutex<Total>({value = 0})` bir değerin çevresine kilit koyar.
-
-| Biçim | Ne yapar |
-|---|---|
-| `lock (m as name) { ... }` | içeride başka thread kalmayana kadar bekler, blok boyunca değere ad verir, kapanan süslü parantezde kilidi açar |
-
-Değere başka yoldan ulaşılamaz. Bir thread blok içinde panic ile durursa, aynı mutex üzerindeki sonraki `lock` da panic verir.
+### Bir mutex
 
 ```saqut title="mutex.sqt"
 struct Total {
@@ -83,17 +224,7 @@ int main() {
 5
 ```
 
-## atomic
-
-`atomic<int>(0)` ilk değeriyle bir atomik oluşturur. `int`, `long`, `uint`, `bool` ve `decimal` için vardır. `decimal` atomikte `add` ya da `sub` taşarsa program panic verir.
-
-| İmza | Ne yapar |
-|---|---|
-| `T get()` | şu anki değer |
-| `void set(next : T)` | değeri değiştirir |
-| `void add(amount : T)` | ekler; `bool` için yoktur |
-| `void sub(amount : T)` | çıkarır; `bool` için yoktur |
-| `bool compareExchange(expected : T, desired : T)` | değer `expected`'a eşitse `desired` yapar; yapıp yapmadığını söyler |
+### Bir atomic
 
 ```saqut title="atomic.sqt"
 int main() {

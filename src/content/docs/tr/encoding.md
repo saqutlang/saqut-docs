@@ -1,14 +1,180 @@
 ---
 title: "encoding, utf8 ve latin1"
 description: "Metni bayta, baytı metne çevirin."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
-Dosyalar ve akışlar bayt taşır. **Kodlama**, hangi baytların hangi harfe karşılık geldiğini söyler. İki modülde de aynı iki fonksiyon vardır:
-
-- `byte[] encode(text : string)`<br />metinden bayta
-- `Result<string> decode(data : byte[])`<br />bayttan metne; baytlar geçerli değilse hata
+Dosyalar ve akışlar bayt taşır. **Kodlama**, hangi baytların hangi harfe karşılık geldiğini söyler.
 
 Arkanızdan bir çeviri yapılmaz: kodlamayı siz seçer, siz çağırırsınız.
+
+## Başvuru
+
+`encode` ve `decode` `"utf8"` ya da `"latin1"`'den import edilir; adları aynıdır.
+Bu adlar `"encoding"`'den import ister.
+
+### encode
+
+```saqut signature
+byte[] encode(text : string)
+byte[] encode(text : string)
+```
+
+Metni bayta çevirir.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+**Hatalar**: `latin1`, Latin-1'de olmayan U+00FF üstü harfte panik verir.
+
+### decode
+
+```saqut signature
+Result<string> decode(data : byte[])
+Result<string> decode(data : byte[])
+```
+
+Baytları metne çevirir.
+
+**Parametreler**
+
+- **data** (`byte[]`): baytlar
+
+**Hatalar**: `utf8`: baytlar geçerli UTF-8 değildir; ileti yerini söyler. `latin1` her baytı kabul eder.
+
+### base64Encode
+
+```saqut signature
+string base64Encode(data : byte[])
+```
+
+Baytları base64 (harf, rakam, `+`, `/`, `=`) olarak yazar; satır sonu koymaz.
+
+**Parametreler**
+
+- **data** (`byte[]`): baytlar
+
+### base64Decode
+
+```saqut signature
+Result<byte[]> base64Decode(text : string)
+```
+
+Dolgulu base64'ü bayta çevirir.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+**Hatalar**: Boşluk, satır sonu, yanlış uzunluk ya da dolgu veya başka karakter.
+
+### base64UrlEncode
+
+```saqut signature
+string base64UrlEncode(data : byte[])
+```
+
+Adres ve dosya adları için biçim: `-` ve `_`, `=` yok.
+
+**Parametreler**
+
+- **data** (`byte[]`): baytlar
+
+### base64UrlDecode
+
+```saqut signature
+Result<byte[]> base64UrlDecode(
+    text : string
+)
+```
+
+O biçimi `=` ile ya da `=` olmadan okur.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+**Hatalar**: [`base64Decode`](/tr/encoding/#base64decode) kadar katıdır.
+
+### hexEncode
+
+```saqut signature
+string hexEncode(data : byte[])
+```
+
+Her bayt için iki küçük harfli onaltılık rakam.
+
+**Parametreler**
+
+- **data** (`byte[]`): baytlar
+
+### hexDecode
+
+```saqut signature
+Result<byte[]> hexDecode(text : string)
+```
+
+Onaltılık rakam çiftlerini bayta çevirir.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+**Hatalar**: Tek sayıda rakam ya da başka karakter; boşluk ve `0x` de.
+
+### urlEncode
+
+```saqut signature
+string urlEncode(text : string)
+```
+
+Web adresinin bir parçası için metin; boşluk `%20` olur.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+### urlDecode
+
+```saqut signature
+Result<string> urlDecode(text : string)
+```
+
+`%XX`'leri bayta çevirir; `+`, `+` kalır.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+**Hatalar**: İki onaltılık rakamı olmayan `%` ya da UTF-8 olmayan sonuç.
+
+### htmlEscape
+
+```saqut signature
+string htmlEscape(text : string)
+```
+
+`& < > " '` karakterlerini web sayfasının metin olarak göstereceği biçime çevirir.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+### htmlUnescape
+
+```saqut signature
+string htmlUnescape(text : string)
+```
+
+Tersi; `&#39;` gibi sayısal başvurular da. Bilinmeyen adlar aynen kalır.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+## İlk örnek
 
 ```saqut title="use.sqt"
 import { encode, decode } from "utf8";
@@ -69,19 +235,6 @@ panic: character does not fit in Latin-1
 ## encoding modülü: base64, hex, URL ve HTML
 
 Bazen baytların ya da metnin yalnız belirli karakterlere izin verilen bir yere gitmesi gerekir. `encoding` modülü biçimler arasında çevirir.
-
-| İmza | Ne verir |
-|---|---|
-| `string base64Encode(data : byte[])` | **base64**: baytlar harf, rakam, `+`, `/` ve `=` ile yazılır |
-| `Result<byte[]> base64Decode(text : string)` | baytlara geri; boşluk, satır sonu ve yanlış dolgu hatadır |
-| `string base64UrlEncode(data : byte[])` | adres ve dosya adı biçimi: `-` ve `_`, `=` yok |
-| `Result<byte[]> base64UrlDecode(text : string)` | baytlara geri, `=` olsa da olmasa da |
-| `string hexEncode(data : byte[])` | her bayt için iki küçük harfli onaltılık rakam |
-| `Result<byte[]> hexDecode(text : string)` | baytlara geri; tek sayıda rakam ya da başka bir karakter hatadır |
-| `string urlEncode(text : string)` | web adresinin bir parçası için metin; boşluk `%20` olur |
-| `Result<string> urlDecode(text : string)` | metne geri; `+` `+` olarak kalır |
-| `string htmlEscape(text : string)` | `& < > " '` web sayfasında metin olarak görünecek biçimde yazılır |
-| `string htmlUnescape(text : string)` | tersi; bilinmeyen adlar olduğu gibi kalır |
 
 ```saqut title="base.sqt"
 import { base64Encode, base64Decode, base64UrlEncode, base64UrlDecode, hexEncode, hexDecode } from "encoding";
