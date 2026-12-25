@@ -11,6 +11,8 @@ The `time` module has two clocks, a date type, text formats and time zones.
 
 Every name needs an import from `"time"`; methods need none. The calendar is the Gregorian one and there are no leap seconds.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### now
 
 ```saqut signature
@@ -46,6 +48,8 @@ Midnight UTC of a day.
 - **day** (`int`): a day that exists in that month
 
 **Errors**: The day does not exist, or a number is out of range.
+
+**Error type**: `InvalidArgument`.
 
 ### newDateTime
 
@@ -93,6 +97,8 @@ A date and a time of day.
 - **offset** (`int`): minutes east of UTC, at most 23:59 either way; the default is 0
 
 **Errors**: The day does not exist, or a number is out of range.
+
+**Error type**: `InvalidArgument`.
 
 ### DateTime
 
@@ -281,6 +287,8 @@ Reads `2026-12-25T13:04:05.5+03:00`, or a date alone (midnight UTC). A time need
 
 **Errors**: The text has another form or names a date that does not exist. The message says where.
 
+**Error type**: `InvalidData`.
+
 ### nowMillis
 
 ```saqut signature
@@ -458,6 +466,8 @@ Reads the date of a web header, including the two old forms.
 
 **Errors**: The text is not such a date, or the day of the week does not fit the date.
 
+**Error type**: `InvalidData`.
+
 ### parseDateTime
 
 ```saqut signature
@@ -481,6 +491,8 @@ Reads a text written with a pattern of [`DateTime.format`](/time/#datetimeformat
 - **names** (`DateNames`): other names; the default is English
 
 **Errors**: The text does not match, the date does not exist, the parts contradict each other, or a quote in the pattern is not closed.
+
+**Error type**: `InvalidData`.
 
 ### localOffset
 
@@ -511,6 +523,8 @@ The offset of a named zone at that moment, in minutes.
 - **millis** (`long`): milliseconds since 1970
 
 **Errors**: There is no such zone, or the name has `..` or starts with `/`.
+
+**Error type**: `InvalidArgument`.
 
 ### formatDuration
 

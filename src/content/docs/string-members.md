@@ -17,6 +17,8 @@ Two more members are part of the language:
 
 [`join`](/array-members/#join) belongs to `string[]`.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### at
 
 ```saqut signature
@@ -242,6 +244,8 @@ Reads a number from text. It is written on the type: `int.parse("7")`. `double` 
 - **text** (`string`): the text to read
 
 **Errors**: The text is not such a number, or the number does not fit the type. `decimal` also fails with more than 18 digits after the point.
+
+**Error type**: `InvalidData`.
 
 ### toString
 

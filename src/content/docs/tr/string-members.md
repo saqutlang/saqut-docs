@@ -17,6 +17,8 @@ tableOfContents:
 
 [`join`](/tr/array-members/#join) `string[]` üyesidir.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### at
 
 ```saqut signature
@@ -242,6 +244,8 @@ Metinden sayı okur. Tipin üzerine yazılır: `int.parse("7")`. `double` nokta 
 - **text** (`string`): okunacak metin
 
 **Hatalar**: Metin böyle bir sayı değildir ya da sayı tipe sığmaz. `decimal`, noktadan sonra 18'den çok basamakta da hata verir.
+
+**Hata tipi**: `InvalidData`.
 
 ### toString
 

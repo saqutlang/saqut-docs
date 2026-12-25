@@ -13,6 +13,8 @@ None of them returns a `Result`.
 
 Every name needs an import from `"path"`. None looks at the disk and only [`relative`](/path/#relative) can fail.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### join
 
 ```saqut signature
@@ -122,6 +124,8 @@ The way from one directory to another, by the text alone: from `a/b` to `a/c` is
 - **to** (`string`): target
 
 **Errors**: One path is absolute and the other is not, or a name behind `..` is not known.
+
+**Error type**: `InvalidArgument`.
 
 ### stem
 

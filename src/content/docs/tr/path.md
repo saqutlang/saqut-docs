@@ -13,6 +13,8 @@ Hiçbiri `Result` döndürmez.
 
 Her ad `"path"`'ten import ister. Hiçbiri diske bakmaz; yalnız [`relative`](/tr/path/#relative) hata verebilir.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### join
 
 ```saqut signature
@@ -122,6 +124,8 @@ Yalnız metne bakarak bir dizinden ötekine yol: `a/b`'den `a/c`'ye `../c`.
 - **to** (`string`): hedef
 
 **Hatalar**: Yollardan biri mutlak, öteki değildir ya da `..` arkasındaki ad bilinmez.
+
+**Hata tipi**: `InvalidArgument`.
 
 ### stem
 

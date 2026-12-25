@@ -11,6 +11,8 @@ tableOfContents:
 
 Her ad `"time"`'dan import ister; metotlar istemez. Takvim Miladi takvimdir, artık saniye yoktur.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### now
 
 ```saqut signature
@@ -46,6 +48,8 @@ Bir günün UTC gece yarısı.
 - **day** (`int`): o ayda var olan bir gün
 
 **Hatalar**: Gün yoktur ya da bir sayı aralık dışıdır.
+
+**Hata tipi**: `InvalidArgument`.
 
 ### newDateTime
 
@@ -93,6 +97,8 @@ Bir tarih ve saat.
 - **offset** (`int`): UTC'nin doğusuna dakika, iki yönde en çok 23:59; varsayılan 0
 
 **Hatalar**: Gün yoktur ya da bir sayı aralık dışıdır.
+
+**Hata tipi**: `InvalidArgument`.
 
 ### DateTime
 
@@ -281,6 +287,8 @@ Result<DateTime> parseIsoDate(text : string)
 
 **Hatalar**: Metin başka biçimdedir ya da olmayan bir tarih verir. İleti yerini söyler.
 
+**Hata tipi**: `InvalidData`.
+
 ### nowMillis
 
 ```saqut signature
@@ -458,6 +466,8 @@ Web başlığındaki tarihi, iki eski biçimiyle birlikte okur.
 
 **Hatalar**: Metin böyle bir tarih değildir ya da gün adı tarihe uymaz.
 
+**Hata tipi**: `InvalidData`.
+
 ### parseDateTime
 
 ```saqut signature
@@ -481,6 +491,8 @@ Result<DateTime> parseDateTime(
 - **names** (`DateNames`): başka adlar; varsayılan İngilizce
 
 **Hatalar**: Metin uymaz, tarih yoktur, parçalar çelişir ya da kalıptaki tırnak kapanmamıştır.
+
+**Hata tipi**: `InvalidData`.
 
 ### localOffset
 
@@ -511,6 +523,8 @@ Adı verilen dilimin o andaki offset'i, dakika olarak.
 - **millis** (`long`): 1970'ten beri milisaniye
 
 **Hatalar**: Böyle bir dilim yoktur ya da adda `..` vardır veya `/` ile başlar.
+
+**Hata tipi**: `InvalidArgument`.
 
 ### formatDuration
 

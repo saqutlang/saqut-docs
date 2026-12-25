@@ -11,6 +11,8 @@ tableOfContents:
 
 Adlar `"regex"`'ten import ister; metotlar istemez.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### compileRegex
 
 ```saqut signature
@@ -29,6 +31,8 @@ Kalıbı bir [`Regex`](/tr/regex/#regex) yapar.
 - **flags** (`string`): harfler: `i` büyük-küçük harfi yok sayar, `m` `^` ve `$`'ı her satırda çalıştırır, `s` `.`'nın satır sonunu da eşlemesini sağlar
 
 **Hatalar**: Kalıp ya da bayrak geçersizdir; ileti yerini söyler.
+
+**Hata tipi**: Hatalı kalıp ya da bayrak için `InvalidArgument`, geri başvuru gibi burada olmayan bir özellik için `Unsupported`, fazla büyük kalıp için `LimitReached`.
 
 ### Regex
 

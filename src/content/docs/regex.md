@@ -11,6 +11,8 @@ A **regular expression** is a short text that describes a pattern, for example "
 
 Names need an import from `"regex"`; methods need none.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### compileRegex
 
 ```saqut signature
@@ -29,6 +31,8 @@ Turns a pattern into a [`Regex`](/regex/#regex).
 - **flags** (`string`): letters: `i` ignores case, `m` makes `^` and `$` work at every line, `s` lets `.` match a line break
 
 **Errors**: The pattern or a flag is invalid; the message says where.
+
+**Error type**: `InvalidArgument` for a wrong pattern or flag, `Unsupported` for a feature that does not exist here, such as a back reference, `LimitReached` for a pattern that is too large.
 
 ### Regex
 
