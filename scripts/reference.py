@@ -11,6 +11,9 @@ This script writes what is inside those blocks, from the source. Everything else
 hand and is never touched. The word `signature` on the fence line is not shown by the site nor
 by `saqut docs`, and check-examples.py does not compile such a block.
 
+The name is the first word of the heading; `### HttpFetch struct` keeps its address apart from
+that of `### httpFetch`.
+
 A parameter, a struct field or an enum value counts as described when its entry has a list item
 that starts with its name in bold: `- **port** ...`.
 
@@ -369,7 +372,8 @@ def read_page(text, title):
             inside = heading.group(2) == title
             found = found or inside
         elif inside:
-            sections.append(Section(heading.group(2).strip("`"), level, number))
+            # `### HttpFetch struct`: the first word is the name; more words make the address unique
+            sections.append(Section(heading.group(2).split()[0].strip("`"), level, number))
     if sections and not sections[-1].end:
         sections[-1].end = len(lines)
     return sections if found else None
@@ -396,9 +400,28 @@ def page_path(docs, folder, slug):
     return docs / folder / f"{slug}.md"
 
 
+def address_of(heading):
+    """The anchor the site gives a heading, before it numbers repeated ones."""
+    return re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
+
+
+def repeated_addresses(text):
+    """Headings of a page that would share an anchor: a link to one would depend on their order."""
+    plain = re.sub(r"^(`{3,}|~{3,}).*?^\1[ \t]*$", "", text, flags=re.M | re.S)
+    seen, repeated = set(), []
+    for heading in re.findall(r"^#{2,6} +(.*?)\s*$", plain, re.M):
+        address = address_of(heading)
+        if address in seen:
+            repeated.append(address)
+        seen.add(address)
+    return repeated
+
+
 def check_page(where, text, sections, entries):
     lines = text.split("\n")
     problems, seen = [], set()
+    for address in repeated_addresses(text):
+        problems.append(f"{where}: two headings have the address #{address}")
     for section in sections:
         entry = entries.get(section.name)
         if section.name in seen:

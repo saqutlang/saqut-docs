@@ -227,6 +227,15 @@ class ReferenceTest(unittest.TestCase):
         self.change("src/content/docs/m.md", "- **flags** how\n", "")
         self.assert_found("`open` does not describe `flags`")
 
+    def test_two_headings_with_one_address(self):
+        self.change("src/content/docs/m.md", "## Scenarios", "## Open")
+        self.assert_found("two headings have the address #open")
+
+    def test_a_second_word_keeps_the_name(self):
+        self.change("src/content/docs/m.md", "### Box\n", "### Box struct\n")
+        self.change("src/content/docs/tr/m.md", "### Box\n", "### Box struct\n")
+        self.assertEqual(self.problems(), [])
+
     def test_page_not_in_llms(self):
         self.change("public/llms.txt", "(https://saqut.com/tr/m/)", "")
         self.assert_found("llms.txt: /tr/m/ is missing")
