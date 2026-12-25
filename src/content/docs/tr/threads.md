@@ -48,3 +48,4 @@ Thread desteği beta aşamasındadır.
 4. [Değer göndermek](/tr/sending-values/): değerin sahibi kim
 5. [Kilitler ve atomikler](/tr/locks/): birden çok thread'in değiştirdiği veri
 6. [Sık yapılan thread yanlışları](/tr/thread-mistakes/)
+7. [Ne olunca ne durur](/tr/what-stops-when/): panic neyi bitirir, neyi kapatır

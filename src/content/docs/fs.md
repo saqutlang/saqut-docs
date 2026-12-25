@@ -191,6 +191,8 @@ Members of `File`:
 - `Result<void> sync()`<br />wait until the data is on the disk
 - `void close()`<br />closing twice does nothing
 
+Close what you open: a thread that ends normally leaves its files open. If a thread dies of a panic, the files it owns are closed ([what stops when](/what-stops-when/)).
+
 ```saqut title="handle.sqt"
 import { openWrite, openRead, openAppend, openUpdate, File } from "fs";
 

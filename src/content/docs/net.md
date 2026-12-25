@@ -73,7 +73,7 @@ hello
 - `tcpConnect(host, port, timeout)` connects. The timeout is in milliseconds.
 - `read(max)` waits for at least one byte and gives at most `max`. An empty array means the other side has finished.
 - `write(data)` writes all of the data.
-- `close()` closes the connection. Whoever opens it closes it.
+- `close()` closes the connection. Whoever opens it closes it. If a thread dies of a panic, the connections and listeners it owns are closed for you; a thread that ends normally closes nothing. See [what stops when](/what-stops-when/).
 
 ## Members
 

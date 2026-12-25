@@ -165,7 +165,7 @@ pear
 0
 ```
 
-Başlatılan program sizinki bitince de çalışmayı sürdürür. Durmasını istiyorsanız `kill` çağırın.
+Başlatılan program sizinki bitince de çalışmayı sürdürür. Durmasını istiyorsanız `kill` çağırın. Onu başlatan thread panic ile ölünce de öyledir: program öldürülmez, ama boruları kapatılır. Bundan sonra çıktısına yazarsa `SIGPIPE` sinyali onu bitirebilir ([ne olunca ne durur](/tr/what-stops-when/)).
 
 ```saqut title="stop.sqt"
 import { startProcess, Process } from "process";

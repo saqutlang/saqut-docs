@@ -34,6 +34,8 @@ Başlatılan fonksiyon en üst düzeyde tanımlı ve `void` döndüren bir fonks
 
 Küçük işte döngü thread'den hızlıdır: [ne zaman spawn kullanmamalı](/tr/thread-mistakes/#ne-zaman-spawn-kullanmamalı).
 
+Yeni thread panic verirse yalnız o biter, `main` sürer: [ne olunca ne durur](/tr/what-stops-when/).
+
 ## Birden çok thread
 
 Sonuçlar bir kanaldan döner. Hangi sırayla geleceği belli olmadığı için örnek onları topluyor:

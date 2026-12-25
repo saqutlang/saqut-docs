@@ -165,7 +165,7 @@ pear
 0
 ```
 
-A started program keeps running after yours ends. Call `kill` if you want it stopped.
+A started program keeps running after yours ends. Call `kill` if you want it stopped. The same is true when the thread that started it dies of a panic: the program is not killed, but its pipes are closed. If it writes to its output after that, the signal `SIGPIPE` can end it ([what stops when](/what-stops-when/)).
 
 ```saqut title="stop.sqt"
 import { startProcess, Process } from "process";

@@ -73,7 +73,7 @@ hello
 - `tcpConnect(host, port, timeout)` bağlanır. Süre milisaniyedir.
 - `read(max)` en az bir bayt bekler, en çok `max` verir. Boş dizi karşı tarafın bitirdiği demektir.
 - `write(data)` verinin tamamını yazar.
-- `close()` bağlantıyı kapatır. Açan kapatır.
+- `close()` bağlantıyı kapatır. Açan kapatır. Thread panic ile ölürse sahip olduğu bağlantılar ve dinleyiciler sizin yerinize kapatılır; normal biten thread hiçbir şeyi kapatmaz. Bkz. [ne olunca ne durur](/tr/what-stops-when/).
 
 ## Üyeler
 

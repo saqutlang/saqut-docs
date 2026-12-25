@@ -191,6 +191,8 @@ Bazen dosyanın tamamını birden istemezsiniz. `File`, nerede kaldığını hat
 - `Result<void> sync()`<br />veri diske yazılana kadar bekle
 - `void close()`<br />iki kez kapatmak bir şey yapmaz
 
+Açtığınızı kapatın: normal biten thread dosyalarını açık bırakır. Thread panic ile ölürse sahip olduğu dosyalar kapatılır ([ne olunca ne durur](/tr/what-stops-when/)).
+
 ```saqut title="handle.sqt"
 import { openWrite, openRead, openAppend, openUpdate, File } from "fs";
 

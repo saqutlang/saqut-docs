@@ -94,6 +94,10 @@ int main() {
 5
 ```
 
+## Açık dosya ve bağlantılar
+
+Açık bir dosyanın ya da bağlantının da sahibi vardır: onu açan thread. `spawn` ya da `send` ile taşırsanız alan thread sahip olur; `copy` ile sahip değişmez. Bu, bir thread panic verdiğinde önemlidir: yalnız sahip olduğu şeyler kapatılır. Bkz. [ne olunca ne durur](/tr/what-stops-when/#sahibi-kim).
+
 ## Sık yapılan yanlışlar
 
 Taşınan değeri kullanmak:

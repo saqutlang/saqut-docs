@@ -637,7 +637,7 @@ part 3
 | `maxConnections` | aynı anda açık bağlantı | 1024 |
 | `streamBodies` | `accept` gövde gelmeden döner; `exchange.read(max)` ile okunur | false |
 
-Sınırı aşan isteği sunucu kendisi yanıtlar, programınıza hiç ulaşmaz. Bir isteği 60 saniye içinde yanıtlamalısınız, yoksa bağlantı kapatılır.
+Sınırı aşan isteği sunucu kendisi yanıtlar, programınıza hiç ulaşmaz. Bir isteği 60 saniye içinde yanıtlamalısınız, yoksa bağlantı kapatılır. İsteği elinde tutan thread panic ile ölürse 60 saniye beklenmez: istemci hemen `500` alır ([ne olunca ne durur](/tr/what-stops-when/)).
 
 ```saqut title="limits.sqt"
 import { httpListen, httpFetch, textResponse, HttpServer, HttpExchange, HttpResponse, HttpFetch,

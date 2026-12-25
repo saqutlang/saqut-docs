@@ -3,7 +3,7 @@ title: "Hatalar"
 description: "Beklenen başarısızlıklar Result değeri olarak döner; programdaki yanlışlar panic verir."
 ---
 
-saQut'ta iki tür başarısızlık vardır. **Beklediğiniz** bir başarısızlık (bozuk girdi, öngörebildiğiniz sıfıra bölme) **`Result<T>`** tipinde bir değer olarak döner: ya bir `T` ya da bir hata. Programdaki bir **yanlış** (dizi dışı indeks) ise programı **panic** ile durdurur.
+saQut'ta iki tür başarısızlık vardır. **Beklediğiniz** bir başarısızlık (bozuk girdi, öngörebildiğiniz sıfıra bölme) **`Result<T>`** tipinde bir değer olarak döner: ya bir `T` ya da bir hata. Programdaki bir **yanlış** (dizi dışı indeks) ise **panic** ile durur.
 
 ```saqut title="first.sqt"
 Result<int> divide(a : int, b : int) {
@@ -170,7 +170,7 @@ go on
 
 ## panic
 
-Panic yakalanamaz; `try` yoktur. Program 101 çıkış koduyla biter. Önceden denetleyerek önleyin.
+Panic yakalanamaz; `try` yoktur. `main` içinde programı 101 çıkış koduyla bitirir. [`spawn`](/tr/spawn/) ile açılan bir thread'de yalnız o thread biter. Önceden denetleyerek önleyin. Tam liste: [ne olunca ne durur](/tr/what-stops-when/).
 
 ```saqut title="panic.sqt"
 int main() {

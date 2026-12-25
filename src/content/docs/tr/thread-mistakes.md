@@ -108,6 +108,8 @@ main goes on
 panic: array index out of bounds at dies.sqt:3:14 (thread spawned at dies.sqt:8:5)
 ```
 
+Ölen thread'in sahip olduğu dosyalar ve bağlantılar kapatılır. Bkz. [ne olunca ne durur](/tr/what-stops-when/).
+
 ## Kilit içinde beklemek
 
 Aynı kilidi isteyen diğer thread'ler siz içeride oldukça bekler. Yavaş işi `lock` bloğunun dışında yapın.

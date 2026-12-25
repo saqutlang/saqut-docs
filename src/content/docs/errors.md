@@ -3,7 +3,7 @@ title: "Errors"
 description: "Expected failures are returned as Result values; mistakes in the program panic."
 ---
 
-saQut has two kinds of failure. A failure you **expect** (bad input, a division by zero you can foresee) is returned as a value of type **`Result<T>`**: either a `T` or an error. A **mistake** in the program (an index outside an array) stops it with a **panic**.
+saQut has two kinds of failure. A failure you **expect** (bad input, a division by zero you can foresee) is returned as a value of type **`Result<T>`**: either a `T` or an error. A **mistake** in the program (an index outside an array) stops with a **panic**.
 
 ```saqut title="first.sqt"
 Result<int> divide(a : int, b : int) {
@@ -170,7 +170,7 @@ go on
 
 ## panic
 
-A panic cannot be caught; there is no `try`. The program ends with exit code 101. Prevent it by checking first.
+A panic cannot be caught; there is no `try`. In `main` it ends the program with exit code 101. In a thread started with [`spawn`](/spawn/) it ends only that thread. Prevent it by checking first. The whole list is in [what stops when](/what-stops-when/).
 
 ```saqut title="panic.sqt"
 int main() {

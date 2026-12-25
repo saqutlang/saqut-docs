@@ -637,7 +637,7 @@ part 3
 | `maxConnections` | connections open at once | 1024 |
 | `streamBodies` | `accept` returns before the body arrives; read it with `exchange.read(max)` | false |
 
-A request over a limit is answered by the server and never reaches your program. You must answer a request within 60 seconds, or the connection is closed.
+A request over a limit is answered by the server and never reaches your program. You must answer a request within 60 seconds, or the connection is closed. If the thread that holds the request dies of a panic, there is no 60 second wait: the client gets `500` at once ([what stops when](/what-stops-when/)).
 
 ```saqut title="limits.sqt"
 import { httpListen, httpFetch, textResponse, HttpServer, HttpExchange, HttpResponse, HttpFetch,
