@@ -66,7 +66,7 @@ Result<void> work() {
     print(found.toString());
     removeEnv("GREETING")?;
     print(env("GREETING") ?? "not set");
-    print(basename(executablePath()?) != "");
+    print((executablePath()? != "").toString());
     setEnv("A=B", "x")?;
     return;
 }
@@ -79,7 +79,10 @@ int main() {
 }
 ```
 
-```text error
-more.sqt:15:11: error: unknown function `basename` [UndefinedFunction]
-  hint: import it: import { basename } from "path";
+```text output
+hello
+true
+not set
+true
+setEnv "A=B": a variable name must not be empty or contain `=`
 ```
