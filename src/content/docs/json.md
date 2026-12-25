@@ -11,23 +11,21 @@ tableOfContents:
 
 Every name the `json` module exports. Methods need no import.
 
-### Json
+### parseJson
 
 ```saqut signature
-struct Json {
-    tag : JsonKind;
-    payload : string;
-    contents : opt<JsonContents>;
-}
+Result<Json> parseJson(text : string)
 ```
 
-One JSON value: a number, a text, `true`, `false`, `null`, a list or an object. Get one from [`parseJson`](/json/#parsejson), [`newJsonObject`](/json/#newjsonobject) or [`newJsonArray`](/json/#newjsonarray). The type has no fields for you to use.
+Reads a whole text as one JSON value. The text must follow the standard: no comments, no comma after the last item, no name twice in an object, no byte order mark, at most 512 levels.
 
-**Fields**
+**Parameters**
 
-- **tag** (`JsonKind`): used by the library
-- **payload** (`string`): used by the library
-- **contents** (`opt<JsonContents>`): used by the library
+- **text** (`string`): the JSON text
+
+**Returns**: a [`Json`](/json/#json).
+
+**Errors**: The text is not valid JSON; the message names the line, the column and what was expected.
 
 ### newJsonObject
 
@@ -49,21 +47,23 @@ Makes an empty list.
 
 **Returns**: a [`Json`](/json/#json).
 
-### parseJson
+### Json
 
 ```saqut signature
-Result<Json> parseJson(text : string)
+struct Json {
+    tag : JsonKind;
+    payload : string;
+    contents : opt<JsonContents>;
+}
 ```
 
-Reads a whole text as one JSON value. The text must follow the standard: no comments, no comma after the last item, no name twice in an object, no byte order mark, at most 512 levels.
+One JSON value: a number, a text, `true`, `false`, `null`, a list or an object. Get one from [`parseJson`](/json/#parsejson), [`newJsonObject`](/json/#newjsonobject) or [`newJsonArray`](/json/#newjsonarray). The type has no fields for you to use.
 
-**Parameters**
+**Fields**
 
-- **text** (`string`): the JSON text
-
-**Returns**: a [`Json`](/json/#json).
-
-**Errors**: The text is not valid JSON; the message names the line, the column and what was expected.
+- **tag** (`JsonKind`): used by the library
+- **payload** (`string`): used by the library
+- **contents** (`opt<JsonContents>`): used by the library
 
 #### Json.isNull
 

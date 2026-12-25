@@ -11,82 +11,6 @@ tableOfContents:
 
 `map` ve `set` modüllerinin dışa aktardığı bütün adlar. Metotlar için import gerekmez. `K` ve `T` bir [anahtar tipi](#hangi-tipler-anahtar-olabilir), `V` herhangi bir tip demektir.
 
-### Entry
-
-```saqut signature
-struct Entry<K, V> {
-    key : K;
-    value : V;
-}
-```
-
-Bir anahtar ve değeri.
-
-**Alanlar**
-
-- **key** (`K`): anahtar
-- **value** (`V`): değer
-
-### MapIterator class
-
-```saqut signature
-class MapIterator<K : Hashable, V> {
-    MapIterator(
-        items_ : opt<Entry<K, V>>[],
-        changes_ : long[]
-    );
-}
-```
-
-`for..in` döngüsünün bir map üzerinde kullandığı gezici. [`Map.iterator`](/tr/map/#mapiterator) ile alınır; kendiniz kurmazsınız.
-
-**Parametreler**
-
-- **items_**: kütüphane kullanır
-- **changes_**: kütüphane kullanır
-
-#### MapIterator.next
-
-```saqut signature
-bool next()
-```
-
-Sonraki anahtara geçer.
-
-**Dönüş**: kalmadıysa `false`.
-
-Gezinti başladıktan sonra anahtar eklenip silindiyse panic olur.
-
-#### MapIterator.stale
-
-```saqut signature
-bool stale()
-```
-
-Gezinti başladıktan sonra anahtar eklendi ya da silindi mi?
-
-**Dönüş**: `true` ya da `false`.
-
-#### MapIterator.key
-
-```saqut signature
-K key()
-```
-
-Gezicinin durduğu anahtar.
-
-**Dönüş**: anahtar.
-
-#### MapIterator.value
-
-```saqut signature
-V value()
-```
-
-Gezicinin durduğu değer.
-
-**Dönüş**: değer.
-
 ### Map
 
 ```saqut signature
@@ -253,54 +177,6 @@ Map<K, V> mapOf<K : Hashable, V>(
 
 **Dönüş**: bir `Map<K, V>`.
 
-### SetIterator class
-
-```saqut signature
-class SetIterator<T : Hashable> {
-    SetIterator(
-        walk_ : MapIterator<T, bool>
-    );
-}
-```
-
-`for..in` döngüsünün bir set üzerinde kullandığı gezici. [`Set.iterator`](/tr/map/#setiterator) ile alınır; kendiniz kurmazsınız.
-
-**Parametreler**
-
-- **walk_**: kütüphane kullanır
-
-#### SetIterator.next
-
-```saqut signature
-bool next()
-```
-
-Sonraki değere geçer.
-
-**Dönüş**: kalmadıysa `false`.
-
-Gezinti başladıktan sonra değer eklenip silindiyse panic olur.
-
-#### SetIterator.stale
-
-```saqut signature
-bool stale()
-```
-
-Gezinti başladıktan sonra değer eklendi ya da silindi mi?
-
-**Dönüş**: `true` ya da `false`.
-
-#### SetIterator.value
-
-```saqut signature
-T value()
-```
-
-Gezicinin durduğu değer.
-
-**Dönüş**: değer.
-
 ### Set class
 
 ```saqut signature
@@ -446,6 +322,130 @@ Bir diziden set kurar. Yinelenen değerler bir kez tutulur.
 - **items** (`T[]`): değerler
 
 **Dönüş**: bir `Set<T>`.
+
+### Entry
+
+```saqut signature
+struct Entry<K, V> {
+    key : K;
+    value : V;
+}
+```
+
+Bir anahtar ve değeri.
+
+**Alanlar**
+
+- **key** (`K`): anahtar
+- **value** (`V`): değer
+
+### MapIterator class
+
+```saqut signature
+class MapIterator<K : Hashable, V> {
+    MapIterator(
+        items_ : opt<Entry<K, V>>[],
+        changes_ : long[]
+    );
+}
+```
+
+`for..in` döngüsünün bir map üzerinde kullandığı gezici. [`Map.iterator`](/tr/map/#mapiterator) ile alınır; kendiniz kurmazsınız.
+
+**Parametreler**
+
+- **items_**: kütüphane kullanır
+- **changes_**: kütüphane kullanır
+
+#### MapIterator.next
+
+```saqut signature
+bool next()
+```
+
+Sonraki anahtara geçer.
+
+**Dönüş**: kalmadıysa `false`.
+
+Gezinti başladıktan sonra anahtar eklenip silindiyse panic olur.
+
+#### MapIterator.stale
+
+```saqut signature
+bool stale()
+```
+
+Gezinti başladıktan sonra anahtar eklendi ya da silindi mi?
+
+**Dönüş**: `true` ya da `false`.
+
+#### MapIterator.key
+
+```saqut signature
+K key()
+```
+
+Gezicinin durduğu anahtar.
+
+**Dönüş**: anahtar.
+
+#### MapIterator.value
+
+```saqut signature
+V value()
+```
+
+Gezicinin durduğu değer.
+
+**Dönüş**: değer.
+
+### SetIterator class
+
+```saqut signature
+class SetIterator<T : Hashable> {
+    SetIterator(
+        walk_ : MapIterator<T, bool>
+    );
+}
+```
+
+`for..in` döngüsünün bir set üzerinde kullandığı gezici. [`Set.iterator`](/tr/map/#setiterator) ile alınır; kendiniz kurmazsınız.
+
+**Parametreler**
+
+- **walk_**: kütüphane kullanır
+
+#### SetIterator.next
+
+```saqut signature
+bool next()
+```
+
+Sonraki değere geçer.
+
+**Dönüş**: kalmadıysa `false`.
+
+Gezinti başladıktan sonra değer eklenip silindiyse panic olur.
+
+#### SetIterator.stale
+
+```saqut signature
+bool stale()
+```
+
+Gezinti başladıktan sonra değer eklendi ya da silindi mi?
+
+**Dönüş**: `true` ya da `false`.
+
+#### SetIterator.value
+
+```saqut signature
+T value()
+```
+
+Gezicinin durduğu değer.
+
+**Dönüş**: değer.
 
 ## İlk örnek
 

@@ -11,23 +11,21 @@ tableOfContents:
 
 `json` modülünün dışa aktardığı bütün adlar. Metotlar için import gerekmez.
 
-### Json
+### parseJson
 
 ```saqut signature
-struct Json {
-    tag : JsonKind;
-    payload : string;
-    contents : opt<JsonContents>;
-}
+Result<Json> parseJson(text : string)
 ```
 
-Bir JSON değeri: sayı, metin, `true`, `false`, `null`, liste ya da nesne. [`parseJson`](/tr/json/#parsejson), [`newJsonObject`](/tr/json/#newjsonobject) ya da [`newJsonArray`](/tr/json/#newjsonarray) ile alınır. Kullanacağınız bir alanı yoktur.
+Metnin tamamını bir JSON değeri olarak okur. Metin standarda uymalıdır: yorum yok, son öğeden sonra virgül yok, nesnede aynı ad iki kez yok, bayt sırası işareti yok, en çok 512 düzey.
 
-**Alanlar**
+**Parametreler**
 
-- **tag** (`JsonKind`): kütüphane kullanır
-- **payload** (`string`): kütüphane kullanır
-- **contents** (`opt<JsonContents>`): kütüphane kullanır
+- **text** (`string`): JSON metni
+
+**Dönüş**: bir [`Json`](/tr/json/#json).
+
+**Hatalar**: Metin geçerli JSON değilse; ileti satırı, sütunu ve neyin beklendiğini söyler.
 
 ### newJsonObject
 
@@ -49,21 +47,23 @@ Boş bir liste yapar.
 
 **Dönüş**: bir [`Json`](/tr/json/#json).
 
-### parseJson
+### Json
 
 ```saqut signature
-Result<Json> parseJson(text : string)
+struct Json {
+    tag : JsonKind;
+    payload : string;
+    contents : opt<JsonContents>;
+}
 ```
 
-Metnin tamamını bir JSON değeri olarak okur. Metin standarda uymalıdır: yorum yok, son öğeden sonra virgül yok, nesnede aynı ad iki kez yok, bayt sırası işareti yok, en çok 512 düzey.
+Bir JSON değeri: sayı, metin, `true`, `false`, `null`, liste ya da nesne. [`parseJson`](/tr/json/#parsejson), [`newJsonObject`](/tr/json/#newjsonobject) ya da [`newJsonArray`](/tr/json/#newjsonarray) ile alınır. Kullanacağınız bir alanı yoktur.
 
-**Parametreler**
+**Alanlar**
 
-- **text** (`string`): JSON metni
-
-**Dönüş**: bir [`Json`](/tr/json/#json).
-
-**Hatalar**: Metin geçerli JSON değilse; ileti satırı, sütunu ve neyin beklendiğini söyler.
+- **tag** (`JsonKind`): kütüphane kullanır
+- **payload** (`string`): kütüphane kullanır
+- **contents** (`opt<JsonContents>`): kütüphane kullanır
 
 #### Json.isNull
 

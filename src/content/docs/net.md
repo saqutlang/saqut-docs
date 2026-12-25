@@ -11,40 +11,6 @@ tableOfContents:
 
 Every name the `net` module exports. Methods need no import.
 
-### Connection
-
-```saqut signature
-struct Connection {
-    id : long;
-    remoteAddress : string;
-    remotePort : int;
-}
-```
-
-One TCP connection, made by [`tcpConnect`](/net/#tcpconnect) or [`Listener.accept`](/net/#listeneraccept). Close it when you are done.
-
-**Fields**
-
-- **id** (`long`): the number the library uses for the connection; do not change it
-- **remoteAddress** (`string`): the numeric address of the other side
-- **remotePort** (`int`): the port of the other side
-
-### Listener
-
-```saqut signature
-struct Listener {
-    id : long;
-    port : int;
-}
-```
-
-A listening socket, made by [`tcpListen`](/net/#tcplisten).
-
-**Fields**
-
-- **id** (`long`): the number the library uses for the listener; do not change it
-- **port** (`int`): the port it really listens on
-
 ### tcpListen
 
 ```saqut signature
@@ -93,6 +59,22 @@ Connects to another program. The addresses of a name are tried in turn.
 - The host, the port or the timeout is not valid, or the name has no address.
 - Nobody listens there (connection refused), or the time is over.
 
+### Listener
+
+```saqut signature
+struct Listener {
+    id : long;
+    port : int;
+}
+```
+
+A listening socket, made by [`tcpListen`](/net/#tcplisten).
+
+**Fields**
+
+- **id** (`long`): the number the library uses for the listener; do not change it
+- **port** (`int`): the port it really listens on
+
 #### Listener.accept
 
 ```saqut signature
@@ -104,6 +86,32 @@ Waits for the next client.
 **Returns**: a [`Connection`](/net/#connection), or `null` once the listener is closed.
 
 **Errors**: The system cannot take the connection.
+
+#### Listener.close
+
+```saqut signature
+void close()
+```
+
+Stops listening. A waiting `accept` gives `null`. Open connections go on.
+
+### Connection
+
+```saqut signature
+struct Connection {
+    id : long;
+    remoteAddress : string;
+    remotePort : int;
+}
+```
+
+One TCP connection, made by [`tcpConnect`](/net/#tcpconnect) or [`Listener.accept`](/net/#listeneraccept). Close it when you are done.
+
+**Fields**
+
+- **id** (`long`): the number the library uses for the connection; do not change it
+- **remoteAddress** (`string`): the numeric address of the other side
+- **remotePort** (`int`): the port of the other side
 
 #### Connection.read
 
@@ -158,14 +166,6 @@ void close()
 ```
 
 Closes the connection. A thread that waits in `read` or `write` wakes with an error. Closing again does nothing.
-
-#### Listener.close
-
-```saqut signature
-void close()
-```
-
-Stops listening. A waiting `accept` gives `null`. Open connections go on.
 
 #### Connection.localAddress
 

@@ -11,90 +11,6 @@ tableOfContents:
 
 `process` modülünün dışa aktardığı bütün adlar. Metotlar için import gerekmez.
 
-### exit
-
-```saqut signature
-void exit(code : int)
-```
-
-Programı bu çıkış koduyla hemen bitirir. Yazdırılanlar dışarı yazılır; öteki thread'ler beklenmez.
-
-**Parametreler**
-
-- **code** (`int`): çıkış kodu
-
-### pid
-
-```saqut signature
-int pid()
-```
-
-Kendi numaranızı sorar.
-
-**Dönüş**: bu programın süreç numarası.
-
-### cwd
-
-```saqut signature
-Result<string> cwd()
-```
-
-Çalışma dizinini sorar. Göreli yollar oradan başlar.
-
-**Dönüş**: yol.
-
-**Hatalar**: Dizin okunamıyorsa, örneğin silinmişse.
-
-### chdir
-
-```saqut signature
-Result<void> chdir(path : string)
-```
-
-Çalışma dizinini değiştirir; programın bütün thread'leri için.
-
-**Parametreler**
-
-- **path** (`string`): yeni dizin
-
-**Hatalar**: Dizine girilemiyorsa.
-
-### ExecResult
-
-```saqut signature
-struct ExecResult {
-    code : int;
-    output : byte[];
-    errorOutput : byte[];
-}
-```
-
-Biten bir programın verdikleri; [`exec`](/tr/process/#exec) döndürür.
-
-**Alanlar**
-
-- **code** (`int`): çıkış kodu; bir sinyal bitirdiyse 128 artı sinyal numarası
-- **output** (`byte[]`): standart çıktıya yazdıkları
-- **errorOutput** (`byte[]`): standart hataya yazdıkları
-
-### ProcessOptions
-
-```saqut signature
-struct ProcessOptions {
-    directory : opt<string>;
-    environment : opt<EnvEntry[]>;
-    timeout : opt<int>;
-}
-```
-
-[`exec`](/tr/process/#exec) ve [`startProcess`](/tr/process/#startprocess) için seçenekler. Her alan verilmeyebilir.
-
-**Alanlar**
-
-- **directory** (`opt<string>`): yalnız başlatılan programın çalışma dizini (varsayılan: sizinki)
-- **environment** (`opt<EnvEntry[]>`): bütün ortam değişkenleri, [`sys`](/tr/sys/) modülünün `EnvEntry` değerleriyle (varsayılan: sizinki)
-- **timeout** (`opt<int>`): milisaniye, 0'dan büyük (varsayılan: yok). Dolunca program ve onun başlattıkları öldürülür. Böyle bir programa terminaldeki `Ctrl+C` ulaşmaz
-
 ### exec
 
 ```saqut signature
@@ -136,39 +52,41 @@ Bir program çalıştırır ve bitmesini bekler. Ad `PATH` içinde aranır. Kabu
 - Program çalıştırılamıyorsa ya da bir seçenek geçersizse.
 - Süre (`timeout`) dolduysa; programın yazdıkları kaybolur.
 
-### ProcessInput
+### ExecResult
 
 ```saqut signature
-struct ProcessInput {
-    id : long;
+struct ExecResult {
+    code : int;
+    output : byte[];
+    errorOutput : byte[];
 }
 ```
 
-Başlatılan programın standart girdisi; bir [`Process`](/tr/process/#process) değerinin `input` alanı.
+Biten bir programın verdikleri; [`exec`](/tr/process/#exec) döndürür.
 
 **Alanlar**
 
-- **id** (`long`): kütüphanenin kullandığı sayı; değiştirmeyin
+- **code** (`int`): çıkış kodu; bir sinyal bitirdiyse 128 artı sinyal numarası
+- **output** (`byte[]`): standart çıktıya yazdıkları
+- **errorOutput** (`byte[]`): standart hataya yazdıkları
 
-### Process
+### ProcessOptions
 
 ```saqut signature
-struct Process {
-    id : long;
-    input : ProcessInput;
-    output : channel<byte[]>;
-    errorOutput : channel<byte[]>;
+struct ProcessOptions {
+    directory : opt<string>;
+    environment : opt<EnvEntry[]>;
+    timeout : opt<int>;
 }
 ```
 
-Çalışan bir program; [`startProcess`](/tr/process/#startprocess) yapar. Programınız bitse de yaşamayı sürdürür.
+[`exec`](/tr/process/#exec) ve [`startProcess`](/tr/process/#startprocess) için seçenekler. Her alan verilmeyebilir.
 
 **Alanlar**
 
-- **id** (`long`): kütüphanenin kullandığı sayı; değiştirmeyin
-- **input** (`ProcessInput`): standart girdisi
-- **output** (`channel<byte[]>`): standart çıktıya yazdıkları, parça parça
-- **errorOutput** (`channel<byte[]>`): standart hataya yazdıkları, parça parça
+- **directory** (`opt<string>`): yalnız başlatılan programın çalışma dizini (varsayılan: sizinki)
+- **environment** (`opt<EnvEntry[]>`): bütün ortam değişkenleri, [`sys`](/tr/sys/) modülünün `EnvEntry` değerleriyle (varsayılan: sizinki)
+- **timeout** (`opt<int>`): milisaniye, 0'dan büyük (varsayılan: yok). Dolunca program ve onun başlattıkları öldürülür. Böyle bir programa terminaldeki `Ctrl+C` ulaşmaz
 
 ### startProcess
 
@@ -196,6 +114,94 @@ Result<Process> startProcess(
 
 **Hatalar**: Program çalıştırılamıyorsa ya da bir seçenek geçersizse.
 
+### Process
+
+```saqut signature
+struct Process {
+    id : long;
+    input : ProcessInput;
+    output : channel<byte[]>;
+    errorOutput : channel<byte[]>;
+}
+```
+
+Çalışan bir program; [`startProcess`](/tr/process/#startprocess) yapar. Programınız bitse de yaşamayı sürdürür.
+
+**Alanlar**
+
+- **id** (`long`): kütüphanenin kullandığı sayı; değiştirmeyin
+- **input** (`ProcessInput`): standart girdisi
+- **output** (`channel<byte[]>`): standart çıktıya yazdıkları, parça parça
+- **errorOutput** (`channel<byte[]>`): standart hataya yazdıkları, parça parça
+
+#### Process.kill
+
+```saqut signature
+void kill()
+```
+
+Programı kesin olarak bitirir (`SIGKILL`). Bitmişse bir şey olmaz.
+
+#### Process.wait
+
+```saqut signature
+Result<int> wait()
+```
+
+Programın bitmesini bekler.
+
+**Dönüş**: çıkış kodu; bir sinyal bitirdiyse 128 artı sinyal numarası.
+
+**Hatalar**: Seçeneklerdeki süre (`timeout`) dolduysa.
+
+#### Process.pid
+
+```saqut signature
+int pid()
+```
+
+Sistemin programa verdiği numarayı sorar.
+
+**Dönüş**: numara.
+
+#### Process.isRunning
+
+```saqut signature
+bool isRunning()
+```
+
+Program henüz bitmedi mi?
+
+**Dönüş**: `true` ya da `false`.
+
+#### Process.signal
+
+```saqut signature
+Result<void> signal(number : int)
+```
+
+Bu programa sinyal gönderir; onun başlattıklarına değil. Bitmişse bir şey olmaz.
+
+**Parametreler**
+
+- **number** (`int`): sinyal, 1 ile 64 arası
+
+**Hatalar**: Numara 1 ile 64 arasında değilse ya da sistem reddederse.
+
+### ProcessInput
+
+```saqut signature
+struct ProcessInput {
+    id : long;
+}
+```
+
+Başlatılan programın standart girdisi; bir [`Process`](/tr/process/#process) değerinin `input` alanı.
+
+**Alanlar**
+
+- **id** (`long`): kütüphanenin kullandığı sayı; değiştirmeyin
+
 #### ProcessInput.write
 
 ```saqut signature
@@ -218,25 +224,113 @@ void close()
 
 Girdiyi bitirir. `sort` gibi bir program bunu bekler.
 
-#### Process.kill
+### exit
 
 ```saqut signature
-void kill()
+void exit(code : int)
 ```
 
-Programı kesin olarak bitirir (`SIGKILL`). Bitmişse bir şey olmaz.
+Programı bu çıkış koduyla hemen bitirir. Yazdırılanlar dışarı yazılır; öteki thread'ler beklenmez.
 
-#### Process.wait
+**Parametreler**
+
+- **code** (`int`): çıkış kodu
+
+### findProgram
 
 ```saqut signature
-Result<int> wait()
+opt<string> findProgram(name : string)
 ```
 
-Programın bitmesini bekler.
+`exec(name, ...)` çağrısının çalıştıracağı programı bulur.
 
-**Dönüş**: çıkış kodu; bir sinyal bitirdiyse 128 artı sinyal numarası.
+**Parametreler**
 
-**Hatalar**: Seçeneklerdeki süre (`timeout`) dolduysa.
+- **name** (`string`): program adı; içinde `/` olan ad olduğu gibi alınır
+
+**Dönüş**: yol; çalıştırılabilecek öyle bir program yoksa `null`.
+
+### pid
+
+```saqut signature
+int pid()
+```
+
+Kendi numaranızı sorar.
+
+**Dönüş**: bu programın süreç numarası.
+
+### parentPid
+
+```saqut signature
+int parentPid()
+```
+
+Programınızı kimin başlattığını sorar.
+
+**Dönüş**: o sürecin numarası.
+
+### cwd
+
+```saqut signature
+Result<string> cwd()
+```
+
+Çalışma dizinini sorar. Göreli yollar oradan başlar.
+
+**Dönüş**: yol.
+
+**Hatalar**: Dizin okunamıyorsa, örneğin silinmişse.
+
+### chdir
+
+```saqut signature
+Result<void> chdir(path : string)
+```
+
+Çalışma dizinini değiştirir; programın bütün thread'leri için.
+
+**Parametreler**
+
+- **path** (`string`): yeni dizin
+
+**Hatalar**: Dizine girilemiyorsa.
+
+### sendSignal
+
+```saqut signature
+Result<void> sendSignal(
+    pid : int,
+    number : int
+)
+```
+
+Bir sürece numarasıyla sinyal gönderir. Sistem biten bir sürecin numarasını başkasına vermiş olabilir; kendi başlattığınız program için [`Process.signal`](/tr/process/#processsignal) kullanın.
+
+**Parametreler**
+
+- **pid** (`int`): süreç numarası, 1 ya da daha büyük
+- **number** (`int`): sinyal
+
+**Hatalar**: Süreç numarası pozitif değilse, öyle bir süreç yoksa, sinyal geçersizse ya da gönderme izniniz yoksa.
+
+### signals
+
+```saqut signature
+Result<channel<int>> signals(
+    numbers : int[]
+)
+```
+
+Sinyalleri yakalar. Artık eski işlerini yapmazlar; numaraları, kanal kapanana kadar kanala gelir.
+
+**Parametreler**
+
+- **numbers** (`int[]`): yakalanacak sinyal numaraları
+
+**Dönüş**: bir `channel<int>`.
+
+**Hatalar**: Bir numara sinyal değilse ya da yakalanamıyorsa (`SIGKILL`, `SIGSTOP`).
 
 ### SIGHUP
 
@@ -333,100 +427,6 @@ const SIGWINCH : int = 28
 ```
 
 Terminalin boyutu değişti.
-
-#### Process.pid
-
-```saqut signature
-int pid()
-```
-
-Sistemin programa verdiği numarayı sorar.
-
-**Dönüş**: numara.
-
-#### Process.isRunning
-
-```saqut signature
-bool isRunning()
-```
-
-Program henüz bitmedi mi?
-
-**Dönüş**: `true` ya da `false`.
-
-#### Process.signal
-
-```saqut signature
-Result<void> signal(number : int)
-```
-
-Bu programa sinyal gönderir; onun başlattıklarına değil. Bitmişse bir şey olmaz.
-
-**Parametreler**
-
-- **number** (`int`): sinyal, 1 ile 64 arası
-
-**Hatalar**: Numara 1 ile 64 arasında değilse ya da sistem reddederse.
-
-### sendSignal
-
-```saqut signature
-Result<void> sendSignal(
-    pid : int,
-    number : int
-)
-```
-
-Bir sürece numarasıyla sinyal gönderir. Sistem biten bir sürecin numarasını başkasına vermiş olabilir; kendi başlattığınız program için [`Process.signal`](/tr/process/#processsignal) kullanın.
-
-**Parametreler**
-
-- **pid** (`int`): süreç numarası, 1 ya da daha büyük
-- **number** (`int`): sinyal
-
-**Hatalar**: Süreç numarası pozitif değilse, öyle bir süreç yoksa, sinyal geçersizse ya da gönderme izniniz yoksa.
-
-### parentPid
-
-```saqut signature
-int parentPid()
-```
-
-Programınızı kimin başlattığını sorar.
-
-**Dönüş**: o sürecin numarası.
-
-### findProgram
-
-```saqut signature
-opt<string> findProgram(name : string)
-```
-
-`exec(name, ...)` çağrısının çalıştıracağı programı bulur.
-
-**Parametreler**
-
-- **name** (`string`): program adı; içinde `/` olan ad olduğu gibi alınır
-
-**Dönüş**: yol; çalıştırılabilecek öyle bir program yoksa `null`.
-
-### signals
-
-```saqut signature
-Result<channel<int>> signals(
-    numbers : int[]
-)
-```
-
-Sinyalleri yakalar. Artık eski işlerini yapmazlar; numaraları, kanal kapanana kadar kanala gelir.
-
-**Parametreler**
-
-- **numbers** (`int[]`): yakalanacak sinyal numaraları
-
-**Dönüş**: bir `channel<int>`.
-
-**Hatalar**: Bir numara sinyal değilse ya da yakalanamıyorsa (`SIGKILL`, `SIGSTOP`).
 
 ## Kendi programınız
 

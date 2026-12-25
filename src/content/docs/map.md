@@ -11,82 +11,6 @@ A **map** stores values under keys. You give the key `"apple"` and get back the 
 
 Every name the `map` and `set` modules export. Methods need no import. `K` and `T` stand for a [key type](#which-types-can-be-keys), `V` for any type.
 
-### Entry
-
-```saqut signature
-struct Entry<K, V> {
-    key : K;
-    value : V;
-}
-```
-
-One key with its value.
-
-**Fields**
-
-- **key** (`K`): the key
-- **value** (`V`): the value
-
-### MapIterator class
-
-```saqut signature
-class MapIterator<K : Hashable, V> {
-    MapIterator(
-        items_ : opt<Entry<K, V>>[],
-        changes_ : long[]
-    );
-}
-```
-
-The walker that `for..in` uses on a map. You get one from [`Map.iterator`](/map/#mapiterator); you do not construct it yourself.
-
-**Parameters**
-
-- **items_**: used by the library
-- **changes_**: used by the library
-
-#### MapIterator.next
-
-```saqut signature
-bool next()
-```
-
-Moves to the next key.
-
-**Returns**: `false` when there is none left.
-
-It panics when a key was added or removed since the walk began.
-
-#### MapIterator.stale
-
-```saqut signature
-bool stale()
-```
-
-Was a key added or removed since the walk began?
-
-**Returns**: `true` or `false`.
-
-#### MapIterator.key
-
-```saqut signature
-K key()
-```
-
-The key the walker is at.
-
-**Returns**: the key.
-
-#### MapIterator.value
-
-```saqut signature
-V value()
-```
-
-The value the walker is at.
-
-**Returns**: the value.
-
 ### Map
 
 ```saqut signature
@@ -253,54 +177,6 @@ Builds a map from pairs. A repeated key keeps its first place and its last value
 
 **Returns**: a `Map<K, V>`.
 
-### SetIterator class
-
-```saqut signature
-class SetIterator<T : Hashable> {
-    SetIterator(
-        walk_ : MapIterator<T, bool>
-    );
-}
-```
-
-The walker that `for..in` uses on a set. You get one from [`Set.iterator`](/map/#setiterator); you do not construct it yourself.
-
-**Parameters**
-
-- **walk_**: used by the library
-
-#### SetIterator.next
-
-```saqut signature
-bool next()
-```
-
-Moves to the next value.
-
-**Returns**: `false` when there is none left.
-
-It panics when a value was added or removed since the walk began.
-
-#### SetIterator.stale
-
-```saqut signature
-bool stale()
-```
-
-Was a value added or removed since the walk began?
-
-**Returns**: `true` or `false`.
-
-#### SetIterator.value
-
-```saqut signature
-T value()
-```
-
-The value the walker is at.
-
-**Returns**: the value.
-
 ### Set
 
 ```saqut signature
@@ -446,6 +322,130 @@ Builds a set from an array. Repeated values are kept once.
 - **items** (`T[]`): the values
 
 **Returns**: a `Set<T>`.
+
+### Entry
+
+```saqut signature
+struct Entry<K, V> {
+    key : K;
+    value : V;
+}
+```
+
+One key with its value.
+
+**Fields**
+
+- **key** (`K`): the key
+- **value** (`V`): the value
+
+### MapIterator class
+
+```saqut signature
+class MapIterator<K : Hashable, V> {
+    MapIterator(
+        items_ : opt<Entry<K, V>>[],
+        changes_ : long[]
+    );
+}
+```
+
+The walker that `for..in` uses on a map. You get one from [`Map.iterator`](/map/#mapiterator); you do not construct it yourself.
+
+**Parameters**
+
+- **items_**: used by the library
+- **changes_**: used by the library
+
+#### MapIterator.next
+
+```saqut signature
+bool next()
+```
+
+Moves to the next key.
+
+**Returns**: `false` when there is none left.
+
+It panics when a key was added or removed since the walk began.
+
+#### MapIterator.stale
+
+```saqut signature
+bool stale()
+```
+
+Was a key added or removed since the walk began?
+
+**Returns**: `true` or `false`.
+
+#### MapIterator.key
+
+```saqut signature
+K key()
+```
+
+The key the walker is at.
+
+**Returns**: the key.
+
+#### MapIterator.value
+
+```saqut signature
+V value()
+```
+
+The value the walker is at.
+
+**Returns**: the value.
+
+### SetIterator class
+
+```saqut signature
+class SetIterator<T : Hashable> {
+    SetIterator(
+        walk_ : MapIterator<T, bool>
+    );
+}
+```
+
+The walker that `for..in` uses on a set. You get one from [`Set.iterator`](/map/#setiterator); you do not construct it yourself.
+
+**Parameters**
+
+- **walk_**: used by the library
+
+#### SetIterator.next
+
+```saqut signature
+bool next()
+```
+
+Moves to the next value.
+
+**Returns**: `false` when there is none left.
+
+It panics when a value was added or removed since the walk began.
+
+#### SetIterator.stale
+
+```saqut signature
+bool stale()
+```
+
+Was a value added or removed since the walk began?
+
+**Returns**: `true` or `false`.
+
+#### SetIterator.value
+
+```saqut signature
+T value()
+```
+
+The value the walker is at.
+
+**Returns**: the value.
 
 ## First example
 

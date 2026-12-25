@@ -70,70 +70,6 @@ Adds data at the end of a file; creates the file if it is missing.
 
 **Errors**: The system refuses.
 
-### createFile
-
-```saqut signature
-Result<void> createFile(path : string)
-```
-
-Creates a new empty file.
-
-**Parameters**
-
-- **path** (`string`): the file
-
-**Errors**: The name already exists, or the system refuses.
-
-### copyFile
-
-```saqut signature
-Result<void> copyFile(
-    from_ : string,
-    to : string
-)
-```
-
-Copies a file and replaces an existing target.
-
-**Parameters**
-
-- **from_** (`string`): the file to copy
-- **to** (`string`): the target
-
-**Errors**: Both names are the same file, or the system refuses.
-
-### renameFile
-
-```saqut signature
-Result<void> renameFile(
-    from_ : string,
-    to : string
-)
-```
-
-Renames or moves a file and replaces an existing target.
-
-**Parameters**
-
-- **from_** (`string`): the old name
-- **to** (`string`): the new name
-
-**Errors**: The system refuses.
-
-### removeFile
-
-```saqut signature
-Result<void> removeFile(path : string)
-```
-
-Deletes a file or a symbolic link, not a directory.
-
-**Parameters**
-
-- **path** (`string`): the file
-
-**Errors**: The path is a directory, or the system refuses.
-
 ### existsFile
 
 ```saqut signature
@@ -176,54 +112,6 @@ Is it a directory?
 
 **Returns**: `true` or `false`.
 
-### isEmpty
-
-```saqut signature
-Result<bool> isEmpty(path : string)
-```
-
-Is it a directory without entries, or a file of size 0?
-
-**Parameters**
-
-- **path** (`string`): the path
-
-**Returns**: `true` or `false`.
-
-**Errors**: The system refuses.
-
-### fileSize
-
-```saqut signature
-Result<long> fileSize(path : string)
-```
-
-Asks the size of a file.
-
-**Parameters**
-
-- **path** (`string`): the file
-
-**Returns**: the size in bytes.
-
-**Errors**: The path is a directory, or the system refuses.
-
-### modifiedTime
-
-```saqut signature
-Result<long> modifiedTime(path : string)
-```
-
-Asks when something last changed.
-
-**Parameters**
-
-- **path** (`string`): the path
-
-**Returns**: milliseconds since 1970-01-01 UTC.
-
-**Errors**: The system refuses.
-
 ### File
 
 ```saqut signature
@@ -239,70 +127,6 @@ An open file that remembers where it is. Close it when you are done.
 
 - **id** (`long`): the number the library uses; do not change it
 - **path** (`string`): the path it was opened with
-
-### openRead
-
-```saqut signature
-Result<File> openRead(path : string)
-```
-
-Opens an existing file for reading.
-
-**Parameters**
-
-- **path** (`string`): the file
-
-**Returns**: a [`File`](/fs/#file).
-
-**Errors**: The system refuses.
-
-### openWrite
-
-```saqut signature
-Result<File> openWrite(path : string)
-```
-
-Opens a file for writing: creates it, or empties it.
-
-**Parameters**
-
-- **path** (`string`): the file
-
-**Returns**: a [`File`](/fs/#file).
-
-**Errors**: The system refuses.
-
-### openAppend
-
-```saqut signature
-Result<File> openAppend(path : string)
-```
-
-Opens a file for writing at the end; creates it if needed. Every write goes to the end.
-
-**Parameters**
-
-- **path** (`string`): the file
-
-**Returns**: a [`File`](/fs/#file).
-
-**Errors**: The system refuses.
-
-### openUpdate
-
-```saqut signature
-Result<File> openUpdate(path : string)
-```
-
-Opens an existing file for reading and writing without emptying it.
-
-**Parameters**
-
-- **path** (`string`): the file
-
-**Returns**: a [`File`](/fs/#file).
-
-**Errors**: The file does not exist, or the system refuses.
 
 #### File.read
 
@@ -436,6 +260,70 @@ void close()
 
 Closes the file and releases its lock. Closing again does nothing.
 
+### openRead
+
+```saqut signature
+Result<File> openRead(path : string)
+```
+
+Opens an existing file for reading.
+
+**Parameters**
+
+- **path** (`string`): the file
+
+**Returns**: a [`File`](/fs/#file).
+
+**Errors**: The system refuses.
+
+### openWrite
+
+```saqut signature
+Result<File> openWrite(path : string)
+```
+
+Opens a file for writing: creates it, or empties it.
+
+**Parameters**
+
+- **path** (`string`): the file
+
+**Returns**: a [`File`](/fs/#file).
+
+**Errors**: The system refuses.
+
+### openAppend
+
+```saqut signature
+Result<File> openAppend(path : string)
+```
+
+Opens a file for writing at the end; creates it if needed. Every write goes to the end.
+
+**Parameters**
+
+- **path** (`string`): the file
+
+**Returns**: a [`File`](/fs/#file).
+
+**Errors**: The system refuses.
+
+### openUpdate
+
+```saqut signature
+Result<File> openUpdate(path : string)
+```
+
+Opens an existing file for reading and writing without emptying it.
+
+**Parameters**
+
+- **path** (`string`): the file
+
+**Returns**: a [`File`](/fs/#file).
+
+**Errors**: The file does not exist, or the system refuses.
+
 ### list
 
 ```saqut signature
@@ -482,19 +370,33 @@ Creates one directory. Its parent must exist.
 
 **Errors**: The parent is missing, the name exists, or the system refuses.
 
-### rmdir
+### mkdirAll
 
 ```saqut signature
-Result<void> rmdir(path : string)
+Result<void> mkdirAll(path : string)
 ```
 
-Removes an empty directory.
+Creates a directory and every missing parent. One that exists is not an error.
 
 **Parameters**
 
 - **path** (`string`): the directory
 
-**Errors**: The directory is not empty, or the system refuses.
+**Errors**: A part of the path is a file, or the system refuses.
+
+### removeFile
+
+```saqut signature
+Result<void> removeFile(path : string)
+```
+
+Deletes a file or a symbolic link, not a directory.
+
+**Parameters**
+
+- **path** (`string`): the file
+
+**Errors**: The path is a directory, or the system refuses.
 
 ### removeAll
 
@@ -510,25 +412,135 @@ Removes a directory with everything in it; a single file is removed too. It does
 
 **Errors**: The path does not exist, or the system refuses.
 
-### FileKind
+### rmdir
 
 ```saqut signature
-enum FileKind {
-    File,
-    Directory,
-    Symlink,
-    Other
-}
+Result<void> rmdir(path : string)
 ```
 
-What a path names, in a [`FileInfo`](/fs/#fileinfo-struct).
+Removes an empty directory.
 
-**Values**
+**Parameters**
 
-- **File**: an ordinary file
-- **Directory**: a directory
-- **Symlink**: a symbolic link; only [`linkInfo`](/fs/#linkinfo) reports it
-- **Other**: something else, such as a device
+- **path** (`string`): the directory
+
+**Errors**: The directory is not empty, or the system refuses.
+
+### copyFile
+
+```saqut signature
+Result<void> copyFile(
+    from_ : string,
+    to : string
+)
+```
+
+Copies a file and replaces an existing target.
+
+**Parameters**
+
+- **from_** (`string`): the file to copy
+- **to** (`string`): the target
+
+**Errors**: Both names are the same file, or the system refuses.
+
+### renameFile
+
+```saqut signature
+Result<void> renameFile(
+    from_ : string,
+    to : string
+)
+```
+
+Renames or moves a file and replaces an existing target.
+
+**Parameters**
+
+- **from_** (`string`): the old name
+- **to** (`string`): the new name
+
+**Errors**: The system refuses.
+
+### copyDirectory
+
+```saqut signature
+Result<void> copyDirectory(
+    from_ : string,
+    to : string
+)
+```
+
+Copies a directory with everything in it. Links stay links, permissions are kept. On an error what was copied stays.
+
+**Parameters**
+
+- **from_** (`string`): the directory to copy
+- **to** (`string`): the target; it must not exist, its parent must
+
+**Errors**: The source is not a directory, the target exists or lies inside the source, or the system refuses.
+
+### createFile
+
+```saqut signature
+Result<void> createFile(path : string)
+```
+
+Creates a new empty file.
+
+**Parameters**
+
+- **path** (`string`): the file
+
+**Errors**: The name already exists, or the system refuses.
+
+### isEmpty
+
+```saqut signature
+Result<bool> isEmpty(path : string)
+```
+
+Is it a directory without entries, or a file of size 0?
+
+**Parameters**
+
+- **path** (`string`): the path
+
+**Returns**: `true` or `false`.
+
+**Errors**: The system refuses.
+
+### fileSize
+
+```saqut signature
+Result<long> fileSize(path : string)
+```
+
+Asks the size of a file.
+
+**Parameters**
+
+- **path** (`string`): the file
+
+**Returns**: the size in bytes.
+
+**Errors**: The path is a directory, or the system refuses.
+
+### modifiedTime
+
+```saqut signature
+Result<long> modifiedTime(path : string)
+```
+
+Asks when something last changed.
+
+**Parameters**
+
+- **path** (`string`): the path
+
+**Returns**: milliseconds since 1970-01-01 UTC.
+
+**Errors**: The system refuses.
 
 ### FileInfo struct
 
@@ -553,6 +565,26 @@ Details of a file or a directory.
 - **owner** (`int`): the number of the owner
 - **group** (`int`): the number of the group
 - **kind** (`FileKind`): a [`FileKind`](/fs/#filekind)
+
+### FileKind
+
+```saqut signature
+enum FileKind {
+    File,
+    Directory,
+    Symlink,
+    Other
+}
+```
+
+What a path names, in a [`FileInfo`](/fs/#fileinfo-struct).
+
+**Values**
+
+- **File**: an ordinary file
+- **Directory**: a directory
+- **Symlink**: a symbolic link; only [`linkInfo`](/fs/#linkinfo) reports it
+- **Other**: something else, such as a device
 
 ### fileInfo
 
@@ -704,20 +736,6 @@ Gives the full path without links, `.` and `..`.
 
 **Errors**: The path does not exist, or the system refuses.
 
-### mkdirAll
-
-```saqut signature
-Result<void> mkdirAll(path : string)
-```
-
-Creates a directory and every missing parent. One that exists is not an error.
-
-**Parameters**
-
-- **path** (`string`): the directory
-
-**Errors**: A part of the path is a file, or the system refuses.
-
 ### createTempFile
 
 ```saqut signature
@@ -803,24 +821,6 @@ Asks the space of the file system that holds a path.
 **Returns**: a [`DiskSpace`](/fs/#diskspace-struct).
 
 **Errors**: The system refuses.
-
-### copyDirectory
-
-```saqut signature
-Result<void> copyDirectory(
-    from_ : string,
-    to : string
-)
-```
-
-Copies a directory with everything in it. Links stay links, permissions are kept. On an error what was copied stays.
-
-**Parameters**
-
-- **from_** (`string`): the directory to copy
-- **to** (`string`): the target; it must not exist, its parent must
-
-**Errors**: The source is not a directory, the target exists or lies inside the source, or the system refuses.
 
 ### FileChangeKind
 

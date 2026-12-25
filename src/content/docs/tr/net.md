@@ -11,40 +11,6 @@ tableOfContents:
 
 `net` modülünün dışa aktardığı bütün adlar. Metotlar için import gerekmez.
 
-### Connection
-
-```saqut signature
-struct Connection {
-    id : long;
-    remoteAddress : string;
-    remotePort : int;
-}
-```
-
-Bir TCP bağlantısı; [`tcpConnect`](/tr/net/#tcpconnect) ya da [`Listener.accept`](/tr/net/#listeneraccept) yapar. İşiniz bitince kapatın.
-
-**Alanlar**
-
-- **id** (`long`): kütüphanenin bağlantı için kullandığı sayı; değiştirmeyin
-- **remoteAddress** (`string`): karşı tarafın sayısal adresi
-- **remotePort** (`int`): karşı tarafın portu
-
-### Listener
-
-```saqut signature
-struct Listener {
-    id : long;
-    port : int;
-}
-```
-
-Dinleyen bir soket; [`tcpListen`](/tr/net/#tcplisten) yapar.
-
-**Alanlar**
-
-- **id** (`long`): kütüphanenin dinleyici için kullandığı sayı; değiştirmeyin
-- **port** (`int`): gerçekte dinlediği port
-
 ### tcpListen
 
 ```saqut signature
@@ -93,6 +59,22 @@ Başka bir programa bağlanır. Bir adın adresleri sırayla denenir.
 - Makine adı, port ya da süre geçersizse veya adın adresi yoksa.
 - Orada dinleyen yoksa (bağlantı reddedilir) ya da süre dolarsa.
 
+### Listener
+
+```saqut signature
+struct Listener {
+    id : long;
+    port : int;
+}
+```
+
+Dinleyen bir soket; [`tcpListen`](/tr/net/#tcplisten) yapar.
+
+**Alanlar**
+
+- **id** (`long`): kütüphanenin dinleyici için kullandığı sayı; değiştirmeyin
+- **port** (`int`): gerçekte dinlediği port
+
 #### Listener.accept
 
 ```saqut signature
@@ -104,6 +86,32 @@ Sıradaki istemciyi bekler.
 **Dönüş**: bir [`Connection`](/tr/net/#connection); dinleyici kapatıldıysa `null`.
 
 **Hatalar**: Sistem bağlantıyı alamazsa.
+
+#### Listener.close
+
+```saqut signature
+void close()
+```
+
+Dinlemeyi bırakır. Bekleyen `accept`, `null` verir. Açık bağlantılar sürer.
+
+### Connection
+
+```saqut signature
+struct Connection {
+    id : long;
+    remoteAddress : string;
+    remotePort : int;
+}
+```
+
+Bir TCP bağlantısı; [`tcpConnect`](/tr/net/#tcpconnect) ya da [`Listener.accept`](/tr/net/#listeneraccept) yapar. İşiniz bitince kapatın.
+
+**Alanlar**
+
+- **id** (`long`): kütüphanenin bağlantı için kullandığı sayı; değiştirmeyin
+- **remoteAddress** (`string`): karşı tarafın sayısal adresi
+- **remotePort** (`int`): karşı tarafın portu
 
 #### Connection.read
 
@@ -158,14 +166,6 @@ void close()
 ```
 
 Bağlantıyı kapatır. `read` ya da `write` içinde bekleyen thread hata alarak uyanır. İkinci kez kapatmak bir şey yapmaz.
-
-#### Listener.close
-
-```saqut signature
-void close()
-```
-
-Dinlemeyi bırakır. Bekleyen `accept`, `null` verir. Açık bağlantılar sürer.
 
 #### Connection.localAddress
 
