@@ -1,14 +1,530 @@
 ---
 title: "time"
 description: "Saatler, tarihler, tarih metinleri, saat dilimleri ve süreler."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 `time` modülünde iki saat, bir tarih tipi, metin biçimleri ve saat dilimleri vardır.
 
-## İki saat
+## Başvuru
 
-- `long nowMillis()`<br />duvar saati: 1970 yılının başından (UTC) bu yana geçen milisaniye
-- `long monotonicNanos()`<br />süre ölçmek için saat, nanosaniye
+Her ad `"time"`'dan import ister; metotlar istemez. Takvim Miladi takvimdir, artık saniye yoktur.
+
+### now
+
+```saqut signature
+DateTime now()
+```
+
+Şu an, bilgisayarın saat diliminde.
+
+### utcNow
+
+```saqut signature
+DateTime utcNow()
+```
+
+Şu an, UTC olarak.
+
+### newDate
+
+```saqut signature
+Result<DateTime> newDate(
+    year : int,
+    month : int,
+    day : int
+)
+```
+
+Bir günün UTC gece yarısı.
+
+**Parametreler**
+
+- **year** (`int`): 1-9999
+- **month** (`int`): 1-12
+- **day** (`int`): o ayda var olan bir gün
+
+**Hatalar**: Gün yoktur ya da bir sayı aralık dışıdır.
+
+### newDateTime
+
+```saqut signature
+Result<DateTime> newDateTime(
+    year : int,
+    month : int,
+    day : int,
+    hour : int,
+    minute : int,
+    second : int
+)
+Result<DateTime> newDateTime(
+    year : int,
+    month : int,
+    day : int,
+    hour : int,
+    minute : int,
+    second : int,
+    millisecond : int
+)
+Result<DateTime> newDateTime(
+    year : int,
+    month : int,
+    day : int,
+    hour : int,
+    minute : int,
+    second : int,
+    millisecond : int,
+    offset : int
+)
+```
+
+Bir tarih ve saat.
+
+**Parametreler**
+
+- **year** (`int`): 1-9999
+- **month** (`int`): 1-12
+- **day** (`int`): o ayda var olan bir gün
+- **hour** (`int`): 0-23
+- **minute** (`int`): 0-59
+- **second** (`int`): 0-59
+- **millisecond** (`int`): 0-999; varsayılan 0
+- **offset** (`int`): UTC'nin doğusuna dakika, iki yönde en çok 23:59; varsayılan 0
+
+**Hatalar**: Gün yoktur ya da bir sayı aralık dışıdır.
+
+### DateTime
+
+```saqut signature
+struct DateTime {
+    year : int;
+    month : int;
+    day : int;
+    hour : int;
+    minute : int;
+    second : int;
+    millisecond : int;
+    offset : int;
+}
+```
+
+UTC'den sabit bir `offset` uzaktaki saatin gösterdiği tarih ve saat. Elle kurduğunuz ya da değiştirdiğiniz değerde aralık dışı sayı bir üst birime taşar (13. ay, sonraki yılın ocak ayıdır).
+
+**Alanlar**
+
+- **year** (`int`): yıl
+- **month** (`int`): 1-12
+- **day** (`int`): ayın günü
+- **hour** (`int`): 0-23
+- **minute** (`int`): 0-59
+- **second** (`int`): 0-59
+- **millisecond** (`int`): 0-999
+- **offset** (`int`): UTC'nin doğusuna dakika; `+03:00`, 180'dir
+
+#### DateTime.toMillis
+
+```saqut signature
+long toMillis()
+```
+
+Anı 1970 UTC'den beri milisaniye olarak verir.
+
+#### DateTime.weekday
+
+```saqut signature
+Weekday weekday()
+```
+
+Haftanın günü, bir [`Weekday`](/tr/time/#weekday).
+
+#### DateTime.dayOfYear
+
+```saqut signature
+int dayOfYear()
+```
+
+Yılın kaçıncı günü, 1-366.
+
+#### DateTime.addMillis
+
+```saqut signature
+DateTime addMillis(millis : long)
+```
+
+O kadar milisaniye sonrasını yeni değer olarak verir; negatif geri gider. Bütün `add` metotları gibi offset'i korur.
+
+**Parametreler**
+
+- **millis** (`long`): eklenecek milisaniye
+
+#### DateTime.addDays
+
+```saqut signature
+DateTime addDays(days : int)
+```
+
+24 saatlik günler kadar sonrası.
+
+**Parametreler**
+
+- **days** (`int`): eklenecek gün
+
+#### DateTime.addMonths
+
+```saqut signature
+DateTime addMonths(months : int)
+```
+
+`months` ay sonraki aynı gün ve saat. Yeni ayda o gün yoksa ayın son günü olur: 31 Ocak artı bir ay, 28 ya da 29 Şubat'tır.
+
+**Parametreler**
+
+- **months** (`int`): eklenecek ay
+
+#### DateTime.addYears
+
+```saqut signature
+DateTime addYears(years : int)
+```
+
+Yıllar sonraki aynı gün ve saat; 29 Şubat artı bir yıl, 28 Şubat'tır.
+
+**Parametreler**
+
+- **years** (`int`): eklenecek yıl
+
+#### DateTime.startOfDay
+
+```saqut signature
+DateTime startOfDay()
+```
+
+Aynı günün 00:00'ı, aynı offset'te.
+
+#### DateTime.format
+
+```saqut signature
+string format(pattern : string)
+string format(
+    pattern : string,
+    names : DateNames
+)
+```
+
+Değeri bir kalıba göre metin yapar; harfler [Tarihi metin olarak yazma](/tr/time/#tarihi-metin-olarak-yazma) bölümünde.
+
+**Parametreler**
+
+- **pattern** (`string`): örneğin `yyyy-MM-dd`
+- **names** (`DateNames`): ay ve gün için başka adlar; varsayılan İngilizce
+
+#### DateTime.toIsoString
+
+```saqut signature
+string toIsoString()
+```
+
+`2026-12-25T13:04:05.000+03:00` biçimi (RFC 3339), UTC için `Z`.
+
+#### DateTime.toString
+
+```saqut signature
+string toString()
+```
+
+[`DateTime.toIsoString`](/tr/time/#datetimetoisostring) ile aynı metin; `print(date)` bunu yazar.
+
+#### DateTime.toHttpDate
+
+```saqut signature
+string toHttpDate()
+```
+
+Web başlıklarındaki biçim, her zaman GMT: `Sun, 06 Nov 1994 08:49:37 GMT`.
+
+#### DateTime.toLocal
+
+```saqut signature
+DateTime toLocal()
+```
+
+Aynı anı bilgisayarın diliminde gösterir.
+
+#### DateTime.toUtc
+
+```saqut signature
+DateTime toUtc()
+```
+
+Aynı an, UTC olarak.
+
+#### DateTime.withLocalOffset
+
+```saqut signature
+DateTime withLocalOffset()
+```
+
+Tarih ve saat okumasını korur, onu yerel saat sayar. Saatin atladığı bir an boşluk kadar ileri gider; iki kez görünen saatte öncekisi alınır.
+
+### parseIsoDate
+
+```saqut signature
+Result<DateTime> parseIsoDate(text : string)
+```
+
+`2026-12-25T13:04:05.5+03:00` biçimini ya da yalnız tarihi (UTC gece yarısı) okur. Saat yazılmışsa saniye ve offset gerekir.
+
+**Parametreler**
+
+- **text** (`string`): okunacak metin
+
+**Hatalar**: Metin başka biçimdedir ya da olmayan bir tarih verir. İleti yerini söyler.
+
+### nowMillis
+
+```saqut signature
+long nowMillis()
+```
+
+Duvar saati: 1970-01-01 UTC'den beri geçen milisaniye. Saat ayarlanınca sıçrayabilir.
+
+### monotonicNanos
+
+```saqut signature
+long monotonicNanos()
+```
+
+Süre ölçmek için saat, nanosaniye cinsinden. Geri gitmez.
+
+### Weekday
+
+```saqut signature
+enum Weekday {
+    Monday,
+    Tuesday,
+    Wednesday,
+    Thursday,
+    Friday,
+    Saturday,
+    Sunday
+}
+```
+
+Haftanın günleri; `Monday as int` 0'dır.
+
+**Değerler**
+
+- **Monday**: birinci gün
+- **Tuesday**: ikinci gün
+- **Wednesday**: üçüncü gün
+- **Thursday**: dördüncü gün
+- **Friday**: beşinci gün
+- **Saturday**: altıncı gün
+- **Sunday**: yedinci gün
+
+### fromMillis
+
+```saqut signature
+DateTime fromMillis(millis : long)
+DateTime fromMillis(
+    millis : long,
+    offset : int
+)
+```
+
+1970'ten `millis` milisaniye sonraki an; UTC olarak ya da `offset` dakika doğudaki saatin gösterdiği gibi.
+
+**Parametreler**
+
+- **millis** (`long`): 1970'ten beri milisaniye
+- **offset** (`int`): UTC'nin doğusuna dakika; varsayılan 0
+
+### isLeapYear
+
+```saqut signature
+bool isLeapYear(year : int)
+```
+
+Yılda 29 Şubat olup olmadığını söyler.
+
+**Parametreler**
+
+- **year** (`int`): yıl
+
+### daysInMonth
+
+```saqut signature
+int daysInMonth(year : int, month : int)
+```
+
+Ayın gün sayısı, 28-31.
+
+**Parametreler**
+
+- **year** (`int`): yıl
+- **month** (`int`): ay
+
+### differenceMillis
+
+```saqut signature
+long differenceMillis(
+    a : DateTime,
+    b : DateTime
+)
+```
+
+Milisaniye cinsinden `a - b`; `a` sonraysa pozitif.
+
+**Parametreler**
+
+- **a** (`DateTime`): birinci an
+- **b** (`DateTime`): ikinci an
+
+### differenceDays
+
+```saqut signature
+long differenceDays(
+    a : DateTime,
+    b : DateTime
+)
+```
+
+`a - b` içindeki tam 24 saatlik süre sayısı, sıfıra doğru yuvarlanır. Takvim günü için ikisinin [`DateTime.startOfDay`](/tr/time/#datetimestartofday) değerini karşılaştırın.
+
+**Parametreler**
+
+- **a** (`DateTime`): birinci an
+- **b** (`DateTime`): ikinci an
+
+### compare
+
+```saqut signature
+int compare(a : DateTime, b : DateTime)
+```
+
+-1, 0 ya da 1: `a`, `b`'den önce, aynı an ya da sonradır. Offset önemsizdir.
+
+**Parametreler**
+
+- **a** (`DateTime`): birinci an
+- **b** (`DateTime`): ikinci an
+
+### DateNames
+
+```saqut signature
+struct DateNames {
+    months : string[];
+    shortMonths : string[];
+    weekdays : string[];
+    shortWeekdays : string[];
+    dayPeriods : string[];
+}
+```
+
+Kalıbın yazdığı ve okuduğu adlar.
+
+**Alanlar**
+
+- **months** (`string[]`): 12 ay adı (`MMMM`)
+- **shortMonths** (`string[]`): 12 kısa ad (`MMM`)
+- **weekdays** (`string[]`): pazartesiden başlayan 7 gün adı (`EEEE`)
+- **shortWeekdays** (`string[]`): 7 kısa ad (`EEE`)
+- **dayPeriods** (`string[]`): günün iki yarısı (`a`)
+
+**Hatalar**: Kısa bir liste, eksik ad gerektiğinde panik verir.
+
+### englishDateNames
+
+```saqut signature
+DateNames englishDateNames()
+```
+
+İngilizce adlar; olduğu gibi ya da değiştirerek kullanılır.
+
+### parseHttpDate
+
+```saqut signature
+Result<DateTime> parseHttpDate(
+    text : string
+)
+```
+
+Web başlığındaki tarihi, iki eski biçimiyle birlikte okur.
+
+**Parametreler**
+
+- **text** (`string`): okunacak metin
+
+**Hatalar**: Metin böyle bir tarih değildir ya da gün adı tarihe uymaz.
+
+### parseDateTime
+
+```saqut signature
+Result<DateTime> parseDateTime(
+    text : string,
+    pattern : string
+)
+Result<DateTime> parseDateTime(
+    text : string,
+    pattern : string,
+    names : DateNames
+)
+```
+
+[`DateTime.format`](/tr/time/#datetimeformat) kalıbıyla yazılmış metni okur; metnin tamamı uymalıdır. Kalıpta olmayan parçalar 1970-01-01 00:00 UTC'den alınır.
+
+**Parametreler**
+
+- **text** (`string`): okunacak metin
+- **pattern** (`string`): metnin biçimi
+- **names** (`DateNames`): başka adlar; varsayılan İngilizce
+
+**Hatalar**: Metin uymaz, tarih yoktur, parçalar çelişir ya da kalıptaki tırnak kapanmamıştır.
+
+### localOffset
+
+```saqut signature
+int localOffset(millis : long)
+```
+
+Bilgisayarın diliminin o andaki offset'i, dakika olarak.
+
+**Parametreler**
+
+- **millis** (`long`): 1970'ten beri milisaniye
+
+### zoneOffset
+
+```saqut signature
+Result<int> zoneOffset(
+    name : string,
+    millis : long
+)
+```
+
+Adı verilen dilimin o andaki offset'i, dakika olarak.
+
+**Parametreler**
+
+- **name** (`string`): `Europe/Istanbul` gibi bir dilim
+- **millis** (`long`): 1970'ten beri milisaniye
+
+**Hatalar**: Böyle bir dilim yoktur ya da adda `..` vardır veya `/` ile başlar.
+
+### formatDuration
+
+```saqut signature
+string formatDuration(millis : long)
+```
+
+İnsan için süre metni: `345ms`, `2m 03s`, `1h 02m 03s`. Bir dakikadan sonra milisaniye yazılmaz.
+
+**Parametreler**
+
+- **millis** (`long`): süre, milisaniye olarak
+
+## İki saat
 
 **Duvar saati** saatin kaç olduğunu söyler ve değiştirilebilir, örneğin bilgisayarın saati düzeltildiğinde. **Tekdüze** (monotonic) saat hiç geri gitmez; bir işin ne kadar sürdüğünü ölçmek için onu iki kez okuyup farkını alın.
 
@@ -40,15 +556,6 @@ true
 Sürelerin kendisi her çalıştırmada farklıdır.
 
 ## Tarihler
-
-`DateTime`, bir tarih ve günün saatidir. Alanları `year`, `month`, `day`, `hour`, `minute`, `second`, `millisecond` ve `offset`'tir. **offset**, saatin UTC'den dakika cinsinden farkıdır; doğu artıdır, yani `180` `+03:00` demektir. **UTC**, dünyanın ortak referans saatidir.
-
-- `Result<DateTime> newDate(year, month, day)`<br />UTC gece yarısı; var olmayan bir gün ya da 1 ile 9999 dışında bir yıl hata verir
-- `Result<DateTime> newDateTime(year, month, day, hour, minute, second)`
-- `Result<DateTime> newDateTime(..., second, millisecond)`
-- `Result<DateTime> newDateTime(..., second, millisecond, offset)`
-- `Weekday weekday()`<br />`Monday` ile `Sunday` arası; `Monday as int` 0'dır
-- `int dayOfYear()`<br />1 ile 366 arası
 
 ```saqut title="date.sqt"
 import { newDate, newDateTime, DateTime, Weekday } from "time";
@@ -90,15 +597,7 @@ true
 expected a day from 1 to 28 for month 2 of 2026, found 30
 ```
 
-Bir tarihi `print` etmek, `toString()` ve `toIsoString()` aynı metni verir.
-
 ## Tarihi metin olarak yazma
-
-- `string format(pattern : string)`
-- `string format(pattern : string, names : DateNames)`<br />ay ve gün adları başka
-- `DateNames englishDateNames()`
-- `string toIsoString()`, `string toString()`<br />`2026-12-25T13:04:05.000+03:00` biçimi (RFC 3339, ISO 8601)
-- `string toHttpDate()`<br />web başlıklarında kullanılan biçim, hep GMT
 
 Kalıpta aynı harfin art arda yazılışı tarihin bir parçasını temsil eder:
 
@@ -149,16 +648,7 @@ Thu 5 Mar 26
 Thu, 05 Mar 2026 14:07:09 GMT
 ```
 
-`DateNames` ayları, pazartesiden başlayan günleri ve günün iki yarısını tutar; başka bir dilin adlarıyla değiştirebilirsiniz.
-
 ## Metinden tarih okuma
-
-- `Result<DateTime> parseIsoDate(text : string)`<br />`2026-12-25T13:04:05+03:00` ya da yalnız tarih (UTC gece yarısı)
-- `Result<DateTime> parseHttpDate(text : string)`<br />web başlığındaki tarih
-- `Result<DateTime> parseDateTime(text : string, pattern : string)`<br />kalıp `format`'ınkiyle aynıdır; metnin tamamı uymalıdır
-- `Result<DateTime> parseDateTime(text : string, pattern : string, names : DateNames)`
-
-Kalıpta olmayan parçalar 1970-01-01 00:00 UTC'den alınır.
 
 ```saqut title="parse.sqt"
 import { parseIsoDate, parseHttpDate, parseDateTime, englishDateNames, DateTime } from "time";
@@ -194,14 +684,6 @@ parseIsoDate: line 1, column 3: expected a digit, found `/`
 ```
 
 ## Hesaplama
-
-- `addMillis(n)`, `addDays(n)`, `addMonths(n)`, `addYears(n)`<br />yeni bir `DateTime`; 31 Ocak artı bir ay 28 ya da 29 Şubat olur
-- `startOfDay()`<br />aynı günün 00:00'ı
-- `long toMillis()`<br />anın 1970'ten beri milisaniyesi
-- `long differenceMillis(a, b)`, `long differenceDays(a, b)`<br />`a - b`
-- `int compare(a, b)`<br />-1, 0 ya da 1; farklar (offset) önemsizdir
-- `bool isLeapYear(year)`, `int daysInMonth(year, month)`
-- `string formatDuration(millis)`<br />insanlar için süre: `345ms`, `2m 03s`, `1h 02m 03s`
 
 ```saqut title="math.sqt"
 import { newDate, compare, differenceMillis, differenceDays, isLeapYear, daysInMonth, formatDuration, DateTime } from "time";
@@ -250,11 +732,6 @@ true
 
 ## Saat dilimleri
 
-- `DateTime fromMillis(millis)`<br />o an, UTC olarak
-- `DateTime fromMillis(millis, offset)`<br />o an, `offset` dakika doğudaki bir saatin gösterdiği gibi
-- `Result<int> zoneOffset(name : string, millis : long)`<br />`Europe/Istanbul` gibi adı olan bir dilimin o andaki farkı
-- `int localOffset(millis : long)`<br />bilgisayarın diliminin farkı
-
 Dilimler `/usr/share/zoneinfo` altındaki dosyalardan gelir ve `TZ` değişkenine uyar.
 
 ```saqut title="zone.sqt"
@@ -290,10 +767,6 @@ zoneOffset "Mars/Base": unknown time zone
 ```
 
 Bilgisayarın kendi dilimi için:
-
-- `DateTime now()`, `DateTime utcNow()`<br />şu an, yerel ya da UTC
-- `toLocal()`, `toUtc()`<br />aynı an, öteki dilimde gösterilmiş hali
-- `withLocalOffset()`<br />tarih ve saat okumasını tutar ve onu yerel saat sayar
 
 `now`, `utcNow` ve öteki işlevler import edilir; `toLocal`, `toUtc` ve `withLocalOffset` `DateTime`'ın üyeleridir, bir değer üzerinde çağrılır.
 
