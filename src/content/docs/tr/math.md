@@ -1,9 +1,716 @@
 ---
 title: "math"
 description: "Mutlak değer, küçük, büyük, üs, yuvarlama ve karekök."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 `math` modülünde küçük sayı fonksiyonları vardır. Adıyla içe aktarılır.
+
+## Başvuru
+
+Her ad `"math"`'tan import ister. Açılar radyandır (tam tur `2 * [`PI`](/tr/math/#pi)`). Başka tip yazmayan fonksiyonlar `double` alır ve verir.
+
+### abs
+
+```saqut signature
+int abs(n : int)
+long abs(n : long)
+double abs(n : double)
+decimal abs(n : decimal)
+```
+
+Sayının işaretsiz hali. En küçük `int` ya da `long` için taşar: `--debug` ile panik, yoksa sayının kendisi.
+
+**Parametreler**
+
+- **n** (`int` ya da `long` ya da `double` ya da `decimal`): sayı
+
+### min
+
+```saqut signature
+int min(a : int, b : int)
+long min(a : long, b : long)
+double min(a : double, b : double)
+decimal min(a : decimal, b : decimal)
+```
+
+Aynı tipte iki sayının küçüğü.
+
+**Parametreler**
+
+- **a** (`int` ya da `long` ya da `double` ya da `decimal`): birinci sayı
+- **b** (`int` ya da `long` ya da `double` ya da `decimal`): ikinci sayı
+
+### max
+
+```saqut signature
+int max(a : int, b : int)
+long max(a : long, b : long)
+double max(a : double, b : double)
+decimal max(a : decimal, b : decimal)
+```
+
+Aynı tipte iki sayının büyüğü.
+
+**Parametreler**
+
+- **a** (`int` ya da `long` ya da `double` ya da `decimal`): birinci sayı
+- **b** (`int` ya da `long` ya da `double` ya da `decimal`): ikinci sayı
+
+### sqrt
+
+```saqut signature
+double sqrt(n : double)
+```
+
+Karekök; negatif sayıda NaN.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### pow
+
+```saqut signature
+double pow(base : double, exponent : double)
+```
+
+`base` üzeri `exponent`.
+
+**Parametreler**
+
+- **base** (`double`): taban
+- **exponent** (`double`): üs
+
+### floor
+
+```saqut signature
+double floor(n : double)
+```
+
+Aşağıdaki en yakın tam sayı.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### ceil
+
+```saqut signature
+double ceil(n : double)
+```
+
+Yukarıdaki en yakın tam sayı.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### round
+
+```saqut signature
+double round(n : double)
+```
+
+En yakın tam sayı; yarımlar sıfırdan uzağa gider.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### PI
+
+```saqut signature
+const PI : double = 3.141592653589793
+```
+
+Pi sayısı.
+
+### E
+
+```saqut signature
+const E : double = 2.718281828459045
+```
+
+Doğal logaritmanın tabanı.
+
+### sin
+
+```saqut signature
+double sin(n : double)
+```
+
+Açının sinüsü; sonsuzda NaN.
+
+**Parametreler**
+
+- **n** (`double`): radyan cinsinden açı
+
+### cos
+
+```saqut signature
+double cos(n : double)
+```
+
+Açının kosinüsü; sonsuzda NaN.
+
+**Parametreler**
+
+- **n** (`double`): radyan cinsinden açı
+
+### tan
+
+```saqut signature
+double tan(n : double)
+```
+
+Açının tanjantı; sonsuzda NaN.
+
+**Parametreler**
+
+- **n** (`double`): radyan cinsinden açı
+
+### asin
+
+```saqut signature
+double asin(n : double)
+```
+
+Sinüsü `n` olan açı, -PI/2 ile PI/2 arası; -1 ile 1 dışında NaN.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### acos
+
+```saqut signature
+double acos(n : double)
+```
+
+Kosinüsü `n` olan açı, 0 ile PI arası; -1 ile 1 dışında NaN.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### atan
+
+```saqut signature
+double atan(n : double)
+```
+
+Tanjantı `n` olan açı, -PI/2 ile PI/2 arası.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### atan2
+
+```saqut signature
+double atan2(y : double, x : double)
+```
+
+`(x, y)` noktasının açısı, -PI ile PI arası. Önce `y` yazılır.
+
+**Parametreler**
+
+- **y** (`double`): dikey bileşen
+- **x** (`double`): yatay bileşen
+
+### sinh
+
+```saqut signature
+double sinh(n : double)
+```
+
+Hiperbolik sinüs.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### cosh
+
+```saqut signature
+double cosh(n : double)
+```
+
+Hiperbolik kosinüs.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### tanh
+
+```saqut signature
+double tanh(n : double)
+```
+
+Hiperbolik tanjant.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### exp
+
+```saqut signature
+double exp(n : double)
+```
+
+`E` üzeri `n`.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### log
+
+```saqut signature
+double log(n : double)
+```
+
+Doğal logaritma; 0 için -INFINITY, negatifte NaN.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### log2
+
+```saqut signature
+double log2(n : double)
+```
+
+2 tabanında logaritma; 0 için -INFINITY, negatifte NaN.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### log10
+
+```saqut signature
+double log10(n : double)
+```
+
+10 tabanında logaritma; 0 için -INFINITY, negatifte NaN.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### log1p
+
+```saqut signature
+double log1p(n : double)
+```
+
+`log(1 + n)`; `n` sıfıra yakınken de hassas.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### expm1
+
+```saqut signature
+double expm1(n : double)
+```
+
+`exp(n) - 1`; `n` sıfıra yakınken de hassas.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### cbrt
+
+```saqut signature
+double cbrt(n : double)
+```
+
+Küpkök; negatif sayıda da.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### hypot
+
+```saqut signature
+double hypot(a : double, b : double)
+```
+
+Arada taşma olmadan `sqrt(a*a + b*b)`.
+
+**Parametreler**
+
+- **a** (`double`): bir kenar
+- **b** (`double`): öteki kenar
+
+### trunc
+
+```saqut signature
+double trunc(n : double)
+```
+
+Tam kısım: kesir atılır.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### fract
+
+```saqut signature
+double fract(n : double)
+```
+
+Kesir kısmı, `n`'nin işaretiyle; `fract(-1.25)` -0.25'tir.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### sign
+
+```saqut signature
+int sign(n : int)
+long sign(n : long)
+double sign(n : double)
+decimal sign(n : decimal)
+```
+
+Negatif, sıfır, pozitif için -1, 0, 1. `double` -1.0 ya da 1.0 verir; sıfır ve NaN aynen döner.
+
+**Parametreler**
+
+- **n** (`int` ya da `long` ya da `double` ya da `decimal`): sayı
+
+### mod
+
+```saqut signature
+int mod(a : int, b : int)
+long mod(a : long, b : long)
+double mod(a : double, b : double)
+```
+
+Aşağı yuvarlanan bölmenin kalanı; işareti `b`'ninkidir: `mod(-7, 3)` 2'dir, `-7 % 3` ise -1.
+
+**Parametreler**
+
+- **a** (`int` ya da `long` ya da `double`): bölünen
+- **b** (`int` ya da `long` ya da `double`): bölen
+
+**Hatalar**: Sıfır bölen `int` ve `long`'da panik verir; `double` NaN verir.
+
+### clamp
+
+```saqut signature
+int clamp(
+    value : int,
+    low : int,
+    high : int
+)
+long clamp(
+    value : long,
+    low : long,
+    high : long
+)
+double clamp(
+    value : double,
+    low : double,
+    high : double
+)
+decimal clamp(
+    value : decimal,
+    low : decimal,
+    high : decimal
+)
+```
+
+`value`'yu `low` ile `high` arasında tutar. NaN, NaN kalır.
+
+**Parametreler**
+
+- **value** (`int` ya da `long` ya da `double` ya da `decimal`): sayı
+- **low** (`int` ya da `long` ya da `double` ya da `decimal`): alt sınır
+- **high** (`int` ya da `long` ya da `double` ya da `decimal`): üst sınır
+
+**Hatalar**: `low`, `high`'dan büyükse panik verir.
+
+### lerp
+
+```saqut signature
+double lerp(
+    a : double,
+    b : double,
+    t : double
+)
+```
+
+`a` ile `b` arasındaki nokta: `t` 0 iken `a`, 1 iken `b`. `t` sınırlanmaz.
+
+**Parametreler**
+
+- **a** (`double`): başlangıç
+- **b** (`double`): bitiş
+- **t** (`double`): ne kadar yol
+
+### toRadians
+
+```saqut signature
+double toRadians(degrees : double)
+```
+
+Dereceyi radyana çevirir.
+
+**Parametreler**
+
+- **degrees** (`double`): derece cinsinden açı
+
+### toDegrees
+
+```saqut signature
+double toDegrees(radians : double)
+```
+
+Radyanı dereceye çevirir.
+
+**Parametreler**
+
+- **radians** (`double`): radyan cinsinden açı
+
+### isNaN
+
+```saqut signature
+bool isNaN(n : double)
+```
+
+`n`'nin NaN ("sayı değil") olup olmadığını söyler; `==` bunu bulamaz.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### isInfinite
+
+```saqut signature
+bool isInfinite(n : double)
+```
+
+`n`'nin `INFINITY` ya da `-INFINITY` olup olmadığını söyler.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### isFinite
+
+```saqut signature
+bool isFinite(n : double)
+```
+
+`n`'nin ne sonsuz ne NaN olduğunu söyler.
+
+**Parametreler**
+
+- **n** (`double`): sayı
+
+### INFINITY
+
+```saqut signature
+const INFINITY : double = 1.0 / 0.0
+```
+
+Her sayıdan büyük.
+
+### NAN
+
+```saqut signature
+const NAN : double = 0.0 / 0.0
+```
+
+"Sayı değil"; kendisi dahil hiçbir şeye eşit değil.
+
+### INT_MIN
+
+```saqut signature
+const INT_MIN : int = -2147483648
+```
+
+En küçük `int`.
+
+### INT_MAX
+
+```saqut signature
+const INT_MAX : int = 2147483647
+```
+
+En büyük `int`.
+
+### LONG_MIN
+
+```saqut signature
+const LONG_MIN : long = -9223372036854775808
+```
+
+En küçük `long`.
+
+### LONG_MAX
+
+```saqut signature
+const LONG_MAX : long = 9223372036854775807
+```
+
+En büyük `long`.
+
+### DOUBLE_MAX
+
+```saqut signature
+const DOUBLE_MAX : double =
+    1.7976931348623157e308
+```
+
+En büyük sonlu `double`.
+
+### DOUBLE_EPSILON
+
+```saqut signature
+const DOUBLE_EPSILON : double =
+    2.220446049250313e-16
+```
+
+1.0 ile bir sonraki `double` arasındaki fark.
+
+### gcd
+
+```saqut signature
+int gcd(a : int, b : int)
+long gcd(a : long, b : long)
+```
+
+En büyük ortak bölen; negatif olmaz, `gcd(0, 0)` 0'dır.
+
+**Parametreler**
+
+- **a** (`int` ya da `long`): birinci sayı
+- **b** (`int` ya da `long`): ikinci sayı
+
+### lcm
+
+```saqut signature
+int lcm(a : int, b : int)
+long lcm(a : long, b : long)
+```
+
+En küçük ortak kat; negatif olmaz, biri 0 ise 0. Sığmayan sonuç `--debug` ile panik verir, yoksa başa sarar.
+
+**Parametreler**
+
+- **a** (`int` ya da `long`): birinci sayı
+- **b** (`int` ya da `long`): ikinci sayı
+
+### countOnes
+
+```saqut signature
+int countOnes(value : uint)
+int countOnes(value : ulong)
+```
+
+Kaç bitin 1 olduğu.
+
+**Parametreler**
+
+- **value** (`uint` ya da `ulong`): sayı
+
+### leadingZeros
+
+```saqut signature
+int leadingZeros(value : uint)
+int leadingZeros(value : ulong)
+```
+
+En yüksek 1'in üstündeki 0 bit sayısı; 0 için tipin genişliği.
+
+**Parametreler**
+
+- **value** (`uint` ya da `ulong`): sayı
+
+### trailingZeros
+
+```saqut signature
+int trailingZeros(value : uint)
+int trailingZeros(value : ulong)
+```
+
+En düşük 1'in altındaki 0 bit sayısı; 0 için tipin genişliği.
+
+**Parametreler**
+
+- **value** (`uint` ya da `ulong`): sayı
+
+### rotateLeft
+
+```saqut signature
+uint rotateLeft(value : uint, count : int)
+ulong rotateLeft(value : ulong, count : int)
+```
+
+Bitleri yukarı kaydırır; taşanlar alttan geri girer.
+
+**Parametreler**
+
+- **value** (`uint` ya da `ulong`): bitler
+- **count** (`int`): kaç basamak; negatif ters yöne döndürür
+
+### rotateRight
+
+```saqut signature
+uint rotateRight(value : uint, count : int)
+ulong rotateRight(
+    value : ulong,
+    count : int
+)
+```
+
+Bitleri aşağı kaydırır; taşanlar üstten geri girer.
+
+**Parametreler**
+
+- **value** (`uint` ya da `ulong`): bitler
+- **count** (`int`): kaç basamak; negatif ters yöne döndürür
+
+### bitsOf
+
+```saqut signature
+ulong bitsOf(value : double)
+```
+
+Bir `double`'ın 64 biti, `ulong` olarak.
+
+**Parametreler**
+
+- **value** (`double`): sayı
+
+### fromBits
+
+```saqut signature
+double fromBits(bits : ulong)
+```
+
+Bu bitlere sahip `double`.
+
+**Parametreler**
+
+- **bits** (`ulong`): bitler
+
+## İlk örnek
 
 ```saqut title="first.sqt"
 import { abs, min, max, sqrt } from "math";
@@ -23,20 +730,6 @@ int main() {
 9
 4
 ```
-
-| İmza | Verdiği |
-|---|---|
-| `int`, `long`, `double` için `abs(n)` | işaretsiz değer |
-| `int`, `long`, `double` için `min(a, b)` | küçük olan |
-| `int`, `long`, `double` için `max(a, b)` | büyük olan |
-| `double sqrt(n : double)` | karekök; negatif sayıda sonuç sayı değildir (NaN) |
-| `double pow(base : double, exponent : double)` | `base` üssü `exponent` |
-| `double floor(n : double)` | aşağıdaki ilk tam sayı |
-| `double ceil(n : double)` | yukarıdaki ilk tam sayı |
-| `double round(n : double)` | en yakın tam sayı; buçuklar sıfırdan uzağa |
-| `PI`, `E` | iki sabit, `double` |
-
-`min` ve `max`'ın iki argümanı aynı tipte olur.
 
 ```saqut title="types.sqt"
 import { abs, max } from "math";
@@ -100,20 +793,6 @@ int main() {
 
 ## Diğer fonksiyonlar
 
-Aynı modülde öteki bilinen fonksiyonlar da vardır. Tabloda başka yazmıyorsa `double` alır ve verir; açılar **radyan** cinsindendir (tam tur `2 * PI`).
-
-| İmza | Ne verir |
-|---|---|
-| `sin`, `cos`, `tan`, `asin`, `acos`, `atan` `(n)` | trigonometri ve tersleri |
-| `atan2(y, x)` | `(x, y)` noktasının açısı |
-| `sinh`, `cosh`, `tanh` `(n)` | hiperbolik fonksiyonlar |
-| `toRadians(degrees)`, `toDegrees(radians)` | açının birimini değiştirir |
-| `exp(n)`, `log(n)`, `log2(n)`, `log10(n)` | `E` üssü `n`; logaritmalar |
-| `log1p(n)`, `expm1(n)` | `log(1 + n)` ve `exp(n) - 1`, küçük `n` için daha kesin |
-| `cbrt(n)`, `hypot(a, b)` | küp kök; dik üçgenin uzun kenarı |
-| `trunc(n)`, `fract(n)` | tam kısım ve kesir kısmı |
-| `lerp(a, b, t)` | `a` ile `b` arasındaki nokta; `t` 0 ise `a`, 1 ise `b` |
-
 ```saqut title="math.sqt"
 import { sin, cos, tan, asin, acos, atan, atan2, sinh, cosh, tanh, PI } from "math";
 import { exp, log, log2, log10, log1p, expm1, cbrt, hypot, trunc, fract, lerp, toRadians, toDegrees } from "math";
@@ -171,21 +850,6 @@ int main() {
 `double` ile hesaplar kesin değildir; yukarıdaki 27'nin küp kökü buna bir örnektir.
 
 ## Tam sayılar, bitler ve sınırlar
-
-| İmza | Ne verir |
-|---|---|
-| `sign(n)`: `int`, `long`, `double`, `decimal` | -1, 0 ya da 1 |
-| `mod(a, b)`: `int`, `long`, `double` | pozitif `b` için hiç negatif olmayan kalan; `%` ise `a`'nın işaretini taşır |
-| `clamp(value, low, high)`: `int`, `long`, `double`, `decimal` | sınırların arasında tutulan değer |
-| `gcd(a, b)`, `lcm(a, b)`: `int`, `long` | en büyük ortak bölen, en küçük ortak kat |
-| `countOnes`, `leadingZeros`, `trailingZeros` `(value)`: `uint`, `ulong` | bit sayıları |
-| `rotateLeft`, `rotateRight` `(value, count)`: `uint`, `ulong` | bitleri döndürerek kaydırır |
-| `isNaN`, `isInfinite`, `isFinite` `(n : double)` | sayının ne tür olduğu |
-| `ulong bitsOf(double)`, `double fromBits(ulong)` | bir `double`'ın 64 biti ve geri dönüşü |
-| `INFINITY`, `NAN` | `double` sabitleri |
-| `INT_MIN`, `INT_MAX`, `LONG_MIN`, `LONG_MAX`, `DOUBLE_MAX`, `DOUBLE_EPSILON` | tiplerin sınırları |
-
-`abs`, `min` ve `max` `decimal` ile de çalışır.
 
 ```saqut title="ints.sqt"
 import { sign, mod, clamp, gcd, lcm, countOnes, leadingZeros, trailingZeros, rotateLeft, rotateRight, isNaN, isInfinite, isFinite, bitsOf, fromBits, sqrt } from "math";
