@@ -1,6 +1,8 @@
 ---
 title: "ini, dotenv, toml"
 description: "INI, .env ve TOML dosyalarından ayar okuyun."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 Programlar ayarlarını (port, ad, yol) kodu değiştirmeden değiştirilebilsin diye dosyada tutar. saQut yaygın üç biçimi okur:
@@ -12,6 +14,541 @@ Programlar ayarlarını (port, ad, yol) kodu değiştirmeden değiştirilebilsin
 | `toml` | INI gibi; sayılar, listeler ve iç içe tablolar | daha zengin ayarlar |
 
 Üçü de `string` ayrıştırır. Dosyayı önce [`fs`](/tr/fs/) ve [`utf8`](/tr/encoding/) ile okuyun. Yanlışlar [`Result`](/tr/errors/) hatası olarak döner.
+
+## Başvuru
+
+`loadEnvFile` ve `parseEnvFile` `"dotenv"`'den, INI adları `"ini"`'den, TOML adları `"toml"`'dan import edilir. Metotlar import istemez.
+
+### parseIni
+
+```saqut signature
+Result<Ini> parseIni(text : string)
+```
+
+INI metnini okur. Biçim [INI](/tr/config/#ini) bölümünde anlatılır.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+**Hatalar**: Bir satır bozuktur ya da metinde sıfır bayt vardır; ileti satır ve sütunu söyler.
+
+### Ini struct
+
+```saqut signature
+struct Ini {
+    sections : IniNames;
+    contents : IniSection[];
+}
+```
+
+Ayarlar: metin değerli anahtarlardan oluşan adlı bölümler. Bir thread'e gönderilebilir.
+
+**Alanlar**
+
+- **sections** (`IniNames`): modülün kendi alanı; değiştirmeyin
+- **contents** (`IniSection[]`): modülün kendi alanı; değiştirmeyin
+
+#### Ini.get
+
+```saqut signature
+opt<string> get(
+    section : string,
+    key : string
+)
+```
+
+Anahtarın değeri ya da `null`.
+
+**Parametreler**
+
+- **section** (`string`): bölüm adı; ilk bölümden önceki anahtarlar için `""`
+- **key** (`string`): anahtar adı
+
+#### Ini.has
+
+```saqut signature
+bool has(section : string, key : string)
+```
+
+Anahtarın olup olmadığını söyler.
+
+**Parametreler**
+
+- **section** (`string`): bölüm adı; ilk bölümden önceki anahtarlar için `""`
+- **key** (`string`): anahtar adı
+
+#### Ini.sections
+
+```saqut signature
+string[] sections()
+```
+
+Bölüm adları, sırayla.
+
+#### Ini.keys
+
+```saqut signature
+string[] keys(section : string)
+```
+
+Bölümün anahtarları, sırayla; bölüm yoksa boş.
+
+**Parametreler**
+
+- **section** (`string`): bölüm adı; ilk bölümden önceki anahtarlar için `""`
+
+#### Ini.set
+
+```saqut signature
+void set(
+    section : string,
+    key : string,
+    value : string
+)
+```
+
+Değer atar; gerekirse bölüm eklenir.
+
+**Parametreler**
+
+- **section** (`string`): bölüm adı; ilk bölümden önceki anahtarlar için `""`
+- **key** (`string`): anahtar adı
+- **value** (`string`): değer
+
+#### Ini.remove
+
+```saqut signature
+void remove(section : string, key : string)
+```
+
+Varsa anahtarı siler; bölüm kalır.
+
+**Parametreler**
+
+- **section** (`string`): bölüm adı; ilk bölümden önceki anahtarlar için `""`
+- **key** (`string`): anahtar adı
+
+#### Ini.removeSection
+
+```saqut signature
+void removeSection(section : string)
+```
+
+Varsa bölümü anahtarlarıyla siler.
+
+**Parametreler**
+
+- **section** (`string`): bölüm adı; ilk bölümden önceki anahtarlar için `""`
+
+#### Ini.toString
+
+```saqut signature
+Result<string> toString()
+```
+
+Ayarları metin yapar; özgün metnin yorumları ve düzeni korunmaz.
+
+**Hatalar**: Programın koyduğu bir ad ya da değer yazılamaz.
+
+### newIni
+
+```saqut signature
+Ini newIni()
+```
+
+Boş ayarlar.
+
+### loadEnvFile
+
+```saqut signature
+Result<void> loadEnvFile(path : string)
+```
+
+Dosyayı okur ve ortamda henüz olmayan değişkenleri ayarlar: programın başlatıldığı değer üstündür. Yinelenen adda son satır geçerlidir.
+
+**Parametreler**
+
+- **path** (`string`): dosya yolu
+
+**Hatalar**: Dosya okunamaz ya da hatalıdır; o zaman hiçbir şey ayarlanmaz.
+
+### parseEnvFile
+
+```saqut signature
+Result<EnvEntry[]> parseEnvFile(
+    text : string
+)
+```
+
+`.env` metnindeki çiftleri sırayla, tekrarlarla verir. Ad ASCII harf, rakam ve `_` içerir, rakamla başlamaz. Satır `export` ile başlayabilir. Hiçbir şey genişletilmez: `$HOME` yazıldığı gibi kalır. `EnvEntry` [`sys`](/tr/sys/#enventry) modülündendir.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+**Hatalar**: Bir satır bozuktur ya da metinde sıfır bayt vardır; ileti satır ve sütunu söyler.
+
+### parseToml
+
+```saqut signature
+Result<Toml> parseToml(text : string)
+```
+
+TOML 1.0.0 metnini katı biçimde okur ve tablosunu verir.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+**Hatalar**: Sözdizimi hatası, iki kez tanımlanan anahtar, 64 biti aşan sayı, olmayan tarih, 512'den derin iç içelik ya da UTF-8 olmayan metin. İleti satır ve sütunu söyler.
+
+### Toml struct
+
+```saqut signature
+struct Toml {
+    tag : TomlKind;
+    payload : string;
+    contents : opt<TomlContents>;
+}
+```
+
+Tek bir TOML değeri: tablo, dizi ya da tekil değer. Bir thread'e gönderilebilir.
+
+**Alanlar**
+
+- **tag** (`TomlKind`): modülün kendi alanı; değiştirmeyin
+- **payload** (`string`): modülün kendi alanı; değiştirmeyin
+- **contents** (`opt<TomlContents>`): modülün kendi alanı; değiştirmeyin
+
+#### Toml.isString
+
+```saqut signature
+bool isString()
+```
+
+Değerin metin olup olmadığını söyler.
+
+#### Toml.isInt
+
+```saqut signature
+bool isInt()
+```
+
+Değerin tam sayı olup olmadığını söyler.
+
+#### Toml.isDouble
+
+```saqut signature
+bool isDouble()
+```
+
+Değerin ondalıklı sayı olup olmadığını söyler.
+
+#### Toml.isNumber
+
+```saqut signature
+bool isNumber()
+```
+
+Değerin tam ya da ondalıklı sayı olup olmadığını söyler.
+
+#### Toml.isBool
+
+```saqut signature
+bool isBool()
+```
+
+Değerin mantıksal değer olup olmadığını söyler.
+
+#### Toml.isDate
+
+```saqut signature
+bool isDate()
+```
+
+Değerin tarih, saat ya da ikisi olup olmadığını söyler.
+
+#### Toml.isArray
+
+```saqut signature
+bool isArray()
+```
+
+Değerin dizi olup olmadığını söyler.
+
+#### Toml.isTable
+
+```saqut signature
+bool isTable()
+```
+
+Değerin tablo olup olmadığını söyler.
+
+#### Toml.asString
+
+```saqut signature
+Result<string> asString()
+```
+
+Bu değer, metin olarak.
+
+**Hatalar**: Değer başka türdendir.
+
+#### Toml.asBool
+
+```saqut signature
+Result<bool> asBool()
+```
+
+Bu değer, `bool` olarak.
+
+**Hatalar**: Değer başka türdendir.
+
+#### Toml.asInt
+
+```saqut signature
+Result<int> asInt()
+```
+
+Bu değer, `int` olarak.
+
+**Hatalar**: Değer başka türdendir.
+
+#### Toml.asLong
+
+```saqut signature
+Result<long> asLong()
+```
+
+Bu değer, `long` olarak.
+
+**Hatalar**: Değer başka türdendir.
+
+#### Toml.asDouble
+
+```saqut signature
+Result<double> asDouble()
+```
+
+Bu değer, `double` olarak.
+
+**Hatalar**: Değer başka türdendir.
+
+#### Toml.asDate
+
+```saqut signature
+Result<string> asDate()
+```
+
+Bu değer, tarih ya da saat, dosyada yazıldığı gibi olarak.
+
+**Hatalar**: Değer başka türdendir.
+
+#### Toml.has
+
+```saqut signature
+bool has(name : string)
+```
+
+Tabloda anahtar olup olmadığını söyler; değer tablo değilse `false`.
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+
+#### Toml.get
+
+```saqut signature
+Result<Toml> get(name : string)
+```
+
+Anahtarın değeri. `get("a.b")`, `a` içindeki `b`'yi değil `a.b` adlı anahtarı ister.
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+
+**Hatalar**: Değer tablo değildir ya da anahtar yoktur.
+
+#### Toml.getString
+
+```saqut signature
+Result<string> getString(name : string)
+```
+
+[`Toml.get`](/tr/config/#tomlget) ve ardından [`Toml.asString`](/tr/config/#tomlasstring).
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+
+**Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+#### Toml.getBool
+
+```saqut signature
+Result<bool> getBool(name : string)
+```
+
+[`Toml.get`](/tr/config/#tomlget) ve ardından [`Toml.asBool`](/tr/config/#tomlasbool).
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+
+**Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+#### Toml.getInt
+
+```saqut signature
+Result<int> getInt(name : string)
+```
+
+[`Toml.get`](/tr/config/#tomlget) ve ardından [`Toml.asInt`](/tr/config/#tomlasint).
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+
+**Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+#### Toml.getLong
+
+```saqut signature
+Result<long> getLong(name : string)
+```
+
+[`Toml.get`](/tr/config/#tomlget) ve ardından [`Toml.asLong`](/tr/config/#tomlaslong).
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+
+**Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+#### Toml.getDouble
+
+```saqut signature
+Result<double> getDouble(name : string)
+```
+
+[`Toml.get`](/tr/config/#tomlget) ve ardından [`Toml.asDouble`](/tr/config/#tomlasdouble).
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+
+**Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+#### Toml.getDate
+
+```saqut signature
+Result<string> getDate(name : string)
+```
+
+[`Toml.get`](/tr/config/#tomlget) ve ardından [`Toml.asDate`](/tr/config/#tomlasdate).
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+
+**Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+#### Toml.items
+
+```saqut signature
+Result<Toml[]> items()
+```
+
+Dizinin değerleri: kopya değil, kendi listesi.
+
+**Hatalar**: Değer dizi değildir.
+
+#### Toml.keys
+
+```saqut signature
+Result<string[]> keys()
+```
+
+Tablonun anahtarlarının kopyası, sırayla.
+
+**Hatalar**: Değer tablo değildir.
+
+#### Toml.count
+
+```saqut signature
+Result<int> count()
+```
+
+Dizinin eleman ya da tablonun anahtar sayısı.
+
+**Hatalar**: Değer ikisi de değildir.
+
+#### Toml.set
+
+```saqut signature
+void set(name : string, value : Toml)
+void set(name : string, value : string)
+void set(name : string, value : int)
+void set(name : string, value : long)
+void set(name : string, value : double)
+void set(name : string, value : bool)
+```
+
+Tabloya anahtar koyar.
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+- **value** (`Toml` ya da `string` ya da `int` ya da `long` ya da `double` ya da `bool`): bir `Toml` ya da düz değer; kopyalanmaz, sonraki değişiklik kapsayıcıda görünür
+
+**Hatalar**: Bu değer tablo değilse panik verir.
+
+#### Toml.push
+
+```saqut signature
+void push(value : Toml)
+void push(value : string)
+void push(value : int)
+void push(value : long)
+void push(value : double)
+void push(value : bool)
+```
+
+Diziye ekler.
+
+**Parametreler**
+
+- **value** (`Toml` ya da `string` ya da `int` ya da `long` ya da `double` ya da `bool`): bir `Toml` ya da düz değer; kopyalanmaz, sonraki değişiklik kapsayıcıda görünür
+
+**Hatalar**: Bu değer dizi değilse panik verir.
+
+#### Toml.toString
+
+```saqut signature
+Result<string> toString()
+```
+
+Değeri TOML metni yapar; tabloda önce düz anahtarlar, sonra bölümler.
+
+**Hatalar**: Metin UTF-8 değildir, ağaç 512'den derindir ya da çıktı 100 MB'ı aşar.
+
+### newTomlTable
+
+```saqut signature
+Toml newTomlTable()
+```
+
+Belge kurmak için boş tablo.
+
+### newTomlArray
+
+```saqut signature
+Toml newTomlArray()
+```
+
+Boş dizi.
 
 ## INI
 
@@ -72,14 +609,6 @@ width = 800
 
 İlk `[bölüm]` satırından önceki anahtarlar `""` bölümündedir. Adlar büyük küçük harfe duyarlıdır; ad ve değerlerin çevresindeki boşluklar atılır. `;` ya da `#` ile başlayan satırlar yorumdur. Boşlukları korumak için değer tek ya da çift tırnağa alınabilir. Tekrarlanan anahtar son değeri tutar. Tüm değerler metindir; sayıları `int.parse` ile çevirin.
 
-Üyeler:
-
-- `Ini newIni()`, `Result<Ini> parseIni(text : string)`
-- `opt<string> get(section : string, key : string)`, `bool has(section : string, key : string)`
-- `string[] sections()`, `string[] keys(section : string)`
-- `void set(section : string, key : string, value : string)`, `void remove(section : string, key : string)`, `void removeSection(section : string)`
-- `Result<string> toString()`<br />ayarları geri yazar; özgün metnin yorumları ve düzeni korunmaz
-
 ## .env
 
 **`.env` dosyası** ortam değişkenlerini tutar: programın sistemden aldığı adlandırılmış değerler (bkz. [sys](/tr/sys/)). Parolaların alışılmış yeridir; sürüm denetimine koymayın.
@@ -111,10 +640,6 @@ DB_HOST = db
 DB_PORT = 5432
 PASSWORD = p#ss $word
 ```
-
-- `Result<EnvEntry[]> parseEnvFile(text : string)`<br />çiftleri sırayla verir. `EnvEntry` `sys` modülündendir; `name` ve `value` alanları vardır. Satır `export` ile başlayabilir. Hiçbir şey açılmaz: `$HOME` yazıldığı gibi kalır.
-
-- `Result<void> loadEnvFile(path : string)`<br />dosyayı okur ve henüz ayarlanmamış değişkenleri ayarlar. Programın başlatıldığı ortam dosyadan önce gelir.
 
 ```saqut title="envload.sqt"
 import { loadEnvFile } from "dotenv";
@@ -203,25 +728,6 @@ b
 Ada
 Alan
 ```
-
-Okuma:
-
-- `Result<Toml> parseToml(text : string)`
-- `has(name)`, `Result<Toml> get(name)`<br />`get("a.b")` `a` içindeki `b`'yi değil, adı `a.b` olan anahtarı sorar
-- `getString`, `getBool`, `getInt`, `getLong`, `getDouble`, `getDate`<br />bir anahtarın değeri, `Result` olarak
-- `asString`, `asBool`, `asInt`, `asLong`, `asDouble`, `asDate`<br />bu değerin kendisi
-- dizide `items()`, tabloda `keys()`, ikisinde `count()`
-- `isString`, `isInt`, `isDouble`, `isNumber`, `isBool`, `isDate`, `isArray`, `isTable`
-
-Tarih ya da saat, dosyada yazıldığı metin olarak tutulur.
-
-Kurma ve yazma:
-
-- `Toml newTomlTable()`, `Toml newTomlArray()`
-- tabloda `set(name, value)`, dizide `push(value)`; değer `Toml`, `string`, `int`, `long`, `double` ya da `bool`
-- `Result<string> toString()`
-
-Tablo olmayan bir şeyde `set` ya da dizi olmayanda `push` programı panic ile durdurur. Eklenen değer kopyalanmaz: sonradan yapılan değişiklik kapsayanda görünür.
 
 ```saqut title="tomlbuild.sqt"
 import { newTomlTable, newTomlArray, Toml } from "toml";
