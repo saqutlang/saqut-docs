@@ -198,6 +198,7 @@ export default defineConfig({
 						page('sending-values', 'Sending Values', 'Değer Göndermek'),
 						page('locks', 'Locks and Atomics', 'Kilitler ve Atomikler'),
 						page('thread-mistakes', 'Common Mistakes', 'Sık Yapılan Yanlışlar'),
+						page('what-stops-when', 'What Stops When', 'Ne Olunca Ne Durur'),
 						page('memory', 'Memory', 'Bellek'),
 					],
 				},
