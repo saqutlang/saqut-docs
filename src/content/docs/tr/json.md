@@ -1,9 +1,424 @@
 ---
 title: "json"
 description: "Veri için yaygın bir metin biçimi olan JSON'u okumak ve yazmak."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 **JSON**, birçok programın veri alışverişinde kullandığı bir metin biçimidir. İçinde sayılar, metinler, `true`, `false`, `null`, `[...]` listeleri ve `{...}` nesneleri bulunur; nesne, adlandırılmış değerlerin listesidir. `json` modülü metni bir `Json` değerine okur ve yeniden metne yazar.
+
+## Başvuru
+
+`json` modülünün dışa aktardığı bütün adlar. Metotlar için import gerekmez.
+
+### Json
+
+```saqut signature
+struct Json {
+    tag : JsonKind;
+    payload : string;
+    contents : opt<JsonContents>;
+}
+```
+
+Bir JSON değeri: sayı, metin, `true`, `false`, `null`, liste ya da nesne. [`parseJson`](/tr/json/#parsejson), [`newJsonObject`](/tr/json/#newjsonobject) ya da [`newJsonArray`](/tr/json/#newjsonarray) ile alınır. Kullanacağınız bir alanı yoktur.
+
+**Alanlar**
+
+- **tag** (`JsonKind`): kütüphane kullanır
+- **payload** (`string`): kütüphane kullanır
+- **contents** (`opt<JsonContents>`): kütüphane kullanır
+
+### newJsonObject
+
+```saqut signature
+Json newJsonObject()
+```
+
+Boş bir nesne yapar.
+
+**Dönüş**: bir [`Json`](/tr/json/#json).
+
+### newJsonArray
+
+```saqut signature
+Json newJsonArray()
+```
+
+Boş bir liste yapar.
+
+**Dönüş**: bir [`Json`](/tr/json/#json).
+
+### parseJson
+
+```saqut signature
+Result<Json> parseJson(text : string)
+```
+
+Metnin tamamını bir JSON değeri olarak okur. Metin standarda uymalıdır: yorum yok, son öğeden sonra virgül yok, nesnede aynı ad iki kez yok, bayt sırası işareti yok, en çok 512 düzey.
+
+**Parametreler**
+
+- **text** (`string`): JSON metni
+
+**Dönüş**: bir [`Json`](/tr/json/#json).
+
+**Hatalar**: Metin geçerli JSON değilse; ileti satırı, sütunu ve neyin beklendiğini söyler.
+
+#### Json.isNull
+
+```saqut signature
+bool isNull()
+```
+
+Değer `null` mı?
+
+**Dönüş**: `true` ya da `false`.
+
+#### Json.isBool
+
+```saqut signature
+bool isBool()
+```
+
+Değer `true` ya da `false` mu?
+
+**Dönüş**: `true` ya da `false`.
+
+#### Json.isNumber
+
+```saqut signature
+bool isNumber()
+```
+
+Değer sayı mı?
+
+**Dönüş**: `true` ya da `false`.
+
+#### Json.isString
+
+```saqut signature
+bool isString()
+```
+
+Değer metin mi?
+
+**Dönüş**: `true` ya da `false`.
+
+#### Json.isArray
+
+```saqut signature
+bool isArray()
+```
+
+Değer liste mi?
+
+**Dönüş**: `true` ya da `false`.
+
+#### Json.isObject
+
+```saqut signature
+bool isObject()
+```
+
+Değer nesne mi?
+
+**Dönüş**: `true` ya da `false`.
+
+#### Json.asString
+
+```saqut signature
+Result<string> asString()
+```
+
+Metni verir.
+
+**Dönüş**: metin.
+
+**Hatalar**: Değer metin değilse.
+
+#### Json.asBool
+
+```saqut signature
+Result<bool> asBool()
+```
+
+`bool` değerini verir.
+
+**Dönüş**: değer.
+
+**Hatalar**: Değer `true` ya da `false` değilse.
+
+#### Json.asInt
+
+```saqut signature
+Result<int> asInt()
+```
+
+Sayıyı `int` olarak verir. Sayı siz isteyene kadar metin olarak durur; yolda yuvarlanmaz.
+
+**Dönüş**: sayı.
+
+**Hatalar**: Değer sayı değilse, nokta ya da üs ile yazılmışsa veya `int` türüne sığmıyorsa.
+
+#### Json.asLong
+
+```saqut signature
+Result<long> asLong()
+```
+
+[`Json.asInt`](/tr/json/#jsonasint) gibidir, `long` verir.
+
+**Dönüş**: sayı.
+
+**Hatalar**: Değer sayı değilse, nokta ya da üs ile yazılmışsa veya `long` türüne sığmıyorsa.
+
+#### Json.asDouble
+
+```saqut signature
+Result<double> asDouble()
+```
+
+Sayıyı `double` olarak verir.
+
+**Dönüş**: sayı.
+
+**Hatalar**: Değer sayı değilse.
+
+#### Json.has
+
+```saqut signature
+bool has(name : string)
+```
+
+Bu adda bir alan var mı?
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+
+**Dönüş**: `true` ya da `false`; değer nesne değilse `false`.
+
+#### Json.get
+
+```saqut signature
+Result<Json> get(name : string)
+```
+
+Bir alanın değerini verir.
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+
+**Dönüş**: bir [`Json`](/tr/json/#json).
+
+**Hatalar**: Değer nesne değilse ya da alan yoksa.
+
+#### Json.getString
+
+```saqut signature
+Result<string> getString(name : string)
+```
+
+[`Json.get`](/tr/json/#jsonget) ile [`Json.asString`](/tr/json/#jsonasstring) tek adımda.
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+
+**Dönüş**: metin.
+
+**Hatalar**: Alan yoksa ya da metin değilse veya değer nesne değilse.
+
+#### Json.getBool
+
+```saqut signature
+Result<bool> getBool(name : string)
+```
+
+[`Json.get`](/tr/json/#jsonget) ile [`Json.asBool`](/tr/json/#jsonasbool) tek adımda.
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+
+**Dönüş**: değer.
+
+**Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asBool`](/tr/json/#jsonasbool) ile aynı.
+
+#### Json.getInt
+
+```saqut signature
+Result<int> getInt(name : string)
+```
+
+[`Json.get`](/tr/json/#jsonget) ile [`Json.asInt`](/tr/json/#jsonasint) tek adımda.
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+
+**Dönüş**: sayı.
+
+**Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asInt`](/tr/json/#jsonasint) ile aynı.
+
+#### Json.getLong
+
+```saqut signature
+Result<long> getLong(name : string)
+```
+
+[`Json.get`](/tr/json/#jsonget) ile [`Json.asLong`](/tr/json/#jsonaslong) tek adımda.
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+
+**Dönüş**: sayı.
+
+**Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asLong`](/tr/json/#jsonaslong) ile aynı.
+
+#### Json.getDouble
+
+```saqut signature
+Result<double> getDouble(name : string)
+```
+
+[`Json.get`](/tr/json/#jsonget) ile [`Json.asDouble`](/tr/json/#jsonasdouble) tek adımda.
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+
+**Dönüş**: sayı.
+
+**Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asDouble`](/tr/json/#jsonasdouble) ile aynı.
+
+#### Json.items
+
+```saqut signature
+Result<Json[]> items()
+```
+
+Listenin değerlerini verir. Listenin kendi dizisidir; sonraki `push` onda görünür.
+
+**Dönüş**: bir [`Json`](/tr/json/#json) dizisi.
+
+**Hatalar**: Değer liste değilse.
+
+#### Json.keys
+
+```saqut signature
+Result<string[]> keys()
+```
+
+Nesnenin alan adlarını, okunma ya da yazılma sırasıyla verir.
+
+**Dönüş**: adlardan oluşan yeni bir dizi.
+
+**Hatalar**: Değer nesne değilse.
+
+#### Json.count
+
+```saqut signature
+Result<int> count()
+```
+
+Listenin öğelerini ya da nesnenin alanlarını sayar.
+
+**Dönüş**: sayı.
+
+**Hatalar**: Değer ne liste ne nesne ise.
+
+#### Json.set
+
+```saqut signature
+void set(name : string, value : Json)
+void set(name : string, value : string)
+void set(name : string, value : int)
+void set(name : string, value : long)
+void set(name : string, value : double)
+void set(name : string, value : bool)
+```
+
+Nesneye bir alan koyar ya da olanı değiştirir. `Json` değeri kopyalanmaz: sonradan değiştirirseniz nesnedeki de değişir.
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+- **value** (`Json` ya da `string` ya da `int` ya da `long` ya da `double` ya da `bool`): yeni değer
+
+Nesne olmayan bir değerde çağırmak programı [panic](/tr/errors/) ile durdurur.
+
+#### Json.push
+
+```saqut signature
+void push(value : Json)
+void push(value : string)
+void push(value : int)
+void push(value : long)
+void push(value : double)
+void push(value : bool)
+```
+
+Listenin sonuna değer ekler. `Json` değeri kopyalanmaz.
+
+**Parametreler**
+
+- **value** (`Json` ya da `string` ya da `int` ya da `long` ya da `double` ya da `bool`): eklenecek değer
+
+Liste olmayan bir değerde çağırmak programı [panic](/tr/errors/) ile durdurur.
+
+#### Json.setNull
+
+```saqut signature
+void setNull(name : string)
+```
+
+Bir alana `null` yazar.
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+
+[`Json.set`](/tr/json/#jsonset) gibi, nesne olmayan değerde panic olur.
+
+#### Json.pushNull
+
+```saqut signature
+void pushNull()
+```
+
+Listenin sonuna `null` ekler.
+
+[`Json.push`](/tr/json/#jsonpush) gibi, liste olmayan değerde panic olur.
+
+#### Json.toString
+
+```saqut signature
+Result<string> toString()
+```
+
+Değeri boşluksuz JSON olarak yazar.
+
+**Dönüş**: metin.
+
+**Hatalar**: Bir metin ya da ad UTF-8 değilse, bir sayı sonsuz ya da "sayı değil" ise veya 512'den çok düzey varsa (kendini içeren liste de böyledir).
+
+#### Json.toPrettyString
+
+```saqut signature
+Result<string> toPrettyString()
+```
+
+[`Json.toString`](/tr/json/#jsontostring) gibidir; her alan ya da öğe ayrı satırda, iki boşluk içeriden.
+
+**Dönüş**: metin.
+
+**Hatalar**: [`Json.toString`](/tr/json/#jsontostring) ile aynı.
+
+## İlk örnek
 
 ```saqut title="first.sqt"
 import { parseJson, Json } from "json";
@@ -35,31 +450,29 @@ saQut [metinlerinde](/tr/strings/) `{` ve `}` iki kez yazılır. Dosyadan ya da 
 
 ## Okuma
 
-- `Result<Json> parseJson(text : string)`<br />metnin tamamını tek bir değer yapar; hata satırı ve sütunu söyler
+Başvuruda: [`parseJson`](/tr/json/#parsejson).
 
 Metin JSON standardına uymalıdır: yorum yok, son öğeden sonra virgül yok, bir nesnede aynı ad iki kez yok, bayt sıra işareti (BOM) yok, iç içe en fazla 512 düzey.
 
 Her değerin tipi `Json`'dur. Şu üyeler değerin ne olduğunu sorar ve hiçbiri hata vermez:
 
-- `bool isNull()`, `bool isBool()`, `bool isNumber()`, `bool isString()`, `bool isArray()`, `bool isObject()`
+Başvuruda: [`Json.isNull`](/tr/json/#jsonisnull), [`Json.isBool`](/tr/json/#jsonisbool), [`Json.isNumber`](/tr/json/#jsonisnumber), [`Json.isString`](/tr/json/#jsonisstring), [`Json.isArray`](/tr/json/#jsonisarray), [`Json.isObject`](/tr/json/#jsonisobject).
 
 Şunlar değerin kendisini verir; tür farklıysa hata döner:
 
-- `Result<string> asString()`, `Result<bool> asBool()`, `Result<int> asInt()`, `Result<long> asLong()`, `Result<double> asDouble()`
+Başvuruda: [`Json.asString`](/tr/json/#jsonasstring), [`Json.asBool`](/tr/json/#jsonasbool), [`Json.asInt`](/tr/json/#jsonasint), [`Json.asLong`](/tr/json/#jsonaslong), [`Json.asDouble`](/tr/json/#jsonasdouble).
 
 `asInt` ve `asLong` yalnız noktasız ve üssüz yazılmış, tipe sığan bir sayıyı kabul eder. Sayı, siz bir tip isteyene kadar metin olarak saklanır; arada yuvarlama olmaz.
 
 Nesne için:
 
-- `bool has(name : string)`<br />bu adda bir alan var mı; nesne olmayan değerde `false`
-- `Result<Json> get(name : string)`<br />bir alanın değeri
-- `getString`, `getBool`, `getInt`, `getLong`, `getDouble`, hepsi `(name : string)` alır<br />`get` ve ilgili `as...` tek adımda
-- `Result<string[]> keys()`<br />adlar, okundukları ya da eklendikleri sırayla
+Başvuruda: [`Json.has`](/tr/json/#jsonhas), [`Json.get`](/tr/json/#jsonget).
+Başvuruda: [`Json.getString`](/tr/json/#jsongetstring), [`Json.getBool`](/tr/json/#jsongetbool), [`Json.getInt`](/tr/json/#jsongetint), [`Json.getLong`](/tr/json/#jsongetlong), [`Json.getDouble`](/tr/json/#jsongetdouble).
+Başvuruda: [`Json.keys`](/tr/json/#jsonkeys).
 
 Liste ya da nesne için:
 
-- `Result<Json[]> items()`<br />listenin değerleri; listenin kendi dizisidir, `push` onda da görünür
-- `Result<int> count()`<br />öğe ya da alan sayısı
+Başvuruda: [`Json.items`](/tr/json/#jsonitems), [`Json.count`](/tr/json/#jsoncount).
 
 ```saqut title="read.sqt"
 import { parseJson, Json } from "json";
@@ -158,12 +571,7 @@ number 5e+09
 
 ## Yazma
 
-- `Json newJsonObject()`, `Json newJsonArray()`<br />boş bir nesne ya da liste
-- `void set(name : string, value)`<br />nesneye alan koyar ya da var olanı değiştirir
-- `void push(value)`<br />listenin sonuna ekler
-- `void setNull(name : string)`, `void pushNull()`<br />aynısı `null` ile
-- `Result<string> toString()`<br />değeri boşluksuz JSON olarak verir
-- `Result<string> toPrettyString()`<br />her alan ya da öğe ayrı satırda, iki boşluk girintiyle
+Başvuruda: [`newJsonObject`](/tr/json/#newjsonobject), [`newJsonArray`](/tr/json/#newjsonarray), [`Json.set`](/tr/json/#jsonset), [`Json.push`](/tr/json/#jsonpush), [`Json.setNull`](/tr/json/#jsonsetnull), [`Json.pushNull`](/tr/json/#jsonpushnull), [`Json.toString`](/tr/json/#jsontostring), [`Json.toPrettyString`](/tr/json/#jsontoprettystring).
 
 `set` ve `push`'a verilen değer `Json`, `string`, `int`, `long`, `double` ya da `bool` olur. `Json` kopyalanmaz: sonradan değiştirirseniz onu tutan yerde de değişir.
 
