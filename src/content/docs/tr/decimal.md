@@ -52,7 +52,7 @@ int main() {
 
 ## Sabitler
 
-`decimal` beklenen yerde noktalı sayı bir `decimal`'dir ve basamak basamak okunur. Başka yerde `double`'dır. Noktadan sonra 18'den çok basamak, aralık dışı değer ya da üslü yazım (`1e3`) derleme hatasıdır. Tam sayı noktasız yazılabilir; `ulong`'a sığmayacak kadar büyük olanı da.
+`decimal` beklenen yerde noktalı sayı bir `decimal`'dir ve basamak basamak okunur. Başka yerde `double`'dır. Noktadan sonra 18'den çok basamak ya da aralık dışı değer derleme hatasıdır. Üslü yazım da olur: `let x : decimal = 1e3;`. Tam sayı noktasız yazılabilir; `ulong`'a sığmayacak kadar büyük olanı da.
 
 ## Bölme keser
 
@@ -227,5 +227,3 @@ int main() {
 mixed.sqt:4:27: error: operator `*` needs operands of the same type, found decimal and int [TypeMismatch]
 hint: convert one side explicitly with `as`
 ```
-
-Şimdilik `channel`, `mutex` ve `atomic` içine `decimal` konamaz; struct alanı olabilir.

@@ -16,21 +16,21 @@ Linux x86-64 bir bilgisayar ve glibc 2.35 ya da yenisi gerekir. Ubuntu 22.04, De
 ```sh
 mkdir -p ~/.local/share ~/.local/bin
 cd ~/.local/share
-curl -LO https://github.com/saqutlang/saqut/releases/download/v2.0.0-beta.1/saqut-2.0.0-beta.1-linux-x86_64.tar.gz
-tar -xzf saqut-2.0.0-beta.1-linux-x86_64.tar.gz
+curl -LO https://github.com/saqutlang/saqut/releases/download/v2.0.0-beta.2/saqut-2.0.0-beta.2-linux-x86_64.tar.gz
+tar -xzf saqut-2.0.0-beta.2-linux-x86_64.tar.gz
 ```
 
 ## 2. `saqut`'u komut yapın
 
 ```sh
-ln -sfn ~/.local/share/saqut-2.0.0-beta.1-linux-x86_64/bin/saqut ~/.local/bin/saqut
+ln -sfn ~/.local/share/saqut-2.0.0-beta.2-linux-x86_64/bin/saqut ~/.local/bin/saqut
 saqut --version
 ```
 
 Çıktısı şudur:
 
 ```text
-saqut 2.0.0-beta.1
+saqut 2.0.0-beta.2
 ```
 
 Uçbirim `saqut: command not found` derse `~/.local/bin` henüz `PATH` içinde değildir. Ekleyin ve yeni bir uçbirim açın:
@@ -46,7 +46,7 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.profile
 Eklenti de arşivin içindedir:
 
 ```sh
-code --install-extension ~/.local/share/saqut-2.0.0-beta.1-linux-x86_64/saqut-lang-*.vsix
+code --install-extension ~/.local/share/saqut-2.0.0-beta.2-linux-x86_64/saqut-lang-*.vsix
 ```
 
 Herhangi bir klasörü açıp bir `.sqt` dosyası oluşturun. Sağ üstteki ▷ düğmesi dosyayı çalıştırır, **F5** hata ayıklar. Gerisi [editör kurulumunda](/tr/editor-setup/).
@@ -54,7 +54,7 @@ Herhangi bir klasörü açıp bir `.sqt` dosyası oluşturun. Sağ üstteki ▷ 
 ## saQut'u kaldırmak
 
 ```sh
-rm -r ~/.local/share/saqut-2.0.0-beta.1-linux-x86_64 ~/.local/bin/saqut
+rm -r ~/.local/share/saqut-2.0.0-beta.2-linux-x86_64 ~/.local/bin/saqut
 ```
 
 ## Kaynaktan derlemek
