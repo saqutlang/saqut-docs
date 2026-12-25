@@ -68,8 +68,8 @@ saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 </section>
 <section class="roadmap-column" aria-labelledby="roadmap-next">
 <h2 id="roadmap-next">Sırada</h2>
-<p class="roadmap-note">Henüz saQut'ta yok. Planlanan sırayla.</p>
-<ol class="roadmap-todo" aria-label="Henüz yok">
+<p class="roadmap-note">saQut'a eklenecekler.</p>
+<ol class="roadmap-todo" aria-label="Sıradaki özellikler">
 <li>
 <h3>C kütüphanelerini kullanma</h3>
 <p>Sisteminde kurulu kütüphaneleri saQut kodundan çağırırsın (FFI).</p>
@@ -84,7 +84,7 @@ saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 </li>
 <li>
 <h3>HTTPS</h3>
-<p>Şifreli web bağlantıları; o zamana kadar saQut web sunucusu nginx gibi bir sunucunun arkasında durur.</p>
+<p>Şifreli web bağlantıları, doğrudan saQut'un içinden.</p>
 </li>
 <li>
 <h3>Yapay zekâ araçları için MCP sunucusu</h3>
@@ -99,10 +99,9 @@ saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 <p>Bir adı bir kez değiştirirsin, öteki dosyalardakiler dahil her kullanımı değişir.</p>
 </li>
 </ol>
-<p class="roadmap-note">Sıra değişebilir.</p>
 <h2 id="roadmap-later" class="roadmap-later">Daha sonra</h2>
-<p class="roadmap-note">Aklımızda olanlar; sırası belli değil.</p>
-<ul class="roadmap-todo" aria-label="Henüz yok">
+<p class="roadmap-note">Ardından gelecekler.</p>
+<ul class="roadmap-todo" aria-label="Daha sonra gelecekler">
 <li>
 <h3>Linter</h3>
 <p>Çalışan ama sonradan başını ağrıtacak kodu gösterir.</p>

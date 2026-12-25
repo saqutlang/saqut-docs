@@ -68,8 +68,8 @@ What saQut can do today, and what it will gain if you wait a little.
 </section>
 <section class="roadmap-column" aria-labelledby="roadmap-next">
 <h2 id="roadmap-next">Next</h2>
-<p class="roadmap-note">Not in saQut yet. Listed in the planned order.</p>
-<ol class="roadmap-todo" aria-label="Not available yet">
+<p class="roadmap-note">Coming to saQut.</p>
+<ol class="roadmap-todo" aria-label="Next features">
 <li>
 <h3>Using C libraries</h3>
 <p>Call libraries already installed on your system from saQut code (FFI).</p>
@@ -84,7 +84,7 @@ What saQut can do today, and what it will gain if you wait a little.
 </li>
 <li>
 <h3>HTTPS</h3>
-<p>Encrypted web connections; until then a saQut web server stands behind a server such as nginx.</p>
+<p>Encrypted web connections, straight from saQut.</p>
 </li>
 <li>
 <h3>MCP server for AI tools</h3>
@@ -99,10 +99,9 @@ What saQut can do today, and what it will gain if you wait a little.
 <p>Change a name once and every use of it changes, in other files too.</p>
 </li>
 </ol>
-<p class="roadmap-note">The order may change.</p>
 <h2 id="roadmap-later" class="roadmap-later">Later</h2>
-<p class="roadmap-note">On our minds; in no fixed order.</p>
-<ul class="roadmap-todo" aria-label="Not available yet">
+<p class="roadmap-note">Coming after that.</p>
+<ul class="roadmap-todo" aria-label="Later features">
 <li>
 <h3>Linter</h3>
 <p>Points at code that runs but will cause trouble later.</p>
