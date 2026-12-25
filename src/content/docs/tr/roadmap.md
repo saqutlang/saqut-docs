@@ -43,6 +43,8 @@ saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 <h4>Araçlar</h4>
 <ul class="roadmap-done" aria-label="Araçlar: hazır">
 <li><a href="/tr/cli/"><code>build</code>: tek dosyalık çalıştırılabilir program</a></li>
+<li><a href="/tr/c-libraries/">C kütüphanelerini kullanma</a> (sonraki sürümle)</li>
+<li>SQLite, zlib ve OpenSSL modülleri (sonraki sürümle)</li>
 <li><code>--cpu</code>: hedef işlemciyi seçme (sonraki sürümle)</li>
 <li><code>/** */</code> ile yazdığın açıklamalar editörde (sonraki sürümle)</li>
 <li><a href="/tr/cli/"><code>bench --profile</code>: süreyi hangi fonksiyonlar alıyor</a></li>
@@ -71,18 +73,6 @@ saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 <h2 id="roadmap-next">Sırada</h2>
 <p class="roadmap-note">saQut'a eklenecekler.</p>
 <ol class="roadmap-todo" aria-label="Sıradaki özellikler">
-<li>
-<h3>C kütüphanelerini kullanma</h3>
-<p>Sisteminde kurulu kütüphaneleri saQut kodundan çağırırsın (FFI).</p>
-</li>
-<li>
-<h3>İlk kütüphaneler</h3>
-<p>Sıkıştırma için zlib, OpenSSL (önce özetler), pencere ve oyun için SDL3, bir de MySQL.</p>
-</li>
-<li>
-<h3>SQLite</h3>
-<p>Verini tek dosyalık bir veritabanında, sunucu çalıştırmadan saklarsın.</p>
-</li>
 <li>
 <h3>HTTPS</h3>
 <p>Şifreli web bağlantıları, doğrudan saQut'un içinden.</p>

@@ -43,6 +43,8 @@ What saQut can do today, and what it will gain if you wait a little.
 <h4>Tools</h4>
 <ul class="roadmap-done" aria-label="Tools: available">
 <li><a href="/cli/"><code>build</code>: a single executable file</a></li>
+<li><a href="/c-libraries/">Using C libraries</a> (with the next release)</li>
+<li>SQLite, zlib and OpenSSL modules (with the next release)</li>
 <li><code>--cpu</code>: choose the target processor (with the next release)</li>
 <li>Your <code>/** */</code> comments shown in the editor (with the next release)</li>
 <li><a href="/cli/"><code>bench --profile</code>: which functions take the time</a></li>
@@ -71,18 +73,6 @@ What saQut can do today, and what it will gain if you wait a little.
 <h2 id="roadmap-next">Next</h2>
 <p class="roadmap-note">Coming to saQut.</p>
 <ol class="roadmap-todo" aria-label="Next features">
-<li>
-<h3>Using C libraries</h3>
-<p>Call libraries already installed on your system from saQut code (FFI).</p>
-</li>
-<li>
-<h3>The first libraries</h3>
-<p>zlib for compression, OpenSSL (digests first), SDL3 for windows and games, and MySQL.</p>
-</li>
-<li>
-<h3>SQLite</h3>
-<p>Keep your data in a database inside one file, with no server to run.</p>
-</li>
 <li>
 <h3>HTTPS</h3>
 <p>Encrypted web connections, straight from saQut.</p>
