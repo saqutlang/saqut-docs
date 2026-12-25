@@ -111,6 +111,10 @@ saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 <p>Kodu tek komutla aynı düzene sokar.</p>
 </li>
 <li>
+<h3>Belge yorumları</h3>
+<p>Fonksiyonunu <code>/** */</code> ile anlatırsın; açıklaman ve her parametrenin anlamı, onu kullanan kişinin editöründe çıkar.</p>
+</li>
+<li>
 <h3>Paket yöneticisi</h3>
 <p>Başkalarının yazdığı saQut kütüphanelerini projene eklersin.</p>
 </li>

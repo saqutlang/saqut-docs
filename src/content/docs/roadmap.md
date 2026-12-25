@@ -111,6 +111,10 @@ What saQut can do today, and what it will gain if you wait a little.
 <p>Puts your code in one consistent layout with one command.</p>
 </li>
 <li>
+<h3>Documentation comments</h3>
+<p>Describe a function with <code>/** */</code>; your text and the meaning of each parameter appear in the editor of whoever calls it.</p>
+</li>
+<li>
 <h3>Package manager</h3>
 <p>Adds saQut libraries written by others to your project.</p>
 </li>
