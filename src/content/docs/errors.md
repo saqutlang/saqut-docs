@@ -121,6 +121,19 @@ An `Error` carries more than its text. The extra fields help your program decide
 
 `ErrorType` is an [enum](/enums/) with the values `Other`, `NotFound`, `AlreadyExists`, `PermissionDenied`, `TimedOut`, `Closed`, `ConnectionFailed`, `InvalidData`, `InvalidArgument`, `Unsupported` and `LimitReached`. The errors of the standard library fill in the type, so you can choose by kind instead of reading the message:
 
+The standard library chooses the kind by one rule:
+
+| Kind | Meaning |
+|---|---|
+| `InvalidArgument` | the value you gave is wrong |
+| `InvalidData` | the data that was read is damaged |
+| `NotFound` | what was looked for is not there |
+| `Unsupported` | it cannot be done here |
+| `LimitReached` | a limit was passed |
+| `Other` | none of the above |
+
+The other names say what they are. When the operating system reports the failure, its reason decides the kind.
+
 ```saqut title="kind.sqt"
 import { readFile } from "fs";
 

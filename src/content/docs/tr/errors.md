@@ -121,6 +121,19 @@ Bir `Error` metninden fazlasını taşır. Ek alanlar, programınızın ne yapac
 
 `ErrorType` bir [enum](/tr/enums/)'dur; değerleri `Other`, `NotFound`, `AlreadyExists`, `PermissionDenied`, `TimedOut`, `Closed`, `ConnectionFailed`, `InvalidData`, `InvalidArgument`, `Unsupported` ve `LimitReached`. Standart kütüphanenin hataları türü doldurur; böylece iletiyi okumak yerine türe göre karar verirsiniz:
 
+Standart kütüphane türü tek bir kurala göre seçer:
+
+| Tür | Anlamı |
+|---|---|
+| `InvalidArgument` | verdiğiniz değer yanlış |
+| `InvalidData` | okunan veri bozuk |
+| `NotFound` | aranan yok |
+| `Unsupported` | burada yapılamıyor |
+| `LimitReached` | bir sınır aşıldı |
+| `Other` | yukarıdakilerin hiçbiri |
+
+Öteki adlar kendini anlatır. Hatayı işletim sistemi bildiriyorsa türü onun nedeni belirler.
+
 ```saqut title="kind.sqt"
 import { readFile } from "fs";
 
