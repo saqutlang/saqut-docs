@@ -30,6 +30,8 @@ go
 
 `enum Color { Red, Green, Blue }` tipi tanımlar. Değer `Color.Green` diye yazılır. Enum üzerinde bir [`switch`](/tr/switch/) her değeri ele almak zorundadır; yeni bir değer eklerseniz güncellenecek her yeri derleyici gösterir.
 
+Son addan sonra virgül yazılabilir: `enum Color { Red, Green, Blue, }`.
+
 ## Adların arkasındaki sayılar
 
 Her değerin bir sayısı vardır: siz vermezseniz ilki 0, her sonraki bir fazlasıdır. `as int` sayıyı okur. `from` ters yönde çalışır ve başarısız olabilir, bu yüzden [`Result`](/tr/errors/) döndürür.

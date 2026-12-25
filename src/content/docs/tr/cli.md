@@ -71,6 +71,8 @@ broken.sqt:2:21: error: cannot initialize int variable `age` with string
 
 Sayılar satırı ve sütunu gösterir: 2. satır, 21. sütun. `run` gibi `check` de dosyada bir `main` fonksiyonu ister.
 
+**Uyarı**, büyük olasılıkla yanlış olan ama programı durdurmayan bir şeyi gösterir, örneğin [yok sayılan bir `Result`](/tr/errors/#yok-sayılan-result). `check`, `run` ve `build` uyarıları gösterir. `run` onları program başlamadan önce hata çıktısına yazar; programın yazdıkları ve çıkış kodu değişmez.
+
 ## Çalıştırılabilir dosya üretmek
 
 ```sh
@@ -81,6 +83,29 @@ saqut build app.sqt -o app
 `-o` yeni dosyanın adını verir ve zorunludur. Yazılmazsa dosya üretilmez, hata verilir. Yeni dosya kendi başına çalışır; onu başlatmak için `saqut` gerekmez.
 
 Bunun için C++ derleyicisi ya da başka bir araç kurmanız gerekmez; `build`'in ihtiyaç duyduğu her şey `saqut` ile birlikte gelir.
+
+### Hedef işlemciyi seçmek
+
+Yeni işlemcilerin daha çok komutu vardır ve bunları kullanan program daha hızlı olabilir. Ama eski bir bilgisayarda çalışmaz. `--cpu`, çalıştırılabilir dosyanın hangi işlemciler için üretileceğini seçer:
+
+```sh
+saqut build app.sqt -o app --cpu v3
+```
+
+| Ad | Program nerede çalışır |
+|---|---|
+| `v1` | her 64 bit x86 bilgisayarda; `--cpu` yazmazsanız bu kullanılır |
+| `v2`, `v3`, `v4` | x86-64'ün daha yeni düzeyleri; her biri bir öncekine komut ekler |
+| `skylake`, `znver3` | Intel Skylake, AMD Zen 3 ve aynı komutları olan işlemciler |
+| `native` | derlemeyi yaptığınız bilgisayarınki gibi işlemcilerde |
+
+Bilgisayarda programın istediği bir şey yoksa program açılır açılmaz 102 çıkış koduyla durur ve neyin eksik olduğunu söyler. Örneğin `--cpu v4` ile derlenen program, AVX-512 olmayan bir bilgisayarda:
+
+```text
+this program needs an x86-64-v4 processor (missing: avx512f, avx512bw, avx512cd, avx512dq, avx512vl); build it with --cpu v1
+```
+
+Programın nerede çalışacağını bilmiyorsanız `--cpu` yazmayın. `run`, `bench` ve `exec` bunu almaz: onlar zaten bilgisayarınızın işlemcisini kullanır. [`ir`](/tr/cli/#üretilen-kodu-görmek) de alır.
 
 ## Süreyi ölçmek
 
@@ -370,6 +395,7 @@ Süreler çalıştırmadan çalıştırmaya, bilgisayardan bilgisayara değişir
 | `--why` | neyin iyileştirildiği, neyin iyileştirilemediği (`ir`) |
 | `--perf` | Linux `perf` için fonksiyon adları (`run`) |
 | `--trace` | derleme süresi nereye gitti (`build`) |
+| `--cpu <ad>` | kodun hangi işlemci için üretileceği (`build`, `ir`) |
 | `--debug` | hata ayıklama bilgisi ve çalışırken ek denetimler |
 | `--` | sonrası programınıza gider |
 | `--help`, `--version` | yardım metni, sürüm |
@@ -416,3 +442,4 @@ Argümansız başlatılınca `0` yazar. Yukarıdaki komutla `girdi.txt`, `--hizl
 | `1` | programda derleme hatası var |
 | `2` | komut yanlış yazılmış ya da dosya okunamıyor |
 | `101` | program [panic](/tr/errors/) ile durdu |
+| `102` | derlenmiş program [daha yeni bir işlemci](/tr/cli/#hedef-işlemciyi-seçmek) istiyor |

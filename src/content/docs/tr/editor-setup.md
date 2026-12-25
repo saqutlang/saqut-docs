@@ -46,6 +46,28 @@ Bir adı içe aktarmadan yazdıysanız hata `import it: import { ... } from "...
 
 `readFile(` yazın; küçük bir kutu parametreleri ve dönüş tipini gösterir. Virgül yazdıkça sıradaki parametreyi işaretler.
 
+### Notlarınız editörde
+
+Bir fonksiyonun ne yaptığını hemen üstüne bir yorumla yazın. Editör bu metni adın üzerine gelince, tamamlama listesinde ve parametre gösterirken gösterir. `//` satırları, `/* ... */` ve `/** ... */` olur.
+
+```saqut title="doc.sqt"
+/** Adds the tax to a price. */
+int withTax(price : int) {
+    return price + price / 10;
+}
+
+int main() {
+    print(withTax(200));
+    return 0;
+}
+```
+
+```text output
+220
+```
+
+`@param` gibi etiketler yazdığınız gibi gösterilir.
+
 ### Kullanımları bul
 
 İmleci bir adın, örneğin `area` adlı bir fonksiyonun üstüne getirin ve Shift+F12'ye basın. Liste adın kullanıldığı yerleri gösterir: açtığınız klasörün öteki dosyaları da, editörde açık olmasalar bile, listeye girer.

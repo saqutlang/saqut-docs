@@ -46,6 +46,28 @@ If you have already written a name without importing it, the error says `import 
 
 Type `readFile(` and a small box shows the parameters and the result type. As you type commas, it marks the parameter you are on.
 
+### Your notes in the editor
+
+Write a comment right above a function to say what it does. The editor shows that text when you hover over the name, in the completion list and in parameter help. `//` lines, `/* ... */` and `/** ... */` all work.
+
+```saqut title="doc.sqt"
+/** Adds the tax to a price. */
+int withTax(price : int) {
+    return price + price / 10;
+}
+
+int main() {
+    print(withTax(200));
+    return 0;
+}
+```
+
+```text output
+220
+```
+
+Tags such as `@param` are shown as you wrote them.
+
 ### Find all references
 
 Put the cursor on a name, such as a function called `area`, and press Shift+F12. The list shows where the name is used, also in other files of the folder you opened, even files that are not open in the editor.

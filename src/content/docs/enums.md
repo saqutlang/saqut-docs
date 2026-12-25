@@ -30,6 +30,8 @@ go
 
 `enum Color { Red, Green, Blue }` declares the type. A value is written `Color.Green`. A [`switch`](/switch/) over an enum must handle every value, so adding a value shows you every place to update.
 
+A comma after the last name is allowed: `enum Color { Red, Green, Blue, }`.
+
 ## Numbers behind the names
 
 Each value has a number: the first is 0 and each next one is one more, unless you give it. `as int` reads it. `from` goes the other way and may fail, so it returns a [`Result`](/errors/).

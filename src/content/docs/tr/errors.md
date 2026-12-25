@@ -107,6 +107,104 @@ int main() {
 age cannot be negative
 ```
 
+## Error neler bilir
+
+Bir `Error` metninden fazlasını taşır. Ek alanlar, programınızın ne yapacağına karar vermesine ve sizin hatanın nereden başladığını bulmanıza yardım eder.
+
+| Alan | Tip | Ne tutar |
+|---|---|---|
+| `message` | `string` | neyin yanlış gittiği |
+| `type` | `ErrorType` | hatanın türü |
+| `code` | `string` | sistemin ya da bir kütüphanenin kodu, örneğin `"ENOENT"`; yoksa `""` |
+| `cause` | `opt<Error>` | sarılmış olan hata, varsa |
+| `stack` | `string` | hatanın yolu: oluşturulduğu yer, ardından geçtiği her `?` |
+
+`ErrorType` bir [enum](/tr/enums/)'dur; değerleri `Other`, `NotFound`, `AlreadyExists`, `PermissionDenied`, `TimedOut`, `Closed`, `ConnectionFailed`, `InvalidData`, `InvalidArgument`, `Unsupported` ve `LimitReached`. Standart kütüphanenin hataları türü doldurur; böylece iletiyi okumak yerine türe göre karar verirsiniz:
+
+```saqut title="kind.sqt"
+import { readFile } from "fs";
+
+int main() {
+    let data : byte[] = readFile("settings.txt") catch e {
+        print(e.message);
+        print(e.type);
+        print(e.code);
+        if (e.type == ErrorType.NotFound) {
+            print("using the defaults");
+        }
+        yield [];
+    };
+    return 0;
+}
+```
+
+```text output
+readFile "settings.txt": No such file or directory
+NotFound
+ENOENT
+using the defaults
+```
+
+`ErrorType`, `Error` gibi dilin içindedir: import edilmez ve kendi tipinize bu adı veremezsiniz.
+
+### Hata oluşturma
+
+| Yazım | Sonuç |
+|---|---|
+| `Error("ileti")` | tür `ErrorType.Other` olur |
+| `Error("ileti", ErrorType.NotFound)` | türüyle |
+| `Error("ileti", ErrorType.NotFound, "kod")` | tür ve kodla |
+| `Error("ileti", cause)` | başka bir hatayı sarar, onun türünü ve kodunu alır |
+
+Sarmak, o sırada ne yaptığınızı ekler ve ilk hatayı `cause` içinde saklar:
+
+```saqut title="why.sqt"
+Result<int> port(text : string) {
+    let number : int = int.parse(text)?;
+    if (number > 65535) {
+        return Error("port out of range", ErrorType.InvalidArgument, "E_PORT");
+    }
+    return number;
+}
+
+Result<int> settings() {
+    let value : int = port("99999") catch e {
+        return Error("reading the settings", e);
+    };
+    return value;
+}
+
+Result<int> start() {
+    let value : int = settings()?;
+    return value;
+}
+
+int main() {
+    start() catch e {
+        print(e.message);
+        print(e.type);
+        print(e.code);
+        print(e.stack);
+        let cause : Error = e.cause ?? Error("none");
+        print(cause.message);
+        print(cause.stack);
+    };
+    return 0;
+}
+```
+
+```text output
+reading the settings
+InvalidArgument
+E_PORT
+settings (why.sqt:11:16)
+start (why.sqt:17:23)
+port out of range
+port (why.sqt:4:16)
+```
+
+`stack` çalışan bütün fonksiyonların listesi değildir. Yalnız bu hatanın geçtiği yerler yazar, her biri `fonksiyon (dosya:satır:sütun)` biçimindedir. 32 yerden sonrası yazılmaz, son satır kaç tanesinin atlandığını söyler. `cause` ve `stack` için `--debug` gerekmez.
+
 ## Yok sayılan Result
 
 `Result` değerine hiç bakılmayan bir çağrı yazılabilir, ama hata kaybolur. `save` başarısız olduğu halde bu program `done` yazar:
@@ -130,13 +228,9 @@ int main() {
 done
 ```
 
-`saqut check` ve editör bunun için uyarır:
+`saqut run`, `saqut check`, `saqut build` ve editör bunun için uyarır. `run` uyarıyı program başlamadan önce hata çıktısına yazar:
 
-```sh
-saqut check warn.sqt
-```
-
-```text
+```text stderr
 warn.sqt:9:5: warning: the `Result<void>` of this call is ignored: a failure would go unnoticed [IgnoredResult]
   hint: handle the failure with `save(...) catch e { ... };` (`?` needs a function that returns a Result)
 ```

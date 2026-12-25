@@ -251,6 +251,23 @@ int main() {
 - `numbers[0]` is the first **element**. The number in brackets is the **index** and starts at 0, so the last index is `length - 1`.
 - `push` adds an element at the end.
 
+A comma after the last element is allowed: `[1, 2, 3,]`. This is handy when you write one element on each line, because a new line needs no change to the line above.
+
+```saqut title="comma.sqt"
+int main() {
+    let cities : string[] = [
+        "Ankara",
+        "Izmir",
+    ];
+    print(cities);
+    return 0;
+}
+```
+
+```text output
+["Ankara", "Izmir"]
+```
+
 ## Common operations
 
 ```saqut title="members.sqt"
@@ -1930,7 +1947,7 @@ int main() {
 
 ```text error
 iteronevar.sqt:39:5: error: `Team` gives a key and a value in each round [TypeMismatch]
-  hint: write a name for the key and one for the value, or walk `keys()`
+  hint: write a name for the key and one for the value
 ```
 
 ## Common mistakes
@@ -2547,6 +2564,8 @@ broken.sqt:2:21: error: cannot initialize int variable `age` with string
 
 The numbers are the line and the column: line 2, column 21. The file needs a `main` function, as with `run`.
 
+A **warning** points at something that is probably a mistake but does not stop the program, such as an [ignored `Result`](/errors/#ignoring-a-result). `check`, `run` and `build` all show warnings. `run` writes them to the error output before the program starts; what the program prints and its exit code stay the same.
+
 ## Make an executable
 
 ```sh
@@ -2557,6 +2576,29 @@ saqut build app.sqt -o app
 `-o` gives the name of the new file and is required. Without it no file is made and you get an error. The new file runs on its own: `saqut` is not needed to start it.
 
 You do not need a C++ compiler or any other tool for this; everything `build` needs comes with `saqut`.
+
+### Choosing the processor
+
+Newer processors have more instructions, and a program that uses them can be faster. But it does not run on an older computer. `--cpu` chooses which processors the executable is made for:
+
+```sh
+saqut build app.sqt -o app --cpu v3
+```
+
+| Name | The program runs on |
+|---|---|
+| `v1` | every 64-bit x86 computer; used when you give no `--cpu` |
+| `v2`, `v3`, `v4` | newer levels of x86-64; each one adds instructions to the one before |
+| `skylake`, `znver3` | Intel Skylake, AMD Zen 3, and processors that have the same instructions |
+| `native` | processors like the one of the computer you build on |
+
+If the computer lacks something the program needs, the program stops as soon as it starts, with exit code 102, and says what is missing. For example, a program built with `--cpu v4` on a computer without AVX-512:
+
+```text
+this program needs an x86-64-v4 processor (missing: avx512f, avx512bw, avx512cd, avx512dq, avx512vl); build it with --cpu v1
+```
+
+If you do not know where the program will run, leave `--cpu` out. `run`, `bench` and `exec` do not take it: they already use the processor of your computer. [`ir`](#see-the-produced-code) takes it too.
 
 ## Measure the time
 
@@ -2846,6 +2888,7 @@ The times differ from run to run and from computer to computer. `--trace` belong
 | `--why` | what was optimized and what was not (`ir`) |
 | `--perf` | function names for Linux `perf` (`run`) |
 | `--trace` | where the compile time went (`build`) |
+| `--cpu <name>` | processor to make code for (`build`, `ir`) |
 | `--debug` | debug information and extra checks while running |
 | `--` | what follows goes to your program |
 | `--help`, `--version` | the help text, the version |
@@ -2892,6 +2935,7 @@ An executable made with `build` needs no `--`: `./app input.txt --fast`.
 | `1` | the program has a compile error |
 | `2` | the command is written wrong or the file cannot be read |
 | `101` | the program stopped with a [panic](/errors/) |
+| `102` | a built program needs a [newer processor](#choosing-the-processor) |
 
 ## /coming-from/
 
@@ -4164,6 +4208,28 @@ If you have already written a name without importing it, the error says `import 
 
 Type `readFile(` and a small box shows the parameters and the result type. As you type commas, it marks the parameter you are on.
 
+### Your notes in the editor
+
+Write a comment right above a function to say what it does. The editor shows that text when you hover over the name, in the completion list and in parameter help. `//` lines, `/* ... */` and `/** ... */` all work.
+
+```saqut title="doc.sqt"
+/** Adds the tax to a price. */
+int withTax(price : int) {
+    return price + price / 10;
+}
+
+int main() {
+    print(withTax(200));
+    return 0;
+}
+```
+
+```text output
+220
+```
+
+Tags such as `@param` are shown as you wrote them.
+
 ### Find all references
 
 Put the cursor on a name, such as a function called `area`, and press Shift+F12. The list shows where the name is used, also in other files of the folder you opened, even files that are not open in the editor.
@@ -4355,6 +4421,8 @@ go
 ## Line by line
 
 `enum Color { Red, Green, Blue }` declares the type. A value is written `Color.Green`. A [`switch`](/switch/) over an enum must handle every value, so adding a value shows you every place to update.
+
+A comma after the last name is allowed: `enum Color { Red, Green, Blue, }`.
 
 ## Numbers behind the names
 
@@ -4582,6 +4650,104 @@ int main() {
 age cannot be negative
 ```
 
+## What an Error knows
+
+An `Error` carries more than its text. The extra fields help your program decide what to do, and help you find where the failure started.
+
+| Field | Type | What it holds |
+|---|---|---|
+| `message` | `string` | what went wrong |
+| `type` | `ErrorType` | the kind of failure |
+| `code` | `string` | the code from the system or a library, such as `"ENOENT"`; `""` when there is none |
+| `cause` | `opt<Error>` | the error that was wrapped, if any |
+| `stack` | `string` | the path of the error: where it was made, then every `?` it passed |
+
+`ErrorType` is an [enum](/enums/) with the values `Other`, `NotFound`, `AlreadyExists`, `PermissionDenied`, `TimedOut`, `Closed`, `ConnectionFailed`, `InvalidData`, `InvalidArgument`, `Unsupported` and `LimitReached`. The errors of the standard library fill in the type, so you can choose by kind instead of reading the message:
+
+```saqut title="kind.sqt"
+import { readFile } from "fs";
+
+int main() {
+    let data : byte[] = readFile("settings.txt") catch e {
+        print(e.message);
+        print(e.type);
+        print(e.code);
+        if (e.type == ErrorType.NotFound) {
+            print("using the defaults");
+        }
+        yield [];
+    };
+    return 0;
+}
+```
+
+```text output
+readFile "settings.txt": No such file or directory
+NotFound
+ENOENT
+using the defaults
+```
+
+`ErrorType` is built in, like `Error`: you do not import it, and you cannot give your own type that name.
+
+### Making an error
+
+| Form | Result |
+|---|---|
+| `Error("message")` | the type is `ErrorType.Other` |
+| `Error("message", ErrorType.NotFound)` | with a type |
+| `Error("message", ErrorType.NotFound, "code")` | with a type and a code |
+| `Error("message", cause)` | wraps another error and takes its type and code |
+
+Wrapping adds what you were doing, and keeps the first error in `cause`:
+
+```saqut title="why.sqt"
+Result<int> port(text : string) {
+    let number : int = int.parse(text)?;
+    if (number > 65535) {
+        return Error("port out of range", ErrorType.InvalidArgument, "E_PORT");
+    }
+    return number;
+}
+
+Result<int> settings() {
+    let value : int = port("99999") catch e {
+        return Error("reading the settings", e);
+    };
+    return value;
+}
+
+Result<int> start() {
+    let value : int = settings()?;
+    return value;
+}
+
+int main() {
+    start() catch e {
+        print(e.message);
+        print(e.type);
+        print(e.code);
+        print(e.stack);
+        let cause : Error = e.cause ?? Error("none");
+        print(cause.message);
+        print(cause.stack);
+    };
+    return 0;
+}
+```
+
+```text output
+reading the settings
+InvalidArgument
+E_PORT
+settings (why.sqt:11:16)
+start (why.sqt:17:23)
+port out of range
+port (why.sqt:4:16)
+```
+
+`stack` is not the list of all running functions. It has only the places this error went through, each as `function (file:line:column)`. After 32 places the rest are not written, and a last line says how many were left out. No `--debug` is needed for `cause` or `stack`.
+
 ## Ignoring a Result
 
 A call whose `Result` nobody looks at is allowed, but the failure is lost. This program prints `done` although `save` failed:
@@ -4605,13 +4771,9 @@ int main() {
 done
 ```
 
-`saqut check` and the editor warn about it:
+`saqut run`, `saqut check`, `saqut build` and the editor warn about it. `run` writes the warning to the error output before the program starts:
 
-```sh
-saqut check warn.sqt
-```
-
-```text
+```text stderr
 warn.sqt:9:5: warning: the `Result<void>` of this call is ignored: a failure would go unnoticed [IgnoredResult]
   hint: handle the failure with `save(...) catch e { ... };` (`?` needs a function that returns a Result)
 ```
@@ -16029,6 +16191,23 @@ int main() {
 - `numbers[0]` ilk **elemandır**. Köşeli parantez içindeki sayı **indekstir** ve 0'dan başlar; son indeks `length - 1` olur.
 - `push` sona eleman ekler.
 
+Son elemandan sonra virgül yazılabilir: `[1, 2, 3,]`. Her satıra bir eleman yazarken işe yarar, çünkü yeni satır eklerken üstteki satır değişmez.
+
+```saqut title="comma.sqt"
+int main() {
+    let cities : string[] = [
+        "Ankara",
+        "Izmir",
+    ];
+    print(cities);
+    return 0;
+}
+```
+
+```text output
+["Ankara", "Izmir"]
+```
+
 ## Sık kullanılan işlemler
 
 ```saqut title="members.sqt"
@@ -17708,7 +17887,7 @@ int main() {
 
 ```text error
 iteronevar.sqt:39:5: error: `Team` gives a key and a value in each round [TypeMismatch]
-  hint: write a name for the key and one for the value, or walk `keys()`
+  hint: write a name for the key and one for the value
 ```
 
 ## Sık yapılan yanlışlar
@@ -18325,6 +18504,8 @@ broken.sqt:2:21: error: cannot initialize int variable `age` with string
 
 Sayılar satırı ve sütunu gösterir: 2. satır, 21. sütun. `run` gibi `check` de dosyada bir `main` fonksiyonu ister.
 
+**Uyarı**, büyük olasılıkla yanlış olan ama programı durdurmayan bir şeyi gösterir, örneğin [yok sayılan bir `Result`](/tr/errors/#yok-sayılan-result). `check`, `run` ve `build` uyarıları gösterir. `run` onları program başlamadan önce hata çıktısına yazar; programın yazdıkları ve çıkış kodu değişmez.
+
 ## Çalıştırılabilir dosya üretmek
 
 ```sh
@@ -18335,6 +18516,29 @@ saqut build app.sqt -o app
 `-o` yeni dosyanın adını verir ve zorunludur. Yazılmazsa dosya üretilmez, hata verilir. Yeni dosya kendi başına çalışır; onu başlatmak için `saqut` gerekmez.
 
 Bunun için C++ derleyicisi ya da başka bir araç kurmanız gerekmez; `build`'in ihtiyaç duyduğu her şey `saqut` ile birlikte gelir.
+
+### Hedef işlemciyi seçmek
+
+Yeni işlemcilerin daha çok komutu vardır ve bunları kullanan program daha hızlı olabilir. Ama eski bir bilgisayarda çalışmaz. `--cpu`, çalıştırılabilir dosyanın hangi işlemciler için üretileceğini seçer:
+
+```sh
+saqut build app.sqt -o app --cpu v3
+```
+
+| Ad | Program nerede çalışır |
+|---|---|
+| `v1` | her 64 bit x86 bilgisayarda; `--cpu` yazmazsanız bu kullanılır |
+| `v2`, `v3`, `v4` | x86-64'ün daha yeni düzeyleri; her biri bir öncekine komut ekler |
+| `skylake`, `znver3` | Intel Skylake, AMD Zen 3 ve aynı komutları olan işlemciler |
+| `native` | derlemeyi yaptığınız bilgisayarınki gibi işlemcilerde |
+
+Bilgisayarda programın istediği bir şey yoksa program açılır açılmaz 102 çıkış koduyla durur ve neyin eksik olduğunu söyler. Örneğin `--cpu v4` ile derlenen program, AVX-512 olmayan bir bilgisayarda:
+
+```text
+this program needs an x86-64-v4 processor (missing: avx512f, avx512bw, avx512cd, avx512dq, avx512vl); build it with --cpu v1
+```
+
+Programın nerede çalışacağını bilmiyorsanız `--cpu` yazmayın. `run`, `bench` ve `exec` bunu almaz: onlar zaten bilgisayarınızın işlemcisini kullanır. [`ir`](/tr/cli/#üretilen-kodu-görmek) de alır.
 
 ## Süreyi ölçmek
 
@@ -18624,6 +18828,7 @@ Süreler çalıştırmadan çalıştırmaya, bilgisayardan bilgisayara değişir
 | `--why` | neyin iyileştirildiği, neyin iyileştirilemediği (`ir`) |
 | `--perf` | Linux `perf` için fonksiyon adları (`run`) |
 | `--trace` | derleme süresi nereye gitti (`build`) |
+| `--cpu <ad>` | kodun hangi işlemci için üretileceği (`build`, `ir`) |
 | `--debug` | hata ayıklama bilgisi ve çalışırken ek denetimler |
 | `--` | sonrası programınıza gider |
 | `--help`, `--version` | yardım metni, sürüm |
@@ -18670,6 +18875,7 @@ Argümansız başlatılınca `0` yazar. Yukarıdaki komutla `girdi.txt`, `--hizl
 | `1` | programda derleme hatası var |
 | `2` | komut yanlış yazılmış ya da dosya okunamıyor |
 | `101` | program [panic](/tr/errors/) ile durdu |
+| `102` | derlenmiş program [daha yeni bir işlemci](/tr/cli/#hedef-işlemciyi-seçmek) istiyor |
 
 ## /tr/coming-from/
 
@@ -19942,6 +20148,28 @@ Bir adı içe aktarmadan yazdıysanız hata `import it: import { ... } from "...
 
 `readFile(` yazın; küçük bir kutu parametreleri ve dönüş tipini gösterir. Virgül yazdıkça sıradaki parametreyi işaretler.
 
+### Notlarınız editörde
+
+Bir fonksiyonun ne yaptığını hemen üstüne bir yorumla yazın. Editör bu metni adın üzerine gelince, tamamlama listesinde ve parametre gösterirken gösterir. `//` satırları, `/* ... */` ve `/** ... */` olur.
+
+```saqut title="doc.sqt"
+/** Adds the tax to a price. */
+int withTax(price : int) {
+    return price + price / 10;
+}
+
+int main() {
+    print(withTax(200));
+    return 0;
+}
+```
+
+```text output
+220
+```
+
+`@param` gibi etiketler yazdığınız gibi gösterilir.
+
 ### Kullanımları bul
 
 İmleci bir adın, örneğin `area` adlı bir fonksiyonun üstüne getirin ve Shift+F12'ye basın. Liste adın kullanıldığı yerleri gösterir: açtığınız klasörün öteki dosyaları da, editörde açık olmasalar bile, listeye girer.
@@ -20133,6 +20361,8 @@ go
 ## Satır satır
 
 `enum Color { Red, Green, Blue }` tipi tanımlar. Değer `Color.Green` diye yazılır. Enum üzerinde bir [`switch`](/tr/switch/) her değeri ele almak zorundadır; yeni bir değer eklerseniz güncellenecek her yeri derleyici gösterir.
+
+Son addan sonra virgül yazılabilir: `enum Color { Red, Green, Blue, }`.
 
 ## Adların arkasındaki sayılar
 
@@ -20360,6 +20590,104 @@ int main() {
 age cannot be negative
 ```
 
+## Error neler bilir
+
+Bir `Error` metninden fazlasını taşır. Ek alanlar, programınızın ne yapacağına karar vermesine ve sizin hatanın nereden başladığını bulmanıza yardım eder.
+
+| Alan | Tip | Ne tutar |
+|---|---|---|
+| `message` | `string` | neyin yanlış gittiği |
+| `type` | `ErrorType` | hatanın türü |
+| `code` | `string` | sistemin ya da bir kütüphanenin kodu, örneğin `"ENOENT"`; yoksa `""` |
+| `cause` | `opt<Error>` | sarılmış olan hata, varsa |
+| `stack` | `string` | hatanın yolu: oluşturulduğu yer, ardından geçtiği her `?` |
+
+`ErrorType` bir [enum](/tr/enums/)'dur; değerleri `Other`, `NotFound`, `AlreadyExists`, `PermissionDenied`, `TimedOut`, `Closed`, `ConnectionFailed`, `InvalidData`, `InvalidArgument`, `Unsupported` ve `LimitReached`. Standart kütüphanenin hataları türü doldurur; böylece iletiyi okumak yerine türe göre karar verirsiniz:
+
+```saqut title="kind.sqt"
+import { readFile } from "fs";
+
+int main() {
+    let data : byte[] = readFile("settings.txt") catch e {
+        print(e.message);
+        print(e.type);
+        print(e.code);
+        if (e.type == ErrorType.NotFound) {
+            print("using the defaults");
+        }
+        yield [];
+    };
+    return 0;
+}
+```
+
+```text output
+readFile "settings.txt": No such file or directory
+NotFound
+ENOENT
+using the defaults
+```
+
+`ErrorType`, `Error` gibi dilin içindedir: import edilmez ve kendi tipinize bu adı veremezsiniz.
+
+### Hata oluşturma
+
+| Yazım | Sonuç |
+|---|---|
+| `Error("ileti")` | tür `ErrorType.Other` olur |
+| `Error("ileti", ErrorType.NotFound)` | türüyle |
+| `Error("ileti", ErrorType.NotFound, "kod")` | tür ve kodla |
+| `Error("ileti", cause)` | başka bir hatayı sarar, onun türünü ve kodunu alır |
+
+Sarmak, o sırada ne yaptığınızı ekler ve ilk hatayı `cause` içinde saklar:
+
+```saqut title="why.sqt"
+Result<int> port(text : string) {
+    let number : int = int.parse(text)?;
+    if (number > 65535) {
+        return Error("port out of range", ErrorType.InvalidArgument, "E_PORT");
+    }
+    return number;
+}
+
+Result<int> settings() {
+    let value : int = port("99999") catch e {
+        return Error("reading the settings", e);
+    };
+    return value;
+}
+
+Result<int> start() {
+    let value : int = settings()?;
+    return value;
+}
+
+int main() {
+    start() catch e {
+        print(e.message);
+        print(e.type);
+        print(e.code);
+        print(e.stack);
+        let cause : Error = e.cause ?? Error("none");
+        print(cause.message);
+        print(cause.stack);
+    };
+    return 0;
+}
+```
+
+```text output
+reading the settings
+InvalidArgument
+E_PORT
+settings (why.sqt:11:16)
+start (why.sqt:17:23)
+port out of range
+port (why.sqt:4:16)
+```
+
+`stack` çalışan bütün fonksiyonların listesi değildir. Yalnız bu hatanın geçtiği yerler yazar, her biri `fonksiyon (dosya:satır:sütun)` biçimindedir. 32 yerden sonrası yazılmaz, son satır kaç tanesinin atlandığını söyler. `cause` ve `stack` için `--debug` gerekmez.
+
 ## Yok sayılan Result
 
 `Result` değerine hiç bakılmayan bir çağrı yazılabilir, ama hata kaybolur. `save` başarısız olduğu halde bu program `done` yazar:
@@ -20383,13 +20711,9 @@ int main() {
 done
 ```
 
-`saqut check` ve editör bunun için uyarır:
+`saqut run`, `saqut check`, `saqut build` ve editör bunun için uyarır. `run` uyarıyı program başlamadan önce hata çıktısına yazar:
 
-```sh
-saqut check warn.sqt
-```
-
-```text
+```text stderr
 warn.sqt:9:5: warning: the `Result<void>` of this call is ignored: a failure would go unnoticed [IgnoredResult]
   hint: handle the failure with `save(...) catch e { ... };` (`?` needs a function that returns a Result)
 ```

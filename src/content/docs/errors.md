@@ -107,6 +107,104 @@ int main() {
 age cannot be negative
 ```
 
+## What an Error knows
+
+An `Error` carries more than its text. The extra fields help your program decide what to do, and help you find where the failure started.
+
+| Field | Type | What it holds |
+|---|---|---|
+| `message` | `string` | what went wrong |
+| `type` | `ErrorType` | the kind of failure |
+| `code` | `string` | the code from the system or a library, such as `"ENOENT"`; `""` when there is none |
+| `cause` | `opt<Error>` | the error that was wrapped, if any |
+| `stack` | `string` | the path of the error: where it was made, then every `?` it passed |
+
+`ErrorType` is an [enum](/enums/) with the values `Other`, `NotFound`, `AlreadyExists`, `PermissionDenied`, `TimedOut`, `Closed`, `ConnectionFailed`, `InvalidData`, `InvalidArgument`, `Unsupported` and `LimitReached`. The errors of the standard library fill in the type, so you can choose by kind instead of reading the message:
+
+```saqut title="kind.sqt"
+import { readFile } from "fs";
+
+int main() {
+    let data : byte[] = readFile("settings.txt") catch e {
+        print(e.message);
+        print(e.type);
+        print(e.code);
+        if (e.type == ErrorType.NotFound) {
+            print("using the defaults");
+        }
+        yield [];
+    };
+    return 0;
+}
+```
+
+```text output
+readFile "settings.txt": No such file or directory
+NotFound
+ENOENT
+using the defaults
+```
+
+`ErrorType` is built in, like `Error`: you do not import it, and you cannot give your own type that name.
+
+### Making an error
+
+| Form | Result |
+|---|---|
+| `Error("message")` | the type is `ErrorType.Other` |
+| `Error("message", ErrorType.NotFound)` | with a type |
+| `Error("message", ErrorType.NotFound, "code")` | with a type and a code |
+| `Error("message", cause)` | wraps another error and takes its type and code |
+
+Wrapping adds what you were doing, and keeps the first error in `cause`:
+
+```saqut title="why.sqt"
+Result<int> port(text : string) {
+    let number : int = int.parse(text)?;
+    if (number > 65535) {
+        return Error("port out of range", ErrorType.InvalidArgument, "E_PORT");
+    }
+    return number;
+}
+
+Result<int> settings() {
+    let value : int = port("99999") catch e {
+        return Error("reading the settings", e);
+    };
+    return value;
+}
+
+Result<int> start() {
+    let value : int = settings()?;
+    return value;
+}
+
+int main() {
+    start() catch e {
+        print(e.message);
+        print(e.type);
+        print(e.code);
+        print(e.stack);
+        let cause : Error = e.cause ?? Error("none");
+        print(cause.message);
+        print(cause.stack);
+    };
+    return 0;
+}
+```
+
+```text output
+reading the settings
+InvalidArgument
+E_PORT
+settings (why.sqt:11:16)
+start (why.sqt:17:23)
+port out of range
+port (why.sqt:4:16)
+```
+
+`stack` is not the list of all running functions. It has only the places this error went through, each as `function (file:line:column)`. After 32 places the rest are not written, and a last line says how many were left out. No `--debug` is needed for `cause` or `stack`.
+
 ## Ignoring a Result
 
 A call whose `Result` nobody looks at is allowed, but the failure is lost. This program prints `done` although `save` failed:
@@ -130,13 +228,9 @@ int main() {
 done
 ```
 
-`saqut check` and the editor warn about it:
+`saqut run`, `saqut check`, `saqut build` and the editor warn about it. `run` writes the warning to the error output before the program starts:
 
-```sh
-saqut check warn.sqt
-```
-
-```text
+```text stderr
 warn.sqt:9:5: warning: the `Result<void>` of this call is ignored: a failure would go unnoticed [IgnoredResult]
   hint: handle the failure with `save(...) catch e { ... };` (`?` needs a function that returns a Result)
 ```

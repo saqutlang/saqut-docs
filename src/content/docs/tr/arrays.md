@@ -29,6 +29,23 @@ int main() {
 - `numbers[0]` ilk **elemandır**. Köşeli parantez içindeki sayı **indekstir** ve 0'dan başlar; son indeks `length - 1` olur.
 - `push` sona eleman ekler.
 
+Son elemandan sonra virgül yazılabilir: `[1, 2, 3,]`. Her satıra bir eleman yazarken işe yarar, çünkü yeni satır eklerken üstteki satır değişmez.
+
+```saqut title="comma.sqt"
+int main() {
+    let cities : string[] = [
+        "Ankara",
+        "Izmir",
+    ];
+    print(cities);
+    return 0;
+}
+```
+
+```text output
+["Ankara", "Izmir"]
+```
+
 ## Sık kullanılan işlemler
 
 ```saqut title="members.sqt"
