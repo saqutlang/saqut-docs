@@ -13,6 +13,8 @@ An **environment variable** is a named text the operating system passes to progr
 
 Every name needs an import from `"sys"`.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### args
 
 ```saqut signature
@@ -75,6 +77,8 @@ Sets a variable for this program and for programs it starts afterwards. System l
 
 **Errors**: The system refuses the name or value.
 
+**Error type**: `InvalidArgument` for a name or value that is not allowed; otherwise the system's reason.
+
 ### removeEnv
 
 ```saqut signature
@@ -89,6 +93,8 @@ Removes a variable; a missing one is not an error.
 
 **Errors**: The system refuses the name.
 
+**Error type**: `InvalidArgument` for a name or value that is not allowed; otherwise the system's reason.
+
 ### executablePath
 
 ```saqut signature
@@ -98,6 +104,8 @@ Result<string> executablePath()
 The full path of the running file; with `saqut run` it is saqut itself.
 
 **Errors**: The system cannot tell.
+
+**Error type**: The system's reason.
 
 ## First example
 

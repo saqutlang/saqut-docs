@@ -13,6 +13,8 @@ tableOfContents:
 
 Her ad `"sys"`'ten import ister.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### args
 
 ```saqut signature
@@ -75,6 +77,8 @@ Bu program ve sonradan başlattığı programlar için değişken ayarlar. Progr
 
 **Hatalar**: Sistem adı ya da değeri kabul etmez.
 
+**Hata tipi**: İzin verilmeyen ad ya da değer için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 ### removeEnv
 
 ```saqut signature
@@ -89,6 +93,8 @@ Değişkeni siler; olmaması hata değildir.
 
 **Hatalar**: Sistem adı kabul etmez.
 
+**Hata tipi**: İzin verilmeyen ad ya da değer için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 ### executablePath
 
 ```saqut signature
@@ -98,6 +104,8 @@ Result<string> executablePath()
 Çalışan dosyanın tam yolu; `saqut run` ile saqut'un kendisidir.
 
 **Hatalar**: Sistem söyleyemez.
+
+**Hata tipi**: Sistemin nedeni.
 
 ## İlk örnek
 

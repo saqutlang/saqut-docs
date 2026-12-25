@@ -11,6 +11,8 @@ Program metni **standart girdiden** alır ve **standart çıktıya** yazar. Hata
 
 Adları `"stdin"`, `"stdout"` ya da `"stderr"`'den import edin. [`write`](/tr/standard-streams/#write) ve [`writeBytes`](/tr/standard-streams/#writebytes) iki çıktı modülünde de vardır. İkisini birden kullanmak için birini yeniden adlandırın: `import { write as writeError } from "stderr";`.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### readLine
 
 ```saqut signature
@@ -20,6 +22,8 @@ Result<opt<string>> readLine()
 Girdinin sıradaki satırını `\n` olmadan verir, girdi bittiyse `null`. `\n`'den önceki `\r` kalır.
 
 **Hatalar**: Girdi okunamaz.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### readAll
 
@@ -31,6 +35,8 @@ Girdinin kalanının tamamını metin olarak verir. Girdinin UTF-8 olduğunu den
 
 **Hatalar**: Girdi okunamaz.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### readBytes
 
 ```saqut signature
@@ -40,6 +46,8 @@ Result<byte[]> readBytes()
 Girdinin kalanının tamamını bayt olarak verir.
 
 **Hatalar**: Girdi okunamaz.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### read
 
@@ -54,6 +62,8 @@ Bayt gelir gelmez en az bir, en çok `max` bayt verir. Boş dizi girdinin bitti�
 - **max** (`int`): alınacak en çok bayt
 
 **Hatalar**: `max` 1'den küçüktür ya da girdi okunamaz.
+
+**Hata tipi**: `max` 1'den küçükse `Other`; öteki durumlarda sistemin nedeni.
 
 ### write
 
@@ -70,6 +80,8 @@ Metni olduğu gibi standart çıktıya (`"stdout"`) ya da standart hataya (`"std
 
 **Hatalar**: Akışa yazılamaz; örneğin kapanmış boru ya da dolu disk.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### writeBytes
 
 ```saqut signature
@@ -84,6 +96,8 @@ Result<void> writeBytes(data : byte[])
 - **data** (`byte[]`): yazılacak baytlar
 
 **Hatalar**: Akışa yazılamaz; örneğin kapanmış boru ya da dolu disk.
+
+**Hata tipi**: Sistemin nedeni.
 
 ## stdin
 

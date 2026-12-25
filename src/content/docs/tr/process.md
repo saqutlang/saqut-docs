@@ -11,6 +11,8 @@ tableOfContents:
 
 `process` modülünün dışa aktardığı bütün adlar. Metotlar için import gerekmez.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### exec
 
 ```saqut signature
@@ -51,6 +53,8 @@ Bir program çalıştırır ve bitmesini bekler. Ad `PATH` içinde aranır. Kabu
 
 - Program çalıştırılamıyorsa ya da bir seçenek geçersizse.
 - Süre (`timeout`) dolduysa; programın yazdıkları kaybolur.
+
+**Hata tipi**: `timeout` dolunca `TimedOut`, hatalı ayar için `InvalidArgument`; öteki durumlarda sistemin nedeni.
 
 ### ExecResult
 
@@ -114,6 +118,8 @@ Result<Process> startProcess(
 
 **Hatalar**: Program çalıştırılamıyorsa ya da bir seçenek geçersizse.
 
+**Hata tipi**: Hatalı ayar için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 ### Process
 
 ```saqut signature
@@ -154,6 +160,8 @@ Programın bitmesini bekler.
 
 **Hatalar**: Seçeneklerdeki süre (`timeout`) dolduysa.
 
+**Hata tipi**: `TimedOut`.
+
 #### Process.pid
 
 ```saqut signature
@@ -188,6 +196,8 @@ Bu programa sinyal gönderir; onun başlattıklarına değil. Bitmişse bir şey
 
 **Hatalar**: Numara 1 ile 64 arasında değilse ya da sistem reddederse.
 
+**Hata tipi**: 1-64 dışındaki sayı için `Other`; öteki durumlarda sistemin nedeni.
+
 ### ProcessInput
 
 ```saqut signature
@@ -215,6 +225,8 @@ Programın girdisine bayt gönderir. Program okumadıkça bekler.
 - **data** (`byte[]`): baytlar
 
 **Hatalar**: Girdi kapalıysa ya da program artık okumuyorsa.
+
+**Hata tipi**: Girdi kapalıysa ya da okuyan yoksa `Closed`; öteki durumlarda sistemin nedeni.
 
 #### ProcessInput.close
 
@@ -282,6 +294,8 @@ Result<string> cwd()
 
 **Hatalar**: Dizin okunamıyorsa, örneğin silinmişse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### chdir
 
 ```saqut signature
@@ -295,6 +309,8 @@ Result<void> chdir(path : string)
 - **path** (`string`): yeni dizin
 
 **Hatalar**: Dizine girilemiyorsa.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### sendSignal
 
@@ -314,6 +330,8 @@ Bir sürece numarasıyla sinyal gönderir. Sistem biten bir sürecin numarasın�
 
 **Hatalar**: Süreç numarası pozitif değilse, öyle bir süreç yoksa, sinyal geçersizse ya da gönderme izniniz yoksa.
 
+**Hata tipi**: Pozitif olmayan numara için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 ### signals
 
 ```saqut signature
@@ -331,6 +349,8 @@ Sinyalleri yakalar. Artık eski işlerini yapmazlar; numaraları, kanal kapanana
 **Dönüş**: bir `channel<int>`.
 
 **Hatalar**: Bir numara sinyal değilse ya da yakalanamıyorsa (`SIGKILL`, `SIGSTOP`).
+
+**Hata tipi**: Sistemin nedeni.
 
 ### SIGHUP
 

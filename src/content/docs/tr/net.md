@@ -11,6 +11,8 @@ tableOfContents:
 
 `net` modülünün dışa aktardığı bütün adlar. Metotlar için import gerekmez.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### tcpListen
 
 ```saqut signature
@@ -33,6 +35,8 @@ TCP bağlantılarını dinler.
 
 - Adres sayısal değilse ya da port aralık dışındaysa.
 - Sistem reddederse, örneğin port kullanımdaysa.
+
+**Hata tipi**: Hatalı adres, port ya da ayar için `InvalidArgument`, adresi olmayan ad için `NotFound`; öteki durumlarda sistemin nedeni.
 
 ### tcpConnect
 
@@ -58,6 +62,8 @@ Başka bir programa bağlanır. Bir adın adresleri sırayla denenir.
 
 - Makine adı, port ya da süre geçersizse veya adın adresi yoksa.
 - Orada dinleyen yoksa (bağlantı reddedilir) ya da süre dolarsa.
+
+**Hata tipi**: Hatalı adres, port ya da ayar için `InvalidArgument`, adresi olmayan ad için `NotFound`; öteki durumlarda sistemin nedeni.
 
 ### Listener
 
@@ -86,6 +92,8 @@ Sıradaki istemciyi bekler.
 **Dönüş**: bir [`Connection`](/tr/net/#connection); dinleyici kapatıldıysa `null`.
 
 **Hatalar**: Sistem bağlantıyı alamazsa.
+
+**Hata tipi**: Sistemin nedeni.
 
 #### Listener.close
 
@@ -133,6 +141,8 @@ En az bir bayt bekler ve geleni okur.
 - [`Connection.setTimeout`](/tr/net/#connectionsettimeout) ile verilen süre dolarsa. Bağlantı açık kalır.
 - Bağlantı kapalıysa ya da koptuysa.
 
+**Hata tipi**: Süre dolunca `TimedOut`, kapalı bağlantı için `Closed`; öteki durumlarda sistemin nedeni.
+
 #### Connection.write
 
 ```saqut signature
@@ -146,6 +156,8 @@ Verinin tamamını yazar; karşı taraf almadıkça bekler. Aynı anda iki yazma
 - **data** (`byte[]`): gönderilecek baytlar
 
 **Hatalar**: Bağlantı kapalıysa, koparsa ya da süre dolarsa. Böyle bir hatadan sonra bağlantı kapatılır, çünkü ne kadarının gittiği bilinmez.
+
+**Hata tipi**: Süre dolunca `TimedOut`, kapalı bağlantı için `Closed`; öteki durumlarda sistemin nedeni.
 
 #### Connection.setTimeout
 
@@ -179,6 +191,8 @@ Sizin tarafınızdaki adresi sorar.
 
 **Hatalar**: Bağlantı kapalıysa.
 
+**Hata tipi**: `Closed`.
+
 ### lookup
 
 ```saqut signature
@@ -194,6 +208,8 @@ Bir makine adının sayısal adreslerini bulur. En çok 30 saniye bekler.
 **Dönüş**: adresler, sistemin sırasıyla, yinelemesiz.
 
 **Hatalar**: Ad geçersizse, adresi yoksa ya da süre dolarsa.
+
+**Hata tipi**: Adresi olmayan ad için `NotFound`, süre dolunca `TimedOut`; öteki durumlarda sistemin nedeni.
 
 ## İlk örnek
 

@@ -11,6 +11,8 @@ The `fs` module works with files and directories. What can fail returns a [`Resu
 
 Every name the `fs` module exports. Methods need no import. Where an entry lists **Errors** as "the system refuses", the cause is in the message, for example a missing file or a missing permission.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### readFile
 
 ```saqut signature
@@ -34,6 +36,8 @@ Reads a whole file, or `size` bytes from `offset`. Fewer bytes come at the end o
 
 **Errors**: The system refuses, or `offset` or `size` is negative.
 
+**Error type**: `InvalidArgument` for a negative `offset` or `size`; otherwise the system's reason.
+
 ### writeFile
 
 ```saqut signature
@@ -52,6 +56,8 @@ Writes a file: creates it, or replaces its content. An existing file keeps its p
 
 **Errors**: The system refuses.
 
+**Error type**: The system's reason.
+
 ### appendFile
 
 ```saqut signature
@@ -69,6 +75,8 @@ Adds data at the end of a file; creates the file if it is missing.
 - **data** (`byte[]`): the bytes to add
 
 **Errors**: The system refuses.
+
+**Error type**: The system's reason.
 
 ### existsFile
 
@@ -144,6 +152,8 @@ Reads the next bytes.
 
 **Errors**: The value of `max` is below 1, the file is closed, or the system refuses.
 
+**Error type**: `InvalidArgument` for a bad `max`, `Closed` for a closed file; otherwise the system's reason.
+
 #### File.readLine
 
 ```saqut signature
@@ -155,6 +165,8 @@ Reads the next line without its `\n`. A `\r` before it stays.
 **Returns**: the line, or `null` at the end of the file.
 
 **Errors**: The file is closed, or the system refuses.
+
+**Error type**: `Closed` for a closed file; otherwise the system's reason.
 
 #### File.write
 
@@ -170,6 +182,8 @@ Writes all of the data at the current position.
 
 **Errors**: The file was opened only for reading or is closed, or the system refuses.
 
+**Error type**: `Closed` for a closed file; otherwise the system's reason.
+
 #### File.seek
 
 ```saqut signature
@@ -184,6 +198,8 @@ Moves to a position. It may be beyond the end.
 
 **Errors**: The position is negative, or the file is closed.
 
+**Error type**: `InvalidArgument` for a negative number, `Closed` for a closed file; otherwise the system's reason.
+
 #### File.position
 
 ```saqut signature
@@ -195,6 +211,8 @@ Asks where the next read or write happens.
 **Returns**: bytes from the start.
 
 **Errors**: The file is closed, or the system refuses.
+
+**Error type**: `Closed` for a closed file; otherwise the system's reason.
 
 #### File.truncate
 
@@ -210,6 +228,8 @@ Cuts or extends (with zeros) the file. The position does not move.
 
 **Errors**: The size is negative, the file is closed, or the system refuses.
 
+**Error type**: `InvalidArgument` for a negative number, `Closed` for a closed file; otherwise the system's reason.
+
 #### File.sync
 
 ```saqut signature
@@ -219,6 +239,8 @@ Result<void> sync()
 Waits until the written data is on the disk.
 
 **Errors**: The file is closed, or the system refuses.
+
+**Error type**: `Closed` for a closed file; otherwise the system's reason.
 
 #### File.tryLock
 
@@ -232,6 +254,8 @@ Takes the lock of the file if nobody else holds it. The lock keeps out only thos
 
 **Errors**: The file is closed, or the system refuses.
 
+**Error type**: `Closed` for a closed file; otherwise the system's reason.
+
 #### File.lock
 
 ```saqut signature
@@ -242,6 +266,8 @@ Like [`File.tryLock`](/fs/#filetrylock), but waits until the lock is free.
 
 **Errors**: The file is closed, or the system refuses.
 
+**Error type**: `Closed` for a closed file; otherwise the system's reason.
+
 #### File.unlock
 
 ```saqut signature
@@ -251,6 +277,8 @@ Result<void> unlock()
 Releases the lock.
 
 **Errors**: The file is closed, or the system refuses.
+
+**Error type**: `Closed` for a closed file; otherwise the system's reason.
 
 #### File.close
 
@@ -276,6 +304,8 @@ Opens an existing file for reading.
 
 **Errors**: The system refuses.
 
+**Error type**: The system's reason.
+
 ### openWrite
 
 ```saqut signature
@@ -291,6 +321,8 @@ Opens a file for writing: creates it, or empties it.
 **Returns**: a [`File`](/fs/#file).
 
 **Errors**: The system refuses.
+
+**Error type**: The system's reason.
 
 ### openAppend
 
@@ -308,6 +340,8 @@ Opens a file for writing at the end; creates it if needed. Every write goes to t
 
 **Errors**: The system refuses.
 
+**Error type**: The system's reason.
+
 ### openUpdate
 
 ```saqut signature
@@ -323,6 +357,8 @@ Opens an existing file for reading and writing without emptying it.
 **Returns**: a [`File`](/fs/#file).
 
 **Errors**: The file does not exist, or the system refuses.
+
+**Error type**: The system's reason.
 
 ### list
 
@@ -340,6 +376,8 @@ Lists the names (not paths) in a directory.
 
 **Errors**: The system refuses.
 
+**Error type**: The system's reason.
+
 ### walk
 
 ```saqut signature
@@ -356,6 +394,8 @@ Lists everything below a directory, at any depth. Symbolic links are not entered
 
 **Errors**: The path is not a directory, or the system refuses.
 
+**Error type**: The system's reason.
+
 ### mkdir
 
 ```saqut signature
@@ -369,6 +409,8 @@ Creates one directory. Its parent must exist.
 - **path** (`string`): the directory
 
 **Errors**: The parent is missing, the name exists, or the system refuses.
+
+**Error type**: The system's reason.
 
 ### mkdirAll
 
@@ -384,6 +426,8 @@ Creates a directory and every missing parent. One that exists is not an error.
 
 **Errors**: A part of the path is a file, or the system refuses.
 
+**Error type**: The system's reason.
+
 ### removeFile
 
 ```saqut signature
@@ -397,6 +441,8 @@ Deletes a file or a symbolic link, not a directory.
 - **path** (`string`): the file
 
 **Errors**: The path is a directory, or the system refuses.
+
+**Error type**: The system's reason.
 
 ### removeAll
 
@@ -412,6 +458,8 @@ Removes a directory with everything in it; a single file is removed too. It does
 
 **Errors**: The path does not exist, or the system refuses.
 
+**Error type**: The system's reason.
+
 ### rmdir
 
 ```saqut signature
@@ -425,6 +473,8 @@ Removes an empty directory.
 - **path** (`string`): the directory
 
 **Errors**: The directory is not empty, or the system refuses.
+
+**Error type**: The system's reason.
 
 ### copyFile
 
@@ -444,6 +494,8 @@ Copies a file and replaces an existing target.
 
 **Errors**: Both names are the same file, or the system refuses.
 
+**Error type**: `InvalidArgument` when both names are the same file; otherwise the system's reason.
+
 ### renameFile
 
 ```saqut signature
@@ -461,6 +513,8 @@ Renames or moves a file and replaces an existing target.
 - **to** (`string`): the new name
 
 **Errors**: The system refuses.
+
+**Error type**: The system's reason.
 
 ### copyDirectory
 
@@ -480,6 +534,8 @@ Copies a directory with everything in it. Links stay links, permissions are kept
 
 **Errors**: The source is not a directory, the target exists or lies inside the source, or the system refuses.
 
+**Error type**: `InvalidArgument` for a wrong source or a target inside it, `AlreadyExists` when the target exists; otherwise the system's reason.
+
 ### createFile
 
 ```saqut signature
@@ -493,6 +549,8 @@ Creates a new empty file.
 - **path** (`string`): the file
 
 **Errors**: The name already exists, or the system refuses.
+
+**Error type**: The system's reason.
 
 ### isEmpty
 
@@ -510,6 +568,8 @@ Is it a directory without entries, or a file of size 0?
 
 **Errors**: The system refuses.
 
+**Error type**: The system's reason.
+
 ### fileSize
 
 ```saqut signature
@@ -526,6 +586,8 @@ Asks the size of a file.
 
 **Errors**: The path is a directory, or the system refuses.
 
+**Error type**: The system's reason.
+
 ### modifiedTime
 
 ```saqut signature
@@ -541,6 +603,8 @@ Asks when something last changed.
 **Returns**: milliseconds since 1970-01-01 UTC.
 
 **Errors**: The system refuses.
+
+**Error type**: The system's reason.
 
 ### FileInfo struct
 
@@ -602,6 +666,8 @@ Asks the details. A symbolic link is followed.
 
 **Errors**: The system refuses.
 
+**Error type**: The system's reason.
+
 ### linkInfo
 
 ```saqut signature
@@ -617,6 +683,8 @@ Like [`fileInfo`](/fs/#fileinfo), about the link itself.
 **Returns**: a [`FileInfo`](/fs/#fileinfo-struct).
 
 **Errors**: The system refuses.
+
+**Error type**: The system's reason.
 
 ### setPermissions
 
@@ -635,6 +703,8 @@ Changes the permission bits. A symbolic link is followed.
 - **mode** (`int`): 0 to 4095; octal 755 is 493
 
 **Errors**: The number is out of range, or the system refuses.
+
+**Error type**: The system's reason.
 
 ### isExecutable
 
@@ -668,6 +738,8 @@ Sets the time of the last change.
 
 **Errors**: The system refuses.
 
+**Error type**: The system's reason.
+
 ### symlink
 
 ```saqut signature
@@ -685,6 +757,8 @@ Makes a symbolic link: a file that points to another path.
 - **path** (`string`): the new link
 
 **Errors**: The system refuses, for example because the name exists.
+
+**Error type**: The system's reason.
 
 ### hardLink
 
@@ -704,6 +778,8 @@ Gives a file a second name.
 
 **Errors**: The system refuses.
 
+**Error type**: The system's reason.
+
 ### readLink
 
 ```saqut signature
@@ -720,6 +796,8 @@ Reads where a symbolic link points.
 
 **Errors**: The path is not a link, or the system refuses.
 
+**Error type**: The system's reason.
+
 ### realPath
 
 ```saqut signature
@@ -735,6 +813,8 @@ Gives the full path without links, `.` and `..`.
 **Returns**: the path.
 
 **Errors**: The path does not exist, or the system refuses.
+
+**Error type**: The system's reason.
 
 ### createTempFile
 
@@ -754,6 +834,8 @@ Creates a new empty file, private to you, in the temporary directory. You remove
 
 **Errors**: The prefix holds `/`, or the system refuses.
 
+**Error type**: `InvalidArgument` for a prefix with `/`; otherwise the system's reason.
+
 ### createTempDirectory
 
 ```saqut signature
@@ -772,6 +854,8 @@ Like [`createTempFile`](/fs/#createtempfile), for a directory. [`removeAll`](/fs
 
 **Errors**: The prefix holds `/`, or the system refuses.
 
+**Error type**: `InvalidArgument` for a prefix with `/`; otherwise the system's reason.
+
 ### writeFileAtomic
 
 ```saqut signature
@@ -789,6 +873,8 @@ Replaces the content so that a reader never sees half a file. Permissions of an 
 - **data** (`byte[]`): the new content
 
 **Errors**: The system refuses.
+
+**Error type**: The system's reason.
 
 ### DiskSpace struct
 
@@ -821,6 +907,8 @@ Asks the space of the file system that holds a path.
 **Returns**: a [`DiskSpace`](/fs/#diskspace-struct).
 
 **Errors**: The system refuses.
+
+**Error type**: The system's reason.
 
 ### FileChangeKind
 
@@ -880,6 +968,8 @@ Reports the changes of a directory (or one file) as they happen. Subdirectories 
 
 **Errors**: The system refuses, for example because the path does not exist.
 
+**Error type**: The system's reason.
+
 ### glob
 
 ```saqut signature
@@ -895,6 +985,8 @@ Finds the paths that match a pattern: `*` any letters of one name, `?` one lette
 **Returns**: the paths, sorted; an empty array when nothing matches.
 
 **Errors**: A `[` without `]`.
+
+**Error type**: `InvalidArgument`.
 
 ## Reading
 

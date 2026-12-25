@@ -11,6 +11,8 @@ tableOfContents:
 
 `fs` modülünün dışa aktardığı bütün adlar. Metotlar için import gerekmez. **Hatalar** altında "sistem reddederse" yazan yerde neden iletidedir; örneğin olmayan dosya ya da eksik izin.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### readFile
 
 ```saqut signature
@@ -34,6 +36,8 @@ Dosyanın tamamını ya da `offset` konumundan `size` bayt okur. Dosya sonunda d
 
 **Hatalar**: Sistem reddederse ya da `offset` veya `size` eksiyse.
 
+**Hata tipi**: Negatif `offset` ya da `size` için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 ### writeFile
 
 ```saqut signature
@@ -52,6 +56,8 @@ Dosyayı yazar: yoksa oluşturur, varsa içeriğini değiştirir. Var olan dosya
 
 **Hatalar**: Sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### appendFile
 
 ```saqut signature
@@ -69,6 +75,8 @@ Dosyanın sonuna veri ekler; dosya yoksa oluşturur.
 - **data** (`byte[]`): eklenecek baytlar
 
 **Hatalar**: Sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### existsFile
 
@@ -144,6 +152,8 @@ Sıradaki baytları okur.
 
 **Hatalar**: Verilen `max` 1'den küçükse, dosya kapalıysa ya da sistem reddederse.
 
+**Hata tipi**: Hatalı `max` için `InvalidArgument`, kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
+
 #### File.readLine
 
 ```saqut signature
@@ -155,6 +165,8 @@ Sıradaki satırı `\n` olmadan okur. Önündeki `\r` kalır.
 **Dönüş**: satır; dosya sonunda `null`.
 
 **Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+**Hata tipi**: Kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
 
 #### File.write
 
@@ -170,6 +182,8 @@ Verinin tamamını bulunulan konuma yazar.
 
 **Hatalar**: Dosya yalnız okumak için açılmışsa ya da kapalıysa veya sistem reddederse.
 
+**Hata tipi**: Kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
+
 #### File.seek
 
 ```saqut signature
@@ -184,6 +198,8 @@ Bir konuma gider. Konum dosya sonunun ötesinde olabilir.
 
 **Hatalar**: Konum eksiyse ya da dosya kapalıysa.
 
+**Hata tipi**: Negatif sayı için `InvalidArgument`, kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
+
 #### File.position
 
 ```saqut signature
@@ -195,6 +211,8 @@ Sonraki okuma ya da yazmanın yerini sorar.
 **Dönüş**: baştan bayt.
 
 **Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+**Hata tipi**: Kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
 
 #### File.truncate
 
@@ -210,6 +228,8 @@ Dosyayı keser ya da (sıfırlarla) uzatır. Konum değişmez.
 
 **Hatalar**: Boyut eksiyse, dosya kapalıysa ya da sistem reddederse.
 
+**Hata tipi**: Negatif sayı için `InvalidArgument`, kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
+
 #### File.sync
 
 ```saqut signature
@@ -219,6 +239,8 @@ Result<void> sync()
 Yazılan veri diske gerçekten ulaşana kadar bekler.
 
 **Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+**Hata tipi**: Kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
 
 #### File.tryLock
 
@@ -232,6 +254,8 @@ Başka tutan yoksa dosyanın kilidini alır. Kilit yalnız onu isteyenleri dış
 
 **Hatalar**: Dosya kapalıysa ya da sistem reddederse.
 
+**Hata tipi**: Kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
+
 #### File.lock
 
 ```saqut signature
@@ -242,6 +266,8 @@ Result<void> lock()
 
 **Hatalar**: Dosya kapalıysa ya da sistem reddederse.
 
+**Hata tipi**: Kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
+
 #### File.unlock
 
 ```saqut signature
@@ -251,6 +277,8 @@ Result<void> unlock()
 Kilidi bırakır.
 
 **Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+**Hata tipi**: Kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
 
 #### File.close
 
@@ -276,6 +304,8 @@ Var olan bir dosyayı okumak için açar.
 
 **Hatalar**: Sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### openWrite
 
 ```saqut signature
@@ -291,6 +321,8 @@ Dosyayı yazmak için açar: yoksa oluşturur, varsa içini boşaltır.
 **Dönüş**: bir [`File`](/tr/fs/#file).
 
 **Hatalar**: Sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### openAppend
 
@@ -308,6 +340,8 @@ Sonuna yazmak için açar; gerekirse oluşturur. Her yazma sona gider.
 
 **Hatalar**: Sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### openUpdate
 
 ```saqut signature
@@ -323,6 +357,8 @@ Var olan dosyayı boşaltmadan okuyup yazmak için açar.
 **Dönüş**: bir [`File`](/tr/fs/#file).
 
 **Hatalar**: Dosya yoksa ya da sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### list
 
@@ -340,6 +376,8 @@ Dizindeki adları (yolları değil) listeler.
 
 **Hatalar**: Sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### walk
 
 ```saqut signature
@@ -356,6 +394,8 @@ Bir dizinin altındaki her şeyi, her derinlikte listeler. Sembolik bağların i
 
 **Hatalar**: Yol dizin değilse ya da sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### mkdir
 
 ```saqut signature
@@ -369,6 +409,8 @@ Tek bir dizin oluşturur. Üst dizin var olmalıdır.
 - **path** (`string`): dizin
 
 **Hatalar**: Üst dizin yoksa, ad zaten varsa ya da sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### mkdirAll
 
@@ -384,6 +426,8 @@ Dizini ve eksik bütün üst dizinleri oluşturur. Zaten varsa hata değildir.
 
 **Hatalar**: Yolun bir parçası dosyaysa ya da sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### removeFile
 
 ```saqut signature
@@ -397,6 +441,8 @@ Bir dosyayı ya da sembolik bağı siler; dizini değil.
 - **path** (`string`): dosya
 
 **Hatalar**: Yol bir dizinse ya da sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### removeAll
 
@@ -412,6 +458,8 @@ Dizini içindeki her şeyle siler; tek bir dosyayı da siler. Sormaz. Sembolik b
 
 **Hatalar**: Yol yoksa ya da sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### rmdir
 
 ```saqut signature
@@ -425,6 +473,8 @@ Boş bir dizini siler.
 - **path** (`string`): dizin
 
 **Hatalar**: Dizin boş değilse ya da sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### copyFile
 
@@ -444,6 +494,8 @@ Dosyayı kopyalar; hedef varsa yerine geçer.
 
 **Hatalar**: İki ad aynı dosyaysa ya da sistem reddederse.
 
+**Hata tipi**: İki ad aynı dosyaysa `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 ### renameFile
 
 ```saqut signature
@@ -461,6 +513,8 @@ Dosyanın adını değiştirir ya da taşır; hedef varsa yerine geçer.
 - **to** (`string`): yeni ad
 
 **Hatalar**: Sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### copyDirectory
 
@@ -480,6 +534,8 @@ Dizini içindekilerle kopyalar. Bağlar bağ kalır, izinler korunur. Hata olurs
 
 **Hatalar**: Kaynak dizin değilse, hedef varsa ya da kaynağın içindeyse veya sistem reddederse.
 
+**Hata tipi**: Yanlış kaynak ya da kaynağın içindeki hedef için `InvalidArgument`, hedef varsa `AlreadyExists`; öteki durumlarda sistemin nedeni.
+
 ### createFile
 
 ```saqut signature
@@ -493,6 +549,8 @@ Yeni boş bir dosya oluşturur.
 - **path** (`string`): dosya
 
 **Hatalar**: Ad zaten varsa ya da sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### isEmpty
 
@@ -510,6 +568,8 @@ Result<bool> isEmpty(path : string)
 
 **Hatalar**: Sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### fileSize
 
 ```saqut signature
@@ -526,6 +586,8 @@ Dosyanın boyutunu sorar.
 
 **Hatalar**: Yol bir dizinse ya da sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### modifiedTime
 
 ```saqut signature
@@ -541,6 +603,8 @@ Son değişiklik zamanını sorar.
 **Dönüş**: 1970-01-01 UTC'den bu yana milisaniye.
 
 **Hatalar**: Sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### FileInfo struct
 
@@ -602,6 +666,8 @@ Ayrıntıları sorar. Sembolik bağ izlenir.
 
 **Hatalar**: Sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### linkInfo
 
 ```saqut signature
@@ -617,6 +683,8 @@ Result<FileInfo> linkInfo(path : string)
 **Dönüş**: bir [`FileInfo`](/tr/fs/#fileinfo-struct).
 
 **Hatalar**: Sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### setPermissions
 
@@ -635,6 +703,8 @@ Result<void> setPermissions(
 - **mode** (`int`): 0 ile 4095; sekizli 755, 493 eder
 
 **Hatalar**: Sayı aralık dışındaysa ya da sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### isExecutable
 
@@ -668,6 +738,8 @@ Son değişiklik zamanını ayarlar.
 
 **Hatalar**: Sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### symlink
 
 ```saqut signature
@@ -685,6 +757,8 @@ Sembolik bağ yapar: başka bir yolu gösteren dosya.
 - **path** (`string`): yeni bağ
 
 **Hatalar**: Sistem reddederse, örneğin ad zaten varsa.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### hardLink
 
@@ -704,6 +778,8 @@ Bir dosyaya ikinci bir ad verir.
 
 **Hatalar**: Sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### readLink
 
 ```saqut signature
@@ -720,6 +796,8 @@ Sembolik bağın nereyi gösterdiğini okur.
 
 **Hatalar**: Yol bağ değilse ya da sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### realPath
 
 ```saqut signature
@@ -735,6 +813,8 @@ Bağlar, `.` ve `..` olmadan tam yolu verir.
 **Dönüş**: yol.
 
 **Hatalar**: Yol yoksa ya da sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### createTempFile
 
@@ -754,6 +834,8 @@ Geçici dizinde yalnız size ait yeni boş bir dosya oluşturur. Silmek size dü
 
 **Hatalar**: Önekte `/` varsa ya da sistem reddederse.
 
+**Hata tipi**: `/` içeren önek için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 ### createTempDirectory
 
 ```saqut signature
@@ -772,6 +854,8 @@ Result<string> createTempDirectory(
 
 **Hatalar**: Önekte `/` varsa ya da sistem reddederse.
 
+**Hata tipi**: `/` içeren önek için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 ### writeFileAtomic
 
 ```saqut signature
@@ -789,6 +873,8 @@ Result<void> writeFileAtomic(
 - **data** (`byte[]`): yeni içerik
 
 **Hatalar**: Sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### DiskSpace struct
 
@@ -821,6 +907,8 @@ Yolun bulunduğu dosya sisteminin alanını sorar.
 **Dönüş**: bir [`DiskSpace`](/tr/fs/#diskspace-struct).
 
 **Hatalar**: Sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### FileChangeKind
 
@@ -880,6 +968,8 @@ Bir dizinin (ya da tek dosyanın) değişikliklerini oldukça bildirir. Alt dizi
 
 **Hatalar**: Sistem reddederse, örneğin yol yoksa.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### glob
 
 ```saqut signature
@@ -895,6 +985,8 @@ Kalıba uyan yolları bulur: `*` bir adın herhangi harfleri, `?` tek harf, `[a-
 **Dönüş**: sıralı yollar; uyan yoksa boş dizi.
 
 **Hatalar**: Kapanmamış bir `[`.
+
+**Hata tipi**: `InvalidArgument`.
 
 ## Okuma
 

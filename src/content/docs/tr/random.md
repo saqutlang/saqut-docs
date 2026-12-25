@@ -18,6 +18,8 @@ Hızlı türün çıktısının bir kısmını gören biri devamını tahmin ede
 
 Adlar `"random"`'dan import ister; [`Random`](/tr/random/#random) metotları istemez. Gizli değerler için yalnız [`secureBytes`](/tr/random/#securebytes), [`secureInt`](/tr/random/#secureint) ve [`uuid`](/tr/random/#uuid) güvenlidir.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### randomInt
 
 ```saqut signature
@@ -149,6 +151,8 @@ Yeni rastgele bir kimlik (UUID sürüm 4), 36 küçük harfli karakter.
 
 **Hatalar**: Sistem rastgele bayt veremez.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### secureInt
 
 ```saqut signature
@@ -164,6 +168,8 @@ Result<int> secureInt(low : int, high : int)
 
 **Hatalar**: Sistem rastgele bayt veremezse hata. `low`, `high`'dan büyükse panik.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### secureBytes
 
 ```saqut signature
@@ -177,6 +183,8 @@ Parola, anahtar ve jeton için uygun `count` bayt; işletim sisteminden gelir.
 - **count** (`int`): kaç bayt
 
 **Hatalar**: Sistem veremezse hata. `count` negatifse panik.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### randomLong
 

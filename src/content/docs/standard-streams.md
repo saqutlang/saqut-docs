@@ -11,6 +11,8 @@ A program receives text on its **standard input** and writes to **standard outpu
 
 Import the names from `"stdin"`, `"stdout"` or `"stderr"`. [`write`](/standard-streams/#write) and [`writeBytes`](/standard-streams/#writebytes) exist in both output modules. To use both, rename one: `import { write as writeError } from "stderr";`.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### readLine
 
 ```saqut signature
@@ -20,6 +22,8 @@ Result<opt<string>> readLine()
 Gives the next line of the input without its `\n`, or `null` when the input has ended. A `\r` before the `\n` stays.
 
 **Errors**: The input cannot be read.
+
+**Error type**: The system's reason.
 
 ### readAll
 
@@ -31,6 +35,8 @@ Gives all that is left of the input as text. It does not check that the input is
 
 **Errors**: The input cannot be read.
 
+**Error type**: The system's reason.
+
 ### readBytes
 
 ```saqut signature
@@ -40,6 +46,8 @@ Result<byte[]> readBytes()
 Gives all that is left of the input as bytes.
 
 **Errors**: The input cannot be read.
+
+**Error type**: The system's reason.
 
 ### read
 
@@ -54,6 +62,8 @@ Gives at least one and at most `max` bytes, as soon as there are any. An empty a
 - **max** (`int`): the most bytes to take
 
 **Errors**: `max` is below 1, or the input cannot be read.
+
+**Error type**: `Other` when `max` is below 1; otherwise the system's reason.
 
 ### write
 
@@ -70,6 +80,8 @@ Writes exactly this text, to standard output (`"stdout"`) or standard error (`"s
 
 **Errors**: The stream cannot be written, for example a closed pipe or a full disk.
 
+**Error type**: The system's reason.
+
 ### writeBytes
 
 ```saqut signature
@@ -84,6 +96,8 @@ Like [`write`](/standard-streams/#write), with bytes.
 - **data** (`byte[]`): what to write
 
 **Errors**: The stream cannot be written, for example a closed pipe or a full disk.
+
+**Error type**: The system's reason.
 
 ## stdin
 

@@ -11,6 +11,8 @@ tableOfContents:
 
 Every name the `net` module exports. Methods need no import.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### tcpListen
 
 ```saqut signature
@@ -33,6 +35,8 @@ Listens for TCP connections.
 
 - The address is not numeric or the port is out of range.
 - The system refuses, for example because the port is in use.
+
+**Error type**: `InvalidArgument` for a bad address, port or option, `NotFound` for a name with no address; otherwise the system's reason.
 
 ### tcpConnect
 
@@ -58,6 +62,8 @@ Connects to another program. The addresses of a name are tried in turn.
 
 - The host, the port or the timeout is not valid, or the name has no address.
 - Nobody listens there (connection refused), or the time is over.
+
+**Error type**: `InvalidArgument` for a bad address, port or option, `NotFound` for a name with no address; otherwise the system's reason.
 
 ### Listener
 
@@ -86,6 +92,8 @@ Waits for the next client.
 **Returns**: a [`Connection`](/net/#connection), or `null` once the listener is closed.
 
 **Errors**: The system cannot take the connection.
+
+**Error type**: The system's reason.
 
 #### Listener.close
 
@@ -133,6 +141,8 @@ Waits for at least one byte and reads what has arrived.
 - The time set with [`Connection.setTimeout`](/net/#connectionsettimeout) is over. The connection stays open.
 - The connection is closed or has broken.
 
+**Error type**: `TimedOut` when the time is over, `Closed` for a closed connection; otherwise the system's reason.
+
 #### Connection.write
 
 ```saqut signature
@@ -146,6 +156,8 @@ Writes all of the data and waits while the other side does not take it. Two writ
 - **data** (`byte[]`): the bytes to send
 
 **Errors**: The connection is closed or breaks, or the time is over. After such an error the connection is closed, because it is unknown how much went out.
+
+**Error type**: `TimedOut` when the time is over, `Closed` for a closed connection; otherwise the system's reason.
 
 #### Connection.setTimeout
 
@@ -179,6 +191,8 @@ Asks the address on your side.
 
 **Errors**: The connection is closed.
 
+**Error type**: `Closed`.
+
 ### lookup
 
 ```saqut signature
@@ -194,6 +208,8 @@ Finds the numeric addresses of a host name. It waits at most 30 seconds.
 **Returns**: the addresses, in the order of the system, without repeats.
 
 **Errors**: The name is not valid or has no address, or the time is over.
+
+**Error type**: `NotFound` for a name with no address, `TimedOut` when the time is over; otherwise the system's reason.
 
 ## First example
 

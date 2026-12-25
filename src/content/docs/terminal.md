@@ -13,6 +13,8 @@ It helps a program decide whether to print decorations that make no sense in a f
 
 Names need an import from `"terminal"`.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### isTTY
 
 ```saqut signature
@@ -38,6 +40,8 @@ Result<Size> size()
 The size of the terminal now.
 
 **Errors**: Standard output, input and error are none of them a terminal, or the terminal does not tell.
+
+**Error type**: `Other`.
 
 ### Size struct
 
@@ -68,6 +72,8 @@ Turns raw mode on or off; see [raw mode](/terminal/#reading-key-presses-raw-mode
 - **on** (`bool`): `true` turns it on
 
 **Errors**: Standard input is not a terminal.
+
+**Error type**: `Unsupported` when the input is not a terminal; otherwise the system's reason.
 
 ## First example
 

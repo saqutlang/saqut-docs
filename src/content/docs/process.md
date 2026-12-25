@@ -11,6 +11,8 @@ A **process** is a running program. The `process` module works with your own and
 
 Every name the `process` module exports. Methods need no import.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### exec
 
 ```saqut signature
@@ -51,6 +53,8 @@ Runs a program and waits until it ends. The name is looked up in `PATH`. No shel
 
 - The program cannot be run, or an option is not valid.
 - The `timeout` passed; what the program had written is lost.
+
+**Error type**: `TimedOut` when the `timeout` passed, `InvalidArgument` for a bad option; otherwise the system's reason.
 
 ### ExecResult
 
@@ -114,6 +118,8 @@ Starts a program like [`exec`](/process/#exec) and returns while it runs. Both c
 
 **Errors**: The program cannot be run, or an option is not valid.
 
+**Error type**: `InvalidArgument` for a bad option; otherwise the system's reason.
+
 ### Process
 
 ```saqut signature
@@ -154,6 +160,8 @@ Waits until the program ends.
 
 **Errors**: The `timeout` of the options passed.
 
+**Error type**: `TimedOut`.
+
 #### Process.pid
 
 ```saqut signature
@@ -188,6 +196,8 @@ Sends a signal to this program, not to what it started. Nothing happens when it 
 
 **Errors**: The number is not from 1 to 64, or the system refuses.
 
+**Error type**: `Other` for a number outside 1 to 64; otherwise the system's reason.
+
 ### ProcessInput
 
 ```saqut signature
@@ -215,6 +225,8 @@ Sends bytes to the input of the program. It waits while the program does not rea
 - **data** (`byte[]`): the bytes
 
 **Errors**: The input is closed, or the program no longer reads.
+
+**Error type**: `Closed` when the input is closed or nobody reads; otherwise the system's reason.
 
 #### ProcessInput.close
 
@@ -282,6 +294,8 @@ Asks the current directory. Relative paths start there.
 
 **Errors**: The directory cannot be read, for example because it was removed.
 
+**Error type**: The system's reason.
+
 ### chdir
 
 ```saqut signature
@@ -295,6 +309,8 @@ Changes the current directory, for every thread of the program.
 - **path** (`string`): the new directory
 
 **Errors**: The directory cannot be entered.
+
+**Error type**: The system's reason.
 
 ### sendSignal
 
@@ -314,6 +330,8 @@ Sends a signal to a process by its number. The system may have given the number 
 
 **Errors**: The process number is not positive, there is no such process, the signal is not valid or you may not send it.
 
+**Error type**: `InvalidArgument` for a number that is not positive; otherwise the system's reason.
+
 ### signals function
 
 ```saqut signature
@@ -331,6 +349,8 @@ Catches signals. They no longer do what they did; their numbers arrive on the ch
 **Returns**: a `channel<int>`.
 
 **Errors**: A number is not a signal, or cannot be caught (`SIGKILL`, `SIGSTOP`).
+
+**Error type**: The system's reason.
 
 ### SIGHUP
 

@@ -18,6 +18,8 @@ The fast kind can be predicted by someone who sees some of its output. Never use
 
 Names need an import from `"random"`; methods of [`Random`](/random/#random) need none. Only [`secureBytes`](/random/#securebytes), [`secureInt`](/random/#secureint) and [`uuid`](/random/#uuid) are safe for secrets.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### randomInt
 
 ```saqut signature
@@ -149,6 +151,8 @@ A new random identifier (UUID version 4), 36 characters in lower case.
 
 **Errors**: The system cannot give random bytes.
 
+**Error type**: The system's reason.
+
 ### secureInt
 
 ```saqut signature
@@ -164,6 +168,8 @@ Like [`randomInt`](/random/#randomint), fit for secrets.
 
 **Errors**: The system cannot give random bytes. Panics if `low` is greater than `high`.
 
+**Error type**: The system's reason.
+
 ### secureBytes
 
 ```saqut signature
@@ -177,6 +183,8 @@ Result<byte[]> secureBytes(count : int)
 - **count** (`int`): how many bytes
 
 **Errors**: The system cannot give them. Panics if `count` is negative.
+
+**Error type**: The system's reason.
 
 ### randomLong
 

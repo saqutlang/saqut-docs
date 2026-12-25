@@ -13,6 +13,8 @@ Dosyaya yazılırken anlamsız olan süslemeleri yazıp yazmamaya karar vermeye 
 
 Adlar `"terminal"`'den import ister.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### isTTY
 
 ```saqut signature
@@ -38,6 +40,8 @@ Result<Size> size()
 Terminalin şu anki boyutu.
 
 **Hatalar**: Standart çıktı, girdi ve hatanın hiçbiri terminal değildir ya da terminal boyutu söylemez.
+
+**Hata tipi**: `Other`.
 
 ### Size struct
 
@@ -68,6 +72,8 @@ Ham kipi açar ya da kapatır; bkz. [ham kip](/tr/terminal/#tuş-basışlarını
 - **on** (`bool`): `true` açar
 
 **Hatalar**: Standart girdi terminal değildir.
+
+**Hata tipi**: Girdi terminal değilse `Unsupported`; öteki durumlarda sistemin nedeni.
 
 ## İlk örnek
 
