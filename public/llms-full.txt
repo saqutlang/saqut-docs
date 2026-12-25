@@ -164,6 +164,8 @@ Changing the number of elements of an array while a member or `for..in` is walki
 
 `Equatable` or `Comparable` elements are needed by the members that compare. `zip` gives `Pair<A, B>` values with `first` and `second`; `int[] range(start, stop)` gives the numbers from `start` up to, not including, `stop`. Import both names when you use them: `import { range, Pair } from "array";`.
 
+- `struct Pair<A, B>`<br />`first : A`, `second : B`; what `zip` gives
+
 ```saqut title="arr.sqt"
 import { range, Pair } from "array";
 
@@ -1327,7 +1329,15 @@ The number 7 appears as `7, 0, 0, 0`: the lowest byte comes first. This order is
 - `BufferReader newBufferReader(data : byte[], bigEndian : bool)`
 - `int remaining()`<br />bytes not read yet
 
-Each of these returns a [`Result`](/errors/): `readByte()`, `readShort()` (0 to 65535), `readInt()`, `readLong()`, `readDouble()`, `readBytes(count : int)`, `readString()`.
+Each of these returns a [`Result`](/errors/):
+
+- `Result<byte> readByte()`
+- `Result<int> readShort()`<br />0 to 65535
+- `Result<int> readInt()`
+- `Result<long> readLong()`
+- `Result<double> readDouble()`
+- `Result<byte[]> readBytes(count : int)`
+- `Result<string> readString()`
 
 ```saqut title="all.sqt"
 import { newBuffer, newBufferReader, Buffer, BufferReader } from "buffer";
@@ -2701,6 +2711,119 @@ entry:
 
 With `--asm` you see the instructions of the processor instead. A method is written with its class: `--fn Dog.speak`.
 
+## What the compiler optimized
+
+`ir --why` does not print the code. It tells, line by line, what was made faster and what could not be. A `+` line is something done, a `-` line is something not done. Take this program:
+
+```saqut title="why.sqt"
+void addInto(target : int[], source : int[]) {
+    for (let i = 0; i < target.length; i += 1) {
+        target[i] += source[i];
+    }
+}
+
+int main() {
+    let a : int[] = [1, 2, 3, 4];
+    let b : int[] = [10, 20, 30, 40];
+    addInto(a, b);
+    print(a.toString());
+    return 0;
+}
+```
+
+```text output
+[11, 22, 33, 44]
+```
+
+```sh
+saqut ir why.sqt --why
+```
+
+```text
+why.sqt
+    2 | for (let i = 0; i < target.length; i += 1) {
+        + moved out of the loop: work that is the same in every round
+        - a value is read again in every round: the loop may change it
+        + vectorized: 8 values at a time
+    3 | target[i] += source[i];
+        + moved out of the loop: work that is the same in every round
+        - a value is read again in every round: it is only read under a condition
+        - a value is read again in every round: the loop may change it
+   10 | addInto(a, b);
+        - not inlined: 'addInto' is too big (LLVM's cost 430, limit 325)
+   11 | print(a.toString());
+        + inlined: 'toString<int>' is copied here instead of being called
+```
+
+One word needs care. **Vectorized** means the loop handles several elements in one step. A loop marked this way can still go one element at a time while the program runs: that happens when the arrays it works on overlap in memory, which the program checks before the loop starts.
+
+`--why` belongs to `ir` and does not go with `--asm` or `--debug`.
+
+## Function names for perf
+
+`perf` is a Linux tool that measures where a running program spends its processor time. It is installed separately. By itself it cannot name the functions of your program, because their machine code is made while `saqut` runs. `--perf` writes those names where `perf` looks for them, in `/tmp/perf-<number>.map`. With the `work.sqt` program from above:
+
+```sh
+perf record saqut run work.sqt --perf
+perf report --stdio --sort symbol
+```
+
+The first lines of the report look like this; the rest is left out:
+
+```text
+     9.12%  [.] countLetters
+     7.35%  [.] rt_string_eq
+     5.51%  [.] rt_string_slice
+     4.94%  [.] rt_release_dead
+     4.27%  [.] saqut::rt::heapAllocSlow(saqut::rt::Heap*, unsigned long, saqut::rt::BlockKind)
+     4.20%  [.] main
+     3.08%  [.] rt_new
+     2.67%  [.] rt_string_loop_entry
+```
+
+`countLetters` and `main` are your functions; names that start with `rt_` or `saqut::` belong to saQut itself. Your numbers will differ. `--perf` belongs to `run`.
+
+## Where the compile time goes
+
+`build --trace` makes the executable as usual and then prints how long each step of compiling took, and which parts of the optimization and which functions took longest:
+
+```sh
+saqut build app.sqt -o app --trace
+```
+
+```text
+compile time 75.8 ms; percentages are of this
+
+stages
+  read and parse                                  3.9 ms   5.2%  █
+  type check                                      1.2 ms   1.6%
+  HeavyIR, LightIR                                0.5 ms   0.6%
+  to LLVM IR                                      1.7 ms   2.2%
+  LLVM optimize                                   9.7 ms  12.8%  ██
+  machine code                                    8.5 ms  11.2%  ██
+  link                                           49.2 ms  64.9%  █████████
+  other                                           1.1 ms   1.5%
+
+slowest LLVM passes (optimization only)
+  simplifycfg                                     2.8 ms   3.6%  █
+  instcombine                                     0.9 ms   1.2%
+  inline                                          0.5 ms   0.6%
+  indvars                                         0.3 ms   0.4%
+  early-cse                                       0.3 ms   0.4%
+  loop-unroll-full                                0.3 ms   0.4%
+  sroa                                            0.3 ms   0.4%
+  ipsccp                                          0.3 ms   0.4%
+
+slowest functions (LLVM optimization only, not machine code)
+  square                   app.sqt:1              3.8 ms   5.0%  █
+  main                     app.sqt:5              3.4 ms   4.5%  █
+  saqut.entry              compiler               0.4 ms   0.5%
+  saqut_entry              compiler               0.4 ms   0.5%
+  main                     compiler               0.3 ms   0.4%
+```
+
+The times differ from run to run and from computer to computer. `--trace` belongs to `build`.
+
 ## Flags
 
 | Flag | What it does |
@@ -2710,6 +2833,9 @@ With `--asm` you see the instructions of the processor instead. A method is writ
 | `--fn <name>` | only this function (`ir`) |
 | `--asm` | processor instructions (`ir`) |
 | `--profile` | where the time goes (`bench`) |
+| `--why` | what was optimized and what was not (`ir`) |
+| `--perf` | function names for Linux `perf` (`run`) |
+| `--trace` | where the compile time went (`build`) |
 | `--debug` | debug information and extra checks while running |
 | `--` | what follows goes to your program |
 | `--help`, `--version` | the help text, the version |
@@ -3166,9 +3292,9 @@ DB_PORT = 5432
 PASSWORD = p#ss $word
 ```
 
-`Result<EnvEntry[]> parseEnvFile(text : string)` gives the pairs in order. `EnvEntry` comes from `sys` and has `name` and `value`. A line may start with `export`. Nothing is expanded: `$HOME` stays as written.
+- `Result<EnvEntry[]> parseEnvFile(text : string)`<br />gives the pairs in order. `EnvEntry` comes from `sys` and has `name` and `value`. A line may start with `export`. Nothing is expanded: `$HOME` stays as written.
 
-`Result<void> loadEnvFile(path : string)` reads a file and sets the variables that are not set yet. What the program was started with wins over the file.
+- `Result<void> loadEnvFile(path : string)`<br />reads a file and sets the variables that are not set yet. What the program was started with wins over the file.
 
 ```saqut title="envload.sqt"
 import { loadEnvFile } from "dotenv";
@@ -3773,7 +3899,7 @@ A `decimal` has 18 digits after the point and reaches about 1.7 × 10^20 in both
 
 ## Constants
 
-A number with a point is a `decimal` when a `decimal` is expected, and it is read digit by digit. Elsewhere it is a `double`. More than 18 digits after the point, a value out of range or an exponent (`1e3`) is a compile error. A whole number may be written without a point, also one too large for `ulong`.
+A number with a point is a `decimal` when a `decimal` is expected, and it is read digit by digit. Elsewhere it is a `double`. More than 18 digits after the point or a value out of range is a compile error. An exponent works too: `let x : decimal = 1e3;`. A whole number may be written without a point, also one too large for `ulong`.
 
 ## Division cuts
 
@@ -3948,8 +4074,6 @@ int main() {
 mixed.sqt:4:27: error: operator `*` needs operands of the same type, found decimal and int [TypeMismatch]
 hint: convert one side explicitly with `as`
 ```
-
-A `channel`, `mutex` or `atomic` cannot hold a `decimal` for now; a struct field can.
 
 ## /editor-setup/
 
@@ -5740,21 +5864,21 @@ You need a Linux x86-64 computer with glibc 2.35 or newer. Ubuntu 22.04, Debian 
 ```sh
 mkdir -p ~/.local/share ~/.local/bin
 cd ~/.local/share
-curl -LO https://github.com/saqutlang/saqut/releases/download/v2.0.0-beta.1/saqut-2.0.0-beta.1-linux-x86_64.tar.gz
-tar -xzf saqut-2.0.0-beta.1-linux-x86_64.tar.gz
+curl -LO https://github.com/saqutlang/saqut/releases/download/v2.0.0-beta.2/saqut-2.0.0-beta.2-linux-x86_64.tar.gz
+tar -xzf saqut-2.0.0-beta.2-linux-x86_64.tar.gz
 ```
 
 ## 2. Make `saqut` a command
 
 ```sh
-ln -sfn ~/.local/share/saqut-2.0.0-beta.1-linux-x86_64/bin/saqut ~/.local/bin/saqut
+ln -sfn ~/.local/share/saqut-2.0.0-beta.2-linux-x86_64/bin/saqut ~/.local/bin/saqut
 saqut --version
 ```
 
 It prints:
 
 ```text
-saqut 2.0.0-beta.1
+saqut 2.0.0-beta.2
 ```
 
 If the shell says `saqut: command not found`, `~/.local/bin` is not in your `PATH` yet. Add it and open a new terminal:
@@ -5770,7 +5894,7 @@ On most systems `~/.profile` is read when you log in, so log out and in again if
 The archive holds the extension too:
 
 ```sh
-code --install-extension ~/.local/share/saqut-2.0.0-beta.1-linux-x86_64/saqut-lang-*.vsix
+code --install-extension ~/.local/share/saqut-2.0.0-beta.2-linux-x86_64/saqut-lang-*.vsix
 ```
 
 Open any folder and create a `.sqt` file. The ▷ button at the top right runs it, **F5** debugs it. [Editor setup](/editor-setup/) lists the rest.
@@ -5778,7 +5902,7 @@ Open any folder and create a `.sqt` file. The ▷ button at the top right runs i
 ## Remove saQut
 
 ```sh
-rm -r ~/.local/share/saqut-2.0.0-beta.1-linux-x86_64 ~/.local/bin/saqut
+rm -r ~/.local/share/saqut-2.0.0-beta.2-linux-x86_64 ~/.local/bin/saqut
 ```
 
 ## Build from source
@@ -6084,6 +6208,8 @@ Start it with `saqut run first.sqt`, then open `http://127.0.0.1:8080/` in a bro
 - `httpListen(address, port)` opens the server. `127.0.0.1` means only your own computer can reach it; `0.0.0.0` opens it to the network. With port `0` the system picks a free port, and `server.port` tells which.
 - `server.accept()` waits for the next request. It gives `null` after `server.close()`, so the loop ends.
 - `exchange.request` is what was asked; `exchange.reply(...)` answers it.
+- `struct HttpServer`<br />a listening server; `port` is the port it really got
+- `struct HttpExchange`<br />one request and the way to answer it
 
 The other examples on this page send requests to their own server, so that you can run them and see the result. `spawn serve(copy server)` runs the server in another [thread](/threads/) while `main` acts as the client.
 
@@ -6212,6 +6338,7 @@ GET /users/42/posts -> 404 not found
 - `textResponse(status, text)` makes a plain text response.
 - `headerValue(headers, name)` gives the first header of that name, in any letter case, or `null`. The names of a request's headers are in lower case.
 - `matchPath("/users/:id", path)` gives the pieces that stand where the `:names` are, or `null` when the path has another shape.
+- `struct HttpRequest`<br />what was asked: `method`, `path`, `query`, `headers`, `body`
 
 `exchange.address` is the numeric address of the client (of the proxy, when there is one).
 
@@ -6286,9 +6413,9 @@ int main() {
 
 ## Files
 
-`fileResponse(folder, request)` answers with a file below the folder: `index.html` for a folder, 404 for what is not there or has a name starting with `.`, and only `GET` and `HEAD`. It reads the whole file into memory.
+- `HttpResponse fileResponse(root : string, request : HttpRequest)`<br />answers with a file below the folder: `index.html` for a folder, 404 for what is not there or has a name starting with `.`, and only `GET` and `HEAD`. It reads the whole file into memory.
 
-`exchange.replyFile(path)` sends a file piece by piece, so a large file does not fill the memory. It also handles `Range` (a part of the file, status 206) and `ETag` / `Last-Modified` (status 304 when the client already has the file). A second argument adds headers. The path is used as it is, so never build it directly from the request.
+- `Result<void> replyFile(path : string)`, `Result<void> replyFile(path : string, headers : HttpHeader[])`<br />sends a file piece by piece, so a large file does not fill the memory. It also handles `Range` (a part of the file, status 206) and `ETag` / `Last-Modified` (status 304 when the client already has the file). A second argument adds headers. The path is used as it is, so never build it directly from the request.
 
 ```saqut title="files.sqt"
 import { httpListen, httpFetch, fileResponse, mimeType, headerValue, HttpServer,
@@ -6374,11 +6501,14 @@ image/png
 application/octet-stream
 ```
 
-`mimeType(path)` is the content type that the extension stands for.
+- `string mimeType(path : string)`<br />the content type that the extension stands for.
 
 ## Forms
 
-A browser sends a simple form as `application/x-www-form-urlencoded`. `request.formPairs()` decodes it, and `request.queryPairs()` decodes the part of the address after `?`. Both give an array of `QueryPair` from the [url](/url/) module.
+A browser sends a simple form as `application/x-www-form-urlencoded`. These two methods of a request decode it. Both give an array of `QueryPair` from the [url](/url/) module.
+
+- `Result<QueryPair[]> formPairs()`<br />the fields of the form in the body
+- `QueryPair[] queryPairs()`<br />the part of the address after `?`
 
 ```saqut title="form.sqt"
 import { httpListen, httpFetch, textResponse, HttpServer, HttpExchange, HttpRequest, HttpResponse,
@@ -6446,7 +6576,10 @@ form city=İzmir
 
 A **cookie** is a small value that the server asks the browser to keep and send back with later requests.
 
-`cookies(request)` gives the cookies the client sent. `setCookie(name, value, options)` builds the `Set-Cookie` header. `CookieOptions` has `path`, `domain`, `maxAge` (seconds), `httpOnly`, `secure` and `sameSite` (`"Strict"`, `"Lax"`, `"None"`); all may be left out.
+- `QueryPair[] cookies(request : HttpRequest)`<br />the cookies the client sent
+- `Result<HttpHeader> setCookie(name : string, value : string, options : CookieOptions)`<br />builds the `Set-Cookie` header
+
+`CookieOptions` has `path`, `domain`, `maxAge` (seconds), `httpOnly`, `secure` and `sameSite` (`"Strict"`, `"Lax"`, `"None"`); all may be left out.
 
 ```saqut title="cookie.sqt"
 import { httpListen, httpFetch, textResponse, headerValue, cookies, setCookie, HttpServer,
@@ -11862,7 +11995,7 @@ bbb
 | `string toUpper(language)`, `toLower(language)` | with `"tr"` or `"az"`, the dotted and dotless i | |
 | `bool equalsIgnoreCase(other)` | equal apart from upper and lower case | |
 
-`string fromCodePoint(point : uint)` is the reverse of `codePoint`; import it with `import { fromCodePoint } from "string";`. It panics for a number that is not a letter.
+- `string fromCodePoint(point : uint)`<br />is the reverse of `codePoint`; import it with `import { fromCodePoint } from "string";`. It panics for a number that is not a letter.
 
 ```saqut title="str.sqt"
 import { fromCodePoint } from "string";
@@ -13468,7 +13601,7 @@ int main() {
 1782907200000
 180
 2026-07-01T15:00:00.000+03:00
-zoneOffset "Mars/Base": readFile "/usr/share/zoneinfo/Mars/Base": No such file or directory
+zoneOffset "Mars/Base": unknown time zone
 ```
 
 For the computer's own zone:
@@ -15611,6 +15744,8 @@ Bir üye ya da `for..in` gezerken dizinin eleman sayısını değiştirmek panic
 
 Karşılaştıran üyeler `Equatable` ya da `Comparable` eleman ister. `zip` `first` ve `second` alanlı `Pair<A, B>` değerleri verir; `int[] range(start, stop)` `start`'tan `stop`'a kadar (`stop` hariç) sayıları verir. İkisini kullanırken import edin: `import { range, Pair } from "array";`.
 
+- `struct Pair<A, B>`<br />`first : A`, `second : B`; `zip`'in verdiği değer
+
 ```saqut title="arr.sqt"
 import { range, Pair } from "array";
 
@@ -16774,7 +16909,15 @@ hi
 - `BufferReader newBufferReader(data : byte[], bigEndian : bool)`
 - `int remaining()`<br />henüz okunmamış bayt sayısı
 
-Şunların her biri bir [`Result`](/tr/errors/) döndürür: `readByte()`, `readShort()` (0 ile 65535 arası), `readInt()`, `readLong()`, `readDouble()`, `readBytes(count : int)`, `readString()`.
+Şunların her biri bir [`Result`](/tr/errors/) döndürür:
+
+- `Result<byte> readByte()`
+- `Result<int> readShort()`<br />0 ile 65535 arası
+- `Result<int> readInt()`
+- `Result<long> readLong()`
+- `Result<double> readDouble()`
+- `Result<byte[]> readBytes(count : int)`
+- `Result<string> readString()`
 
 ```saqut title="all.sqt"
 import { newBuffer, newBufferReader, Buffer, BufferReader } from "buffer";
@@ -18148,6 +18291,119 @@ entry:
 
 `--asm` ile bunun yerine işlemcinin komutlarını görürsünüz. Bir metot, sınıfıyla birlikte yazılır: `--fn Dog.speak`.
 
+## Derleyici neyi iyileştirdi
+
+`ir --why` kodu yazdırmaz. Neyin hızlandırıldığını, neyin hızlandırılamadığını satır satır anlatır. `+` ile başlayan satır yapılan, `-` ile başlayan satır yapılamayan iştir. Şu programı ele alalım:
+
+```saqut title="why.sqt"
+void addInto(target : int[], source : int[]) {
+    for (let i = 0; i < target.length; i += 1) {
+        target[i] += source[i];
+    }
+}
+
+int main() {
+    let a : int[] = [1, 2, 3, 4];
+    let b : int[] = [10, 20, 30, 40];
+    addInto(a, b);
+    print(a.toString());
+    return 0;
+}
+```
+
+```text output
+[11, 22, 33, 44]
+```
+
+```sh
+saqut ir why.sqt --why
+```
+
+```text
+why.sqt
+    2 | for (let i = 0; i < target.length; i += 1) {
+        + moved out of the loop: work that is the same in every round
+        - a value is read again in every round: the loop may change it
+        + vectorized: 8 values at a time
+    3 | target[i] += source[i];
+        + moved out of the loop: work that is the same in every round
+        - a value is read again in every round: it is only read under a condition
+        - a value is read again in every round: the loop may change it
+   10 | addInto(a, b);
+        - not inlined: 'addInto' is too big (LLVM's cost 430, limit 325)
+   11 | print(a.toString());
+        + inlined: 'toString<int>' is copied here instead of being called
+```
+
+Bir sözcüğe dikkat edin. **Vectorized**, döngünün tek adımda birkaç elemanı birden işlemesi demektir. Böyle işaretlenen bir döngü, program çalışırken yine tek tek yürüyebilir: üzerinde çalıştığı diziler bellekte üst üste biniyorsa öyle olur; program bunu döngü başlamadan denetler.
+
+`--why`, `ir` komutuna aittir; `--asm` ya da `--debug` ile birlikte kullanılmaz.
+
+## perf için fonksiyon adları
+
+`perf`, çalışan bir programın işlemci süresini nerede harcadığını ölçen bir Linux aracıdır; ayrıca kurulur. Programınızın makine kodu `saqut` çalışırken üretildiği için, fonksiyonlarınızın adlarını kendi başına bilemez. `--perf` bu adları `perf`'in baktığı yere, `/tmp/perf-<numara>.map` dosyasına yazar. Yukarıdaki `work.sqt` programıyla:
+
+```sh
+perf record saqut run work.sqt --perf
+perf report --stdio --sort symbol
+```
+
+Raporun ilk satırları şöyle görünür; gerisi burada gösterilmedi:
+
+```text
+     9.12%  [.] countLetters
+     7.35%  [.] rt_string_eq
+     5.51%  [.] rt_string_slice
+     4.94%  [.] rt_release_dead
+     4.27%  [.] saqut::rt::heapAllocSlow(saqut::rt::Heap*, unsigned long, saqut::rt::BlockKind)
+     4.20%  [.] main
+     3.08%  [.] rt_new
+     2.67%  [.] rt_string_loop_entry
+```
+
+`countLetters` ve `main` sizin fonksiyonlarınızdır; `rt_` ya da `saqut::` ile başlayan adlar saQut'un kendisine aittir. Sizdeki sayılar farklı olur. `--perf`, `run` komutuna aittir.
+
+## Derleme süresi nereye gidiyor
+
+`build --trace` çalıştırılabilir dosyayı her zamanki gibi üretir, ardından derlemenin her adımının ne kadar sürdüğünü, iyileştirmenin hangi parçalarının ve hangi fonksiyonların en uzun sürdüğünü yazar:
+
+```sh
+saqut build app.sqt -o app --trace
+```
+
+```text
+compile time 75.8 ms; percentages are of this
+
+stages
+  read and parse                                  3.9 ms   5.2%  █
+  type check                                      1.2 ms   1.6%
+  HeavyIR, LightIR                                0.5 ms   0.6%
+  to LLVM IR                                      1.7 ms   2.2%
+  LLVM optimize                                   9.7 ms  12.8%  ██
+  machine code                                    8.5 ms  11.2%  ██
+  link                                           49.2 ms  64.9%  █████████
+  other                                           1.1 ms   1.5%
+
+slowest LLVM passes (optimization only)
+  simplifycfg                                     2.8 ms   3.6%  █
+  instcombine                                     0.9 ms   1.2%
+  inline                                          0.5 ms   0.6%
+  indvars                                         0.3 ms   0.4%
+  early-cse                                       0.3 ms   0.4%
+  loop-unroll-full                                0.3 ms   0.4%
+  sroa                                            0.3 ms   0.4%
+  ipsccp                                          0.3 ms   0.4%
+
+slowest functions (LLVM optimization only, not machine code)
+  square                   app.sqt:1              3.8 ms   5.0%  █
+  main                     app.sqt:5              3.4 ms   4.5%  █
+  saqut.entry              compiler               0.4 ms   0.5%
+  saqut_entry              compiler               0.4 ms   0.5%
+  main                     compiler               0.3 ms   0.4%
+```
+
+Süreler çalıştırmadan çalıştırmaya, bilgisayardan bilgisayara değişir. `--trace`, `build` komutuna aittir.
+
 ## Bayraklar
 
 | Bayrak | Ne yapar |
@@ -18157,6 +18413,9 @@ entry:
 | `--fn <ad>` | yalnız bu fonksiyon (`ir`) |
 | `--asm` | işlemci komutları (`ir`) |
 | `--profile` | süre nereye gidiyor (`bench`) |
+| `--why` | neyin iyileştirildiği, neyin iyileştirilemediği (`ir`) |
+| `--perf` | Linux `perf` için fonksiyon adları (`run`) |
+| `--trace` | derleme süresi nereye gitti (`build`) |
 | `--debug` | hata ayıklama bilgisi ve çalışırken ek denetimler |
 | `--` | sonrası programınıza gider |
 | `--help`, `--version` | yardım metni, sürüm |
@@ -18613,9 +18872,9 @@ DB_PORT = 5432
 PASSWORD = p#ss $word
 ```
 
-`Result<EnvEntry[]> parseEnvFile(text : string)` çiftleri sırayla verir. `EnvEntry` `sys` modülündendir; `name` ve `value` alanları vardır. Satır `export` ile başlayabilir. Hiçbir şey açılmaz: `$HOME` yazıldığı gibi kalır.
+- `Result<EnvEntry[]> parseEnvFile(text : string)`<br />çiftleri sırayla verir. `EnvEntry` `sys` modülündendir; `name` ve `value` alanları vardır. Satır `export` ile başlayabilir. Hiçbir şey açılmaz: `$HOME` yazıldığı gibi kalır.
 
-`Result<void> loadEnvFile(path : string)` dosyayı okur ve henüz ayarlanmamış değişkenleri ayarlar. Programın başlatıldığı ortam dosyadan önce gelir.
+- `Result<void> loadEnvFile(path : string)`<br />dosyayı okur ve henüz ayarlanmamış değişkenleri ayarlar. Programın başlatıldığı ortam dosyadan önce gelir.
 
 ```saqut title="envload.sqt"
 import { loadEnvFile } from "dotenv";
@@ -19220,7 +19479,7 @@ int main() {
 
 ## Sabitler
 
-`decimal` beklenen yerde noktalı sayı bir `decimal`'dir ve basamak basamak okunur. Başka yerde `double`'dır. Noktadan sonra 18'den çok basamak, aralık dışı değer ya da üslü yazım (`1e3`) derleme hatasıdır. Tam sayı noktasız yazılabilir; `ulong`'a sığmayacak kadar büyük olanı da.
+`decimal` beklenen yerde noktalı sayı bir `decimal`'dir ve basamak basamak okunur. Başka yerde `double`'dır. Noktadan sonra 18'den çok basamak ya da aralık dışı değer derleme hatasıdır. Üslü yazım da olur: `let x : decimal = 1e3;`. Tam sayı noktasız yazılabilir; `ulong`'a sığmayacak kadar büyük olanı da.
 
 ## Bölme keser
 
@@ -19395,8 +19654,6 @@ int main() {
 mixed.sqt:4:27: error: operator `*` needs operands of the same type, found decimal and int [TypeMismatch]
 hint: convert one side explicitly with `as`
 ```
-
-Şimdilik `channel`, `mutex` ve `atomic` içine `decimal` konamaz; struct alanı olabilir.
 
 ## /tr/editor-setup/
 
@@ -21187,21 +21444,21 @@ Linux x86-64 bir bilgisayar ve glibc 2.35 ya da yenisi gerekir. Ubuntu 22.04, De
 ```sh
 mkdir -p ~/.local/share ~/.local/bin
 cd ~/.local/share
-curl -LO https://github.com/saqutlang/saqut/releases/download/v2.0.0-beta.1/saqut-2.0.0-beta.1-linux-x86_64.tar.gz
-tar -xzf saqut-2.0.0-beta.1-linux-x86_64.tar.gz
+curl -LO https://github.com/saqutlang/saqut/releases/download/v2.0.0-beta.2/saqut-2.0.0-beta.2-linux-x86_64.tar.gz
+tar -xzf saqut-2.0.0-beta.2-linux-x86_64.tar.gz
 ```
 
 ## 2. `saqut`'u komut yapın
 
 ```sh
-ln -sfn ~/.local/share/saqut-2.0.0-beta.1-linux-x86_64/bin/saqut ~/.local/bin/saqut
+ln -sfn ~/.local/share/saqut-2.0.0-beta.2-linux-x86_64/bin/saqut ~/.local/bin/saqut
 saqut --version
 ```
 
 Çıktısı şudur:
 
 ```text
-saqut 2.0.0-beta.1
+saqut 2.0.0-beta.2
 ```
 
 Uçbirim `saqut: command not found` derse `~/.local/bin` henüz `PATH` içinde değildir. Ekleyin ve yeni bir uçbirim açın:
@@ -21217,7 +21474,7 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.profile
 Eklenti de arşivin içindedir:
 
 ```sh
-code --install-extension ~/.local/share/saqut-2.0.0-beta.1-linux-x86_64/saqut-lang-*.vsix
+code --install-extension ~/.local/share/saqut-2.0.0-beta.2-linux-x86_64/saqut-lang-*.vsix
 ```
 
 Herhangi bir klasörü açıp bir `.sqt` dosyası oluşturun. Sağ üstteki ▷ düğmesi dosyayı çalıştırır, **F5** hata ayıklar. Gerisi [editör kurulumunda](/tr/editor-setup/).
@@ -21225,7 +21482,7 @@ Herhangi bir klasörü açıp bir `.sqt` dosyası oluşturun. Sağ üstteki ▷ 
 ## saQut'u kaldırmak
 
 ```sh
-rm -r ~/.local/share/saqut-2.0.0-beta.1-linux-x86_64 ~/.local/bin/saqut
+rm -r ~/.local/share/saqut-2.0.0-beta.2-linux-x86_64 ~/.local/bin/saqut
 ```
 
 ## Kaynaktan derlemek
@@ -21531,6 +21788,8 @@ int main() {
 - `httpListen(address, port)` sunucuyu açar. `127.0.0.1`, yalnız kendi bilgisayarınız ulaşabilir demektir; `0.0.0.0` ağa açar. Port `0` verilirse sistem boş bir port seçer, hangisi olduğunu `server.port` söyler.
 - `server.accept()` sıradaki isteği bekler. `server.close()` sonrasında `null` verir, döngü biter.
 - `exchange.request` istenen şeydir; `exchange.reply(...)` yanıtlar.
+- `struct HttpServer`<br />dinleyen sunucu; `port` gerçekte aldığı porttur
+- `struct HttpExchange`<br />bir istek ve onu yanıtlamanın yolu
 
 Bu sayfadaki öteki örnekler kendi sunucularına istek gönderir; böylece çalıştırıp sonucu görebilirsiniz. `spawn serve(copy server)` sunucuyu başka bir [thread](/tr/threads/)'de çalıştırır, `main` ise istemci olur.
 
@@ -21659,6 +21918,7 @@ GET /users/42/posts -> 404 not found
 - `textResponse(status, text)` düz metin yanıtı yapar.
 - `headerValue(headers, name)` o addaki ilk başlığı (büyük küçük harf fark etmez) ya da `null` verir. İsteğin başlık adları küçük harflidir.
 - `matchPath("/users/:id", path)` `:adlar`ın yerinde duran parçaları verir; yolun şekli başkaysa `null`.
+- `struct HttpRequest`<br />istenen şey: `method`, `path`, `query`, `headers`, `body`
 
 `exchange.address` istemcinin sayısal adresidir (araya vekil sunucu varsa onunki).
 
@@ -21733,9 +21993,9 @@ int main() {
 
 ## Dosyalar
 
-`fileResponse(folder, request)` klasörün altındaki bir dosyayla yanıt verir: klasör için `index.html`, olmayan ya da adı `.` ile başlayan için 404, yalnız `GET` ve `HEAD`. Dosyanın tamamını belleğe okur.
+- `HttpResponse fileResponse(root : string, request : HttpRequest)`<br />klasörün altındaki bir dosyayla yanıt verir: klasör için `index.html`, olmayan ya da adı `.` ile başlayan için 404, yalnız `GET` ve `HEAD`. Dosyanın tamamını belleğe okur.
 
-`exchange.replyFile(path)` dosyayı parça parça gönderir; büyük dosya belleği doldurmaz. `Range` (dosyanın bir bölümü, durum 206) ve `ETag` / `Last-Modified` (istemcide dosya zaten varsa durum 304) işlerini de yapar. İkinci argüman başlık ekler. Yol olduğu gibi kullanılır; onu doğrudan istekten kurmayın.
+- `Result<void> replyFile(path : string)`, `Result<void> replyFile(path : string, headers : HttpHeader[])`<br />dosyayı parça parça gönderir; büyük dosya belleği doldurmaz. `Range` (dosyanın bir bölümü, durum 206) ve `ETag` / `Last-Modified` (istemcide dosya zaten varsa durum 304) işlerini de yapar. İkinci argüman başlık ekler. Yol olduğu gibi kullanılır; onu doğrudan istekten kurmayın.
 
 ```saqut title="files.sqt"
 import { httpListen, httpFetch, fileResponse, mimeType, headerValue, HttpServer,
@@ -21821,11 +22081,14 @@ image/png
 application/octet-stream
 ```
 
-`mimeType(path)` uzantının karşılık geldiği içerik tipidir.
+- `string mimeType(path : string)`<br />uzantının karşılık geldiği içerik tipidir.
 
 ## Formlar
 
-Tarayıcı basit bir formu `application/x-www-form-urlencoded` olarak gönderir. `request.formPairs()` onu çözer, `request.queryPairs()` adresin `?` sonrasını çözer. İkisi de [url](/tr/url/) modülünün `QueryPair` dizisini verir.
+Tarayıcı basit bir formu `application/x-www-form-urlencoded` olarak gönderir. İsteğin şu iki metodu onu çözer. İkisi de [url](/tr/url/) modülünün `QueryPair` dizisini verir.
+
+- `Result<QueryPair[]> formPairs()`<br />gövdedeki formun alanları
+- `QueryPair[] queryPairs()`<br />adresin `?` sonrası
 
 ```saqut title="form.sqt"
 import { httpListen, httpFetch, textResponse, HttpServer, HttpExchange, HttpRequest, HttpResponse,
@@ -21893,7 +22156,10 @@ form city=İzmir
 
 **Çerez** (cookie), sunucunun tarayıcıdan saklamasını ve sonraki isteklerde geri göndermesini istediği küçük bir değerdir.
 
-`cookies(request)` istemcinin gönderdiği çerezleri verir. `setCookie(name, value, options)` `Set-Cookie` başlığını kurar. `CookieOptions`: `path`, `domain`, `maxAge` (saniye), `httpOnly`, `secure`, `sameSite` (`"Strict"`, `"Lax"`, `"None"`); hepsi verilmeyebilir.
+- `QueryPair[] cookies(request : HttpRequest)`<br />istemcinin gönderdiği çerezler
+- `Result<HttpHeader> setCookie(name : string, value : string, options : CookieOptions)`<br />`Set-Cookie` başlığını kurar
+
+`CookieOptions`: `path`, `domain`, `maxAge` (saniye), `httpOnly`, `secure`, `sameSite` (`"Strict"`, `"Lax"`, `"None"`); hepsi verilmeyebilir.
 
 ```saqut title="cookie.sqt"
 import { httpListen, httpFetch, textResponse, headerValue, cookies, setCookie, HttpServer,
@@ -27309,7 +27575,7 @@ bbb
 | `string toUpper(language)`, `toLower(language)` | `"tr"` ya da `"az"` ile noktalı ve noktasız i | |
 | `bool equalsIgnoreCase(other)` | büyük küçük harf dışında eşit | |
 
-`string fromCodePoint(point : uint)` `codePoint`'in tersidir; `import { fromCodePoint } from "string";` ile alınır. Harf olmayan bir sayıda panik verir.
+- `string fromCodePoint(point : uint)`<br />`codePoint`'in tersidir; `import { fromCodePoint } from "string";` ile alınır. Harf olmayan bir sayıda panik verir.
 
 ```saqut title="str.sqt"
 import { fromCodePoint } from "string";
@@ -28915,7 +29181,7 @@ int main() {
 1782907200000
 180
 2026-07-01T15:00:00.000+03:00
-zoneOffset "Mars/Base": readFile "/usr/share/zoneinfo/Mars/Base": No such file or directory
+zoneOffset "Mars/Base": unknown time zone
 ```
 
 Bilgisayarın kendi dilimi için:
