@@ -11,6 +11,8 @@ A **URL** is a web address. It has parts: a *scheme* (`http`), a *host* (`exampl
 
 Names need an import from `"url"`; methods need none.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### parseUrl
 
 ```saqut signature
@@ -24,6 +26,8 @@ Takes an absolute address apart.
 - **text** (`string`): the address
 
 **Errors**: No `scheme://`, no host (only `file` may have none), or a character that is not allowed.
+
+**Error type**: `InvalidData`.
 
 ### Url
 
@@ -76,6 +80,8 @@ The address that a link means on a page.
 - **reference** (`string`): the link, for example a `Location` header
 
 **Errors**: The base or the link is not a valid address.
+
+**Error type**: `InvalidData`.
 
 ### parseQuery
 

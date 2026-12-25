@@ -14,6 +14,8 @@ Nothing is converted behind your back: you choose the encoding and call it.
 Import `encode` and `decode` from `"utf8"` or `"latin1"`; both have the same names.
 These names need an import from `"encoding"`.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### encode
 
 ```saqut signature
@@ -44,6 +46,8 @@ Turns bytes into text.
 
 **Errors**: `utf8`: the bytes are not valid UTF-8; the message says where. `latin1` accepts every byte.
 
+**Error type**: `InvalidData`.
+
 ### base64Encode
 
 ```saqut signature
@@ -69,6 +73,8 @@ Reads padded base64 back to bytes.
 - **text** (`string`): the text
 
 **Errors**: White space, line breaks, wrong length or padding, or another character.
+
+**Error type**: `InvalidData`.
 
 ### base64UrlEncode
 
@@ -98,6 +104,8 @@ Reads that form, with or without `=`.
 
 **Errors**: As strict as [`base64Decode`](/encoding/#base64decode).
 
+**Error type**: `InvalidData`.
+
 ### hexEncode
 
 ```saqut signature
@@ -124,6 +132,8 @@ Pairs of hexadecimal digits back to bytes.
 
 **Errors**: An odd number of digits or another character, also a space or `0x`.
 
+**Error type**: `InvalidData`.
+
 ### urlEncode
 
 ```saqut signature
@@ -149,6 +159,8 @@ Turns `%XX` back into bytes; `+` stays `+`.
 - **text** (`string`): the text
 
 **Errors**: A `%` without two hexadecimal digits, or a result that is not UTF-8.
+
+**Error type**: `InvalidData`.
 
 ### htmlEscape
 

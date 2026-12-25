@@ -11,6 +11,8 @@ tableOfContents:
 
 `parseXml`, `newXmlNode` ve tip adları `"xml"`'den import ister; metotlar istemez.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### parseXml
 
 ```saqut signature
@@ -24,6 +26,8 @@ Belgenin en dıştaki elemanını verir.
 - **text** (`string`): XML metni
 
 **Hatalar**: Metin kurallı değildir, DOCTYPE içerir ya da 512'den derindir; ileti satır ve sütunu söyler.
+
+**Hata tipi**: `InvalidData`.
 
 ### XmlNode
 
@@ -69,6 +73,8 @@ Bu adlı tek alt eleman.
 - **name** (`string`): eleman adı
 
 **Hatalar**: Hiç yoktur ya da birden çoktur.
+
+**Hata tipi**: `InvalidData`.
 
 #### XmlNode.attribute
 
@@ -139,6 +145,8 @@ Result<string> toString()
 Elemanı XML yapar; bildirim ve ek boşluk koymaz.
 
 **Hatalar**: Geçersiz ad ya da karakter, geçersiz UTF-8, yinelenen nitelik ya da 512'den derinlik.
+
+**Hata tipi**: `InvalidData`.
 
 ### newXmlNode
 

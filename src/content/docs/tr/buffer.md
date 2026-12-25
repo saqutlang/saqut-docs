@@ -47,6 +47,8 @@ hi
 
 Her ad `"buffer"`'dan import ister; metotlar istemez.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### newBuffer
 
 ```saqut signature
@@ -221,6 +223,8 @@ Bir bayt okur.
 
 **Hatalar**: Yeterli bayt kalmamıştır. Konum oynamaz.
 
+**Hata tipi**: `InvalidData`.
+
 #### BufferReader.readShort
 
 ```saqut signature
@@ -230,6 +234,8 @@ Result<int> readShort()
 İki baytı 0-65535 arası sayı olarak okur.
 
 **Hatalar**: Yeterli bayt kalmamıştır. Konum oynamaz.
+
+**Hata tipi**: `InvalidData`.
 
 #### BufferReader.readInt
 
@@ -241,6 +247,8 @@ Dört bayt okur. `uint` için `value as uint` kullanın.
 
 **Hatalar**: Yeterli bayt kalmamıştır. Konum oynamaz.
 
+**Hata tipi**: `InvalidData`.
+
 #### BufferReader.readLong
 
 ```saqut signature
@@ -251,6 +259,8 @@ Sekiz bayt okur. `ulong` için `value as ulong` kullanın.
 
 **Hatalar**: Yeterli bayt kalmamıştır. Konum oynamaz.
 
+**Hata tipi**: `InvalidData`.
+
 #### BufferReader.readDouble
 
 ```saqut signature
@@ -260,6 +270,8 @@ Result<double> readDouble()
 Sekiz bayttan bir `double` okur.
 
 **Hatalar**: Yeterli bayt kalmamıştır. Konum oynamaz.
+
+**Hata tipi**: `InvalidData`.
 
 #### BufferReader.readBytes
 
@@ -275,6 +287,8 @@ Sıradaki `count` baytı yeni bir dizi olarak verir.
 
 **Hatalar**: `count` negatiftir ya da yeterli bayt yoktur. Konum oynamaz.
 
+**Hata tipi**: Negatif `count` için `InvalidArgument`, bayt yetmezse `InvalidData`.
+
 #### BufferReader.readString
 
 ```saqut signature
@@ -284,6 +298,8 @@ Result<string> readString()
 [`Buffer.writeString`](/tr/buffer/#bufferwritestring)'in yazdığını okur.
 
 **Hatalar**: Uzunluk kalan baytlara sığmaz ya da baytlar UTF-8 metin değildir. Konum oynamaz.
+
+**Hata tipi**: `InvalidData`.
 
 ## Her tipte yazıp okumak
 

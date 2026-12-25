@@ -11,6 +11,8 @@ To **serialize** a value is to turn it into bytes, so that it can be kept in a f
 
 Both names need an import from `"serialize"`. The type must be `Serializable`: see [What can be serialized](/serialize/#what-can-be-serialized).
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### serialize
 
 ```saqut signature
@@ -40,6 +42,8 @@ Reads the value back. You write the type: `deserialize<City>(data)`.
 - **data** (`byte[]`): bytes from [`serialize`](/serialize/#serialize)
 
 **Errors**: The bytes are damaged or were written from another type.
+
+**Error type**: `InvalidData`.
 
 ## First example
 

@@ -11,6 +11,8 @@ tableOfContents:
 
 Every name the `json` module exports. Methods need no import.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### parseJson
 
 ```saqut signature
@@ -26,6 +28,8 @@ Reads a whole text as one JSON value. The text must follow the standard: no comm
 **Returns**: a [`Json`](/json/#json).
 
 **Errors**: The text is not valid JSON; the message names the line, the column and what was expected.
+
+**Error type**: `LimitReached` for more than 512 levels, `InvalidData` for the other cases.
 
 ### newJsonObject
 
@@ -137,6 +141,8 @@ Gives the text.
 
 **Errors**: The value is not a text.
 
+**Error type**: `InvalidData`.
+
 #### Json.asBool
 
 ```saqut signature
@@ -148,6 +154,8 @@ Gives the `bool`.
 **Returns**: the value.
 
 **Errors**: The value is not `true` or `false`.
+
+**Error type**: `InvalidData`.
 
 #### Json.asInt
 
@@ -161,6 +169,8 @@ Gives the number as an `int`. A number keeps its text until you ask, so nothing 
 
 **Errors**: The value is not a number, is written with a point or an exponent, or does not fit an `int`.
 
+**Error type**: `InvalidData`.
+
 #### Json.asLong
 
 ```saqut signature
@@ -173,6 +183,8 @@ Like [`Json.asInt`](/json/#jsonasint), as a `long`.
 
 **Errors**: The value is not a number, is written with a point or an exponent, or does not fit a `long`.
 
+**Error type**: `InvalidData`.
+
 #### Json.asDouble
 
 ```saqut signature
@@ -184,6 +196,8 @@ Gives the number as a `double`.
 **Returns**: the number.
 
 **Errors**: The value is not a number.
+
+**Error type**: `InvalidData`.
 
 #### Json.has
 
@@ -215,6 +229,8 @@ Gives the value of a field.
 
 **Errors**: The value is not an object, or the field is missing.
 
+**Error type**: `InvalidData`.
+
 #### Json.getString
 
 ```saqut signature
@@ -230,6 +246,8 @@ Result<string> getString(name : string)
 **Returns**: the text.
 
 **Errors**: The field is missing or is not a text, or the value is not an object.
+
+**Error type**: `InvalidData`.
 
 #### Json.getBool
 
@@ -247,6 +265,8 @@ Result<bool> getBool(name : string)
 
 **Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asBool`](/json/#jsonasbool).
 
+**Error type**: `InvalidData`.
+
 #### Json.getInt
 
 ```saqut signature
@@ -262,6 +282,8 @@ Result<int> getInt(name : string)
 **Returns**: the number.
 
 **Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asInt`](/json/#jsonasint).
+
+**Error type**: `InvalidData`.
 
 #### Json.getLong
 
@@ -279,6 +301,8 @@ Result<long> getLong(name : string)
 
 **Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asLong`](/json/#jsonaslong).
 
+**Error type**: `InvalidData`.
+
 #### Json.getDouble
 
 ```saqut signature
@@ -295,6 +319,8 @@ Result<double> getDouble(name : string)
 
 **Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asDouble`](/json/#jsonasdouble).
 
+**Error type**: `InvalidData`.
+
 #### Json.items
 
 ```saqut signature
@@ -306,6 +332,8 @@ Gives the values of a list. It is the list's own array, so a later `push` shows 
 **Returns**: an array of [`Json`](/json/#json).
 
 **Errors**: The value is not a list.
+
+**Error type**: `InvalidData`.
 
 #### Json.keys
 
@@ -319,6 +347,8 @@ Gives the field names of an object, in the order they were read or set.
 
 **Errors**: The value is not an object.
 
+**Error type**: `InvalidData`.
+
 #### Json.count
 
 ```saqut signature
@@ -330,6 +360,8 @@ Counts the items of a list or the fields of an object.
 **Returns**: the number.
 
 **Errors**: The value is neither a list nor an object.
+
+**Error type**: `InvalidData`.
 
 #### Json.set
 
@@ -406,6 +438,8 @@ Writes the value as JSON without spaces.
 
 **Errors**: A text or a name is not UTF-8, a number is infinite or "not a number", or there are more than 512 levels, which includes a list that holds itself.
 
+**Error type**: `LimitReached` for more than 512 levels, `InvalidData` for the other cases.
+
 #### Json.toPrettyString
 
 ```saqut signature
@@ -417,6 +451,8 @@ Like [`Json.toString`](/json/#jsontostring), with one field or item per line, in
 **Returns**: the text.
 
 **Errors**: As for [`Json.toString`](/json/#jsontostring).
+
+**Error type**: `LimitReached` for more than 512 levels, `InvalidData` for the other cases.
 
 ## First example
 

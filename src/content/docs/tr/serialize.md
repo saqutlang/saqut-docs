@@ -11,6 +11,8 @@ Bir değeri **serileştirmek** (serialize), onu dosyada saklanabilecek baytlara 
 
 İki ad da `"serialize"`'den import ister. Tip `Serializable` olmalıdır: bkz. [Neler serileştirilebilir](/tr/serialize/#neler-serileştirilebilir).
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### serialize
 
 ```saqut signature
@@ -40,6 +42,8 @@ Değeri geri okur. Tipi siz yazarsınız: `deserialize<City>(data)`.
 - **data** (`byte[]`): [`serialize`](/tr/serialize/#serialize)'ın verdiği baytlar
 
 **Hatalar**: Baytlar bozuktur ya da başka tipten yazılmıştır.
+
+**Hata tipi**: `InvalidData`.
 
 ## İlk örnek
 

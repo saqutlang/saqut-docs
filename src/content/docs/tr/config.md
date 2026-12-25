@@ -19,6 +19,8 @@ Programlar ayarlarını (port, ad, yol) kodu değiştirmeden değiştirilebilsin
 
 `loadEnvFile` ve `parseEnvFile` `"dotenv"`'den, INI adları `"ini"`'den, TOML adları `"toml"`'dan import edilir. Metotlar import istemez.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### parseIni
 
 ```saqut signature
@@ -32,6 +34,8 @@ INI metnini okur. Biçim [INI](/tr/config/#ini) bölümünde anlatılır.
 - **text** (`string`): metin
 
 **Hatalar**: Bir satır bozuktur ya da metinde sıfır bayt vardır; ileti satır ve sütunu söyler.
+
+**Hata tipi**: Bozuk satır için `InvalidData`, sıfır bayt için `InvalidArgument`.
 
 ### Ini struct
 
@@ -151,6 +155,8 @@ Ayarları metin yapar; özgün metnin yorumları ve düzeni korunmaz.
 
 **Hatalar**: Programın koyduğu bir ad ya da değer yazılamaz.
 
+**Hata tipi**: `InvalidArgument`.
+
 ### newIni
 
 ```saqut signature
@@ -173,6 +179,8 @@ Dosyayı okur ve ortamda henüz olmayan değişkenleri ayarlar: programın başl
 
 **Hatalar**: Dosya okunamaz ya da hatalıdır; o zaman hiçbir şey ayarlanmaz.
 
+**Hata tipi**: Dosyadaki hata için `InvalidData`; öteki durumlarda sistemin nedeni.
+
 ### parseEnvFile
 
 ```saqut signature
@@ -189,6 +197,8 @@ Result<EnvEntry[]> parseEnvFile(
 
 **Hatalar**: Bir satır bozuktur ya da metinde sıfır bayt vardır; ileti satır ve sütunu söyler.
 
+**Hata tipi**: `InvalidData`.
+
 ### parseToml
 
 ```saqut signature
@@ -202,6 +212,8 @@ TOML 1.0.0 metnini katı biçimde okur ve tablosunu verir.
 - **text** (`string`): metin
 
 **Hatalar**: Sözdizimi hatası, iki kez tanımlanan anahtar, 64 biti aşan sayı, olmayan tarih, 512'den derin iç içelik ya da UTF-8 olmayan metin. İleti satır ve sütunu söyler.
+
+**Hata tipi**: Fazla derin iç içelik için `LimitReached`, öteki durumlar için `InvalidData`.
 
 ### Toml struct
 
@@ -295,6 +307,8 @@ Bu değer, metin olarak.
 
 **Hatalar**: Değer başka türdendir.
 
+**Hata tipi**: `InvalidData`.
+
 #### Toml.asBool
 
 ```saqut signature
@@ -304,6 +318,8 @@ Result<bool> asBool()
 Bu değer, `bool` olarak.
 
 **Hatalar**: Değer başka türdendir.
+
+**Hata tipi**: `InvalidData`.
 
 #### Toml.asInt
 
@@ -315,6 +331,8 @@ Bu değer, `int` olarak.
 
 **Hatalar**: Değer başka türdendir.
 
+**Hata tipi**: `InvalidData`.
+
 #### Toml.asLong
 
 ```saqut signature
@@ -324,6 +342,8 @@ Result<long> asLong()
 Bu değer, `long` olarak.
 
 **Hatalar**: Değer başka türdendir.
+
+**Hata tipi**: `InvalidData`.
 
 #### Toml.asDouble
 
@@ -335,6 +355,8 @@ Bu değer, `double` olarak.
 
 **Hatalar**: Değer başka türdendir.
 
+**Hata tipi**: `InvalidData`.
+
 #### Toml.asDate
 
 ```saqut signature
@@ -344,6 +366,8 @@ Result<string> asDate()
 Bu değer, tarih ya da saat, dosyada yazıldığı gibi olarak.
 
 **Hatalar**: Değer başka türdendir.
+
+**Hata tipi**: `InvalidData`.
 
 #### Toml.has
 
@@ -371,6 +395,8 @@ Anahtarın değeri. `get("a.b")`, `a` içindeki `b`'yi değil `a.b` adlı anahta
 
 **Hatalar**: Değer tablo değildir ya da anahtar yoktur.
 
+**Hata tipi**: `InvalidData`.
+
 #### Toml.getString
 
 ```saqut signature
@@ -384,6 +410,8 @@ Result<string> getString(name : string)
 - **name** (`string`): anahtar
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+**Hata tipi**: `InvalidData`.
 
 #### Toml.getBool
 
@@ -399,6 +427,8 @@ Result<bool> getBool(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
+**Hata tipi**: `InvalidData`.
+
 #### Toml.getInt
 
 ```saqut signature
@@ -412,6 +442,8 @@ Result<int> getInt(name : string)
 - **name** (`string`): anahtar
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+**Hata tipi**: `InvalidData`.
 
 #### Toml.getLong
 
@@ -427,6 +459,8 @@ Result<long> getLong(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
+**Hata tipi**: `InvalidData`.
+
 #### Toml.getDouble
 
 ```saqut signature
@@ -440,6 +474,8 @@ Result<double> getDouble(name : string)
 - **name** (`string`): anahtar
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+**Hata tipi**: `InvalidData`.
 
 #### Toml.getDate
 
@@ -455,6 +491,8 @@ Result<string> getDate(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
+**Hata tipi**: `InvalidData`.
+
 #### Toml.items
 
 ```saqut signature
@@ -464,6 +502,8 @@ Result<Toml[]> items()
 Dizinin değerleri: kopya değil, kendi listesi.
 
 **Hatalar**: Değer dizi değildir.
+
+**Hata tipi**: `InvalidData`.
 
 #### Toml.keys
 
@@ -475,6 +515,8 @@ Tablonun anahtarlarının kopyası, sırayla.
 
 **Hatalar**: Değer tablo değildir.
 
+**Hata tipi**: `InvalidData`.
+
 #### Toml.count
 
 ```saqut signature
@@ -484,6 +526,8 @@ Result<int> count()
 Dizinin eleman ya da tablonun anahtar sayısı.
 
 **Hatalar**: Değer ikisi de değildir.
+
+**Hata tipi**: `InvalidData`.
 
 #### Toml.set
 
@@ -533,6 +577,8 @@ Result<string> toString()
 Değeri TOML metni yapar; tabloda önce düz anahtarlar, sonra bölümler.
 
 **Hatalar**: Metin UTF-8 değildir, ağaç 512'den derindir ya da çıktı 100 MB'ı aşar.
+
+**Hata tipi**: Fazla derin iç içelik için `LimitReached`, öteki durumlar için `InvalidData`.
 
 ### newTomlTable
 

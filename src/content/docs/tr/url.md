@@ -11,6 +11,8 @@ tableOfContents:
 
 Adlar `"url"`'den import ister; metotlar istemez.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### parseUrl
 
 ```saqut signature
@@ -24,6 +26,8 @@ Tam bir adresi parçalarına ayırır.
 - **text** (`string`): adres
 
 **Hatalar**: `scheme://` yoktur, host yoktur (yalnız `file` hostsuz olabilir) ya da izin verilmeyen karakter vardır.
+
+**Hata tipi**: `InvalidData`.
 
 ### Url
 
@@ -76,6 +80,8 @@ Bir sayfadaki bağlantının gösterdiği adres.
 - **reference** (`string`): bağlantı, örneğin `Location` başlığı
 
 **Hatalar**: Taban ya da bağlantı geçerli adres değildir.
+
+**Hata tipi**: `InvalidData`.
 
 ### parseQuery
 

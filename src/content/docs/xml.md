@@ -11,6 +11,8 @@ tableOfContents:
 
 `parseXml`, `newXmlNode` and the type names need an import from `"xml"`; methods need none.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### parseXml
 
 ```saqut signature
@@ -24,6 +26,8 @@ Gives the outermost element of a document.
 - **text** (`string`): the XML text
 
 **Errors**: The text is not well formed, has a DOCTYPE or nests deeper than 512; the message names line and column.
+
+**Error type**: `InvalidData`.
 
 ### XmlNode
 
@@ -69,6 +73,8 @@ The one child of this name.
 - **name** (`string`): element name
 
 **Errors**: There is none, or more than one.
+
+**Error type**: `InvalidData`.
 
 #### XmlNode.attribute
 
@@ -139,6 +145,8 @@ Result<string> toString()
 The element as XML, without a declaration or added white space.
 
 **Errors**: A bad name or character, invalid UTF-8, a repeated attribute or nesting over 512.
+
+**Error type**: `InvalidData`.
 
 ### newXmlNode
 

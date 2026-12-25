@@ -19,6 +19,8 @@ All three parse a `string`. Read a file first with [`fs`](/fs/) and [`utf8`](/en
 
 Import `loadEnvFile` and `parseEnvFile` from `"dotenv"`, the INI names from `"ini"` and the TOML names from `"toml"`. Methods need none.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### parseIni
 
 ```saqut signature
@@ -32,6 +34,8 @@ Reads INI text. The format is described under [INI](/config/#ini).
 - **text** (`string`): the text
 
 **Errors**: A line is malformed or the text has a zero byte; the message names line and column.
+
+**Error type**: `InvalidData` for a malformed line, `InvalidArgument` for a zero byte.
 
 ### Ini struct
 
@@ -151,6 +155,8 @@ The settings as text; comments and layout of the original are not kept.
 
 **Errors**: A name or value set by the program cannot be written.
 
+**Error type**: `InvalidArgument`.
+
 ### newIni
 
 ```saqut signature
@@ -173,6 +179,8 @@ Reads a file and sets the variables the environment does not have yet: what the 
 
 **Errors**: The file cannot be read or has a mistake; then nothing is set.
 
+**Error type**: `InvalidData` for a mistake in the file; otherwise the system's reason.
+
 ### parseEnvFile
 
 ```saqut signature
@@ -189,6 +197,8 @@ Gives the pairs of a `.env` text in order, repeats included. A name has ASCII le
 
 **Errors**: A line is malformed or the text has a zero byte; the message names line and column.
 
+**Error type**: `InvalidData`.
+
 ### parseToml
 
 ```saqut signature
@@ -202,6 +212,8 @@ Reads TOML 1.0.0 text strictly and gives its table.
 - **text** (`string`): the text
 
 **Errors**: A syntax mistake, a key defined twice, a number beyond 64 bits, a date that does not exist, over 512 levels, or text that is not UTF-8. The message names line and column.
+
+**Error type**: `LimitReached` for too deep nesting, `InvalidData` for the other cases.
 
 ### Toml struct
 
@@ -295,6 +307,8 @@ This value as a string.
 
 **Errors**: The value is of another kind.
 
+**Error type**: `InvalidData`.
+
 #### Toml.asBool
 
 ```saqut signature
@@ -304,6 +318,8 @@ Result<bool> asBool()
 This value as a `bool`.
 
 **Errors**: The value is of another kind.
+
+**Error type**: `InvalidData`.
 
 #### Toml.asInt
 
@@ -315,6 +331,8 @@ This value as a `int`.
 
 **Errors**: The value is of another kind.
 
+**Error type**: `InvalidData`.
+
 #### Toml.asLong
 
 ```saqut signature
@@ -324,6 +342,8 @@ Result<long> asLong()
 This value as a `long`.
 
 **Errors**: The value is of another kind.
+
+**Error type**: `InvalidData`.
 
 #### Toml.asDouble
 
@@ -335,6 +355,8 @@ This value as a `double`.
 
 **Errors**: The value is of another kind.
 
+**Error type**: `InvalidData`.
+
 #### Toml.asDate
 
 ```saqut signature
@@ -344,6 +366,8 @@ Result<string> asDate()
 This value as a date or time, as the file wrote it.
 
 **Errors**: The value is of another kind.
+
+**Error type**: `InvalidData`.
 
 #### Toml.has
 
@@ -371,6 +395,8 @@ The value of a key. `get("a.b")` asks for a key named `a.b`, not for `b` inside 
 
 **Errors**: The value is not a table, or the key is missing.
 
+**Error type**: `InvalidData`.
+
 #### Toml.getString
 
 ```saqut signature
@@ -384,6 +410,8 @@ Result<string> getString(name : string)
 - **name** (`string`): the key
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
+
+**Error type**: `InvalidData`.
 
 #### Toml.getBool
 
@@ -399,6 +427,8 @@ Result<bool> getBool(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
+**Error type**: `InvalidData`.
+
 #### Toml.getInt
 
 ```saqut signature
@@ -412,6 +442,8 @@ Result<int> getInt(name : string)
 - **name** (`string`): the key
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
+
+**Error type**: `InvalidData`.
 
 #### Toml.getLong
 
@@ -427,6 +459,8 @@ Result<long> getLong(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
+**Error type**: `InvalidData`.
+
 #### Toml.getDouble
 
 ```saqut signature
@@ -440,6 +474,8 @@ Result<double> getDouble(name : string)
 - **name** (`string`): the key
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
+
+**Error type**: `InvalidData`.
 
 #### Toml.getDate
 
@@ -455,6 +491,8 @@ Result<string> getDate(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
+**Error type**: `InvalidData`.
+
 #### Toml.items
 
 ```saqut signature
@@ -464,6 +502,8 @@ Result<Toml[]> items()
 The values of an array: its own list, not a copy.
 
 **Errors**: The value is not an array.
+
+**Error type**: `InvalidData`.
 
 #### Toml.keys
 
@@ -475,6 +515,8 @@ A copy of the keys of a table, in order.
 
 **Errors**: The value is not a table.
 
+**Error type**: `InvalidData`.
+
 #### Toml.count
 
 ```saqut signature
@@ -484,6 +526,8 @@ Result<int> count()
 The number of items of an array or keys of a table.
 
 **Errors**: The value is neither.
+
+**Error type**: `InvalidData`.
 
 #### Toml.set
 
@@ -533,6 +577,8 @@ Result<string> toString()
 The value as TOML text; for a table, plain keys first, then sections.
 
 **Errors**: A string is not UTF-8, the tree is deeper than 512, or the text would pass 100 MB.
+
+**Error type**: `LimitReached` for too deep nesting, `InvalidData` for the other cases.
 
 ### newTomlTable
 

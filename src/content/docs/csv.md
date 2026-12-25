@@ -11,6 +11,8 @@ tableOfContents:
 
 Names need an import from `"csv"`; methods need none. Every value is text: no types are guessed.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### parseCsv
 
 ```saqut signature
@@ -29,6 +31,8 @@ Reads a table whose first line names the columns. A value in quotes may hold the
 - **separator** (`string`): one ASCII character other than `"` and line breaks; the default is `,`
 
 **Errors**: The text is empty or malformed, rows differ in length, or a column name is empty or repeated. The message names the line and column. Another separator than allowed is an error too.
+
+**Error type**: `InvalidData` for a wrong text, `InvalidArgument` for a wrong separator.
 
 ### Csv
 
@@ -100,6 +104,8 @@ The value in the column of this name.
 
 **Errors**: There is no such column.
 
+**Error type**: `NotFound`.
+
 #### CsvRow.has
 
 ```saqut signature
@@ -141,6 +147,8 @@ Reads a text without a line of names; every line is a row. All rows must have as
 
 **Errors**: The text is empty or malformed, or rows differ in length.
 
+**Error type**: `InvalidData` for a wrong text, `InvalidArgument` for a wrong separator.
+
 ### newCsv
 
 ```saqut signature
@@ -158,6 +166,8 @@ Makes a table from column names and rows, to be written with [`Csv.toString`](/c
 - **rows** (`string[][]`): the rows of values
 
 **Errors**: No column, an empty or repeated name, or a row with another number of values.
+
+**Error type**: `InvalidArgument`.
 
 ## First example
 

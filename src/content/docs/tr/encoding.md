@@ -14,6 +14,8 @@ Arkanızdan bir çeviri yapılmaz: kodlamayı siz seçer, siz çağırırsınız
 `encode` ve `decode` `"utf8"` ya da `"latin1"`'den import edilir; adları aynıdır.
 Bu adlar `"encoding"`'den import ister.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### encode
 
 ```saqut signature
@@ -44,6 +46,8 @@ Baytları metne çevirir.
 
 **Hatalar**: `utf8`: baytlar geçerli UTF-8 değildir; ileti yerini söyler. `latin1` her baytı kabul eder.
 
+**Hata tipi**: `InvalidData`.
+
 ### base64Encode
 
 ```saqut signature
@@ -69,6 +73,8 @@ Dolgulu base64'ü bayta çevirir.
 - **text** (`string`): metin
 
 **Hatalar**: Boşluk, satır sonu, yanlış uzunluk ya da dolgu veya başka karakter.
+
+**Hata tipi**: `InvalidData`.
 
 ### base64UrlEncode
 
@@ -98,6 +104,8 @@ O biçimi `=` ile ya da `=` olmadan okur.
 
 **Hatalar**: [`base64Decode`](/tr/encoding/#base64decode) kadar katıdır.
 
+**Hata tipi**: `InvalidData`.
+
 ### hexEncode
 
 ```saqut signature
@@ -124,6 +132,8 @@ Onaltılık rakam çiftlerini bayta çevirir.
 
 **Hatalar**: Tek sayıda rakam ya da başka karakter; boşluk ve `0x` de.
 
+**Hata tipi**: `InvalidData`.
+
 ### urlEncode
 
 ```saqut signature
@@ -149,6 +159,8 @@ Result<string> urlDecode(text : string)
 - **text** (`string`): metin
 
 **Hatalar**: İki onaltılık rakamı olmayan `%` ya da UTF-8 olmayan sonuç.
+
+**Hata tipi**: `InvalidData`.
 
 ### htmlEscape
 

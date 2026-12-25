@@ -47,6 +47,8 @@ The number 7 appears as `7, 0, 0, 0`: the lowest byte comes first. This order is
 
 Every name needs an import from `"buffer"`; methods need none.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### newBuffer
 
 ```saqut signature
@@ -221,6 +223,8 @@ Reads one byte.
 
 **Errors**: Not enough bytes left. The position does not move.
 
+**Error type**: `InvalidData`.
+
 #### BufferReader.readShort
 
 ```saqut signature
@@ -230,6 +234,8 @@ Result<int> readShort()
 Reads two bytes as a number from 0 to 65535.
 
 **Errors**: Not enough bytes left. The position does not move.
+
+**Error type**: `InvalidData`.
 
 #### BufferReader.readInt
 
@@ -241,6 +247,8 @@ Reads four bytes. For a `uint` use `value as uint`.
 
 **Errors**: Not enough bytes left. The position does not move.
 
+**Error type**: `InvalidData`.
+
 #### BufferReader.readLong
 
 ```saqut signature
@@ -251,6 +259,8 @@ Reads eight bytes. For a `ulong` use `value as ulong`.
 
 **Errors**: Not enough bytes left. The position does not move.
 
+**Error type**: `InvalidData`.
+
 #### BufferReader.readDouble
 
 ```saqut signature
@@ -260,6 +270,8 @@ Result<double> readDouble()
 Reads a `double` from eight bytes.
 
 **Errors**: Not enough bytes left. The position does not move.
+
+**Error type**: `InvalidData`.
 
 #### BufferReader.readBytes
 
@@ -275,6 +287,8 @@ Gives the next `count` bytes as a new array.
 
 **Errors**: `count` is negative, or not enough bytes are left. The position does not move.
 
+**Error type**: `InvalidArgument` for a negative `count`, `InvalidData` when bytes are missing.
+
 #### BufferReader.readString
 
 ```saqut signature
@@ -284,6 +298,8 @@ Result<string> readString()
 Reads what [`Buffer.writeString`](/buffer/#bufferwritestring) wrote.
 
 **Errors**: The length does not fit what is left, or the bytes are not UTF-8 text. The position does not move.
+
+**Error type**: `InvalidData`.
 
 ## Writing and reading every type
 

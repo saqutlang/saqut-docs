@@ -11,6 +11,8 @@ tableOfContents:
 
 `json` modülünün dışa aktardığı bütün adlar. Metotlar için import gerekmez.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### parseJson
 
 ```saqut signature
@@ -26,6 +28,8 @@ Metnin tamamını bir JSON değeri olarak okur. Metin standarda uymalıdır: yor
 **Dönüş**: bir [`Json`](/tr/json/#json).
 
 **Hatalar**: Metin geçerli JSON değilse; ileti satırı, sütunu ve neyin beklendiğini söyler.
+
+**Hata tipi**: 512'den çok düzey için `LimitReached`, öteki durumlar için `InvalidData`.
 
 ### newJsonObject
 
@@ -137,6 +141,8 @@ Metni verir.
 
 **Hatalar**: Değer metin değilse.
 
+**Hata tipi**: `InvalidData`.
+
 #### Json.asBool
 
 ```saqut signature
@@ -148,6 +154,8 @@ Result<bool> asBool()
 **Dönüş**: değer.
 
 **Hatalar**: Değer `true` ya da `false` değilse.
+
+**Hata tipi**: `InvalidData`.
 
 #### Json.asInt
 
@@ -161,6 +169,8 @@ Sayıyı `int` olarak verir. Sayı siz isteyene kadar metin olarak durur; yolda 
 
 **Hatalar**: Değer sayı değilse, nokta ya da üs ile yazılmışsa veya `int` türüne sığmıyorsa.
 
+**Hata tipi**: `InvalidData`.
+
 #### Json.asLong
 
 ```saqut signature
@@ -173,6 +183,8 @@ Result<long> asLong()
 
 **Hatalar**: Değer sayı değilse, nokta ya da üs ile yazılmışsa veya `long` türüne sığmıyorsa.
 
+**Hata tipi**: `InvalidData`.
+
 #### Json.asDouble
 
 ```saqut signature
@@ -184,6 +196,8 @@ Sayıyı `double` olarak verir.
 **Dönüş**: sayı.
 
 **Hatalar**: Değer sayı değilse.
+
+**Hata tipi**: `InvalidData`.
 
 #### Json.has
 
@@ -215,6 +229,8 @@ Bir alanın değerini verir.
 
 **Hatalar**: Değer nesne değilse ya da alan yoksa.
 
+**Hata tipi**: `InvalidData`.
+
 #### Json.getString
 
 ```saqut signature
@@ -230,6 +246,8 @@ Result<string> getString(name : string)
 **Dönüş**: metin.
 
 **Hatalar**: Alan yoksa ya da metin değilse veya değer nesne değilse.
+
+**Hata tipi**: `InvalidData`.
 
 #### Json.getBool
 
@@ -247,6 +265,8 @@ Result<bool> getBool(name : string)
 
 **Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asBool`](/tr/json/#jsonasbool) ile aynı.
 
+**Hata tipi**: `InvalidData`.
+
 #### Json.getInt
 
 ```saqut signature
@@ -262,6 +282,8 @@ Result<int> getInt(name : string)
 **Dönüş**: sayı.
 
 **Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asInt`](/tr/json/#jsonasint) ile aynı.
+
+**Hata tipi**: `InvalidData`.
 
 #### Json.getLong
 
@@ -279,6 +301,8 @@ Result<long> getLong(name : string)
 
 **Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asLong`](/tr/json/#jsonaslong) ile aynı.
 
+**Hata tipi**: `InvalidData`.
+
 #### Json.getDouble
 
 ```saqut signature
@@ -295,6 +319,8 @@ Result<double> getDouble(name : string)
 
 **Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asDouble`](/tr/json/#jsonasdouble) ile aynı.
 
+**Hata tipi**: `InvalidData`.
+
 #### Json.items
 
 ```saqut signature
@@ -306,6 +332,8 @@ Listenin değerlerini verir. Listenin kendi dizisidir; sonraki `push` onda gör�
 **Dönüş**: bir [`Json`](/tr/json/#json) dizisi.
 
 **Hatalar**: Değer liste değilse.
+
+**Hata tipi**: `InvalidData`.
 
 #### Json.keys
 
@@ -319,6 +347,8 @@ Nesnenin alan adlarını, okunma ya da yazılma sırasıyla verir.
 
 **Hatalar**: Değer nesne değilse.
 
+**Hata tipi**: `InvalidData`.
+
 #### Json.count
 
 ```saqut signature
@@ -330,6 +360,8 @@ Listenin öğelerini ya da nesnenin alanlarını sayar.
 **Dönüş**: sayı.
 
 **Hatalar**: Değer ne liste ne nesne ise.
+
+**Hata tipi**: `InvalidData`.
 
 #### Json.set
 
@@ -406,6 +438,8 @@ Değeri boşluksuz JSON olarak yazar.
 
 **Hatalar**: Bir metin ya da ad UTF-8 değilse, bir sayı sonsuz ya da "sayı değil" ise veya 512'den çok düzey varsa (kendini içeren liste de böyledir).
 
+**Hata tipi**: 512'den çok düzey için `LimitReached`, öteki durumlar için `InvalidData`.
+
 #### Json.toPrettyString
 
 ```saqut signature
@@ -417,6 +451,8 @@ Result<string> toPrettyString()
 **Dönüş**: metin.
 
 **Hatalar**: [`Json.toString`](/tr/json/#jsontostring) ile aynı.
+
+**Hata tipi**: 512'den çok düzey için `LimitReached`, öteki durumlar için `InvalidData`.
 
 ## İlk örnek
 

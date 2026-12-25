@@ -11,6 +11,8 @@ tableOfContents:
 
 Adlar `"csv"`'den import ister; metotlar istemez. Her değer metindir: tip tahmini yapılmaz.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### parseCsv
 
 ```saqut signature
@@ -29,6 +31,8 @@ Result<Csv> parseCsv(
 - **separator** (`string`): `"` ve satır sonu dışında tek bir ASCII karakter; varsayılan `,`
 
 **Hatalar**: Metin boş ya da bozuktur, satır uzunlukları farklıdır ya da sütun adı boş veya yinelenmiştir. İleti satır ve sütunu söyler. İzin verilmeyen ayırıcı da hatadır.
+
+**Hata tipi**: Hatalı metin için `InvalidData`, hatalı ayırıcı için `InvalidArgument`.
 
 ### Csv
 
@@ -100,6 +104,8 @@ Bu adlı sütundaki değer.
 
 **Hatalar**: Böyle bir sütun yoktur.
 
+**Hata tipi**: `NotFound`.
+
 #### CsvRow.has
 
 ```saqut signature
@@ -141,6 +147,8 @@ Ad satırı olmayan metni okur; her satır bir kayıttır. Bütün satırlar ilk
 
 **Hatalar**: Metin boş ya da bozuktur veya satır uzunlukları farklıdır.
 
+**Hata tipi**: Hatalı metin için `InvalidData`, hatalı ayırıcı için `InvalidArgument`.
+
 ### newCsv
 
 ```saqut signature
@@ -158,6 +166,8 @@ Sütun adları ve satırlardan tablo kurar; [`Csv.toString`](/tr/csv/#csvtostrin
 - **rows** (`string[][]`): değer satırları
 
 **Hatalar**: Sütun yoktur, ad boş ya da yinelenmiştir veya bir satırın değer sayısı farklıdır.
+
+**Hata tipi**: `InvalidArgument`.
 
 ## İlk örnek
 

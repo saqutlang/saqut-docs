@@ -11,6 +11,8 @@ Programın adından sonra yazılan sözcükler, `greet --loud Ada`'daki gibi, on
 
 [`newCli`](/tr/cli-module/#newcli) `"cli"`'den import ister; metotlar istemez. Bildirimdeki hataları [`Cli.parse`](/tr/cli-module/#cliparse) bildirir.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### newCli
 
 ```saqut signature
@@ -167,6 +169,8 @@ Komut satırı sözcüklerini okur; genellikle [`sys`](/tr/sys/) `args()`. `--he
 - **words** (`string[]`): sözcükler
 
 **Hatalar**: Bir sözcük yanlıştır ya da zorunlu argüman eksiktir (ileti adını söyler) ya da bildirimde hata vardır.
+
+**Hata tipi**: `InvalidArgument`.
 
 #### Cli.help
 

@@ -11,6 +11,8 @@ The words written after a program's name, as in `greet --loud Ada`, are its **co
 
 [`newCli`](/cli-module/#newcli) needs an import from `"cli"`; methods need none. Mistakes in a declaration are reported by [`Cli.parse`](/cli-module/#cliparse).
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### newCli
 
 ```saqut signature
@@ -167,6 +169,8 @@ Reads the words of a command line, usually `args()` of [`sys`](/sys/). `--help` 
 - **words** (`string[]`): the words
 
 **Errors**: A word is wrong or a required argument is missing (the message names it), or the declaration has a mistake.
+
+**Error type**: `InvalidArgument`.
 
 #### Cli.help
 
