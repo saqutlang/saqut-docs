@@ -112,9 +112,9 @@ DB_PORT = 5432
 PASSWORD = p#ss $word
 ```
 
-`Result<EnvEntry[]> parseEnvFile(text : string)` çiftleri sırayla verir. `EnvEntry` `sys` modülündendir; `name` ve `value` alanları vardır. Satır `export` ile başlayabilir. Hiçbir şey açılmaz: `$HOME` yazıldığı gibi kalır.
+- `Result<EnvEntry[]> parseEnvFile(text : string)`<br />çiftleri sırayla verir. `EnvEntry` `sys` modülündendir; `name` ve `value` alanları vardır. Satır `export` ile başlayabilir. Hiçbir şey açılmaz: `$HOME` yazıldığı gibi kalır.
 
-`Result<void> loadEnvFile(path : string)` dosyayı okur ve henüz ayarlanmamış değişkenleri ayarlar. Programın başlatıldığı ortam dosyadan önce gelir.
+- `Result<void> loadEnvFile(path : string)`<br />dosyayı okur ve henüz ayarlanmamış değişkenleri ayarlar. Programın başlatıldığı ortam dosyadan önce gelir.
 
 ```saqut title="envload.sqt"
 import { loadEnvFile } from "dotenv";

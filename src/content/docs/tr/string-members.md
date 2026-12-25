@@ -95,7 +95,7 @@ bbb
 | `string toUpper(language)`, `toLower(language)` | `"tr"` ya da `"az"` ile noktalı ve noktasız i | |
 | `bool equalsIgnoreCase(other)` | büyük küçük harf dışında eşit | |
 
-`string fromCodePoint(point : uint)` `codePoint`'in tersidir; `import { fromCodePoint } from "string";` ile alınır. Harf olmayan bir sayıda panik verir.
+- `string fromCodePoint(point : uint)`<br />`codePoint`'in tersidir; `import { fromCodePoint } from "string";` ile alınır. Harf olmayan bir sayıda panik verir.
 
 ```saqut title="str.sqt"
 import { fromCodePoint } from "string";

@@ -167,6 +167,8 @@ Bir üye ya da `for..in` gezerken dizinin eleman sayısını değiştirmek panic
 
 Karşılaştıran üyeler `Equatable` ya da `Comparable` eleman ister. `zip` `first` ve `second` alanlı `Pair<A, B>` değerleri verir; `int[] range(start, stop)` `start`'tan `stop`'a kadar (`stop` hariç) sayıları verir. İkisini kullanırken import edin: `import { range, Pair } from "array";`.
 
+- `struct Pair<A, B>`<br />`first : A`, `second : B`; `zip`'in verdiği değer
+
 ```saqut title="arr.sqt"
 import { range, Pair } from "array";
 

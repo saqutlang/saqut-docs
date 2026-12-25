@@ -61,7 +61,15 @@ hi
 - `BufferReader newBufferReader(data : byte[], bigEndian : bool)`
 - `int remaining()`<br />henüz okunmamış bayt sayısı
 
-Şunların her biri bir [`Result`](/tr/errors/) döndürür: `readByte()`, `readShort()` (0 ile 65535 arası), `readInt()`, `readLong()`, `readDouble()`, `readBytes(count : int)`, `readString()`.
+Şunların her biri bir [`Result`](/tr/errors/) döndürür:
+
+- `Result<byte> readByte()`
+- `Result<int> readShort()`<br />0 ile 65535 arası
+- `Result<int> readInt()`
+- `Result<long> readLong()`
+- `Result<double> readDouble()`
+- `Result<byte[]> readBytes(count : int)`
+- `Result<string> readString()`
 
 ```saqut title="all.sqt"
 import { newBuffer, newBufferReader, Buffer, BufferReader } from "buffer";

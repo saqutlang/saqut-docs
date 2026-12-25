@@ -40,6 +40,8 @@ int main() {
 - `httpListen(address, port)` sunucuyu açar. `127.0.0.1`, yalnız kendi bilgisayarınız ulaşabilir demektir; `0.0.0.0` ağa açar. Port `0` verilirse sistem boş bir port seçer, hangisi olduğunu `server.port` söyler.
 - `server.accept()` sıradaki isteği bekler. `server.close()` sonrasında `null` verir, döngü biter.
 - `exchange.request` istenen şeydir; `exchange.reply(...)` yanıtlar.
+- `struct HttpServer`<br />dinleyen sunucu; `port` gerçekte aldığı porttur
+- `struct HttpExchange`<br />bir istek ve onu yanıtlamanın yolu
 
 Bu sayfadaki öteki örnekler kendi sunucularına istek gönderir; böylece çalıştırıp sonucu görebilirsiniz. `spawn serve(copy server)` sunucuyu başka bir [thread](/tr/threads/)'de çalıştırır, `main` ise istemci olur.
 
@@ -168,6 +170,7 @@ GET /users/42/posts -> 404 not found
 - `textResponse(status, text)` düz metin yanıtı yapar.
 - `headerValue(headers, name)` o addaki ilk başlığı (büyük küçük harf fark etmez) ya da `null` verir. İsteğin başlık adları küçük harflidir.
 - `matchPath("/users/:id", path)` `:adlar`ın yerinde duran parçaları verir; yolun şekli başkaysa `null`.
+- `struct HttpRequest`<br />istenen şey: `method`, `path`, `query`, `headers`, `body`
 
 `exchange.address` istemcinin sayısal adresidir (araya vekil sunucu varsa onunki).
 
@@ -242,9 +245,9 @@ int main() {
 
 ## Dosyalar
 
-`fileResponse(folder, request)` klasörün altındaki bir dosyayla yanıt verir: klasör için `index.html`, olmayan ya da adı `.` ile başlayan için 404, yalnız `GET` ve `HEAD`. Dosyanın tamamını belleğe okur.
+- `HttpResponse fileResponse(root : string, request : HttpRequest)`<br />klasörün altındaki bir dosyayla yanıt verir: klasör için `index.html`, olmayan ya da adı `.` ile başlayan için 404, yalnız `GET` ve `HEAD`. Dosyanın tamamını belleğe okur.
 
-`exchange.replyFile(path)` dosyayı parça parça gönderir; büyük dosya belleği doldurmaz. `Range` (dosyanın bir bölümü, durum 206) ve `ETag` / `Last-Modified` (istemcide dosya zaten varsa durum 304) işlerini de yapar. İkinci argüman başlık ekler. Yol olduğu gibi kullanılır; onu doğrudan istekten kurmayın.
+- `Result<void> replyFile(path : string)`, `Result<void> replyFile(path : string, headers : HttpHeader[])`<br />dosyayı parça parça gönderir; büyük dosya belleği doldurmaz. `Range` (dosyanın bir bölümü, durum 206) ve `ETag` / `Last-Modified` (istemcide dosya zaten varsa durum 304) işlerini de yapar. İkinci argüman başlık ekler. Yol olduğu gibi kullanılır; onu doğrudan istekten kurmayın.
 
 ```saqut title="files.sqt"
 import { httpListen, httpFetch, fileResponse, mimeType, headerValue, HttpServer,
@@ -330,11 +333,14 @@ image/png
 application/octet-stream
 ```
 
-`mimeType(path)` uzantının karşılık geldiği içerik tipidir.
+- `string mimeType(path : string)`<br />uzantının karşılık geldiği içerik tipidir.
 
 ## Formlar
 
-Tarayıcı basit bir formu `application/x-www-form-urlencoded` olarak gönderir. `request.formPairs()` onu çözer, `request.queryPairs()` adresin `?` sonrasını çözer. İkisi de [url](/tr/url/) modülünün `QueryPair` dizisini verir.
+Tarayıcı basit bir formu `application/x-www-form-urlencoded` olarak gönderir. İsteğin şu iki metodu onu çözer. İkisi de [url](/tr/url/) modülünün `QueryPair` dizisini verir.
+
+- `Result<QueryPair[]> formPairs()`<br />gövdedeki formun alanları
+- `QueryPair[] queryPairs()`<br />adresin `?` sonrası
 
 ```saqut title="form.sqt"
 import { httpListen, httpFetch, textResponse, HttpServer, HttpExchange, HttpRequest, HttpResponse,
@@ -402,7 +408,10 @@ form city=İzmir
 
 **Çerez** (cookie), sunucunun tarayıcıdan saklamasını ve sonraki isteklerde geri göndermesini istediği küçük bir değerdir.
 
-`cookies(request)` istemcinin gönderdiği çerezleri verir. `setCookie(name, value, options)` `Set-Cookie` başlığını kurar. `CookieOptions`: `path`, `domain`, `maxAge` (saniye), `httpOnly`, `secure`, `sameSite` (`"Strict"`, `"Lax"`, `"None"`); hepsi verilmeyebilir.
+- `QueryPair[] cookies(request : HttpRequest)`<br />istemcinin gönderdiği çerezler
+- `Result<HttpHeader> setCookie(name : string, value : string, options : CookieOptions)`<br />`Set-Cookie` başlığını kurar
+
+`CookieOptions`: `path`, `domain`, `maxAge` (saniye), `httpOnly`, `secure`, `sameSite` (`"Strict"`, `"Lax"`, `"None"`); hepsi verilmeyebilir.
 
 ```saqut title="cookie.sqt"
 import { httpListen, httpFetch, textResponse, headerValue, cookies, setCookie, HttpServer,
