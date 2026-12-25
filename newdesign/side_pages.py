@@ -1,4 +1,4 @@
-"""The pages "What is saQut" and "Roadmap" of /newdesign/: their words, examples and HTML.
+"""The pages "What is saQut" and "Roadmap" (newdesign/build.py): their words, examples and HTML.
 
 usage: python3 newdesign/side_pages.py <saqut>     runs every example of the tour and compares its output
 """

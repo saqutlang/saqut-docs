@@ -1,4 +1,4 @@
-// The movement and the search of the /newdesign/ pages. Without this file, or with "reduce motion",
+// The movement and the search of the pages in this folder. Without this file, or with "reduce motion",
 // every scene is an ordinary section that shows its last state.
 const root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -336,6 +336,8 @@ if (speed) {
 		detail.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
 	}));
 	against('Go');
+	// links to one program of the older page, which is now one address below
+	if (location.hash && !document.getElementById(decodeURIComponent(location.hash.slice(1)))) location.replace('programs/' + location.hash);
 	show('fib');
 }
 

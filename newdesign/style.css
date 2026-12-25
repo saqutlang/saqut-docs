@@ -1,4 +1,4 @@
-/* The /newdesign/ pages. Written by hand; newdesign/build.py copies it next to the pages. */
+/* The pages that are not documentation. Written by hand; newdesign/build.py copies it to dist/pages/. */
 :root {
 	--ink: #33263d;
 	--soft: #6d5c78;
