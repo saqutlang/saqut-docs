@@ -4,6 +4,7 @@
 usage: python3 newdesign/build.py     run it after a change in this folder, before `npm run build`
 The measured times come from src/content/docs/benchmarks.md; nothing is typed twice.
 """
+import hashlib
 import html
 import json
 import re
@@ -97,6 +98,8 @@ INSTALL = f'''mkdir -p ~/.local/share ~/.local/bin && cd ~/.local/share
 curl -LO https://github.com/saqutlang/saqut/releases/download/v{VERSION}/saqut-{VERSION}-linux-x86_64.tar.gz
 tar -xzf saqut-{VERSION}-linux-x86_64.tar.gz
 ln -sfn ~/.local/share/saqut-{VERSION}-linux-x86_64/bin/saqut ~/.local/bin/saqut'''
+# the web server lets browsers keep these files for long, so a changed file needs a new address
+VERSIONS = {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()[:8] for name in ('style.css', 'app.js')}
 LENS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>'
 
 
@@ -132,8 +135,8 @@ def shell(t, body, page):
 <meta name="description" content="{about}">
 <meta name="theme-color" content="#ffdbe6">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/newdesign/style.css">
-<script type="module" src="/newdesign/app.js"></script>
+<link rel="stylesheet" href="/newdesign/style.css?v={VERSIONS["style.css"]}">
+<script type="module" src="/newdesign/app.js?v={VERSIONS["app.js"]}"></script>
 </head>
 <body>
 <a class="skip" href="#main">{t['skip']}</a>
