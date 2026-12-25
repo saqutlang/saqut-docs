@@ -57,7 +57,7 @@
 - [What Is a Program](https://saqut.com/program/): A program is a list of instructions the computer carries out in order.
 - [random](https://saqut.com/random/): Random numbers: repeatable ones and safe ones for secrets.
 - [regex](https://saqut.com/regex/): Find, replace and split text with regular expressions.
-- [Roadmap](https://saqut.com/roadmap/): What may come after the beta.
+- [Roadmap](https://saqut.com/roadmap/): What saQut has today, and what comes next.
 - [Sending Values](https://saqut.com/sending-values/): Sending a value hands it over; write copy or share to keep using it.
 - [serialize](https://saqut.com/serialize/): Turn values into bytes and back, for caches and temporary storage.
 - [spawn](https://saqut.com/spawn/): spawn starts a function as a new thread.
@@ -137,7 +137,7 @@
 - [Program Nedir](https://saqut.com/tr/program/): Program, bilgisayarın sırayla yerine getirdiği komutların listesidir.
 - [random](https://saqut.com/tr/random/): Rastgele sayılar: tekrarlanabilir olanlar ve sırlar için güvenli olanlar.
 - [regex](https://saqut.com/tr/regex/): Düzenli ifadelerle metinde aramak, değiştirmek ve metni bölmek.
-- [Yol Haritası](https://saqut.com/tr/roadmap/): Beta'dan sonra gelebilecekler.
+- [Yol Haritası](https://saqut.com/tr/roadmap/): saQut'ta bugün neler var, sırada ne var.
 - [Değer Göndermek](https://saqut.com/tr/sending-values/): Gönderilen değer alıcıya geçer; kullanmayı sürdürmek için copy ya da share yazın.
 - [serialize](https://saqut.com/tr/serialize/): Değerleri bayta çevirip geri alma; önbellek ve geçici saklama için.
 - [spawn](https://saqut.com/tr/spawn/): spawn bir fonksiyonu yeni bir thread olarak başlatır.

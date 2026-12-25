@@ -4,7 +4,7 @@ description: "What saQut has today, and what comes next."
 tableOfContents: false
 ---
 
-On the left is what saQut can do now. On the right is what you get if you wait a while.
+What saQut can do today, and what it will gain if you wait a little.
 
 <div class="roadmap not-content">
 <div class="roadmap-grid">
@@ -43,7 +43,7 @@ On the left is what saQut can do now. On the right is what you get if you wait a
 <h4>Tools</h4>
 <ul class="roadmap-done" aria-label="Tools: available">
 <li><a href="/cli/"><code>build</code>: a single executable file</a></li>
-<li><code>--cpu</code>: choose the target processor</li>
+<li><code>--cpu</code>: choose the target processor (with the next release)</li>
 <li><a href="/cli/"><code>bench --profile</code>: which functions take the time</a></li>
 <li><a href="/cli/"><code>ir --why</code>: what the compiler made faster</a></li>
 </ul>

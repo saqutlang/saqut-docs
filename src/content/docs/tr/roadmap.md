@@ -4,7 +4,7 @@ description: "saQut'ta bugün neler var, sırada ne var."
 tableOfContents: false
 ---
 
-Solda saQut'un bugün yapabildikleri, sağda biraz beklersen ekleneceklerin listesi var.
+saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 
 <div class="roadmap not-content">
 <div class="roadmap-grid">
@@ -43,7 +43,7 @@ Solda saQut'un bugün yapabildikleri, sağda biraz beklersen ekleneceklerin list
 <h4>Araçlar</h4>
 <ul class="roadmap-done" aria-label="Araçlar: hazır">
 <li><a href="/tr/cli/"><code>build</code>: tek dosyalık çalıştırılabilir program</a></li>
-<li><code>--cpu</code>: hedef işlemciyi seçme</li>
+<li><code>--cpu</code>: hedef işlemciyi seçme (sonraki sürümle)</li>
 <li><a href="/tr/cli/"><code>bench --profile</code>: süreyi hangi fonksiyonlar alıyor</a></li>
 <li><a href="/tr/cli/"><code>ir --why</code>: derleyici neyi hızlandırdı</a></li>
 </ul>
