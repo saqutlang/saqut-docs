@@ -318,7 +318,10 @@ def read_module(source):
                 end = closing(tokens, end) + 1 if tokens[end].text in OPEN else end + 1
             name = tokens[i + 1].text
             if not name.startswith("__"):
-                add_entry(entries, name, joined(tokens[i:end]), [])
+                text = joined(tokens[i:end])
+                if len(text) > WIDTH:  # the value goes on its own line
+                    text = text.replace(" = ", " =\n    ", 1)
+                add_entry(entries, name, text, [])
             i = end + 1
         else:
             stop = statement_end(tokens, i)

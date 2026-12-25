@@ -196,6 +196,11 @@ class ReferenceTest(unittest.TestCase):
         self.assertEqual(entries["Atomic"].signature(), "atomic<T>(value : T)")
         self.assertEqual(entries["Atomic.get"].signature(), "T get()")
 
+    def test_long_constant_breaks_before_its_value(self):
+        source = "export const DOUBLE_EPSILON : double = 2.220446049250313e-16;"
+        self.assertEqual(reference.read_module(source)["DOUBLE_EPSILON"].signature(),
+                         "const DOUBLE_EPSILON : double =\n    2.220446049250313e-16")
+
     def test_hidden_method(self):
         entries = reference.read_module(
             "export class __Mutex<T> { __Mutex() {} public bool lock() { return true; } }")
