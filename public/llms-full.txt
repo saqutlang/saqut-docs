@@ -7319,7 +7319,7 @@ Next: [conditions](/conditions/).
 
 ## /
 
-**saQut 2 is in beta.** [**As fast as Go. Up to 100× faster than saQut 1.**](/benchmarks/) The language core works and is tested, but details may still change. It runs on Linux x86-64. Network access is not available yet.
+**saQut 2 is in beta.** [**As fast as Go. Up to 100× faster than saQut 1.**](/benchmarks/) The language core works and is tested, but details may still change. It runs on Linux x86-64.
 
 ## Speed
 
@@ -23029,7 +23029,7 @@ Sırada: [koşullar](/tr/conditions/).
 
 ## /tr/
 
-**saQut 2 beta aşamasında.** [**Go kadar hızlı. saQut 1'den 100 kata kadar hızlı.**](/tr/benchmarks/) Dilin çekirdeği çalışıyor ve test ediliyor, ama ayrıntılar değişebilir. Linux x86-64 üzerinde çalışır. Ağ erişimi henüz yok.
+**saQut 2 beta aşamasında.** [**Go kadar hızlı. saQut 1'den 100 kata kadar hızlı.**](/tr/benchmarks/) Dilin çekirdeği çalışıyor ve test ediliyor, ama ayrıntılar değişebilir. Linux x86-64 üzerinde çalışır.
 
 ## Hız
 
