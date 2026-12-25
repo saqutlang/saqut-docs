@@ -1,9 +1,190 @@
 ---
 title: "xml"
 description: "XML belgelerini okumak, kurmak ve yazmak."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 **XML**, **öğelerden** oluşan bir metin biçimidir. Öğenin `<note>` gibi etiketle yazılan bir adı vardır, `to="Ada"` gibi **öznitelikleri** olabilir ve içinde metin ile başka öğeler tutar. `xml` modülü onu okur ve yazar.
+
+## Başvuru
+
+`parseXml`, `newXmlNode` ve tip adları `"xml"`'den import ister; metotlar istemez.
+
+### parseXml
+
+```saqut signature
+Result<XmlNode> parseXml(text : string)
+```
+
+Belgenin en dıştaki elemanını verir.
+
+**Parametreler**
+
+- **text** (`string`): XML metni
+
+**Hatalar**: Metin kurallı değildir, DOCTYPE içerir ya da 512'den derindir; ileti satır ve sütunu söyler.
+
+### XmlNode
+
+```saqut signature
+struct XmlNode {
+    name : string;
+    attributes : XmlAttribute[];
+    content : XmlPart[];
+}
+```
+
+Bir eleman. Yorumlar, işlem komutları ve XML bildirimi saklanmaz.
+
+**Alanlar**
+
+- **name** (`string`): etiket adı
+- **attributes** (`XmlAttribute[]`): nitelikleri
+- **content** (`XmlPart[]`): sırayla metin ve elemanlar
+
+#### XmlNode.children
+
+```saqut signature
+XmlNode[] children()
+XmlNode[] children(name : string)
+```
+
+Sırayla alt elemanlar, yalnız doğrudan olanlar; `name` verilirse yalnız o addakiler.
+
+**Parametreler**
+
+- **name** (`string`): eleman adı
+
+#### XmlNode.child
+
+```saqut signature
+Result<XmlNode> child(name : string)
+```
+
+Bu adlı tek alt eleman.
+
+**Parametreler**
+
+- **name** (`string`): eleman adı
+
+**Hatalar**: Hiç yoktur ya da birden çoktur.
+
+#### XmlNode.attribute
+
+```saqut signature
+opt<string> attribute(name : string)
+```
+
+Niteliğin değeri ya da `null`.
+
+**Parametreler**
+
+- **name** (`string`): nitelik adı
+
+#### XmlNode.text
+
+```saqut signature
+string text()
+```
+
+Elemandaki ve altındaki bütün metin, boşluklar dahil. Kendini içeren ağaçta bitmez.
+
+#### XmlNode.setAttribute
+
+```saqut signature
+void setAttribute(
+    name : string,
+    value : string
+)
+```
+
+Nitelik ekler ya da değerini değiştirir.
+
+**Parametreler**
+
+- **name** (`string`): nitelik adı
+- **value** (`string`): değeri
+
+#### XmlNode.addText
+
+```saqut signature
+void addText(text : string)
+```
+
+İçeriğin sonuna metin koyar; boş metin eklenmez.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+#### XmlNode.addChild
+
+```saqut signature
+void addChild(child : XmlNode)
+```
+
+Sona eleman koyar: kopyası değil kendisi.
+
+**Parametreler**
+
+- **child** (`XmlNode`): eleman
+
+#### XmlNode.toString
+
+```saqut signature
+Result<string> toString()
+```
+
+Elemanı XML yapar; bildirim ve ek boşluk koymaz.
+
+**Hatalar**: Geçersiz ad ya da karakter, geçersiz UTF-8, yinelenen nitelik ya da 512'den derinlik.
+
+### newXmlNode
+
+```saqut signature
+XmlNode newXmlNode(name : string)
+```
+
+Niteliksiz, içeriksiz eleman. Ad [`XmlNode.toString`](/tr/xml/#xmlnodetostring) sırasında denetlenir.
+
+**Parametreler**
+
+- **name** (`string`): eleman adı
+
+### XmlPart
+
+```saqut signature
+struct XmlPart {
+    text : string;
+    element : opt<XmlNode>;
+}
+```
+
+İçeriğin bir parçası: alt eleman ya da metin.
+
+**Alanlar**
+
+- **text** (`string`): metin
+- **element** (`opt<XmlNode>`): eleman; metinde `null`
+
+### XmlAttribute
+
+```saqut signature
+struct XmlAttribute {
+    name : string;
+    value : string;
+}
+```
+
+Bir elemanın niteliği.
+
+**Alanlar**
+
+- **name** (`string`): adı
+- **value** (`string`): değeri
+
+## İlk örnek
 
 ```saqut title="first.sqt"
 import { parseXml, XmlNode } from "xml";
@@ -33,24 +214,6 @@ See you
 `parseXml` en dıştaki öğeyi verir. Öznitelik yoksa `attribute` `null` döndürür, `??` onun yerine başka bir değer koyar. `child` bu addaki tek iç öğeyi bulur.
 
 ## Okuma
-
-- `Result<XmlNode> parseXml(text : string)`<br />en dıştaki öğe; hata satırı, sütunu ve ne beklendiğini söyler
-
-`XmlNode` üyeleri:
-
-- `XmlNode[] children()`<br />iç öğeler, sırayla
-- `XmlNode[] children(name : string)`<br />bu ada sahip olanlar; yalnız doğrudan çocuklar, daha derindekiler değil
-- `Result<XmlNode> child(name : string)`<br />bu addan tam bir çocuk; hiç olmaması ve birkaç tane olması hatadır
-- `opt<string> attribute(name : string)`<br />özniteliğin değeri ya da `null`
-- `string text()`<br />öğenin ve altındakilerin bütün metni, boşluklar dahil
-
-Alanlarını doğrudan okuyabileceğiniz tipler:
-
-- `struct XmlNode { name : string; attributes : XmlAttribute[]; content : XmlPart[]; }`
-- `struct XmlAttribute { name : string; value : string; }`
-- `struct XmlPart { text : string; element : opt<XmlNode>; }`<br />içeriğin bir parçası: bir çocuk öğe ya da bir metin parçası (o zaman `element` `null`'dır)
-
-Yorumlar saklanmaz.
 
 ```saqut title="walk.sqt"
 import { parseXml, XmlNode, XmlPart, XmlAttribute } from "xml";
@@ -95,12 +258,6 @@ element: other
 ```
 
 ## Kurma ve yazma
-
-- `XmlNode newXmlNode(name : string)`<br />içi boş bir öğe
-- `void setAttribute(name : string, value : string)`<br />öznitelik ekler ya da değerini değiştirir
-- `void addText(text : string)`<br />içeriğin sonuna metin
-- `void addChild(child : XmlNode)`<br />sona bir öğe; kopyası değil, öğenin kendisi
-- `Result<string> toString()`<br />öğenin XML metni, fazladan boşluk olmadan
 
 `toString` `<` ve `&` gibi karakterleri XML karşılıklarıyla değiştirir; metni olduğu gibi yazarsınız.
 
