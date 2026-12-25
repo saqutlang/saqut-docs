@@ -9,7 +9,7 @@ description: "Sisteminizde kurulu kütüphaneleri saQut'tan extern bloğuyla ça
 
 Önce [standart kütüphaneye](/tr/string-members/) bakın. İhtiyacınız orada yoksa ve sistemde o iş için bir kütüphane varsa, örneğin bir görüntü kütüphanesi, C kütüphanesi kullanın.
 
-SQLite, OpenSSL ve zlib için standart kütüphanede hazır modül var, kendiniz bağlamanız gerekmez. Bu sayfa bazılarını yalnız öğretmek için kullanıyor.
+[SQLite](/tr/sqlite/), [OpenSSL](/tr/openssl/) ve [zlib](/tr/zlib/) için standart kütüphanede hazır modül var, kendiniz bağlamanız gerekmez. Bu sayfa bazılarını yalnız öğretmek için kullanıyor.
 
 Bunun bedeli güvenliktir. saQut kendi kodunuzu denetler ama C kodunu denetleyemez. Gerçek işte kullanmadan önce [programı ne düşürür](#ne-programı-düşürür-ne-düşürmez) bölümünü okuyun. C'yi iyi bilmeniz gerekmez ama fonksiyonun **bildirimine** ihtiyacınız vardır: kütüphanenin belgesinde ya da başlık dosyasında, parametreleri ve tipleriyle yazan satır.
 
@@ -275,9 +275,39 @@ int main() {
 a copy made by C
 ```
 
+## İşaretçiden bayt kopyalama
+
+Metinlerin çoğu için `string` sonuç yeter. Veri sıfır bayt içerebiliyorsa (`string` sonuç ilkinde biter) ya da uzunluk başka bir fonksiyondan geliyorsa yetmez. O zaman işaretçiyi `long` olarak alın ve baytları `memcpy` ile bir diziye kopyalayın:
+
+```saqut title="bytes.sqt"
+extern "libc.so.6" {
+    long strerror(number : int);
+    size_t strlen(text : long);
+    long memcpy(target : byte[], source : long, length : size_t);
+}
+
+int main() {
+    let pointer : long = strerror(2);
+    let data : byte[] = byte.create(strlen(pointer) as int);
+    memcpy(data, pointer, data.length as ulong);
+    print(data.length);
+    print(data as string);
+    return 0;
+}
+```
+
+```text output
+25
+No such file or directory
+```
+
+Önce uzunluğu öğrenin ve diziyi o kadar açın: saQut `memcpy`'yi denetleyemez, sonu aşan yazma belleği bozar. Hemen kopyalayın; kütüphaneye yapılacak başka bir çağrı işaretçiyi geçersiz kılabilir.
+
 ## `borrowed`: size ait olmayan handle
 
-Bir fonksiyon başkasına ait bir handle döndürebilir. Önüne `borrowed` yazın: kapatıcısı hiç çalışmaz, `close()` demek paniktir.
+Bir fonksiyon başkasına ait bir handle döndürebilir. Önüne `borrowed` yazın: kapatıcısı hiç çalışmaz, `close()` demek paniktir. saQut onun için bir şey saklamaz; çok sayıda almak belleği büyütmez.
+
+Aynı adres size sizinki olarak da verildiyse, ödünç değer sizin handle'ınızı gösterir ve üzerindeki `close()` o handle'ı kapatır. Ödünç değeri `move` etmek sahipliği taşımaz.
 
 ```saqut title="borrowed.sqt"
 extern "libsqlite3.so.0" {

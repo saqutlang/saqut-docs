@@ -9,7 +9,7 @@ A **library** is a collection of ready-made functions. Many of the libraries on 
 
 Look in the [standard library](/string-members/) first. Use a C library when what you need is not there, and a library for it already exists on the system, for example an image library.
 
-SQLite, OpenSSL and zlib already have ready modules in the standard library, so you do not need to bind them yourself. This page uses some of them only to teach.
+[SQLite](/sqlite/), [OpenSSL](/openssl/) and [zlib](/zlib/) already have ready modules in the standard library, so you do not need to bind them yourself. This page uses some of them only to teach.
 
 The price is safety. saQut checks your own code, but it cannot check the C code. Read [what can stop your program](#what-stops-the-program-and-what-does-not) before you use this in real work. You do not need to know C well, but you need the function's **declaration**: the line in the library's documentation or header file that names its parameters and their types.
 
@@ -275,9 +275,39 @@ int main() {
 a copy made by C
 ```
 
+## Copying bytes from a pointer
+
+A `string` result is enough for most text. It is not when the data can hold a zero byte, because a `string` result ends at the first one, or when the length comes from another function. Then take the pointer as a `long` and copy the bytes into an array with `memcpy`:
+
+```saqut title="bytes.sqt"
+extern "libc.so.6" {
+    long strerror(number : int);
+    size_t strlen(text : long);
+    long memcpy(target : byte[], source : long, length : size_t);
+}
+
+int main() {
+    let pointer : long = strerror(2);
+    let data : byte[] = byte.create(strlen(pointer) as int);
+    memcpy(data, pointer, data.length as ulong);
+    print(data.length);
+    print(data as string);
+    return 0;
+}
+```
+
+```text output
+25
+No such file or directory
+```
+
+Ask for the length first and make the array that large: saQut cannot check `memcpy`, and writing past the end damages memory. Copy right away, before another call to the library can make the pointer invalid.
+
 ## `borrowed`: a handle that is not yours
 
-A function may return a handle that belongs to someone else. Write `borrowed` before it: its closer never runs, and `close()` on it is a panic.
+A function may return a handle that belongs to someone else. Write `borrowed` before it: its closer never runs, and `close()` on it is a panic. saQut keeps nothing for it, so receiving many of them does not use more memory.
+
+If the same address was also given to you as your own, the borrowed value refers to your handle, and `close()` on it closes that handle. Moving the borrowed value does not move the ownership.
 
 ```saqut title="borrowed.sqt"
 extern "libsqlite3.so.0" {
