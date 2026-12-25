@@ -7,4 +7,4 @@ saQut 2 beta aşamasında. Bu sitede anlatılan her şey bugün çalışır.
 
 ## Daha sonra
 
-Ağ, kriptografi, TLS, HTTP, sıkıştırma, süreçler arası iletişim, JSON ve XML daha sonra gelebilir; bunlarla ilgili burada verilmiş bir karar ya da söz yoktur.
+TLS (HTTPS), sıkıştırma ve süreçler arası iletişim ileride gelebilir; bunlarla ilgili bir karar ya da söz yoktur. O zamana kadar saQut ile yazılan bir web sunucusu, HTTPS işini üstlenen nginx gibi bir sunucunun arkasında durur.

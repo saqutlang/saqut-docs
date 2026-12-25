@@ -1,5 +1,5 @@
 ---
-title: "utf8 ve latin1"
+title: "encoding, utf8 ve latin1"
 description: "Metni bayta, baytı metne çevirin."
 ---
 

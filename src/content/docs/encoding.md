@@ -1,5 +1,5 @@
 ---
-title: "utf8 and latin1"
+title: "encoding, utf8 and latin1"
 description: "Turn text into bytes and bytes into text."
 ---
 
