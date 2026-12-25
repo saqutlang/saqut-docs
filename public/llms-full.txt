@@ -1829,6 +1829,8 @@ The number 7 appears as `7, 0, 0, 0`: the lowest byte comes first. This order is
 
 Every name needs an import from `"buffer"`; methods need none.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### newBuffer
 
 ```saqut signature
@@ -2003,6 +2005,8 @@ Reads one byte.
 
 **Errors**: Not enough bytes left. The position does not move.
 
+**Error type**: `InvalidData`.
+
 #### BufferReader.readShort
 
 ```saqut signature
@@ -2012,6 +2016,8 @@ Result<int> readShort()
 Reads two bytes as a number from 0 to 65535.
 
 **Errors**: Not enough bytes left. The position does not move.
+
+**Error type**: `InvalidData`.
 
 #### BufferReader.readInt
 
@@ -2023,6 +2029,8 @@ Reads four bytes. For a `uint` use `value as uint`.
 
 **Errors**: Not enough bytes left. The position does not move.
 
+**Error type**: `InvalidData`.
+
 #### BufferReader.readLong
 
 ```saqut signature
@@ -2033,6 +2041,8 @@ Reads eight bytes. For a `ulong` use `value as ulong`.
 
 **Errors**: Not enough bytes left. The position does not move.
 
+**Error type**: `InvalidData`.
+
 #### BufferReader.readDouble
 
 ```saqut signature
@@ -2042,6 +2052,8 @@ Result<double> readDouble()
 Reads a `double` from eight bytes.
 
 **Errors**: Not enough bytes left. The position does not move.
+
+**Error type**: `InvalidData`.
 
 #### BufferReader.readBytes
 
@@ -2057,6 +2069,8 @@ Gives the next `count` bytes as a new array.
 
 **Errors**: `count` is negative, or not enough bytes are left. The position does not move.
 
+**Error type**: `InvalidArgument` for a negative `count`, `InvalidData` when bytes are missing.
+
 #### BufferReader.readString
 
 ```saqut signature
@@ -2066,6 +2080,8 @@ Result<string> readString()
 Reads what [`Buffer.writeString`](/buffer/#bufferwritestring) wrote.
 
 **Errors**: The length does not fit what is left, or the bytes are not UTF-8 text. The position does not move.
+
+**Error type**: `InvalidData`.
 
 ## Writing and reading every type
 
@@ -2857,6 +2873,8 @@ The words written after a program's name, as in `greet --loud Ada`, are its **co
 
 [`newCli`](/cli-module/#newcli) needs an import from `"cli"`; methods need none. Mistakes in a declaration are reported by [`Cli.parse`](/cli-module/#cliparse).
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### newCli
 
 ```saqut signature
@@ -3013,6 +3031,8 @@ Reads the words of a command line, usually `args()` of [`sys`](/sys/). `--help` 
 - **words** (`string[]`): the words
 
 **Errors**: A word is wrong or a required argument is missing (the message names it), or the declaration has a mistake.
+
+**Error type**: `InvalidArgument`.
 
 #### Cli.help
 
@@ -4250,6 +4270,8 @@ All three parse a `string`. Read a file first with [`fs`](/fs/) and [`utf8`](/en
 
 Import `loadEnvFile` and `parseEnvFile` from `"dotenv"`, the INI names from `"ini"` and the TOML names from `"toml"`. Methods need none.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### parseIni
 
 ```saqut signature
@@ -4263,6 +4285,8 @@ Reads INI text. The format is described under [INI](/config/#ini).
 - **text** (`string`): the text
 
 **Errors**: A line is malformed or the text has a zero byte; the message names line and column.
+
+**Error type**: `InvalidData` for a malformed line, `InvalidArgument` for a zero byte.
 
 ### Ini struct
 
@@ -4382,6 +4406,8 @@ The settings as text; comments and layout of the original are not kept.
 
 **Errors**: A name or value set by the program cannot be written.
 
+**Error type**: `InvalidArgument`.
+
 ### newIni
 
 ```saqut signature
@@ -4404,6 +4430,8 @@ Reads a file and sets the variables the environment does not have yet: what the 
 
 **Errors**: The file cannot be read or has a mistake; then nothing is set.
 
+**Error type**: `InvalidData` for a mistake in the file; otherwise the system's reason.
+
 ### parseEnvFile
 
 ```saqut signature
@@ -4420,6 +4448,8 @@ Gives the pairs of a `.env` text in order, repeats included. A name has ASCII le
 
 **Errors**: A line is malformed or the text has a zero byte; the message names line and column.
 
+**Error type**: `InvalidData`.
+
 ### parseToml
 
 ```saqut signature
@@ -4433,6 +4463,8 @@ Reads TOML 1.0.0 text strictly and gives its table.
 - **text** (`string`): the text
 
 **Errors**: A syntax mistake, a key defined twice, a number beyond 64 bits, a date that does not exist, over 512 levels, or text that is not UTF-8. The message names line and column.
+
+**Error type**: `LimitReached` for too deep nesting, `InvalidData` for the other cases.
 
 ### Toml struct
 
@@ -4526,6 +4558,8 @@ This value as a string.
 
 **Errors**: The value is of another kind.
 
+**Error type**: `InvalidData`.
+
 #### Toml.asBool
 
 ```saqut signature
@@ -4535,6 +4569,8 @@ Result<bool> asBool()
 This value as a `bool`.
 
 **Errors**: The value is of another kind.
+
+**Error type**: `InvalidData`.
 
 #### Toml.asInt
 
@@ -4546,6 +4582,8 @@ This value as a `int`.
 
 **Errors**: The value is of another kind.
 
+**Error type**: `InvalidData`.
+
 #### Toml.asLong
 
 ```saqut signature
@@ -4555,6 +4593,8 @@ Result<long> asLong()
 This value as a `long`.
 
 **Errors**: The value is of another kind.
+
+**Error type**: `InvalidData`.
 
 #### Toml.asDouble
 
@@ -4566,6 +4606,8 @@ This value as a `double`.
 
 **Errors**: The value is of another kind.
 
+**Error type**: `InvalidData`.
+
 #### Toml.asDate
 
 ```saqut signature
@@ -4575,6 +4617,8 @@ Result<string> asDate()
 This value as a date or time, as the file wrote it.
 
 **Errors**: The value is of another kind.
+
+**Error type**: `InvalidData`.
 
 #### Toml.has
 
@@ -4602,6 +4646,8 @@ The value of a key. `get("a.b")` asks for a key named `a.b`, not for `b` inside 
 
 **Errors**: The value is not a table, or the key is missing.
 
+**Error type**: `InvalidData`.
+
 #### Toml.getString
 
 ```saqut signature
@@ -4615,6 +4661,8 @@ Result<string> getString(name : string)
 - **name** (`string`): the key
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
+
+**Error type**: `InvalidData`.
 
 #### Toml.getBool
 
@@ -4630,6 +4678,8 @@ Result<bool> getBool(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
+**Error type**: `InvalidData`.
+
 #### Toml.getInt
 
 ```saqut signature
@@ -4643,6 +4693,8 @@ Result<int> getInt(name : string)
 - **name** (`string`): the key
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
+
+**Error type**: `InvalidData`.
 
 #### Toml.getLong
 
@@ -4658,6 +4710,8 @@ Result<long> getLong(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
+**Error type**: `InvalidData`.
+
 #### Toml.getDouble
 
 ```saqut signature
@@ -4671,6 +4725,8 @@ Result<double> getDouble(name : string)
 - **name** (`string`): the key
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
+
+**Error type**: `InvalidData`.
 
 #### Toml.getDate
 
@@ -4686,6 +4742,8 @@ Result<string> getDate(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
+**Error type**: `InvalidData`.
+
 #### Toml.items
 
 ```saqut signature
@@ -4695,6 +4753,8 @@ Result<Toml[]> items()
 The values of an array: its own list, not a copy.
 
 **Errors**: The value is not an array.
+
+**Error type**: `InvalidData`.
 
 #### Toml.keys
 
@@ -4706,6 +4766,8 @@ A copy of the keys of a table, in order.
 
 **Errors**: The value is not a table.
 
+**Error type**: `InvalidData`.
+
 #### Toml.count
 
 ```saqut signature
@@ -4715,6 +4777,8 @@ Result<int> count()
 The number of items of an array or keys of a table.
 
 **Errors**: The value is neither.
+
+**Error type**: `InvalidData`.
 
 #### Toml.set
 
@@ -4764,6 +4828,8 @@ Result<string> toString()
 The value as TOML text; for a table, plain keys first, then sections.
 
 **Errors**: A string is not UTF-8, the tree is deeper than 512, or the text would pass 100 MB.
+
+**Error type**: `LimitReached` for too deep nesting, `InvalidData` for the other cases.
 
 ### newTomlTable
 
@@ -5110,6 +5176,8 @@ Next: [cli](/cli-module/).
 
 Names need an import from `"csv"`; methods need none. Every value is text: no types are guessed.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### parseCsv
 
 ```saqut signature
@@ -5128,6 +5196,8 @@ Reads a table whose first line names the columns. A value in quotes may hold the
 - **separator** (`string`): one ASCII character other than `"` and line breaks; the default is `,`
 
 **Errors**: The text is empty or malformed, rows differ in length, or a column name is empty or repeated. The message names the line and column. Another separator than allowed is an error too.
+
+**Error type**: `InvalidData` for a wrong text, `InvalidArgument` for a wrong separator.
 
 ### Csv
 
@@ -5199,6 +5269,8 @@ The value in the column of this name.
 
 **Errors**: There is no such column.
 
+**Error type**: `NotFound`.
+
 #### CsvRow.has
 
 ```saqut signature
@@ -5240,6 +5312,8 @@ Reads a text without a line of names; every line is a row. All rows must have as
 
 **Errors**: The text is empty or malformed, or rows differ in length.
 
+**Error type**: `InvalidData` for a wrong text, `InvalidArgument` for a wrong separator.
+
 ### newCsv
 
 ```saqut signature
@@ -5257,6 +5331,8 @@ Makes a table from column names and rows, to be written with [`Csv.toString`](/c
 - **rows** (`string[][]`): the rows of values
 
 **Errors**: No column, an empty or repeated name, or a row with another number of values.
+
+**Error type**: `InvalidArgument`.
 
 ## First example
 
@@ -5897,6 +5973,8 @@ Nothing is converted behind your back: you choose the encoding and call it.
 Import `encode` and `decode` from `"utf8"` or `"latin1"`; both have the same names.
 These names need an import from `"encoding"`.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### encode
 
 ```saqut signature
@@ -5927,6 +6005,8 @@ Turns bytes into text.
 
 **Errors**: `utf8`: the bytes are not valid UTF-8; the message says where. `latin1` accepts every byte.
 
+**Error type**: `InvalidData`.
+
 ### base64Encode
 
 ```saqut signature
@@ -5952,6 +6032,8 @@ Reads padded base64 back to bytes.
 - **text** (`string`): the text
 
 **Errors**: White space, line breaks, wrong length or padding, or another character.
+
+**Error type**: `InvalidData`.
 
 ### base64UrlEncode
 
@@ -5981,6 +6063,8 @@ Reads that form, with or without `=`.
 
 **Errors**: As strict as [`base64Decode`](/encoding/#base64decode).
 
+**Error type**: `InvalidData`.
+
 ### hexEncode
 
 ```saqut signature
@@ -6007,6 +6091,8 @@ Pairs of hexadecimal digits back to bytes.
 
 **Errors**: An odd number of digits or another character, also a space or `0x`.
 
+**Error type**: `InvalidData`.
+
 ### urlEncode
 
 ```saqut signature
@@ -6032,6 +6118,8 @@ Turns `%XX` back into bytes; `+` stays `+`.
 - **text** (`string`): the text
 
 **Errors**: A `%` without two hexadecimal digits, or a result that is not UTF-8.
+
+**Error type**: `InvalidData`.
 
 ### htmlEscape
 
@@ -7001,6 +7089,8 @@ The `fs` module works with files and directories. What can fail returns a [`Resu
 
 Every name the `fs` module exports. Methods need no import. Where an entry lists **Errors** as "the system refuses", the cause is in the message, for example a missing file or a missing permission.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### readFile
 
 ```saqut signature
@@ -7024,6 +7114,8 @@ Reads a whole file, or `size` bytes from `offset`. Fewer bytes come at the end o
 
 **Errors**: The system refuses, or `offset` or `size` is negative.
 
+**Error type**: `InvalidArgument` for a negative `offset` or `size`; otherwise the system's reason.
+
 ### writeFile
 
 ```saqut signature
@@ -7042,6 +7134,8 @@ Writes a file: creates it, or replaces its content. An existing file keeps its p
 
 **Errors**: The system refuses.
 
+**Error type**: The system's reason.
+
 ### appendFile
 
 ```saqut signature
@@ -7059,6 +7153,8 @@ Adds data at the end of a file; creates the file if it is missing.
 - **data** (`byte[]`): the bytes to add
 
 **Errors**: The system refuses.
+
+**Error type**: The system's reason.
 
 ### existsFile
 
@@ -7134,6 +7230,8 @@ Reads the next bytes.
 
 **Errors**: The value of `max` is below 1, the file is closed, or the system refuses.
 
+**Error type**: `InvalidArgument` for a bad `max`, `Closed` for a closed file; otherwise the system's reason.
+
 #### File.readLine
 
 ```saqut signature
@@ -7145,6 +7243,8 @@ Reads the next line without its `\n`. A `\r` before it stays.
 **Returns**: the line, or `null` at the end of the file.
 
 **Errors**: The file is closed, or the system refuses.
+
+**Error type**: `Closed` for a closed file; otherwise the system's reason.
 
 #### File.write
 
@@ -7160,6 +7260,8 @@ Writes all of the data at the current position.
 
 **Errors**: The file was opened only for reading or is closed, or the system refuses.
 
+**Error type**: `Closed` for a closed file; otherwise the system's reason.
+
 #### File.seek
 
 ```saqut signature
@@ -7174,6 +7276,8 @@ Moves to a position. It may be beyond the end.
 
 **Errors**: The position is negative, or the file is closed.
 
+**Error type**: `InvalidArgument` for a negative number, `Closed` for a closed file; otherwise the system's reason.
+
 #### File.position
 
 ```saqut signature
@@ -7185,6 +7289,8 @@ Asks where the next read or write happens.
 **Returns**: bytes from the start.
 
 **Errors**: The file is closed, or the system refuses.
+
+**Error type**: `Closed` for a closed file; otherwise the system's reason.
 
 #### File.truncate
 
@@ -7200,6 +7306,8 @@ Cuts or extends (with zeros) the file. The position does not move.
 
 **Errors**: The size is negative, the file is closed, or the system refuses.
 
+**Error type**: `InvalidArgument` for a negative number, `Closed` for a closed file; otherwise the system's reason.
+
 #### File.sync
 
 ```saqut signature
@@ -7209,6 +7317,8 @@ Result<void> sync()
 Waits until the written data is on the disk.
 
 **Errors**: The file is closed, or the system refuses.
+
+**Error type**: `Closed` for a closed file; otherwise the system's reason.
 
 #### File.tryLock
 
@@ -7222,6 +7332,8 @@ Takes the lock of the file if nobody else holds it. The lock keeps out only thos
 
 **Errors**: The file is closed, or the system refuses.
 
+**Error type**: `Closed` for a closed file; otherwise the system's reason.
+
 #### File.lock
 
 ```saqut signature
@@ -7232,6 +7344,8 @@ Like [`File.tryLock`](/fs/#filetrylock), but waits until the lock is free.
 
 **Errors**: The file is closed, or the system refuses.
 
+**Error type**: `Closed` for a closed file; otherwise the system's reason.
+
 #### File.unlock
 
 ```saqut signature
@@ -7241,6 +7355,8 @@ Result<void> unlock()
 Releases the lock.
 
 **Errors**: The file is closed, or the system refuses.
+
+**Error type**: `Closed` for a closed file; otherwise the system's reason.
 
 #### File.close
 
@@ -7266,6 +7382,8 @@ Opens an existing file for reading.
 
 **Errors**: The system refuses.
 
+**Error type**: The system's reason.
+
 ### openWrite
 
 ```saqut signature
@@ -7281,6 +7399,8 @@ Opens a file for writing: creates it, or empties it.
 **Returns**: a [`File`](/fs/#file).
 
 **Errors**: The system refuses.
+
+**Error type**: The system's reason.
 
 ### openAppend
 
@@ -7298,6 +7418,8 @@ Opens a file for writing at the end; creates it if needed. Every write goes to t
 
 **Errors**: The system refuses.
 
+**Error type**: The system's reason.
+
 ### openUpdate
 
 ```saqut signature
@@ -7313,6 +7435,8 @@ Opens an existing file for reading and writing without emptying it.
 **Returns**: a [`File`](/fs/#file).
 
 **Errors**: The file does not exist, or the system refuses.
+
+**Error type**: The system's reason.
 
 ### list
 
@@ -7330,6 +7454,8 @@ Lists the names (not paths) in a directory.
 
 **Errors**: The system refuses.
 
+**Error type**: The system's reason.
+
 ### walk
 
 ```saqut signature
@@ -7346,6 +7472,8 @@ Lists everything below a directory, at any depth. Symbolic links are not entered
 
 **Errors**: The path is not a directory, or the system refuses.
 
+**Error type**: The system's reason.
+
 ### mkdir
 
 ```saqut signature
@@ -7359,6 +7487,8 @@ Creates one directory. Its parent must exist.
 - **path** (`string`): the directory
 
 **Errors**: The parent is missing, the name exists, or the system refuses.
+
+**Error type**: The system's reason.
 
 ### mkdirAll
 
@@ -7374,6 +7504,8 @@ Creates a directory and every missing parent. One that exists is not an error.
 
 **Errors**: A part of the path is a file, or the system refuses.
 
+**Error type**: The system's reason.
+
 ### removeFile
 
 ```saqut signature
@@ -7387,6 +7519,8 @@ Deletes a file or a symbolic link, not a directory.
 - **path** (`string`): the file
 
 **Errors**: The path is a directory, or the system refuses.
+
+**Error type**: The system's reason.
 
 ### removeAll
 
@@ -7402,6 +7536,8 @@ Removes a directory with everything in it; a single file is removed too. It does
 
 **Errors**: The path does not exist, or the system refuses.
 
+**Error type**: The system's reason.
+
 ### rmdir
 
 ```saqut signature
@@ -7415,6 +7551,8 @@ Removes an empty directory.
 - **path** (`string`): the directory
 
 **Errors**: The directory is not empty, or the system refuses.
+
+**Error type**: The system's reason.
 
 ### copyFile
 
@@ -7434,6 +7572,8 @@ Copies a file and replaces an existing target.
 
 **Errors**: Both names are the same file, or the system refuses.
 
+**Error type**: `InvalidArgument` when both names are the same file; otherwise the system's reason.
+
 ### renameFile
 
 ```saqut signature
@@ -7451,6 +7591,8 @@ Renames or moves a file and replaces an existing target.
 - **to** (`string`): the new name
 
 **Errors**: The system refuses.
+
+**Error type**: The system's reason.
 
 ### copyDirectory
 
@@ -7470,6 +7612,8 @@ Copies a directory with everything in it. Links stay links, permissions are kept
 
 **Errors**: The source is not a directory, the target exists or lies inside the source, or the system refuses.
 
+**Error type**: `InvalidArgument` for a wrong source or a target inside it, `AlreadyExists` when the target exists; otherwise the system's reason.
+
 ### createFile
 
 ```saqut signature
@@ -7483,6 +7627,8 @@ Creates a new empty file.
 - **path** (`string`): the file
 
 **Errors**: The name already exists, or the system refuses.
+
+**Error type**: The system's reason.
 
 ### isEmpty
 
@@ -7500,6 +7646,8 @@ Is it a directory without entries, or a file of size 0?
 
 **Errors**: The system refuses.
 
+**Error type**: The system's reason.
+
 ### fileSize
 
 ```saqut signature
@@ -7516,6 +7664,8 @@ Asks the size of a file.
 
 **Errors**: The path is a directory, or the system refuses.
 
+**Error type**: The system's reason.
+
 ### modifiedTime
 
 ```saqut signature
@@ -7531,6 +7681,8 @@ Asks when something last changed.
 **Returns**: milliseconds since 1970-01-01 UTC.
 
 **Errors**: The system refuses.
+
+**Error type**: The system's reason.
 
 ### FileInfo struct
 
@@ -7592,6 +7744,8 @@ Asks the details. A symbolic link is followed.
 
 **Errors**: The system refuses.
 
+**Error type**: The system's reason.
+
 ### linkInfo
 
 ```saqut signature
@@ -7607,6 +7761,8 @@ Like [`fileInfo`](/fs/#fileinfo), about the link itself.
 **Returns**: a [`FileInfo`](/fs/#fileinfo-struct).
 
 **Errors**: The system refuses.
+
+**Error type**: The system's reason.
 
 ### setPermissions
 
@@ -7625,6 +7781,8 @@ Changes the permission bits. A symbolic link is followed.
 - **mode** (`int`): 0 to 4095; octal 755 is 493
 
 **Errors**: The number is out of range, or the system refuses.
+
+**Error type**: The system's reason.
 
 ### isExecutable
 
@@ -7658,6 +7816,8 @@ Sets the time of the last change.
 
 **Errors**: The system refuses.
 
+**Error type**: The system's reason.
+
 ### symlink
 
 ```saqut signature
@@ -7675,6 +7835,8 @@ Makes a symbolic link: a file that points to another path.
 - **path** (`string`): the new link
 
 **Errors**: The system refuses, for example because the name exists.
+
+**Error type**: The system's reason.
 
 ### hardLink
 
@@ -7694,6 +7856,8 @@ Gives a file a second name.
 
 **Errors**: The system refuses.
 
+**Error type**: The system's reason.
+
 ### readLink
 
 ```saqut signature
@@ -7710,6 +7874,8 @@ Reads where a symbolic link points.
 
 **Errors**: The path is not a link, or the system refuses.
 
+**Error type**: The system's reason.
+
 ### realPath
 
 ```saqut signature
@@ -7725,6 +7891,8 @@ Gives the full path without links, `.` and `..`.
 **Returns**: the path.
 
 **Errors**: The path does not exist, or the system refuses.
+
+**Error type**: The system's reason.
 
 ### createTempFile
 
@@ -7744,6 +7912,8 @@ Creates a new empty file, private to you, in the temporary directory. You remove
 
 **Errors**: The prefix holds `/`, or the system refuses.
 
+**Error type**: `InvalidArgument` for a prefix with `/`; otherwise the system's reason.
+
 ### createTempDirectory
 
 ```saqut signature
@@ -7762,6 +7932,8 @@ Like [`createTempFile`](/fs/#createtempfile), for a directory. [`removeAll`](/fs
 
 **Errors**: The prefix holds `/`, or the system refuses.
 
+**Error type**: `InvalidArgument` for a prefix with `/`; otherwise the system's reason.
+
 ### writeFileAtomic
 
 ```saqut signature
@@ -7779,6 +7951,8 @@ Replaces the content so that a reader never sees half a file. Permissions of an 
 - **data** (`byte[]`): the new content
 
 **Errors**: The system refuses.
+
+**Error type**: The system's reason.
 
 ### DiskSpace struct
 
@@ -7811,6 +7985,8 @@ Asks the space of the file system that holds a path.
 **Returns**: a [`DiskSpace`](/fs/#diskspace-struct).
 
 **Errors**: The system refuses.
+
+**Error type**: The system's reason.
 
 ### FileChangeKind
 
@@ -7870,6 +8046,8 @@ Reports the changes of a directory (or one file) as they happen. Subdirectories 
 
 **Errors**: The system refuses, for example because the path does not exist.
 
+**Error type**: The system's reason.
+
 ### glob
 
 ```saqut signature
@@ -7885,6 +8063,8 @@ Finds the paths that match a pattern: `*` any letters of one name, `?` one lette
 **Returns**: the paths, sorted; an empty array when nothing matches.
 
 **Errors**: A `[` without `]`.
+
+**Error type**: `InvalidArgument`.
 
 ## Reading
 
@@ -9181,6 +9361,8 @@ Every name the `http` module exports. A name is imported like this:
 `import { httpListen, HttpServer } from "http";`. Methods need no import. A function whose
 result is a `Result` can fail; [errors](/errors/) shows how to handle that with `catch` and `?`.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### httpListen
 
 ```saqut signature
@@ -9211,6 +9393,8 @@ Opens a web server. It listens at once and receives requests in the background; 
 - The address is not a numeric IP address, or the port is outside 0 to 65535.
 - A field of `options` is below its smallest value.
 - The system refuses, for example because the port is already in use.
+
+**Error type**: `InvalidArgument` for a bad address, port or option; otherwise the system's reason.
 
 ### HttpServerOptions
 
@@ -9324,6 +9508,8 @@ Sends the whole response. The server writes `Content-Length` and `Connection` it
 
 After an error about the status or a header the exchange can still be answered.
 
+**Error type**: `InvalidArgument` for a status, header or length that is not allowed, `Closed` when it is already answered or the client has gone; otherwise the system's reason.
+
 #### HttpExchange.read
 
 ```saqut signature
@@ -9346,6 +9532,8 @@ otherwise the body is already in `request.body`.
 - The exchange is already answered, or another thread is reading the body.
 - The client stops sending or closes the connection before the body is complete.
 - The body is not valid or is larger than `maxBody`.
+
+**Error type**: `InvalidArgument` for a bad `max`, `Other` without `streamBodies`, `Closed` when it is answered or the client has gone; otherwise the system's reason.
 
 #### HttpExchange.start
 
@@ -9373,6 +9561,8 @@ bytes.
 - The exchange is already answered, or another thread is reading the request body.
 - The headers cannot be sent.
 
+**Error type**: `InvalidArgument` for a status, header or length that is not allowed, `Closed` when it is already answered or the client has gone; otherwise the system's reason.
+
 #### HttpExchange.replyFile
 
 ```saqut signature
@@ -9399,6 +9589,8 @@ already has the file).
 - A header is not allowed.
 - The exchange is already answered, or the client has gone.
 
+**Error type**: `InvalidArgument` when there is no file, or for a status or header that is not allowed; otherwise the system's reason.
+
 #### HttpExchange.upgrade
 
 ```saqut signature
@@ -9422,6 +9614,8 @@ Answers `101 Switching Protocols` and hands the connection to you. The library w
 - A header is not allowed.
 - The client sent data before the answer.
 - The exchange is already answered, or the client has gone.
+
+**Error type**: `InvalidData` when the request does not ask for it; otherwise the system's reason.
 
 ### HttpBody
 
@@ -9459,6 +9653,8 @@ Sends a piece of the body at once. It waits while the client does not take the d
 - The status is 204 or 304, which have no body.
 - Another thread is writing the body.
 
+**Error type**: `InvalidArgument` for more than the declared length, `Closed` when the body is closed or the client has gone; otherwise the system's reason.
+
 #### HttpBody.close
 
 ```saqut signature
@@ -9472,6 +9668,8 @@ Ends the body. Always call it.
 - Fewer bytes were written than the declared `Content-Length`; the connection is closed.
 - The body is already closed, or another thread is writing it.
 - The end cannot be sent, for example because the client has gone.
+
+**Error type**: `Closed` when it is already closed or the client has gone; otherwise the system's reason.
 
 ### HttpRequest
 
@@ -9516,6 +9714,8 @@ Decodes the body of a simple browser form.
 **Returns**: an array of `QueryPair` (`name`, `value`) from the [url](/url/) module.
 
 **Errors**: the `Content-Type` of the request is not `application/x-www-form-urlencoded`.
+
+**Error type**: `InvalidData`.
 
 ### HttpResponse
 
@@ -9706,6 +9906,8 @@ Builds the `Set-Cookie` header. Add it to the headers of a response.
 - The `path` or `domain` option holds a character that is not allowed.
 - The `sameSite` option is not one of the three words.
 
+**Error type**: `InvalidArgument`.
+
 ### FormPart
 
 ```saqut signature
@@ -9749,6 +9951,8 @@ Splits the body of a form with a file field. It works on `request.body`; on a se
 - The body is cut off or badly formed.
 - There are more than 1000 parts, or the headers of a part are longer than 8192 bytes.
 
+**Error type**: `Other`.
+
 ### HttpFetch struct
 
 ```saqut signature
@@ -9773,7 +9977,7 @@ What the client should ask for. Only `url` is needed.
 - **body** (`opt<byte[]>`, default empty): the content to send.
 - **timeout** (`opt<int>`, default 30000): milliseconds, more than 0.
 - **maxRedirects** (`opt<int>`, default 5): how many redirects are followed, 0 or more. With `0` the redirect itself is returned.
-- **maxBody** (`opt<int>`, default 16 MiB): the largest body that `httpFetch` collects. `httpOpen` does not use it.
+- **maxBody** (`opt<int>`, default 16 MiB, 0 or more): the largest body that `httpFetch` collects. `httpOpen` does not use it.
 
 ### httpGet
 
@@ -9816,11 +10020,13 @@ another host or port.
 **Errors**
 
 - The address cannot be read, is not `http://` (there is no HTTPS), or holds a user name or a `%` in the host.
-- The method, a header, `timeout` or `maxRedirects` is not allowed.
+- The method, a header, `timeout`, `maxRedirects` or `maxBody` (negative) is not allowed.
 - The host is not found, the connection is refused or breaks, or the response is not valid HTTP.
 - The time is over.
 - There are more redirects than `maxRedirects`.
 - The body is larger than `maxBody`.
+
+**Error type**: `InvalidArgument` for a bad method or option, such as a negative `maxBody`, `Unsupported` for `https://` and other schemes, `InvalidData` for an address that cannot be read, `NotFound` for an unknown host, `TimedOut` when the time is over, `LimitReached` for too many redirects or too large a body; otherwise the system's reason.
 
 ### HttpIncoming
 
@@ -9861,6 +10067,8 @@ Reads the next piece of the body.
 - The value of `max` is below 1.
 - The response is closed, or another thread is reading it.
 - Nothing arrives within `timeout`, or the connection breaks before the body is complete.
+
+**Error type**: `InvalidArgument` for a bad `max`, `Closed` for a closed response, `TimedOut` when nothing arrives in time, `InvalidData` for a broken response; otherwise the system's reason.
 
 #### HttpIncoming.close
 
@@ -11180,6 +11388,8 @@ int main() {
 
 Every name the `json` module exports. Methods need no import.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### parseJson
 
 ```saqut signature
@@ -11195,6 +11405,8 @@ Reads a whole text as one JSON value. The text must follow the standard: no comm
 **Returns**: a [`Json`](/json/#json).
 
 **Errors**: The text is not valid JSON; the message names the line, the column and what was expected.
+
+**Error type**: `LimitReached` for more than 512 levels, `InvalidData` for the other cases.
 
 ### newJsonObject
 
@@ -11306,6 +11518,8 @@ Gives the text.
 
 **Errors**: The value is not a text.
 
+**Error type**: `InvalidData`.
+
 #### Json.asBool
 
 ```saqut signature
@@ -11317,6 +11531,8 @@ Gives the `bool`.
 **Returns**: the value.
 
 **Errors**: The value is not `true` or `false`.
+
+**Error type**: `InvalidData`.
 
 #### Json.asInt
 
@@ -11330,6 +11546,8 @@ Gives the number as an `int`. A number keeps its text until you ask, so nothing 
 
 **Errors**: The value is not a number, is written with a point or an exponent, or does not fit an `int`.
 
+**Error type**: `InvalidData`.
+
 #### Json.asLong
 
 ```saqut signature
@@ -11342,6 +11560,8 @@ Like [`Json.asInt`](/json/#jsonasint), as a `long`.
 
 **Errors**: The value is not a number, is written with a point or an exponent, or does not fit a `long`.
 
+**Error type**: `InvalidData`.
+
 #### Json.asDouble
 
 ```saqut signature
@@ -11353,6 +11573,8 @@ Gives the number as a `double`.
 **Returns**: the number.
 
 **Errors**: The value is not a number.
+
+**Error type**: `InvalidData`.
 
 #### Json.has
 
@@ -11384,6 +11606,8 @@ Gives the value of a field.
 
 **Errors**: The value is not an object, or the field is missing.
 
+**Error type**: `InvalidData`.
+
 #### Json.getString
 
 ```saqut signature
@@ -11399,6 +11623,8 @@ Result<string> getString(name : string)
 **Returns**: the text.
 
 **Errors**: The field is missing or is not a text, or the value is not an object.
+
+**Error type**: `InvalidData`.
 
 #### Json.getBool
 
@@ -11416,6 +11642,8 @@ Result<bool> getBool(name : string)
 
 **Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asBool`](/json/#jsonasbool).
 
+**Error type**: `InvalidData`.
+
 #### Json.getInt
 
 ```saqut signature
@@ -11431,6 +11659,8 @@ Result<int> getInt(name : string)
 **Returns**: the number.
 
 **Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asInt`](/json/#jsonasint).
+
+**Error type**: `InvalidData`.
 
 #### Json.getLong
 
@@ -11448,6 +11678,8 @@ Result<long> getLong(name : string)
 
 **Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asLong`](/json/#jsonaslong).
 
+**Error type**: `InvalidData`.
+
 #### Json.getDouble
 
 ```saqut signature
@@ -11464,6 +11696,8 @@ Result<double> getDouble(name : string)
 
 **Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asDouble`](/json/#jsonasdouble).
 
+**Error type**: `InvalidData`.
+
 #### Json.items
 
 ```saqut signature
@@ -11475,6 +11709,8 @@ Gives the values of a list. It is the list's own array, so a later `push` shows 
 **Returns**: an array of [`Json`](/json/#json).
 
 **Errors**: The value is not a list.
+
+**Error type**: `InvalidData`.
 
 #### Json.keys
 
@@ -11488,6 +11724,8 @@ Gives the field names of an object, in the order they were read or set.
 
 **Errors**: The value is not an object.
 
+**Error type**: `InvalidData`.
+
 #### Json.count
 
 ```saqut signature
@@ -11499,6 +11737,8 @@ Counts the items of a list or the fields of an object.
 **Returns**: the number.
 
 **Errors**: The value is neither a list nor an object.
+
+**Error type**: `InvalidData`.
 
 #### Json.set
 
@@ -11575,6 +11815,8 @@ Writes the value as JSON without spaces.
 
 **Errors**: A text or a name is not UTF-8, a number is infinite or "not a number", or there are more than 512 levels, which includes a list that holds itself.
 
+**Error type**: `LimitReached` for more than 512 levels, `InvalidData` for the other cases.
+
 #### Json.toPrettyString
 
 ```saqut signature
@@ -11586,6 +11828,8 @@ Like [`Json.toString`](/json/#jsontostring), with one field or item per line, in
 **Returns**: the text.
 
 **Errors**: As for [`Json.toString`](/json/#jsontostring).
+
+**Error type**: `LimitReached` for more than 512 levels, `InvalidData` for the other cases.
 
 ## First example
 
@@ -12200,6 +12444,8 @@ A **log** is the list of messages a program writes about what it is doing. The `
 
 `LogLevel`, `Logger`, `newLogger` and `logToFile` need an import from `"log"`; methods need none. A line that cannot be written to the file goes to standard error with the reason, and the program continues.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### newLogger
 
 ```saqut signature
@@ -12230,6 +12476,8 @@ A logger that appends to a file, creating it; without colors.
 - **level** (`LogLevel`): the default is `Info`
 
 **Errors**: The file cannot be opened.
+
+**Error type**: The system's reason.
 
 ### Logger
 
@@ -12456,7 +12704,7 @@ Result<void> run() {
     log.debug("not written: the file logger starts at Info");
 
     let done : channel<int> = channel<int>(1);
-    spawn work(copy log.with("thread", "a"), done);
+    spawn work(log.with("thread", "a"), done);
     done.receive();
     log.close();
 
@@ -12479,9 +12727,6 @@ false
 true
 INFO  worker ran thread=a
 ```
-
-For a file logger made with `with`, write `copy` even when you do not keep it: without it the program stops with `value is still referenced elsewhere`.
-
 ## Common mistake
 
 The folder of the log file must exist:
@@ -14620,6 +14865,8 @@ Next: [threads](/threads/).
 
 Every name the `net` module exports. Methods need no import.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### tcpListen
 
 ```saqut signature
@@ -14642,6 +14889,8 @@ Listens for TCP connections.
 
 - The address is not numeric or the port is out of range.
 - The system refuses, for example because the port is in use.
+
+**Error type**: `InvalidArgument` for a bad address, port or option, `NotFound` for a name with no address; otherwise the system's reason.
 
 ### tcpConnect
 
@@ -14667,6 +14916,8 @@ Connects to another program. The addresses of a name are tried in turn.
 
 - The host, the port or the timeout is not valid, or the name has no address.
 - Nobody listens there (connection refused), or the time is over.
+
+**Error type**: `InvalidArgument` for a bad address, port or option, `NotFound` for a name with no address; otherwise the system's reason.
 
 ### Listener
 
@@ -14695,6 +14946,8 @@ Waits for the next client.
 **Returns**: a [`Connection`](/net/#connection), or `null` once the listener is closed.
 
 **Errors**: The system cannot take the connection.
+
+**Error type**: The system's reason.
 
 #### Listener.close
 
@@ -14742,6 +14995,8 @@ Waits for at least one byte and reads what has arrived.
 - The time set with [`Connection.setTimeout`](/net/#connectionsettimeout) is over. The connection stays open.
 - The connection is closed or has broken.
 
+**Error type**: `TimedOut` when the time is over, `Closed` for a closed connection; otherwise the system's reason.
+
 #### Connection.write
 
 ```saqut signature
@@ -14755,6 +15010,8 @@ Writes all of the data and waits while the other side does not take it. Two writ
 - **data** (`byte[]`): the bytes to send
 
 **Errors**: The connection is closed or breaks, or the time is over. After such an error the connection is closed, because it is unknown how much went out.
+
+**Error type**: `TimedOut` when the time is over, `Closed` for a closed connection; otherwise the system's reason.
 
 #### Connection.setTimeout
 
@@ -14788,6 +15045,8 @@ Asks the address on your side.
 
 **Errors**: The connection is closed.
 
+**Error type**: `Closed`.
+
 ### lookup
 
 ```saqut signature
@@ -14803,6 +15062,8 @@ Finds the numeric addresses of a host name. It waits at most 30 seconds.
 **Returns**: the addresses, in the order of the system, without repeats.
 
 **Errors**: The name is not valid or has no address, or the time is over.
+
+**Error type**: `NotFound` for a name with no address, `TimedOut` when the time is over; otherwise the system's reason.
 
 ## First example
 
@@ -15965,6 +16226,8 @@ None of them returns a `Result`.
 
 Every name needs an import from `"path"`. None looks at the disk and only [`relative`](/path/#relative) can fail.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### join
 
 ```saqut signature
@@ -16075,6 +16338,8 @@ The way from one directory to another, by the text alone: from `a/b` to `a/c` is
 
 **Errors**: One path is absolute and the other is not, or a name behind `..` is not known.
 
+**Error type**: `InvalidArgument`.
+
 ### stem
 
 ```saqut signature
@@ -16171,6 +16436,8 @@ A **process** is a running program. The `process` module works with your own and
 
 Every name the `process` module exports. Methods need no import.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### exec
 
 ```saqut signature
@@ -16211,6 +16478,8 @@ Runs a program and waits until it ends. The name is looked up in `PATH`. No shel
 
 - The program cannot be run, or an option is not valid.
 - The `timeout` passed; what the program had written is lost.
+
+**Error type**: `TimedOut` when the `timeout` passed, `InvalidArgument` for a bad option; otherwise the system's reason.
 
 ### ExecResult
 
@@ -16274,6 +16543,8 @@ Starts a program like [`exec`](/process/#exec) and returns while it runs. Both c
 
 **Errors**: The program cannot be run, or an option is not valid.
 
+**Error type**: `InvalidArgument` for a bad option; otherwise the system's reason.
+
 ### Process
 
 ```saqut signature
@@ -16314,6 +16585,8 @@ Waits until the program ends.
 
 **Errors**: The `timeout` of the options passed.
 
+**Error type**: `TimedOut`.
+
 #### Process.pid
 
 ```saqut signature
@@ -16348,6 +16621,8 @@ Sends a signal to this program, not to what it started. Nothing happens when it 
 
 **Errors**: The number is not from 1 to 64, or the system refuses.
 
+**Error type**: `Other` for a number outside 1 to 64; otherwise the system's reason.
+
 ### ProcessInput
 
 ```saqut signature
@@ -16375,6 +16650,8 @@ Sends bytes to the input of the program. It waits while the program does not rea
 - **data** (`byte[]`): the bytes
 
 **Errors**: The input is closed, or the program no longer reads.
+
+**Error type**: `Closed` when the input is closed or nobody reads; otherwise the system's reason.
 
 #### ProcessInput.close
 
@@ -16442,6 +16719,8 @@ Asks the current directory. Relative paths start there.
 
 **Errors**: The directory cannot be read, for example because it was removed.
 
+**Error type**: The system's reason.
+
 ### chdir
 
 ```saqut signature
@@ -16455,6 +16734,8 @@ Changes the current directory, for every thread of the program.
 - **path** (`string`): the new directory
 
 **Errors**: The directory cannot be entered.
+
+**Error type**: The system's reason.
 
 ### sendSignal
 
@@ -16474,6 +16755,8 @@ Sends a signal to a process by its number. The system may have given the number 
 
 **Errors**: The process number is not positive, there is no such process, the signal is not valid or you may not send it.
 
+**Error type**: `InvalidArgument` for a number that is not positive; otherwise the system's reason.
+
 ### signals function
 
 ```saqut signature
@@ -16491,6 +16774,8 @@ Catches signals. They no longer do what they did; their numbers arrive on the ch
 **Returns**: a `channel<int>`.
 
 **Errors**: A number is not a signal, or cannot be caught (`SIGKILL`, `SIGSTOP`).
+
+**Error type**: The system's reason.
 
 ### SIGHUP
 
@@ -16994,6 +17279,8 @@ The fast kind can be predicted by someone who sees some of its output. Never use
 
 Names need an import from `"random"`; methods of [`Random`](/random/#random) need none. Only [`secureBytes`](/random/#securebytes), [`secureInt`](/random/#secureint) and [`uuid`](/random/#uuid) are safe for secrets.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### randomInt
 
 ```saqut signature
@@ -17125,6 +17412,8 @@ A new random identifier (UUID version 4), 36 characters in lower case.
 
 **Errors**: The system cannot give random bytes.
 
+**Error type**: The system's reason.
+
 ### secureInt
 
 ```saqut signature
@@ -17140,6 +17429,8 @@ Like [`randomInt`](/random/#randomint), fit for secrets.
 
 **Errors**: The system cannot give random bytes. Panics if `low` is greater than `high`.
 
+**Error type**: The system's reason.
+
 ### secureBytes
 
 ```saqut signature
@@ -17153,6 +17444,8 @@ Result<byte[]> secureBytes(count : int)
 - **count** (`int`): how many bytes
 
 **Errors**: The system cannot give them. Panics if `count` is negative.
+
+**Error type**: The system's reason.
 
 ### randomLong
 
@@ -17406,6 +17699,8 @@ A **regular expression** is a short text that describes a pattern, for example "
 
 Names need an import from `"regex"`; methods need none.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### compileRegex
 
 ```saqut signature
@@ -17424,6 +17719,8 @@ Turns a pattern into a [`Regex`](/regex/#regex).
 - **flags** (`string`): letters: `i` ignores case, `m` makes `^` and `$` work at every line, `s` lets `.` match a line break
 
 **Errors**: The pattern or a flag is invalid; the message says where.
+
+**Error type**: `InvalidArgument` for a wrong pattern or flag, `Unsupported` for a feature that does not exist here, such as a back reference, `LimitReached` for a pattern that is too large.
 
 ### Regex
 
@@ -18100,6 +18397,8 @@ To **serialize** a value is to turn it into bytes, so that it can be kept in a f
 
 Both names need an import from `"serialize"`. The type must be `Serializable`: see [What can be serialized](/serialize/#what-can-be-serialized).
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### serialize
 
 ```saqut signature
@@ -18129,6 +18428,8 @@ Reads the value back. You write the type: `deserialize<City>(data)`.
 - **data** (`byte[]`): bytes from [`serialize`](/serialize/#serialize)
 
 **Errors**: The bytes are damaged or were written from another type.
+
+**Error type**: `InvalidData`.
 
 ## First example
 
@@ -18532,6 +18833,8 @@ A program receives text on its **standard input** and writes to **standard outpu
 
 Import the names from `"stdin"`, `"stdout"` or `"stderr"`. [`write`](/standard-streams/#write) and [`writeBytes`](/standard-streams/#writebytes) exist in both output modules. To use both, rename one: `import { write as writeError } from "stderr";`.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### readLine
 
 ```saqut signature
@@ -18541,6 +18844,8 @@ Result<opt<string>> readLine()
 Gives the next line of the input without its `\n`, or `null` when the input has ended. A `\r` before the `\n` stays.
 
 **Errors**: The input cannot be read.
+
+**Error type**: The system's reason.
 
 ### readAll
 
@@ -18552,6 +18857,8 @@ Gives all that is left of the input as text. It does not check that the input is
 
 **Errors**: The input cannot be read.
 
+**Error type**: The system's reason.
+
 ### readBytes
 
 ```saqut signature
@@ -18561,6 +18868,8 @@ Result<byte[]> readBytes()
 Gives all that is left of the input as bytes.
 
 **Errors**: The input cannot be read.
+
+**Error type**: The system's reason.
 
 ### read
 
@@ -18575,6 +18884,8 @@ Gives at least one and at most `max` bytes, as soon as there are any. An empty a
 - **max** (`int`): the most bytes to take
 
 **Errors**: `max` is below 1, or the input cannot be read.
+
+**Error type**: `Other` when `max` is below 1; otherwise the system's reason.
 
 ### write
 
@@ -18591,6 +18902,8 @@ Writes exactly this text, to standard output (`"stdout"`) or standard error (`"s
 
 **Errors**: The stream cannot be written, for example a closed pipe or a full disk.
 
+**Error type**: The system's reason.
+
 ### writeBytes
 
 ```saqut signature
@@ -18605,6 +18918,8 @@ Like [`write`](/standard-streams/#write), with bytes.
 - **data** (`byte[]`): what to write
 
 **Errors**: The stream cannot be written, for example a closed pipe or a full disk.
+
+**Error type**: The system's reason.
 
 ## stdin
 
@@ -18694,6 +19009,8 @@ Two more members are part of the language:
 - `length : int`: the number of letters.<br />`byteLength : int`: the number of bytes.
 
 [`join`](/array-members/#join) belongs to `string[]`.
+
+**Error types**: an entry names the `type` of its [error](/errors/).
 
 ### at
 
@@ -18920,6 +19237,8 @@ Reads a number from text. It is written on the type: `int.parse("7")`. `double` 
 - **text** (`string`): the text to read
 
 **Errors**: The text is not such a number, or the number does not fit the type. `decimal` also fails with more than 18 digits after the point.
+
+**Error type**: `InvalidData`.
 
 ### toString
 
@@ -19750,6 +20069,8 @@ An **environment variable** is a named text the operating system passes to progr
 
 Every name needs an import from `"sys"`.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### args
 
 ```saqut signature
@@ -19812,6 +20133,8 @@ Sets a variable for this program and for programs it starts afterwards. System l
 
 **Errors**: The system refuses the name or value.
 
+**Error type**: `InvalidArgument` for a name or value that is not allowed; otherwise the system's reason.
+
 ### removeEnv
 
 ```saqut signature
@@ -19826,6 +20149,8 @@ Removes a variable; a missing one is not an error.
 
 **Errors**: The system refuses the name.
 
+**Error type**: `InvalidArgument` for a name or value that is not allowed; otherwise the system's reason.
+
 ### executablePath
 
 ```saqut signature
@@ -19835,6 +20160,8 @@ Result<string> executablePath()
 The full path of the running file; with `saqut run` it is saqut itself.
 
 **Errors**: The system cannot tell.
+
+**Error type**: The system's reason.
 
 ## First example
 
@@ -19919,6 +20246,8 @@ It helps a program decide whether to print decorations that make no sense in a f
 
 Names need an import from `"terminal"`.
 
+**Error types**: an entry names the `type` of its [error](/errors/). "The system's reason" means the type follows what the operating system reports (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` or `Other`), and `e.code` holds its name, such as `"ENOENT"`.
+
 ### isTTY
 
 ```saqut signature
@@ -19944,6 +20273,8 @@ Result<Size> size()
 The size of the terminal now.
 
 **Errors**: Standard output, input and error are none of them a terminal, or the terminal does not tell.
+
+**Error type**: `Other`.
 
 ### Size struct
 
@@ -19974,6 +20305,8 @@ Turns raw mode on or off; see [raw mode](/terminal/#reading-key-presses-raw-mode
 - **on** (`bool`): `true` turns it on
 
 **Errors**: Standard input is not a terminal.
+
+**Error type**: `Unsupported` when the input is not a terminal; otherwise the system's reason.
 
 ## First example
 
@@ -20825,6 +21158,8 @@ The `time` module has two clocks, a date type, text formats and time zones.
 
 Every name needs an import from `"time"`; methods need none. The calendar is the Gregorian one and there are no leap seconds.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### now
 
 ```saqut signature
@@ -20860,6 +21195,8 @@ Midnight UTC of a day.
 - **day** (`int`): a day that exists in that month
 
 **Errors**: The day does not exist, or a number is out of range.
+
+**Error type**: `InvalidArgument`.
 
 ### newDateTime
 
@@ -20907,6 +21244,8 @@ A date and a time of day.
 - **offset** (`int`): minutes east of UTC, at most 23:59 either way; the default is 0
 
 **Errors**: The day does not exist, or a number is out of range.
+
+**Error type**: `InvalidArgument`.
 
 ### DateTime
 
@@ -21095,6 +21434,8 @@ Reads `2026-12-25T13:04:05.5+03:00`, or a date alone (midnight UTC). A time need
 
 **Errors**: The text has another form or names a date that does not exist. The message says where.
 
+**Error type**: `InvalidData`.
+
 ### nowMillis
 
 ```saqut signature
@@ -21272,6 +21613,8 @@ Reads the date of a web header, including the two old forms.
 
 **Errors**: The text is not such a date, or the day of the week does not fit the date.
 
+**Error type**: `InvalidData`.
+
 ### parseDateTime
 
 ```saqut signature
@@ -21295,6 +21638,8 @@ Reads a text written with a pattern of [`DateTime.format`](/time/#datetimeformat
 - **names** (`DateNames`): other names; the default is English
 
 **Errors**: The text does not match, the date does not exist, the parts contradict each other, or a quote in the pattern is not closed.
+
+**Error type**: `InvalidData`.
 
 ### localOffset
 
@@ -21325,6 +21670,8 @@ The offset of a named zone at that moment, in minutes.
 - **millis** (`long`): milliseconds since 1970
 
 **Errors**: There is no such zone, or the name has `..` or starts with `/`.
+
+**Error type**: `InvalidArgument`.
 
 ### formatDuration
 
@@ -22077,6 +22424,8 @@ A **URL** is a web address. It has parts: a *scheme* (`http`), a *host* (`exampl
 
 Names need an import from `"url"`; methods need none.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### parseUrl
 
 ```saqut signature
@@ -22090,6 +22439,8 @@ Takes an absolute address apart.
 - **text** (`string`): the address
 
 **Errors**: No `scheme://`, no host (only `file` may have none), or a character that is not allowed.
+
+**Error type**: `InvalidData`.
 
 ### Url
 
@@ -22142,6 +22493,8 @@ The address that a link means on a page.
 - **reference** (`string`): the link, for example a `Location` header
 
 **Errors**: The base or the link is not a valid address.
+
+**Error type**: `InvalidData`.
 
 ### parseQuery
 
@@ -23254,6 +23607,8 @@ Next: [for loop](/for-loop/).
 
 `parseXml`, `newXmlNode` and the type names need an import from `"xml"`; methods need none.
 
+**Error types**: an entry names the `type` of its [error](/errors/).
+
 ### parseXml
 
 ```saqut signature
@@ -23267,6 +23622,8 @@ Gives the outermost element of a document.
 - **text** (`string`): the XML text
 
 **Errors**: The text is not well formed, has a DOCTYPE or nests deeper than 512; the message names line and column.
+
+**Error type**: `InvalidData`.
 
 ### XmlNode
 
@@ -23312,6 +23669,8 @@ The one child of this name.
 - **name** (`string`): element name
 
 **Errors**: There is none, or more than one.
+
+**Error type**: `InvalidData`.
 
 #### XmlNode.attribute
 
@@ -23382,6 +23741,8 @@ Result<string> toString()
 The element as XML, without a declaration or added white space.
 
 **Errors**: A bad name or character, invalid UTF-8, a repeated attribute or nesting over 512.
+
+**Error type**: `InvalidData`.
 
 ### newXmlNode
 
@@ -25656,6 +26017,8 @@ hi
 
 Her ad `"buffer"`'dan import ister; metotlar istemez.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### newBuffer
 
 ```saqut signature
@@ -25830,6 +26193,8 @@ Bir bayt okur.
 
 **Hatalar**: Yeterli bayt kalmamıştır. Konum oynamaz.
 
+**Hata tipi**: `InvalidData`.
+
 #### BufferReader.readShort
 
 ```saqut signature
@@ -25839,6 +26204,8 @@ Result<int> readShort()
 İki baytı 0-65535 arası sayı olarak okur.
 
 **Hatalar**: Yeterli bayt kalmamıştır. Konum oynamaz.
+
+**Hata tipi**: `InvalidData`.
 
 #### BufferReader.readInt
 
@@ -25850,6 +26217,8 @@ Dört bayt okur. `uint` için `value as uint` kullanın.
 
 **Hatalar**: Yeterli bayt kalmamıştır. Konum oynamaz.
 
+**Hata tipi**: `InvalidData`.
+
 #### BufferReader.readLong
 
 ```saqut signature
@@ -25860,6 +26229,8 @@ Sekiz bayt okur. `ulong` için `value as ulong` kullanın.
 
 **Hatalar**: Yeterli bayt kalmamıştır. Konum oynamaz.
 
+**Hata tipi**: `InvalidData`.
+
 #### BufferReader.readDouble
 
 ```saqut signature
@@ -25869,6 +26240,8 @@ Result<double> readDouble()
 Sekiz bayttan bir `double` okur.
 
 **Hatalar**: Yeterli bayt kalmamıştır. Konum oynamaz.
+
+**Hata tipi**: `InvalidData`.
 
 #### BufferReader.readBytes
 
@@ -25884,6 +26257,8 @@ Sıradaki `count` baytı yeni bir dizi olarak verir.
 
 **Hatalar**: `count` negatiftir ya da yeterli bayt yoktur. Konum oynamaz.
 
+**Hata tipi**: Negatif `count` için `InvalidArgument`, bayt yetmezse `InvalidData`.
+
 #### BufferReader.readString
 
 ```saqut signature
@@ -25893,6 +26268,8 @@ Result<string> readString()
 [`Buffer.writeString`](/tr/buffer/#bufferwritestring)'in yazdığını okur.
 
 **Hatalar**: Uzunluk kalan baytlara sığmaz ya da baytlar UTF-8 metin değildir. Konum oynamaz.
+
+**Hata tipi**: `InvalidData`.
 
 ## Her tipte yazıp okumak
 
@@ -26684,6 +27061,8 @@ Programın adından sonra yazılan sözcükler, `greet --loud Ada`'daki gibi, on
 
 [`newCli`](/tr/cli-module/#newcli) `"cli"`'den import ister; metotlar istemez. Bildirimdeki hataları [`Cli.parse`](/tr/cli-module/#cliparse) bildirir.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### newCli
 
 ```saqut signature
@@ -26840,6 +27219,8 @@ Komut satırı sözcüklerini okur; genellikle [`sys`](/tr/sys/) `args()`. `--he
 - **words** (`string[]`): sözcükler
 
 **Hatalar**: Bir sözcük yanlıştır ya da zorunlu argüman eksiktir (ileti adını söyler) ya da bildirimde hata vardır.
+
+**Hata tipi**: `InvalidArgument`.
 
 #### Cli.help
 
@@ -28077,6 +28458,8 @@ Programlar ayarlarını (port, ad, yol) kodu değiştirmeden değiştirilebilsin
 
 `loadEnvFile` ve `parseEnvFile` `"dotenv"`'den, INI adları `"ini"`'den, TOML adları `"toml"`'dan import edilir. Metotlar import istemez.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### parseIni
 
 ```saqut signature
@@ -28090,6 +28473,8 @@ INI metnini okur. Biçim [INI](/tr/config/#ini) bölümünde anlatılır.
 - **text** (`string`): metin
 
 **Hatalar**: Bir satır bozuktur ya da metinde sıfır bayt vardır; ileti satır ve sütunu söyler.
+
+**Hata tipi**: Bozuk satır için `InvalidData`, sıfır bayt için `InvalidArgument`.
 
 ### Ini struct
 
@@ -28209,6 +28594,8 @@ Ayarları metin yapar; özgün metnin yorumları ve düzeni korunmaz.
 
 **Hatalar**: Programın koyduğu bir ad ya da değer yazılamaz.
 
+**Hata tipi**: `InvalidArgument`.
+
 ### newIni
 
 ```saqut signature
@@ -28231,6 +28618,8 @@ Dosyayı okur ve ortamda henüz olmayan değişkenleri ayarlar: programın başl
 
 **Hatalar**: Dosya okunamaz ya da hatalıdır; o zaman hiçbir şey ayarlanmaz.
 
+**Hata tipi**: Dosyadaki hata için `InvalidData`; öteki durumlarda sistemin nedeni.
+
 ### parseEnvFile
 
 ```saqut signature
@@ -28247,6 +28636,8 @@ Result<EnvEntry[]> parseEnvFile(
 
 **Hatalar**: Bir satır bozuktur ya da metinde sıfır bayt vardır; ileti satır ve sütunu söyler.
 
+**Hata tipi**: `InvalidData`.
+
 ### parseToml
 
 ```saqut signature
@@ -28260,6 +28651,8 @@ TOML 1.0.0 metnini katı biçimde okur ve tablosunu verir.
 - **text** (`string`): metin
 
 **Hatalar**: Sözdizimi hatası, iki kez tanımlanan anahtar, 64 biti aşan sayı, olmayan tarih, 512'den derin iç içelik ya da UTF-8 olmayan metin. İleti satır ve sütunu söyler.
+
+**Hata tipi**: Fazla derin iç içelik için `LimitReached`, öteki durumlar için `InvalidData`.
 
 ### Toml struct
 
@@ -28353,6 +28746,8 @@ Bu değer, metin olarak.
 
 **Hatalar**: Değer başka türdendir.
 
+**Hata tipi**: `InvalidData`.
+
 #### Toml.asBool
 
 ```saqut signature
@@ -28362,6 +28757,8 @@ Result<bool> asBool()
 Bu değer, `bool` olarak.
 
 **Hatalar**: Değer başka türdendir.
+
+**Hata tipi**: `InvalidData`.
 
 #### Toml.asInt
 
@@ -28373,6 +28770,8 @@ Bu değer, `int` olarak.
 
 **Hatalar**: Değer başka türdendir.
 
+**Hata tipi**: `InvalidData`.
+
 #### Toml.asLong
 
 ```saqut signature
@@ -28382,6 +28781,8 @@ Result<long> asLong()
 Bu değer, `long` olarak.
 
 **Hatalar**: Değer başka türdendir.
+
+**Hata tipi**: `InvalidData`.
 
 #### Toml.asDouble
 
@@ -28393,6 +28794,8 @@ Bu değer, `double` olarak.
 
 **Hatalar**: Değer başka türdendir.
 
+**Hata tipi**: `InvalidData`.
+
 #### Toml.asDate
 
 ```saqut signature
@@ -28402,6 +28805,8 @@ Result<string> asDate()
 Bu değer, tarih ya da saat, dosyada yazıldığı gibi olarak.
 
 **Hatalar**: Değer başka türdendir.
+
+**Hata tipi**: `InvalidData`.
 
 #### Toml.has
 
@@ -28429,6 +28834,8 @@ Anahtarın değeri. `get("a.b")`, `a` içindeki `b`'yi değil `a.b` adlı anahta
 
 **Hatalar**: Değer tablo değildir ya da anahtar yoktur.
 
+**Hata tipi**: `InvalidData`.
+
 #### Toml.getString
 
 ```saqut signature
@@ -28442,6 +28849,8 @@ Result<string> getString(name : string)
 - **name** (`string`): anahtar
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+**Hata tipi**: `InvalidData`.
 
 #### Toml.getBool
 
@@ -28457,6 +28866,8 @@ Result<bool> getBool(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
+**Hata tipi**: `InvalidData`.
+
 #### Toml.getInt
 
 ```saqut signature
@@ -28470,6 +28881,8 @@ Result<int> getInt(name : string)
 - **name** (`string`): anahtar
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+**Hata tipi**: `InvalidData`.
 
 #### Toml.getLong
 
@@ -28485,6 +28898,8 @@ Result<long> getLong(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
+**Hata tipi**: `InvalidData`.
+
 #### Toml.getDouble
 
 ```saqut signature
@@ -28498,6 +28913,8 @@ Result<double> getDouble(name : string)
 - **name** (`string`): anahtar
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+**Hata tipi**: `InvalidData`.
 
 #### Toml.getDate
 
@@ -28513,6 +28930,8 @@ Result<string> getDate(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
+**Hata tipi**: `InvalidData`.
+
 #### Toml.items
 
 ```saqut signature
@@ -28522,6 +28941,8 @@ Result<Toml[]> items()
 Dizinin değerleri: kopya değil, kendi listesi.
 
 **Hatalar**: Değer dizi değildir.
+
+**Hata tipi**: `InvalidData`.
 
 #### Toml.keys
 
@@ -28533,6 +28954,8 @@ Tablonun anahtarlarının kopyası, sırayla.
 
 **Hatalar**: Değer tablo değildir.
 
+**Hata tipi**: `InvalidData`.
+
 #### Toml.count
 
 ```saqut signature
@@ -28542,6 +28965,8 @@ Result<int> count()
 Dizinin eleman ya da tablonun anahtar sayısı.
 
 **Hatalar**: Değer ikisi de değildir.
+
+**Hata tipi**: `InvalidData`.
 
 #### Toml.set
 
@@ -28591,6 +29016,8 @@ Result<string> toString()
 Değeri TOML metni yapar; tabloda önce düz anahtarlar, sonra bölümler.
 
 **Hatalar**: Metin UTF-8 değildir, ağaç 512'den derindir ya da çıktı 100 MB'ı aşar.
+
+**Hata tipi**: Fazla derin iç içelik için `LimitReached`, öteki durumlar için `InvalidData`.
 
 ### newTomlTable
 
@@ -28937,6 +29364,8 @@ Sırada: [cli](/tr/cli-module/).
 
 Adlar `"csv"`'den import ister; metotlar istemez. Her değer metindir: tip tahmini yapılmaz.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### parseCsv
 
 ```saqut signature
@@ -28955,6 +29384,8 @@ Result<Csv> parseCsv(
 - **separator** (`string`): `"` ve satır sonu dışında tek bir ASCII karakter; varsayılan `,`
 
 **Hatalar**: Metin boş ya da bozuktur, satır uzunlukları farklıdır ya da sütun adı boş veya yinelenmiştir. İleti satır ve sütunu söyler. İzin verilmeyen ayırıcı da hatadır.
+
+**Hata tipi**: Hatalı metin için `InvalidData`, hatalı ayırıcı için `InvalidArgument`.
 
 ### Csv
 
@@ -29026,6 +29457,8 @@ Bu adlı sütundaki değer.
 
 **Hatalar**: Böyle bir sütun yoktur.
 
+**Hata tipi**: `NotFound`.
+
 #### CsvRow.has
 
 ```saqut signature
@@ -29067,6 +29500,8 @@ Ad satırı olmayan metni okur; her satır bir kayıttır. Bütün satırlar ilk
 
 **Hatalar**: Metin boş ya da bozuktur veya satır uzunlukları farklıdır.
 
+**Hata tipi**: Hatalı metin için `InvalidData`, hatalı ayırıcı için `InvalidArgument`.
+
 ### newCsv
 
 ```saqut signature
@@ -29084,6 +29519,8 @@ Sütun adları ve satırlardan tablo kurar; [`Csv.toString`](/tr/csv/#csvtostrin
 - **rows** (`string[][]`): değer satırları
 
 **Hatalar**: Sütun yoktur, ad boş ya da yinelenmiştir veya bir satırın değer sayısı farklıdır.
+
+**Hata tipi**: `InvalidArgument`.
 
 ## İlk örnek
 
@@ -29724,6 +30161,8 @@ Arkanızdan bir çeviri yapılmaz: kodlamayı siz seçer, siz çağırırsınız
 `encode` ve `decode` `"utf8"` ya da `"latin1"`'den import edilir; adları aynıdır.
 Bu adlar `"encoding"`'den import ister.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### encode
 
 ```saqut signature
@@ -29754,6 +30193,8 @@ Baytları metne çevirir.
 
 **Hatalar**: `utf8`: baytlar geçerli UTF-8 değildir; ileti yerini söyler. `latin1` her baytı kabul eder.
 
+**Hata tipi**: `InvalidData`.
+
 ### base64Encode
 
 ```saqut signature
@@ -29779,6 +30220,8 @@ Dolgulu base64'ü bayta çevirir.
 - **text** (`string`): metin
 
 **Hatalar**: Boşluk, satır sonu, yanlış uzunluk ya da dolgu veya başka karakter.
+
+**Hata tipi**: `InvalidData`.
 
 ### base64UrlEncode
 
@@ -29808,6 +30251,8 @@ O biçimi `=` ile ya da `=` olmadan okur.
 
 **Hatalar**: [`base64Decode`](/tr/encoding/#base64decode) kadar katıdır.
 
+**Hata tipi**: `InvalidData`.
+
 ### hexEncode
 
 ```saqut signature
@@ -29834,6 +30279,8 @@ Onaltılık rakam çiftlerini bayta çevirir.
 
 **Hatalar**: Tek sayıda rakam ya da başka karakter; boşluk ve `0x` de.
 
+**Hata tipi**: `InvalidData`.
+
 ### urlEncode
 
 ```saqut signature
@@ -29859,6 +30306,8 @@ Result<string> urlDecode(text : string)
 - **text** (`string`): metin
 
 **Hatalar**: İki onaltılık rakamı olmayan `%` ya da UTF-8 olmayan sonuç.
+
+**Hata tipi**: `InvalidData`.
 
 ### htmlEscape
 
@@ -30828,6 +31277,8 @@ Sırada: [for..in](/tr/for-in/).
 
 `fs` modülünün dışa aktardığı bütün adlar. Metotlar için import gerekmez. **Hatalar** altında "sistem reddederse" yazan yerde neden iletidedir; örneğin olmayan dosya ya da eksik izin.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### readFile
 
 ```saqut signature
@@ -30851,6 +31302,8 @@ Dosyanın tamamını ya da `offset` konumundan `size` bayt okur. Dosya sonunda d
 
 **Hatalar**: Sistem reddederse ya da `offset` veya `size` eksiyse.
 
+**Hata tipi**: Negatif `offset` ya da `size` için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 ### writeFile
 
 ```saqut signature
@@ -30869,6 +31322,8 @@ Dosyayı yazar: yoksa oluşturur, varsa içeriğini değiştirir. Var olan dosya
 
 **Hatalar**: Sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### appendFile
 
 ```saqut signature
@@ -30886,6 +31341,8 @@ Dosyanın sonuna veri ekler; dosya yoksa oluşturur.
 - **data** (`byte[]`): eklenecek baytlar
 
 **Hatalar**: Sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### existsFile
 
@@ -30961,6 +31418,8 @@ Sıradaki baytları okur.
 
 **Hatalar**: Verilen `max` 1'den küçükse, dosya kapalıysa ya da sistem reddederse.
 
+**Hata tipi**: Hatalı `max` için `InvalidArgument`, kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
+
 #### File.readLine
 
 ```saqut signature
@@ -30972,6 +31431,8 @@ Sıradaki satırı `\n` olmadan okur. Önündeki `\r` kalır.
 **Dönüş**: satır; dosya sonunda `null`.
 
 **Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+**Hata tipi**: Kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
 
 #### File.write
 
@@ -30987,6 +31448,8 @@ Verinin tamamını bulunulan konuma yazar.
 
 **Hatalar**: Dosya yalnız okumak için açılmışsa ya da kapalıysa veya sistem reddederse.
 
+**Hata tipi**: Kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
+
 #### File.seek
 
 ```saqut signature
@@ -31001,6 +31464,8 @@ Bir konuma gider. Konum dosya sonunun ötesinde olabilir.
 
 **Hatalar**: Konum eksiyse ya da dosya kapalıysa.
 
+**Hata tipi**: Negatif sayı için `InvalidArgument`, kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
+
 #### File.position
 
 ```saqut signature
@@ -31012,6 +31477,8 @@ Sonraki okuma ya da yazmanın yerini sorar.
 **Dönüş**: baştan bayt.
 
 **Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+**Hata tipi**: Kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
 
 #### File.truncate
 
@@ -31027,6 +31494,8 @@ Dosyayı keser ya da (sıfırlarla) uzatır. Konum değişmez.
 
 **Hatalar**: Boyut eksiyse, dosya kapalıysa ya da sistem reddederse.
 
+**Hata tipi**: Negatif sayı için `InvalidArgument`, kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
+
 #### File.sync
 
 ```saqut signature
@@ -31036,6 +31505,8 @@ Result<void> sync()
 Yazılan veri diske gerçekten ulaşana kadar bekler.
 
 **Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+**Hata tipi**: Kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
 
 #### File.tryLock
 
@@ -31049,6 +31520,8 @@ Başka tutan yoksa dosyanın kilidini alır. Kilit yalnız onu isteyenleri dış
 
 **Hatalar**: Dosya kapalıysa ya da sistem reddederse.
 
+**Hata tipi**: Kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
+
 #### File.lock
 
 ```saqut signature
@@ -31059,6 +31532,8 @@ Result<void> lock()
 
 **Hatalar**: Dosya kapalıysa ya da sistem reddederse.
 
+**Hata tipi**: Kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
+
 #### File.unlock
 
 ```saqut signature
@@ -31068,6 +31543,8 @@ Result<void> unlock()
 Kilidi bırakır.
 
 **Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+**Hata tipi**: Kapalı dosya için `Closed`; öteki durumlarda sistemin nedeni.
 
 #### File.close
 
@@ -31093,6 +31570,8 @@ Var olan bir dosyayı okumak için açar.
 
 **Hatalar**: Sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### openWrite
 
 ```saqut signature
@@ -31108,6 +31587,8 @@ Dosyayı yazmak için açar: yoksa oluşturur, varsa içini boşaltır.
 **Dönüş**: bir [`File`](/tr/fs/#file).
 
 **Hatalar**: Sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### openAppend
 
@@ -31125,6 +31606,8 @@ Sonuna yazmak için açar; gerekirse oluşturur. Her yazma sona gider.
 
 **Hatalar**: Sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### openUpdate
 
 ```saqut signature
@@ -31140,6 +31623,8 @@ Var olan dosyayı boşaltmadan okuyup yazmak için açar.
 **Dönüş**: bir [`File`](/tr/fs/#file).
 
 **Hatalar**: Dosya yoksa ya da sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### list
 
@@ -31157,6 +31642,8 @@ Dizindeki adları (yolları değil) listeler.
 
 **Hatalar**: Sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### walk
 
 ```saqut signature
@@ -31173,6 +31660,8 @@ Bir dizinin altındaki her şeyi, her derinlikte listeler. Sembolik bağların i
 
 **Hatalar**: Yol dizin değilse ya da sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### mkdir
 
 ```saqut signature
@@ -31186,6 +31675,8 @@ Tek bir dizin oluşturur. Üst dizin var olmalıdır.
 - **path** (`string`): dizin
 
 **Hatalar**: Üst dizin yoksa, ad zaten varsa ya da sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### mkdirAll
 
@@ -31201,6 +31692,8 @@ Dizini ve eksik bütün üst dizinleri oluşturur. Zaten varsa hata değildir.
 
 **Hatalar**: Yolun bir parçası dosyaysa ya da sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### removeFile
 
 ```saqut signature
@@ -31214,6 +31707,8 @@ Bir dosyayı ya da sembolik bağı siler; dizini değil.
 - **path** (`string`): dosya
 
 **Hatalar**: Yol bir dizinse ya da sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### removeAll
 
@@ -31229,6 +31724,8 @@ Dizini içindeki her şeyle siler; tek bir dosyayı da siler. Sormaz. Sembolik b
 
 **Hatalar**: Yol yoksa ya da sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### rmdir
 
 ```saqut signature
@@ -31242,6 +31739,8 @@ Boş bir dizini siler.
 - **path** (`string`): dizin
 
 **Hatalar**: Dizin boş değilse ya da sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### copyFile
 
@@ -31261,6 +31760,8 @@ Dosyayı kopyalar; hedef varsa yerine geçer.
 
 **Hatalar**: İki ad aynı dosyaysa ya da sistem reddederse.
 
+**Hata tipi**: İki ad aynı dosyaysa `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 ### renameFile
 
 ```saqut signature
@@ -31278,6 +31779,8 @@ Dosyanın adını değiştirir ya da taşır; hedef varsa yerine geçer.
 - **to** (`string`): yeni ad
 
 **Hatalar**: Sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### copyDirectory
 
@@ -31297,6 +31800,8 @@ Dizini içindekilerle kopyalar. Bağlar bağ kalır, izinler korunur. Hata olurs
 
 **Hatalar**: Kaynak dizin değilse, hedef varsa ya da kaynağın içindeyse veya sistem reddederse.
 
+**Hata tipi**: Yanlış kaynak ya da kaynağın içindeki hedef için `InvalidArgument`, hedef varsa `AlreadyExists`; öteki durumlarda sistemin nedeni.
+
 ### createFile
 
 ```saqut signature
@@ -31310,6 +31815,8 @@ Yeni boş bir dosya oluşturur.
 - **path** (`string`): dosya
 
 **Hatalar**: Ad zaten varsa ya da sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### isEmpty
 
@@ -31327,6 +31834,8 @@ Result<bool> isEmpty(path : string)
 
 **Hatalar**: Sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### fileSize
 
 ```saqut signature
@@ -31343,6 +31852,8 @@ Dosyanın boyutunu sorar.
 
 **Hatalar**: Yol bir dizinse ya da sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### modifiedTime
 
 ```saqut signature
@@ -31358,6 +31869,8 @@ Son değişiklik zamanını sorar.
 **Dönüş**: 1970-01-01 UTC'den bu yana milisaniye.
 
 **Hatalar**: Sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### FileInfo struct
 
@@ -31419,6 +31932,8 @@ Ayrıntıları sorar. Sembolik bağ izlenir.
 
 **Hatalar**: Sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### linkInfo
 
 ```saqut signature
@@ -31434,6 +31949,8 @@ Result<FileInfo> linkInfo(path : string)
 **Dönüş**: bir [`FileInfo`](/tr/fs/#fileinfo-struct).
 
 **Hatalar**: Sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### setPermissions
 
@@ -31452,6 +31969,8 @@ Result<void> setPermissions(
 - **mode** (`int`): 0 ile 4095; sekizli 755, 493 eder
 
 **Hatalar**: Sayı aralık dışındaysa ya da sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### isExecutable
 
@@ -31485,6 +32004,8 @@ Son değişiklik zamanını ayarlar.
 
 **Hatalar**: Sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### symlink
 
 ```saqut signature
@@ -31502,6 +32023,8 @@ Sembolik bağ yapar: başka bir yolu gösteren dosya.
 - **path** (`string`): yeni bağ
 
 **Hatalar**: Sistem reddederse, örneğin ad zaten varsa.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### hardLink
 
@@ -31521,6 +32044,8 @@ Bir dosyaya ikinci bir ad verir.
 
 **Hatalar**: Sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### readLink
 
 ```saqut signature
@@ -31537,6 +32062,8 @@ Sembolik bağın nereyi gösterdiğini okur.
 
 **Hatalar**: Yol bağ değilse ya da sistem reddederse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### realPath
 
 ```saqut signature
@@ -31552,6 +32079,8 @@ Bağlar, `.` ve `..` olmadan tam yolu verir.
 **Dönüş**: yol.
 
 **Hatalar**: Yol yoksa ya da sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### createTempFile
 
@@ -31571,6 +32100,8 @@ Geçici dizinde yalnız size ait yeni boş bir dosya oluşturur. Silmek size dü
 
 **Hatalar**: Önekte `/` varsa ya da sistem reddederse.
 
+**Hata tipi**: `/` içeren önek için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 ### createTempDirectory
 
 ```saqut signature
@@ -31589,6 +32120,8 @@ Result<string> createTempDirectory(
 
 **Hatalar**: Önekte `/` varsa ya da sistem reddederse.
 
+**Hata tipi**: `/` içeren önek için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 ### writeFileAtomic
 
 ```saqut signature
@@ -31606,6 +32139,8 @@ Result<void> writeFileAtomic(
 - **data** (`byte[]`): yeni içerik
 
 **Hatalar**: Sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### DiskSpace struct
 
@@ -31638,6 +32173,8 @@ Yolun bulunduğu dosya sisteminin alanını sorar.
 **Dönüş**: bir [`DiskSpace`](/tr/fs/#diskspace-struct).
 
 **Hatalar**: Sistem reddederse.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### FileChangeKind
 
@@ -31697,6 +32234,8 @@ Bir dizinin (ya da tek dosyanın) değişikliklerini oldukça bildirir. Alt dizi
 
 **Hatalar**: Sistem reddederse, örneğin yol yoksa.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### glob
 
 ```saqut signature
@@ -31712,6 +32251,8 @@ Kalıba uyan yolları bulur: `*` bir adın herhangi harfleri, `?` tek harf, `[a-
 **Dönüş**: sıralı yollar; uyan yoksa boş dizi.
 
 **Hatalar**: Kapanmamış bir `[`.
+
+**Hata tipi**: `InvalidArgument`.
 
 ## Okuma
 
@@ -33009,6 +33550,8 @@ Sırada: [program nedir](/tr/program/). Java, C#, JavaScript ya da Go biliyorsan
 olan bir fonksiyon başarısız olabilir; bunu `catch` ve `?` ile karşılamayı
 [hatalar](/tr/errors/) sayfası anlatır.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### httpListen
 
 ```saqut signature
@@ -33039,6 +33582,8 @@ Bir web sunucusu açar. Hemen dinlemeye başlar ve istekleri arka planda alır; 
 - Adres sayısal bir IP adresi değilse ya da port 0 ile 65535 dışındaysa.
 - Bir `options` alanı en küçük değerinin altındaysa.
 - Sistem reddederse, örneğin port zaten kullanılıyorsa.
+
+**Hata tipi**: Hatalı adres, port ya da ayar için `InvalidArgument`; öteki durumlarda sistemin nedeni.
 
 ### HttpServerOptions
 
@@ -33152,6 +33697,8 @@ Yanıtın tamamını gönderir. `Content-Length` ve `Connection` başlıkların�
 
 Durumla ya da bir başlıkla ilgili hatadan sonra istek yine yanıtlanabilir.
 
+**Hata tipi**: İzin verilmeyen durum kodu, başlık ya da uzunluk için `InvalidArgument`, yanıt verilmişse ya da istemci gitmişse `Closed`; öteki durumlarda sistemin nedeni.
+
 #### HttpExchange.read
 
 ```saqut signature
@@ -33174,6 +33721,8 @@ sunucularda gövde zaten `request.body` içindedir.
 - İstek zaten yanıtlandıysa ya da gövdeyi başka bir thread okuyorsa.
 - İstemci, gövde bitmeden göndermeyi bırakır ya da bağlantıyı kapatırsa.
 - Gövde geçersizse ya da `maxBody` değerinden büyükse.
+
+**Hata tipi**: Hatalı `max` için `InvalidArgument`, `streamBodies` yoksa `Other`, yanıt verilmişse ya da istemci gitmişse `Closed`; öteki durumlarda sistemin nedeni.
 
 #### HttpExchange.start
 
@@ -33199,6 +33748,8 @@ başlığı yoksa gövde herhangi bir uzunlukta olabilir. Varsa tam o kadar bayt
 - Durum ya da bir başlık geçersizse ([`reply`](/tr/http/#httpexchangereply) gibi) ya da `Content-Length` bir sayı değilse. İstek yine yanıtlanabilir.
 - İstek zaten yanıtlandıysa ya da başka bir thread istek gövdesini okuyorsa.
 - Başlıklar gönderilemezse.
+
+**Hata tipi**: İzin verilmeyen durum kodu, başlık ya da uzunluk için `InvalidArgument`, yanıt verilmişse ya da istemci gitmişse `Closed`; öteki durumlarda sistemin nedeni.
 
 #### HttpExchange.replyFile
 
@@ -33226,6 +33777,8 @@ işlerini de yapar.
 - Bir başlık geçersizse.
 - İstek zaten yanıtlandıysa ya da istemci gittiyse.
 
+**Hata tipi**: Dosya yoksa ya da izin verilmeyen durum kodu veya başlık için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 #### HttpExchange.upgrade
 
 ```saqut signature
@@ -33249,6 +33802,8 @@ başlığını kütüphane yazar.
 - Bir başlık geçersizse.
 - İstemci yanıttan önce veri gönderdiyse.
 - İstek zaten yanıtlandıysa ya da istemci gittiyse.
+
+**Hata tipi**: İstek bunu istemiyorsa `InvalidData`; öteki durumlarda sistemin nedeni.
 
 ### HttpBody
 
@@ -33286,6 +33841,8 @@ hiçbir şey gönderilmez.
 - Durum gövdesi olmayan 204 ya da 304 ise.
 - Gövdeyi başka bir thread yazıyorsa.
 
+**Hata tipi**: Bildirilen uzunluktan fazlası için `InvalidArgument`, gövde kapalıysa ya da istemci gitmişse `Closed`; öteki durumlarda sistemin nedeni.
+
 #### HttpBody.close
 
 ```saqut signature
@@ -33299,6 +33856,8 @@ Gövdeyi bitirir. Her zaman çağırın.
 - Bildirilen `Content-Length` değerinden az bayt yazıldıysa; bağlantı kapatılır.
 - Gövde zaten kapalıysa ya da başka bir thread yazıyorsa.
 - Son parça gönderilemezse, örneğin istemci gittiyse.
+
+**Hata tipi**: Zaten kapalıysa ya da istemci gitmişse `Closed`; öteki durumlarda sistemin nedeni.
 
 ### HttpRequest
 
@@ -33343,6 +33902,8 @@ Basit bir tarayıcı formunun gövdesini çözer.
 **Dönüş**: [url](/tr/url/) modülünün `QueryPair` (`name`, `value`) dizisi.
 
 **Hatalar**: isteğin `Content-Type` değeri `application/x-www-form-urlencoded` değilse.
+
+**Hata tipi**: `InvalidData`.
 
 ### HttpResponse
 
@@ -33534,6 +34095,8 @@ Result<HttpHeader> setCookie(
 - Verilen `path` ya da `domain` izin verilmeyen bir karakter içeriyorsa.
 - Verilen `sameSite` üç sözcükten biri değilse.
 
+**Hata tipi**: `InvalidArgument`.
+
 ### FormPart
 
 ```saqut signature
@@ -33577,6 +34140,8 @@ Dosya alanı olan bir formun gövdesini parçalara böler. `request.body` üzeri
 - Gövde yarıda kesilmişse ya da bozuksa.
 - 1000'den çok parça varsa ya da bir parçanın başlıkları 8192 bayttan uzunsa.
 
+**Hata tipi**: `Other`.
+
 ### HttpFetch struct
 
 ```saqut signature
@@ -33601,7 +34166,7 @@ struct HttpFetch {
 - **body** (`opt<byte[]>`, varsayılan boş): gönderilecek içerik.
 - **timeout** (`opt<int>`, varsayılan 30000): milisaniye, 0'dan büyük.
 - **maxRedirects** (`opt<int>`, varsayılan 5): kaç yönlendirmenin izleneceği, 0 ya da daha çok. `0` verilirse yönlendirmenin kendisi döner.
-- **maxBody** (`opt<int>`, varsayılan 16 MiB): `httpFetch`'in toplayacağı en büyük gövde. `httpOpen` bunu kullanmaz.
+- **maxBody** (`opt<int>`, varsayılan 16 MiB, en az 0): `httpFetch`'in toplayacağı en büyük gövde. `httpOpen` bunu kullanmaz.
 
 ### httpGet
 
@@ -33644,11 +34209,13 @@ başka bir makineye ya da porta gönderilmez.
 **Hatalar**
 
 - Adres okunamıyorsa, `http://` değilse (HTTPS yoktur) ya da içinde kullanıcı adı veya makine adında `%` varsa.
-- Yöntem, bir başlık, `timeout` ya da `maxRedirects` geçersizse.
+- Yöntem, bir başlık, `timeout`, `maxRedirects` ya da `maxBody` (eksi) geçersizse.
 - Makine bulunamazsa, bağlantı reddedilir ya da koparsa veya yanıt geçerli HTTP değilse.
 - Süre dolarsa.
 - Yönlendirme sayısı `maxRedirects` değerini aşarsa.
 - Gövde `maxBody` değerinden büyükse.
+
+**Hata tipi**: Hatalı metot ya da ayar (örneğin negatif `maxBody`) için `InvalidArgument`, `https://` ve öteki şemalar için `Unsupported`, okunamayan adres için `InvalidData`, bilinmeyen sunucu için `NotFound`, süre dolunca `TimedOut`, çok fazla yönlendirme ya da çok büyük gövde için `LimitReached`; öteki durumlarda sistemin nedeni.
 
 ### HttpIncoming
 
@@ -33689,6 +34256,8 @@ Gövdenin sıradaki parçasını okur.
 - Verilen `max` 1'den küçükse.
 - Yanıt kapatılmışsa ya da başka bir thread okuyorsa.
 - Bekleme `timeout` süresini aşarsa ya da bağlantı gövde bitmeden koparsa.
+
+**Hata tipi**: Hatalı `max` için `InvalidArgument`, kapalı yanıt için `Closed`, süre içinde bir şey gelmezse `TimedOut`, bozuk yanıt için `InvalidData`; öteki durumlarda sistemin nedeni.
 
 #### HttpIncoming.close
 
@@ -35008,6 +35577,8 @@ int main() {
 
 `json` modülünün dışa aktardığı bütün adlar. Metotlar için import gerekmez.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### parseJson
 
 ```saqut signature
@@ -35023,6 +35594,8 @@ Metnin tamamını bir JSON değeri olarak okur. Metin standarda uymalıdır: yor
 **Dönüş**: bir [`Json`](/tr/json/#json).
 
 **Hatalar**: Metin geçerli JSON değilse; ileti satırı, sütunu ve neyin beklendiğini söyler.
+
+**Hata tipi**: 512'den çok düzey için `LimitReached`, öteki durumlar için `InvalidData`.
 
 ### newJsonObject
 
@@ -35134,6 +35707,8 @@ Metni verir.
 
 **Hatalar**: Değer metin değilse.
 
+**Hata tipi**: `InvalidData`.
+
 #### Json.asBool
 
 ```saqut signature
@@ -35145,6 +35720,8 @@ Result<bool> asBool()
 **Dönüş**: değer.
 
 **Hatalar**: Değer `true` ya da `false` değilse.
+
+**Hata tipi**: `InvalidData`.
 
 #### Json.asInt
 
@@ -35158,6 +35735,8 @@ Sayıyı `int` olarak verir. Sayı siz isteyene kadar metin olarak durur; yolda 
 
 **Hatalar**: Değer sayı değilse, nokta ya da üs ile yazılmışsa veya `int` türüne sığmıyorsa.
 
+**Hata tipi**: `InvalidData`.
+
 #### Json.asLong
 
 ```saqut signature
@@ -35170,6 +35749,8 @@ Result<long> asLong()
 
 **Hatalar**: Değer sayı değilse, nokta ya da üs ile yazılmışsa veya `long` türüne sığmıyorsa.
 
+**Hata tipi**: `InvalidData`.
+
 #### Json.asDouble
 
 ```saqut signature
@@ -35181,6 +35762,8 @@ Sayıyı `double` olarak verir.
 **Dönüş**: sayı.
 
 **Hatalar**: Değer sayı değilse.
+
+**Hata tipi**: `InvalidData`.
 
 #### Json.has
 
@@ -35212,6 +35795,8 @@ Bir alanın değerini verir.
 
 **Hatalar**: Değer nesne değilse ya da alan yoksa.
 
+**Hata tipi**: `InvalidData`.
+
 #### Json.getString
 
 ```saqut signature
@@ -35227,6 +35812,8 @@ Result<string> getString(name : string)
 **Dönüş**: metin.
 
 **Hatalar**: Alan yoksa ya da metin değilse veya değer nesne değilse.
+
+**Hata tipi**: `InvalidData`.
 
 #### Json.getBool
 
@@ -35244,6 +35831,8 @@ Result<bool> getBool(name : string)
 
 **Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asBool`](/tr/json/#jsonasbool) ile aynı.
 
+**Hata tipi**: `InvalidData`.
+
 #### Json.getInt
 
 ```saqut signature
@@ -35259,6 +35848,8 @@ Result<int> getInt(name : string)
 **Dönüş**: sayı.
 
 **Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asInt`](/tr/json/#jsonasint) ile aynı.
+
+**Hata tipi**: `InvalidData`.
 
 #### Json.getLong
 
@@ -35276,6 +35867,8 @@ Result<long> getLong(name : string)
 
 **Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asLong`](/tr/json/#jsonaslong) ile aynı.
 
+**Hata tipi**: `InvalidData`.
+
 #### Json.getDouble
 
 ```saqut signature
@@ -35292,6 +35885,8 @@ Result<double> getDouble(name : string)
 
 **Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asDouble`](/tr/json/#jsonasdouble) ile aynı.
 
+**Hata tipi**: `InvalidData`.
+
 #### Json.items
 
 ```saqut signature
@@ -35303,6 +35898,8 @@ Listenin değerlerini verir. Listenin kendi dizisidir; sonraki `push` onda gör�
 **Dönüş**: bir [`Json`](/tr/json/#json) dizisi.
 
 **Hatalar**: Değer liste değilse.
+
+**Hata tipi**: `InvalidData`.
 
 #### Json.keys
 
@@ -35316,6 +35913,8 @@ Nesnenin alan adlarını, okunma ya da yazılma sırasıyla verir.
 
 **Hatalar**: Değer nesne değilse.
 
+**Hata tipi**: `InvalidData`.
+
 #### Json.count
 
 ```saqut signature
@@ -35327,6 +35926,8 @@ Listenin öğelerini ya da nesnenin alanlarını sayar.
 **Dönüş**: sayı.
 
 **Hatalar**: Değer ne liste ne nesne ise.
+
+**Hata tipi**: `InvalidData`.
 
 #### Json.set
 
@@ -35403,6 +36004,8 @@ Değeri boşluksuz JSON olarak yazar.
 
 **Hatalar**: Bir metin ya da ad UTF-8 değilse, bir sayı sonsuz ya da "sayı değil" ise veya 512'den çok düzey varsa (kendini içeren liste de böyledir).
 
+**Hata tipi**: 512'den çok düzey için `LimitReached`, öteki durumlar için `InvalidData`.
+
 #### Json.toPrettyString
 
 ```saqut signature
@@ -35414,6 +36017,8 @@ Result<string> toPrettyString()
 **Dönüş**: metin.
 
 **Hatalar**: [`Json.toString`](/tr/json/#jsontostring) ile aynı.
+
+**Hata tipi**: 512'den çok düzey için `LimitReached`, öteki durumlar için `InvalidData`.
 
 ## İlk örnek
 
@@ -36028,6 +36633,8 @@ Sırada: [sık yapılan thread yanlışları](/tr/thread-mistakes/).
 
 `LogLevel`, `Logger`, `newLogger` ve `logToFile` `"log"`'dan import ister; metotlar istemez. Dosyaya yazılamayan satır nedeniyle birlikte standart hataya gider, program sürer.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### newLogger
 
 ```saqut signature
@@ -36058,6 +36665,8 @@ Dosyaya ekleyerek yazan, gerekirse dosyayı oluşturan, renksiz logger.
 - **level** (`LogLevel`): varsayılan `Info`
 
 **Hatalar**: Dosya açılamaz.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### Logger
 
@@ -36284,7 +36893,7 @@ Result<void> run() {
     log.debug("not written: the file logger starts at Info");
 
     let done : channel<int> = channel<int>(1);
-    spawn work(copy log.with("thread", "a"), done);
+    spawn work(log.with("thread", "a"), done);
     done.receive();
     log.close();
 
@@ -36307,9 +36916,6 @@ false
 true
 INFO  worker ran thread=a
 ```
-
-`with` ile yapılmış bir dosya logger'ında, onu saklamasanız bile `copy` yazın: yazmazsanız program `value is still referenced elsewhere` diye durur.
-
 ## Sık yapılan yanlış
 
 Günlük dosyasının klasörü var olmalıdır:
@@ -38448,6 +39054,8 @@ Sırada: [thread'ler](/tr/threads/).
 
 `net` modülünün dışa aktardığı bütün adlar. Metotlar için import gerekmez.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### tcpListen
 
 ```saqut signature
@@ -38470,6 +39078,8 @@ TCP bağlantılarını dinler.
 
 - Adres sayısal değilse ya da port aralık dışındaysa.
 - Sistem reddederse, örneğin port kullanımdaysa.
+
+**Hata tipi**: Hatalı adres, port ya da ayar için `InvalidArgument`, adresi olmayan ad için `NotFound`; öteki durumlarda sistemin nedeni.
 
 ### tcpConnect
 
@@ -38495,6 +39105,8 @@ Başka bir programa bağlanır. Bir adın adresleri sırayla denenir.
 
 - Makine adı, port ya da süre geçersizse veya adın adresi yoksa.
 - Orada dinleyen yoksa (bağlantı reddedilir) ya da süre dolarsa.
+
+**Hata tipi**: Hatalı adres, port ya da ayar için `InvalidArgument`, adresi olmayan ad için `NotFound`; öteki durumlarda sistemin nedeni.
 
 ### Listener
 
@@ -38523,6 +39135,8 @@ Sıradaki istemciyi bekler.
 **Dönüş**: bir [`Connection`](/tr/net/#connection); dinleyici kapatıldıysa `null`.
 
 **Hatalar**: Sistem bağlantıyı alamazsa.
+
+**Hata tipi**: Sistemin nedeni.
 
 #### Listener.close
 
@@ -38570,6 +39184,8 @@ En az bir bayt bekler ve geleni okur.
 - [`Connection.setTimeout`](/tr/net/#connectionsettimeout) ile verilen süre dolarsa. Bağlantı açık kalır.
 - Bağlantı kapalıysa ya da koptuysa.
 
+**Hata tipi**: Süre dolunca `TimedOut`, kapalı bağlantı için `Closed`; öteki durumlarda sistemin nedeni.
+
 #### Connection.write
 
 ```saqut signature
@@ -38583,6 +39199,8 @@ Verinin tamamını yazar; karşı taraf almadıkça bekler. Aynı anda iki yazma
 - **data** (`byte[]`): gönderilecek baytlar
 
 **Hatalar**: Bağlantı kapalıysa, koparsa ya da süre dolarsa. Böyle bir hatadan sonra bağlantı kapatılır, çünkü ne kadarının gittiği bilinmez.
+
+**Hata tipi**: Süre dolunca `TimedOut`, kapalı bağlantı için `Closed`; öteki durumlarda sistemin nedeni.
 
 #### Connection.setTimeout
 
@@ -38616,6 +39234,8 @@ Sizin tarafınızdaki adresi sorar.
 
 **Hatalar**: Bağlantı kapalıysa.
 
+**Hata tipi**: `Closed`.
+
 ### lookup
 
 ```saqut signature
@@ -38631,6 +39251,8 @@ Bir makine adının sayısal adreslerini bulur. En çok 30 saniye bekler.
 **Dönüş**: adresler, sistemin sırasıyla, yinelemesiz.
 
 **Hatalar**: Ad geçersizse, adresi yoksa ya da süre dolarsa.
+
+**Hata tipi**: Adresi olmayan ad için `NotFound`, süre dolunca `TimedOut`; öteki durumlarda sistemin nedeni.
 
 ## İlk örnek
 
@@ -39797,6 +40419,8 @@ Hiçbiri `Result` döndürmez.
 
 Her ad `"path"`'ten import ister. Hiçbiri diske bakmaz; yalnız [`relative`](/tr/path/#relative) hata verebilir.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### join
 
 ```saqut signature
@@ -39907,6 +40531,8 @@ Yalnız metne bakarak bir dizinden ötekine yol: `a/b`'den `a/c`'ye `../c`.
 
 **Hatalar**: Yollardan biri mutlak, öteki değildir ya da `..` arkasındaki ad bilinmez.
 
+**Hata tipi**: `InvalidArgument`.
+
 ### stem
 
 ```saqut signature
@@ -40003,6 +40629,8 @@ relative "/a" to "b": one path is absolute and the other is not
 
 `process` modülünün dışa aktardığı bütün adlar. Metotlar için import gerekmez.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### exec
 
 ```saqut signature
@@ -40043,6 +40671,8 @@ Bir program çalıştırır ve bitmesini bekler. Ad `PATH` içinde aranır. Kabu
 
 - Program çalıştırılamıyorsa ya da bir seçenek geçersizse.
 - Süre (`timeout`) dolduysa; programın yazdıkları kaybolur.
+
+**Hata tipi**: `timeout` dolunca `TimedOut`, hatalı ayar için `InvalidArgument`; öteki durumlarda sistemin nedeni.
 
 ### ExecResult
 
@@ -40106,6 +40736,8 @@ Result<Process> startProcess(
 
 **Hatalar**: Program çalıştırılamıyorsa ya da bir seçenek geçersizse.
 
+**Hata tipi**: Hatalı ayar için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 ### Process
 
 ```saqut signature
@@ -40146,6 +40778,8 @@ Programın bitmesini bekler.
 
 **Hatalar**: Seçeneklerdeki süre (`timeout`) dolduysa.
 
+**Hata tipi**: `TimedOut`.
+
 #### Process.pid
 
 ```saqut signature
@@ -40180,6 +40814,8 @@ Bu programa sinyal gönderir; onun başlattıklarına değil. Bitmişse bir şey
 
 **Hatalar**: Numara 1 ile 64 arasında değilse ya da sistem reddederse.
 
+**Hata tipi**: 1-64 dışındaki sayı için `Other`; öteki durumlarda sistemin nedeni.
+
 ### ProcessInput
 
 ```saqut signature
@@ -40207,6 +40843,8 @@ Programın girdisine bayt gönderir. Program okumadıkça bekler.
 - **data** (`byte[]`): baytlar
 
 **Hatalar**: Girdi kapalıysa ya da program artık okumuyorsa.
+
+**Hata tipi**: Girdi kapalıysa ya da okuyan yoksa `Closed`; öteki durumlarda sistemin nedeni.
 
 #### ProcessInput.close
 
@@ -40274,6 +40912,8 @@ Result<string> cwd()
 
 **Hatalar**: Dizin okunamıyorsa, örneğin silinmişse.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### chdir
 
 ```saqut signature
@@ -40287,6 +40927,8 @@ Result<void> chdir(path : string)
 - **path** (`string`): yeni dizin
 
 **Hatalar**: Dizine girilemiyorsa.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### sendSignal
 
@@ -40306,6 +40948,8 @@ Bir sürece numarasıyla sinyal gönderir. Sistem biten bir sürecin numarasın�
 
 **Hatalar**: Süreç numarası pozitif değilse, öyle bir süreç yoksa, sinyal geçersizse ya da gönderme izniniz yoksa.
 
+**Hata tipi**: Pozitif olmayan numara için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 ### signals
 
 ```saqut signature
@@ -40323,6 +40967,8 @@ Sinyalleri yakalar. Artık eski işlerini yapmazlar; numaraları, kanal kapanana
 **Dönüş**: bir `channel<int>`.
 
 **Hatalar**: Bir numara sinyal değilse ya da yakalanamıyorsa (`SIGKILL`, `SIGSTOP`).
+
+**Hata tipi**: Sistemin nedeni.
 
 ### SIGHUP
 
@@ -40826,6 +41472,8 @@ Hızlı türün çıktısının bir kısmını gören biri devamını tahmin ede
 
 Adlar `"random"`'dan import ister; [`Random`](/tr/random/#random) metotları istemez. Gizli değerler için yalnız [`secureBytes`](/tr/random/#securebytes), [`secureInt`](/tr/random/#secureint) ve [`uuid`](/tr/random/#uuid) güvenlidir.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### randomInt
 
 ```saqut signature
@@ -40957,6 +41605,8 @@ Yeni rastgele bir kimlik (UUID sürüm 4), 36 küçük harfli karakter.
 
 **Hatalar**: Sistem rastgele bayt veremez.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### secureInt
 
 ```saqut signature
@@ -40972,6 +41622,8 @@ Result<int> secureInt(low : int, high : int)
 
 **Hatalar**: Sistem rastgele bayt veremezse hata. `low`, `high`'dan büyükse panik.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### secureBytes
 
 ```saqut signature
@@ -40985,6 +41637,8 @@ Parola, anahtar ve jeton için uygun `count` bayt; işletim sisteminden gelir.
 - **count** (`int`): kaç bayt
 
 **Hatalar**: Sistem veremezse hata. `count` negatifse panik.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### randomLong
 
@@ -41238,6 +41892,8 @@ true
 
 Adlar `"regex"`'ten import ister; metotlar istemez.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### compileRegex
 
 ```saqut signature
@@ -41256,6 +41912,8 @@ Kalıbı bir [`Regex`](/tr/regex/#regex) yapar.
 - **flags** (`string`): harfler: `i` büyük-küçük harfi yok sayar, `m` `^` ve `$`'ı her satırda çalıştırır, `s` `.`'nın satır sonunu da eşlemesini sağlar
 
 **Hatalar**: Kalıp ya da bayrak geçersizdir; ileti yerini söyler.
+
+**Hata tipi**: Hatalı kalıp ya da bayrak için `InvalidArgument`, geri başvuru gibi burada olmayan bir özellik için `Unsupported`, fazla büyük kalıp için `LimitReached`.
 
 ### Regex
 
@@ -41932,6 +42590,8 @@ Bir değeri **serileştirmek** (serialize), onu dosyada saklanabilecek baytlara 
 
 İki ad da `"serialize"`'den import ister. Tip `Serializable` olmalıdır: bkz. [Neler serileştirilebilir](/tr/serialize/#neler-serileştirilebilir).
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### serialize
 
 ```saqut signature
@@ -41961,6 +42621,8 @@ Değeri geri okur. Tipi siz yazarsınız: `deserialize<City>(data)`.
 - **data** (`byte[]`): [`serialize`](/tr/serialize/#serialize)'ın verdiği baytlar
 
 **Hatalar**: Baytlar bozuktur ya da başka tipten yazılmıştır.
+
+**Hata tipi**: `InvalidData`.
 
 ## İlk örnek
 
@@ -42364,6 +43026,8 @@ Program metni **standart girdiden** alır ve **standart çıktıya** yazar. Hata
 
 Adları `"stdin"`, `"stdout"` ya da `"stderr"`'den import edin. [`write`](/tr/standard-streams/#write) ve [`writeBytes`](/tr/standard-streams/#writebytes) iki çıktı modülünde de vardır. İkisini birden kullanmak için birini yeniden adlandırın: `import { write as writeError } from "stderr";`.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### readLine
 
 ```saqut signature
@@ -42373,6 +43037,8 @@ Result<opt<string>> readLine()
 Girdinin sıradaki satırını `\n` olmadan verir, girdi bittiyse `null`. `\n`'den önceki `\r` kalır.
 
 **Hatalar**: Girdi okunamaz.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### readAll
 
@@ -42384,6 +43050,8 @@ Girdinin kalanının tamamını metin olarak verir. Girdinin UTF-8 olduğunu den
 
 **Hatalar**: Girdi okunamaz.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### readBytes
 
 ```saqut signature
@@ -42393,6 +43061,8 @@ Result<byte[]> readBytes()
 Girdinin kalanının tamamını bayt olarak verir.
 
 **Hatalar**: Girdi okunamaz.
+
+**Hata tipi**: Sistemin nedeni.
 
 ### read
 
@@ -42407,6 +43077,8 @@ Bayt gelir gelmez en az bir, en çok `max` bayt verir. Boş dizi girdinin bitti�
 - **max** (`int`): alınacak en çok bayt
 
 **Hatalar**: `max` 1'den küçüktür ya da girdi okunamaz.
+
+**Hata tipi**: `max` 1'den küçükse `Other`; öteki durumlarda sistemin nedeni.
 
 ### write
 
@@ -42423,6 +43095,8 @@ Metni olduğu gibi standart çıktıya (`"stdout"`) ya da standart hataya (`"std
 
 **Hatalar**: Akışa yazılamaz; örneğin kapanmış boru ya da dolu disk.
 
+**Hata tipi**: Sistemin nedeni.
+
 ### writeBytes
 
 ```saqut signature
@@ -42437,6 +43111,8 @@ Result<void> writeBytes(data : byte[])
 - **data** (`byte[]`): yazılacak baytlar
 
 **Hatalar**: Akışa yazılamaz; örneğin kapanmış boru ya da dolu disk.
+
+**Hata tipi**: Sistemin nedeni.
 
 ## stdin
 
@@ -42526,6 +43202,8 @@ Akış okunamaz ya da yazılamazsa bunların hepsi hata döndürür.
 - `length : int`: harf sayısı.<br />`byteLength : int`: bayt sayısı.
 
 [`join`](/tr/array-members/#join) `string[]` üyesidir.
+
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
 
 ### at
 
@@ -42752,6 +43430,8 @@ Metinden sayı okur. Tipin üzerine yazılır: `int.parse("7")`. `double` nokta 
 - **text** (`string`): okunacak metin
 
 **Hatalar**: Metin böyle bir sayı değildir ya da sayı tipe sığmaz. `decimal`, noktadan sonra 18'den çok basamakta da hata verir.
+
+**Hata tipi**: `InvalidData`.
 
 ### toString
 
@@ -43582,6 +44262,8 @@ Sırada: [while döngüsü](/tr/while-loop/).
 
 Her ad `"sys"`'ten import ister.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### args
 
 ```saqut signature
@@ -43644,6 +44326,8 @@ Bu program ve sonradan başlattığı programlar için değişken ayarlar. Progr
 
 **Hatalar**: Sistem adı ya da değeri kabul etmez.
 
+**Hata tipi**: İzin verilmeyen ad ya da değer için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 ### removeEnv
 
 ```saqut signature
@@ -43658,6 +44342,8 @@ Değişkeni siler; olmaması hata değildir.
 
 **Hatalar**: Sistem adı kabul etmez.
 
+**Hata tipi**: İzin verilmeyen ad ya da değer için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+
 ### executablePath
 
 ```saqut signature
@@ -43667,6 +44353,8 @@ Result<string> executablePath()
 Çalışan dosyanın tam yolu; `saqut run` ile saqut'un kendisidir.
 
 **Hatalar**: Sistem söyleyemez.
+
+**Hata tipi**: Sistemin nedeni.
 
 ## İlk örnek
 
@@ -43751,6 +44439,8 @@ Dosyaya yazılırken anlamsız olan süslemeleri yazıp yazmamaya karar vermeye 
 
 Adlar `"terminal"`'den import ister.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler. "Sistemin nedeni", tipin işletim sisteminin bildirdiği nedene göre seçildiği anlamına gelir (`NotFound`, `AlreadyExists`, `PermissionDenied`, `InvalidArgument`, `Closed`, `ConnectionFailed`, `TimedOut`, `LimitReached`, `Unsupported` ya da `Other`); `e.code` de o nedenin adını tutar, örneğin `"ENOENT"`.
+
 ### isTTY
 
 ```saqut signature
@@ -43776,6 +44466,8 @@ Result<Size> size()
 Terminalin şu anki boyutu.
 
 **Hatalar**: Standart çıktı, girdi ve hatanın hiçbiri terminal değildir ya da terminal boyutu söylemez.
+
+**Hata tipi**: `Other`.
 
 ### Size struct
 
@@ -43806,6 +44498,8 @@ Ham kipi açar ya da kapatır; bkz. [ham kip](/tr/terminal/#tuş-basışlarını
 - **on** (`bool`): `true` açar
 
 **Hatalar**: Standart girdi terminal değildir.
+
+**Hata tipi**: Girdi terminal değilse `Unsupported`; öteki durumlarda sistemin nedeni.
 
 ## İlk örnek
 
@@ -44657,6 +45351,8 @@ Thread desteği beta aşamasındadır.
 
 Her ad `"time"`'dan import ister; metotlar istemez. Takvim Miladi takvimdir, artık saniye yoktur.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### now
 
 ```saqut signature
@@ -44692,6 +45388,8 @@ Bir günün UTC gece yarısı.
 - **day** (`int`): o ayda var olan bir gün
 
 **Hatalar**: Gün yoktur ya da bir sayı aralık dışıdır.
+
+**Hata tipi**: `InvalidArgument`.
 
 ### newDateTime
 
@@ -44739,6 +45437,8 @@ Bir tarih ve saat.
 - **offset** (`int`): UTC'nin doğusuna dakika, iki yönde en çok 23:59; varsayılan 0
 
 **Hatalar**: Gün yoktur ya da bir sayı aralık dışıdır.
+
+**Hata tipi**: `InvalidArgument`.
 
 ### DateTime
 
@@ -44927,6 +45627,8 @@ Result<DateTime> parseIsoDate(text : string)
 
 **Hatalar**: Metin başka biçimdedir ya da olmayan bir tarih verir. İleti yerini söyler.
 
+**Hata tipi**: `InvalidData`.
+
 ### nowMillis
 
 ```saqut signature
@@ -45104,6 +45806,8 @@ Web başlığındaki tarihi, iki eski biçimiyle birlikte okur.
 
 **Hatalar**: Metin böyle bir tarih değildir ya da gün adı tarihe uymaz.
 
+**Hata tipi**: `InvalidData`.
+
 ### parseDateTime
 
 ```saqut signature
@@ -45127,6 +45831,8 @@ Result<DateTime> parseDateTime(
 - **names** (`DateNames`): başka adlar; varsayılan İngilizce
 
 **Hatalar**: Metin uymaz, tarih yoktur, parçalar çelişir ya da kalıptaki tırnak kapanmamıştır.
+
+**Hata tipi**: `InvalidData`.
 
 ### localOffset
 
@@ -45157,6 +45863,8 @@ Adı verilen dilimin o andaki offset'i, dakika olarak.
 - **millis** (`long`): 1970'ten beri milisaniye
 
 **Hatalar**: Böyle bir dilim yoktur ya da adda `..` vardır veya `/` ile başlar.
+
+**Hata tipi**: `InvalidArgument`.
 
 ### formatDuration
 
@@ -45909,6 +46617,8 @@ Sırada: [if ve else](/tr/if-else/).
 
 Adlar `"url"`'den import ister; metotlar istemez.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### parseUrl
 
 ```saqut signature
@@ -45922,6 +46632,8 @@ Tam bir adresi parçalarına ayırır.
 - **text** (`string`): adres
 
 **Hatalar**: `scheme://` yoktur, host yoktur (yalnız `file` hostsuz olabilir) ya da izin verilmeyen karakter vardır.
+
+**Hata tipi**: `InvalidData`.
 
 ### Url
 
@@ -45974,6 +46686,8 @@ Bir sayfadaki bağlantının gösterdiği adres.
 - **reference** (`string`): bağlantı, örneğin `Location` başlığı
 
 **Hatalar**: Taban ya da bağlantı geçerli adres değildir.
+
+**Hata tipi**: `InvalidData`.
 
 ### parseQuery
 
@@ -47085,6 +47799,8 @@ Sırada: [for döngüsü](/tr/for-loop/).
 
 `parseXml`, `newXmlNode` ve tip adları `"xml"`'den import ister; metotlar istemez.
 
+**Hata tipleri**: her giriş [hatasının](/tr/errors/) `type` değerini söyler.
+
 ### parseXml
 
 ```saqut signature
@@ -47098,6 +47814,8 @@ Belgenin en dıştaki elemanını verir.
 - **text** (`string`): XML metni
 
 **Hatalar**: Metin kurallı değildir, DOCTYPE içerir ya da 512'den derindir; ileti satır ve sütunu söyler.
+
+**Hata tipi**: `InvalidData`.
 
 ### XmlNode
 
@@ -47143,6 +47861,8 @@ Bu adlı tek alt eleman.
 - **name** (`string`): eleman adı
 
 **Hatalar**: Hiç yoktur ya da birden çoktur.
+
+**Hata tipi**: `InvalidData`.
 
 #### XmlNode.attribute
 
@@ -47213,6 +47933,8 @@ Result<string> toString()
 Elemanı XML yapar; bildirim ve ek boşluk koymaz.
 
 **Hatalar**: Geçersiz ad ya da karakter, geçersiz UTF-8, yinelenen nitelik ya da 512'den derinlik.
+
+**Hata tipi**: `InvalidData`.
 
 ### newXmlNode
 
