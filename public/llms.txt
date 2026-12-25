@@ -12,6 +12,7 @@
 - [Bool](https://saqut.com/bool/): A bool holds one of two values, true or false.
 - [break and continue](https://saqut.com/break-continue/): break leaves a loop; continue skips to the next round.
 - [buffer](https://saqut.com/buffer/): Build and read binary data: numbers and text as bytes.
+- [Using C Libraries](https://saqut.com/c-libraries/): Call libraries installed on your system from saQut with an extern block.
 - [Channels](https://saqut.com/channels/): A channel is a queue that threads use to pass values to each other.
 - [Classes and Interfaces](https://saqut.com/classes/): A class keeps data together with the functions that work on it.
 - [cli](https://saqut.com/cli-module/): Read options and arguments from the command line of your program.
@@ -92,6 +93,7 @@
 - [Bool](https://saqut.com/tr/bool/): bool iki değerden birini tutar: true ya da false.
 - [break ve continue](https://saqut.com/tr/break-continue/): break döngüden çıkar; continue sonraki tura atlar.
 - [buffer](https://saqut.com/tr/buffer/): İkili veri kurmak ve okumak: sayılar ve metin bayt olarak.
+- [C Kütüphanesi Kullanma](https://saqut.com/tr/c-libraries/): Sisteminizde kurulu kütüphaneleri saQut'tan extern bloğuyla çağırın.
 - [Kanallar](https://saqut.com/tr/channels/): Kanal, thread'lerin birbirine değer verdiği bir kuyruktur.
 - [Sınıflar ve Interface](https://saqut.com/tr/classes/): Sınıf, veriyi onun üzerinde çalışan fonksiyonlarla bir arada tutar.
 - [cli](https://saqut.com/tr/cli-module/): Programınızın komut satırındaki seçenekleri ve argümanları okuyun.
