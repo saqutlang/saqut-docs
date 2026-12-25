@@ -5050,12 +5050,900 @@ Next: [for..in](/for-in/).
 
 The `fs` module works with files and directories. What can fail returns a [`Result`](/errors/).
 
+## Reference
+
+Every name the `fs` module exports. Methods need no import. Where an entry lists **Errors** as "the system refuses", the cause is in the message, for example a missing file or a missing permission.
+
+### readFile
+
+```saqut signature
+Result<byte[]> readFile(path : string)
+Result<byte[]> readFile(
+    path : string,
+    offset : long,
+    size : int
+)
+```
+
+Reads a whole file, or `size` bytes from `offset`. Fewer bytes come at the end of the file, none behind it.
+
+**Parameters**
+
+- **path** (`string`): the file
+- **offset** (`long`): where to start, in bytes, 0 or more
+- **size** (`int`): how many bytes at most, 0 or more
+
+**Returns**: the bytes.
+
+**Errors**: The system refuses, or `offset` or `size` is negative.
+
+### writeFile
+
+```saqut signature
+Result<void> writeFile(
+    path : string,
+    data : byte[]
+)
+```
+
+Writes a file: creates it, or replaces its content. An existing file keeps its permissions.
+
+**Parameters**
+
+- **path** (`string`): the file
+- **data** (`byte[]`): the new content
+
+**Errors**: The system refuses.
+
+### appendFile
+
+```saqut signature
+Result<void> appendFile(
+    path : string,
+    data : byte[]
+)
+```
+
+Adds data at the end of a file; creates the file if it is missing.
+
+**Parameters**
+
+- **path** (`string`): the file
+- **data** (`byte[]`): the bytes to add
+
+**Errors**: The system refuses.
+
+### createFile
+
+```saqut signature
+Result<void> createFile(path : string)
+```
+
+Creates a new empty file.
+
+**Parameters**
+
+- **path** (`string`): the file
+
+**Errors**: The name already exists, or the system refuses.
+
+### copyFile
+
+```saqut signature
+Result<void> copyFile(
+    from_ : string,
+    to : string
+)
+```
+
+Copies a file and replaces an existing target.
+
+**Parameters**
+
+- **from_** (`string`): the file to copy
+- **to** (`string`): the target
+
+**Errors**: Both names are the same file, or the system refuses.
+
+### renameFile
+
+```saqut signature
+Result<void> renameFile(
+    from_ : string,
+    to : string
+)
+```
+
+Renames or moves a file and replaces an existing target.
+
+**Parameters**
+
+- **from_** (`string`): the old name
+- **to** (`string`): the new name
+
+**Errors**: The system refuses.
+
+### removeFile
+
+```saqut signature
+Result<void> removeFile(path : string)
+```
+
+Deletes a file or a symbolic link, not a directory.
+
+**Parameters**
+
+- **path** (`string`): the file
+
+**Errors**: The path is a directory, or the system refuses.
+
+### existsFile
+
+```saqut signature
+bool existsFile(path : string)
+```
+
+Is there a file or a directory with this name?
+
+**Parameters**
+
+- **path** (`string`): the path
+
+**Returns**: `true` or `false`.
+
+### isFile
+
+```saqut signature
+bool isFile(path : string)
+```
+
+Is it a file?
+
+**Parameters**
+
+- **path** (`string`): the path
+
+**Returns**: `true` or `false`.
+
+### isDirectory
+
+```saqut signature
+bool isDirectory(path : string)
+```
+
+Is it a directory?
+
+**Parameters**
+
+- **path** (`string`): the path
+
+**Returns**: `true` or `false`.
+
+### isEmpty
+
+```saqut signature
+Result<bool> isEmpty(path : string)
+```
+
+Is it a directory without entries, or a file of size 0?
+
+**Parameters**
+
+- **path** (`string`): the path
+
+**Returns**: `true` or `false`.
+
+**Errors**: The system refuses.
+
+### fileSize
+
+```saqut signature
+Result<long> fileSize(path : string)
+```
+
+Asks the size of a file.
+
+**Parameters**
+
+- **path** (`string`): the file
+
+**Returns**: the size in bytes.
+
+**Errors**: The path is a directory, or the system refuses.
+
+### modifiedTime
+
+```saqut signature
+Result<long> modifiedTime(path : string)
+```
+
+Asks when something last changed.
+
+**Parameters**
+
+- **path** (`string`): the path
+
+**Returns**: milliseconds since 1970-01-01 UTC.
+
+**Errors**: The system refuses.
+
+### File
+
+```saqut signature
+struct File {
+    id : long;
+    path : string;
+}
+```
+
+An open file that remembers where it is. Close it when you are done.
+
+**Fields**
+
+- **id** (`long`): the number the library uses; do not change it
+- **path** (`string`): the path it was opened with
+
+### openRead
+
+```saqut signature
+Result<File> openRead(path : string)
+```
+
+Opens an existing file for reading.
+
+**Parameters**
+
+- **path** (`string`): the file
+
+**Returns**: a [`File`](/fs/#file).
+
+**Errors**: The system refuses.
+
+### openWrite
+
+```saqut signature
+Result<File> openWrite(path : string)
+```
+
+Opens a file for writing: creates it, or empties it.
+
+**Parameters**
+
+- **path** (`string`): the file
+
+**Returns**: a [`File`](/fs/#file).
+
+**Errors**: The system refuses.
+
+### openAppend
+
+```saqut signature
+Result<File> openAppend(path : string)
+```
+
+Opens a file for writing at the end; creates it if needed. Every write goes to the end.
+
+**Parameters**
+
+- **path** (`string`): the file
+
+**Returns**: a [`File`](/fs/#file).
+
+**Errors**: The system refuses.
+
+### openUpdate
+
+```saqut signature
+Result<File> openUpdate(path : string)
+```
+
+Opens an existing file for reading and writing without emptying it.
+
+**Parameters**
+
+- **path** (`string`): the file
+
+**Returns**: a [`File`](/fs/#file).
+
+**Errors**: The file does not exist, or the system refuses.
+
+#### File.read
+
+```saqut signature
+Result<byte[]> read(max : int)
+```
+
+Reads the next bytes.
+
+**Parameters**
+
+- **max** (`int`): the largest number of bytes, at least 1
+
+**Returns**: the bytes; an empty array at the end of the file.
+
+**Errors**: The value of `max` is below 1, the file is closed, or the system refuses.
+
+#### File.readLine
+
+```saqut signature
+Result<opt<string>> readLine()
+```
+
+Reads the next line without its `\n`. A `\r` before it stays.
+
+**Returns**: the line, or `null` at the end of the file.
+
+**Errors**: The file is closed, or the system refuses.
+
+#### File.write
+
+```saqut signature
+Result<void> write(data : byte[])
+```
+
+Writes all of the data at the current position.
+
+**Parameters**
+
+- **data** (`byte[]`): the bytes
+
+**Errors**: The file was opened only for reading or is closed, or the system refuses.
+
+#### File.seek
+
+```saqut signature
+Result<void> seek(position : long)
+```
+
+Moves to a position. It may be beyond the end.
+
+**Parameters**
+
+- **position** (`long`): bytes from the start, 0 or more
+
+**Errors**: The position is negative, or the file is closed.
+
+#### File.position
+
+```saqut signature
+Result<long> position()
+```
+
+Asks where the next read or write happens.
+
+**Returns**: bytes from the start.
+
+**Errors**: The file is closed, or the system refuses.
+
+#### File.truncate
+
+```saqut signature
+Result<void> truncate(size : long)
+```
+
+Cuts or extends (with zeros) the file. The position does not move.
+
+**Parameters**
+
+- **size** (`long`): the new size in bytes, 0 or more
+
+**Errors**: The size is negative, the file is closed, or the system refuses.
+
+#### File.sync
+
+```saqut signature
+Result<void> sync()
+```
+
+Waits until the written data is on the disk.
+
+**Errors**: The file is closed, or the system refuses.
+
+#### File.tryLock
+
+```saqut signature
+Result<bool> tryLock()
+```
+
+Takes the lock of the file if nobody else holds it. The lock keeps out only those who also ask for it.
+
+**Returns**: `false` when someone else holds it.
+
+**Errors**: The file is closed, or the system refuses.
+
+#### File.lock
+
+```saqut signature
+Result<void> lock()
+```
+
+Like [`File.tryLock`](/fs/#filetrylock), but waits until the lock is free.
+
+**Errors**: The file is closed, or the system refuses.
+
+#### File.unlock
+
+```saqut signature
+Result<void> unlock()
+```
+
+Releases the lock.
+
+**Errors**: The file is closed, or the system refuses.
+
+#### File.close
+
+```saqut signature
+void close()
+```
+
+Closes the file and releases its lock. Closing again does nothing.
+
+### list
+
+```saqut signature
+Result<string[]> list(path : string)
+```
+
+Lists the names (not paths) in a directory.
+
+**Parameters**
+
+- **path** (`string`): the directory
+
+**Returns**: the names, sorted.
+
+**Errors**: The system refuses.
+
+### walk
+
+```saqut signature
+Result<string[]> walk(path : string)
+```
+
+Lists everything below a directory, at any depth. Symbolic links are not entered.
+
+**Parameters**
+
+- **path** (`string`): the directory
+
+**Returns**: the paths, each starting with `path`, sorted.
+
+**Errors**: The path is not a directory, or the system refuses.
+
+### mkdir
+
+```saqut signature
+Result<void> mkdir(path : string)
+```
+
+Creates one directory. Its parent must exist.
+
+**Parameters**
+
+- **path** (`string`): the directory
+
+**Errors**: The parent is missing, the name exists, or the system refuses.
+
+### rmdir
+
+```saqut signature
+Result<void> rmdir(path : string)
+```
+
+Removes an empty directory.
+
+**Parameters**
+
+- **path** (`string`): the directory
+
+**Errors**: The directory is not empty, or the system refuses.
+
+### removeAll
+
+```saqut signature
+Result<void> removeAll(path : string)
+```
+
+Removes a directory with everything in it. It does not ask. A symbolic link is removed, not what it points to.
+
+**Parameters**
+
+- **path** (`string`): the path
+
+**Errors**: The path does not exist, or the system refuses.
+
+### FileKind
+
+```saqut signature
+enum FileKind {
+    File,
+    Directory,
+    Symlink,
+    Other
+}
+```
+
+What a path names, in a [`FileInfo`](/fs/#fileinfo-struct).
+
+**Values**
+
+- **File**: an ordinary file
+- **Directory**: a directory
+- **Symlink**: a symbolic link; only [`linkInfo`](/fs/#linkinfo) reports it
+- **Other**: something else, such as a device
+
+### FileInfo struct
+
+```saqut signature
+struct FileInfo {
+    size : long;
+    modified : long;
+    mode : int;
+    owner : int;
+    group : int;
+    kind : FileKind;
+}
+```
+
+Details of a file or a directory.
+
+**Fields**
+
+- **size** (`long`): bytes
+- **modified** (`long`): last change, in milliseconds since 1970 UTC
+- **mode** (`int`): the permission bits, 0 to 4095 (octal 644 is 420)
+- **owner** (`int`): the number of the owner
+- **group** (`int`): the number of the group
+- **kind** (`FileKind`): a [`FileKind`](/fs/#filekind)
+
+### fileInfo
+
+```saqut signature
+Result<FileInfo> fileInfo(path : string)
+```
+
+Asks the details. A symbolic link is followed.
+
+**Parameters**
+
+- **path** (`string`): the path
+
+**Returns**: a [`FileInfo`](/fs/#fileinfo-struct).
+
+**Errors**: The system refuses.
+
+### linkInfo
+
+```saqut signature
+Result<FileInfo> linkInfo(path : string)
+```
+
+Like [`fileInfo`](/fs/#fileinfo), about the link itself.
+
+**Parameters**
+
+- **path** (`string`): the path
+
+**Returns**: a [`FileInfo`](/fs/#fileinfo-struct).
+
+**Errors**: The system refuses.
+
+### setPermissions
+
+```saqut signature
+Result<void> setPermissions(
+    path : string,
+    mode : int
+)
+```
+
+Changes the permission bits. A symbolic link is followed.
+
+**Parameters**
+
+- **path** (`string`): the path
+- **mode** (`int`): 0 to 4095; octal 755 is 493
+
+**Errors**: The number is out of range, or the system refuses.
+
+### isExecutable
+
+```saqut signature
+bool isExecutable(path : string)
+```
+
+May this program run the file?
+
+**Parameters**
+
+- **path** (`string`): the file
+
+**Returns**: `true` or `false`.
+
+### setModifiedTime
+
+```saqut signature
+Result<void> setModifiedTime(
+    path : string,
+    milliseconds : long
+)
+```
+
+Sets the time of the last change.
+
+**Parameters**
+
+- **path** (`string`): the path
+- **milliseconds** (`long`): since 1970 UTC
+
+**Errors**: The system refuses.
+
+### symlink
+
+```saqut signature
+Result<void> symlink(
+    target : string,
+    path : string
+)
+```
+
+Makes a symbolic link: a file that points to another path.
+
+**Parameters**
+
+- **target** (`string`): where it points, taken as written
+- **path** (`string`): the new link
+
+**Errors**: The system refuses, for example because the name exists.
+
+### hardLink
+
+```saqut signature
+Result<void> hardLink(
+    target : string,
+    path : string
+)
+```
+
+Gives a file a second name.
+
+**Parameters**
+
+- **target** (`string`): the existing file
+- **path** (`string`): the second name
+
+**Errors**: The system refuses.
+
+### readLink
+
+```saqut signature
+Result<string> readLink(path : string)
+```
+
+Reads where a symbolic link points.
+
+**Parameters**
+
+- **path** (`string`): the link
+
+**Returns**: the target as written in the link.
+
+**Errors**: The path is not a link, or the system refuses.
+
+### realPath
+
+```saqut signature
+Result<string> realPath(path : string)
+```
+
+Gives the full path without links, `.` and `..`.
+
+**Parameters**
+
+- **path** (`string`): an existing path
+
+**Returns**: the path.
+
+**Errors**: The path does not exist, or the system refuses.
+
+### mkdirAll
+
+```saqut signature
+Result<void> mkdirAll(path : string)
+```
+
+Creates a directory and every missing parent. One that exists is not an error.
+
+**Parameters**
+
+- **path** (`string`): the directory
+
+**Errors**: A part of the path is a file, or the system refuses.
+
+### createTempFile
+
+```saqut signature
+Result<string> createTempFile(
+    prefix : string
+)
+```
+
+Creates a new empty file, private to you, in the temporary directory. You remove it.
+
+**Parameters**
+
+- **prefix** (`string`): the start of the name, without `/`
+
+**Returns**: the path.
+
+**Errors**: The prefix holds `/`, or the system refuses.
+
+### createTempDirectory
+
+```saqut signature
+Result<string> createTempDirectory(
+    prefix : string
+)
+```
+
+Like [`createTempFile`](/fs/#createtempfile), for a directory. [`removeAll`](/fs/#removeall) removes it.
+
+**Parameters**
+
+- **prefix** (`string`): the start of the name, without `/`
+
+**Returns**: the path.
+
+**Errors**: The prefix holds `/`, or the system refuses.
+
+### writeFileAtomic
+
+```saqut signature
+Result<void> writeFileAtomic(
+    path : string,
+    data : byte[]
+)
+```
+
+Replaces the content so that a reader never sees half a file. Permissions of an existing file are kept.
+
+**Parameters**
+
+- **path** (`string`): the file
+- **data** (`byte[]`): the new content
+
+**Errors**: The system refuses.
+
+### DiskSpace struct
+
+```saqut signature
+struct DiskSpace {
+    total : long;
+    available : long;
+}
+```
+
+The space of a file system, in bytes.
+
+**Fields**
+
+- **total** (`long`): its size
+- **available** (`long`): what you may still use
+
+### diskSpace
+
+```saqut signature
+Result<DiskSpace> diskSpace(path : string)
+```
+
+Asks the space of the file system that holds a path.
+
+**Parameters**
+
+- **path** (`string`): the path
+
+**Returns**: a [`DiskSpace`](/fs/#diskspace-struct).
+
+**Errors**: The system refuses.
+
+### copyDirectory
+
+```saqut signature
+Result<void> copyDirectory(
+    from_ : string,
+    to : string
+)
+```
+
+Copies a directory with everything in it. Links stay links, permissions are kept. On an error what was copied stays.
+
+**Parameters**
+
+- **from_** (`string`): the directory to copy
+- **to** (`string`): the target; it must not exist, its parent must
+
+**Errors**: The source is not a directory, the target exists or lies inside the source, or the system refuses.
+
+### FileChangeKind
+
+```saqut signature
+enum FileChangeKind {
+    Created,
+    Changed,
+    Removed,
+    Renamed,
+    Overflow
+}
+```
+
+The kind of a [`FileChange`](/fs/#filechange).
+
+**Values**
+
+- **Created**: something new, also moved in
+- **Changed**: content or attributes; may come more than once
+- **Removed**: removed or moved out
+- **Renamed**: renamed inside the directory
+- **Overflow**: changes were lost; look at the directory again
+
+### FileChange
+
+```saqut signature
+struct FileChange {
+    path : string;
+    oldPath : opt<string>;
+    kind : FileChangeKind;
+}
+```
+
+One change, from [`watch`](/fs/#watch).
+
+**Fields**
+
+- **path** (`string`): the path, beginning with the watched path
+- **oldPath** (`opt<string>`): the name before a `Renamed`, else `null`
+- **kind** (`FileChangeKind`): a [`FileChangeKind`](/fs/#filechangekind)
+
+### watch
+
+```saqut signature
+Result<channel<FileChange>> watch(
+    path : string
+)
+```
+
+Reports the changes of a directory (or one file) as they happen. Subdirectories are not watched inside. Close the channel to stop; it also ends when the path is removed.
+
+**Parameters**
+
+- **path** (`string`): what to watch
+
+**Returns**: a `channel<FileChange>`, see [`FileChange`](/fs/#filechange).
+
+**Errors**: The system refuses, for example because the path does not exist.
+
+### glob
+
+```saqut signature
+Result<string[]> glob(pattern : string)
+```
+
+Finds the paths that match a pattern: `*` any letters of one name, `?` one letter, `[a-z]` and `[!a-z]` one of a set, `**` any number of directories. Names that start with `.` need a pattern that does.
+
+**Parameters**
+
+- **pattern** (`string`): the pattern; ending in `/` gives only directories
+
+**Returns**: the paths, sorted; an empty array when nothing matches.
+
+**Errors**: A `[` without `]`.
+
 ## Reading
 
-- `Result<byte[]> readFile(path : string)`
-- `Result<byte[]> readFile(path : string, offset : long, size : int)`
+In the reference: [`readFile`](/fs/#readfile).
 
-The first reads a whole file, the second `size` bytes from position `offset`; use it to read a very large file piece by piece. To read a file a little at a time, see [open files](#open-files) below. Both give bytes; [`utf8` or `latin1`](/encoding/) turn them into text. They fail when the file cannot be read.
+`readFile` reads a whole file, or a part of it; use the second form for a very large file. To read a file a little at a time, see [open files](#open-files) below. It gives bytes; [`utf8` or `latin1`](/encoding/) turn them into text.
 
 ```saqut title="read.sqt"
 import { readFile, writeFile } from "fs";
@@ -5095,12 +5983,7 @@ The offset is a `long`, so keep it in a `long` variable.
 
 ## Writing
 
-- `Result<void> writeFile(path : string, data : byte[])`<br />writes the file: creates it if missing, replaces the content if it exists
-- `Result<void> appendFile(path : string, data : byte[])`<br />adds data at the end; creates the file if missing
-- `Result<void> createFile(path : string)`<br />creates a file; an error if it already exists
-- `Result<void> copyFile(from_ : string, to : string)`<br />copies a file, overwriting the target
-- `Result<void> renameFile(from_ : string, to : string)`<br />renames a file, overwriting the target
-- `Result<void> removeFile(path : string)`<br />deletes a file
+In the reference: [`writeFile`](/fs/#writefile), [`appendFile`](/fs/#appendfile), [`createFile`](/fs/#createfile), [`copyFile`](/fs/#copyfile), [`renameFile`](/fs/#renamefile), [`removeFile`](/fs/#removefile).
 
 Each fails when the operation cannot be done. `Result<void>` is a result that carries no value, only success or the error.
 
@@ -5137,12 +6020,7 @@ createFile "log.txt": File exists
 
 ## Asking about a path
 
-- `bool existsFile(path : string)`<br />is there a file or directory with this name
-- `bool isFile(path : string)`<br />is it a file
-- `bool isDirectory(path : string)`<br />is it a directory
-- `Result<bool> isEmpty(path : string)`<br />is the file or directory empty
-- `Result<long> fileSize(path : string)`<br />size in bytes
-- `Result<long> modifiedTime(path : string)`<br />time of the last change, in Unix milliseconds
+In the reference: [`existsFile`](/fs/#existsfile), [`isFile`](/fs/#isfile), [`isDirectory`](/fs/#isdirectory), [`isEmpty`](/fs/#isempty), [`fileSize`](/fs/#filesize), [`modifiedTime`](/fs/#modifiedtime).
 
 The `bool` functions do not fail; the others fail when the path cannot be examined.
 
@@ -5172,11 +6050,7 @@ false
 
 ## Directories
 
-- `Result<string[]> list(path : string)`<br />the names (not paths) in a directory, sorted
-- `Result<string[]> walk(path : string)`<br />the full paths of everything below, at any depth; it does not follow symbolic links
-- `Result<void> mkdir(path : string)`<br />creates one directory; an error if the parent is missing or the name exists
-- `Result<void> rmdir(path : string)`<br />removes an empty directory
-- `Result<void> removeAll(path : string)`<br />removes a directory with its contents
+In the reference: [`list`](/fs/#list), [`walk`](/fs/#walk), [`mkdir`](/fs/#mkdir), [`rmdir`](/fs/#rmdir), [`removeAll`](/fs/#removeall).
 
 `rmdir` fails on a directory that is not empty.
 
@@ -5220,21 +6094,11 @@ rmdir "out": Directory not empty
 
 Sometimes you do not want the whole file at once. A `File` is an open file that remembers where it is, so you can read it line by line or change one place in it.
 
-- `struct File`
-- `Result<File> openRead(path : string)`<br />an existing file, for reading
-- `Result<File> openWrite(path : string)`<br />for writing: creates the file or empties it
-- `Result<File> openAppend(path : string)`<br />for writing at the end; creates the file if needed
-- `Result<File> openUpdate(path : string)`<br />an **existing** file for reading and writing, without emptying it. It does not create a file.
+In the reference: [`File`](/fs/#file), [`openRead`](/fs/#openread), [`openWrite`](/fs/#openwrite), [`openAppend`](/fs/#openappend), [`openUpdate`](/fs/#openupdate).
 
 Members of `File`:
 
-- `Result<byte[]> read(max : int)`<br />up to `max` bytes; an empty array means the end
-- `Result<opt<string>> readLine()`<br />the next line without its line break; `null` at the end
-- `Result<void> write(data : byte[])`
-- `Result<void> seek(position : long)`, `Result<long> position()`<br />move to a byte position, or ask it
-- `Result<void> truncate(size : long)`<br />cut or extend the file
-- `Result<void> sync()`<br />wait until the data is on the disk
-- `void close()`<br />closing twice does nothing
+In the reference: [`File.read`](/fs/#fileread), [`File.readLine`](/fs/#filereadline), [`File.write`](/fs/#filewrite), [`File.seek`](/fs/#fileseek), [`File.position`](/fs/#fileposition), [`File.truncate`](/fs/#filetruncate), [`File.sync`](/fs/#filesync), [`File.close`](/fs/#fileclose).
 
 Close what you open: a thread that ends normally leaves its files open. If a thread dies of a panic, the files it owns are closed ([what stops when](/what-stops-when/)).
 
@@ -5296,9 +6160,7 @@ openUpdate "missing.txt": No such file or directory
 
 A **lock** keeps two programs from working on the same file at once. It only keeps out programs that also ask for the lock.
 
-- `Result<bool> tryLock()`<br />takes the lock; `false` if someone else holds it
-- `Result<void> lock()`<br />waits until it is free
-- `Result<void> unlock()`
+In the reference: [`File.tryLock`](/fs/#filetrylock), [`File.lock`](/fs/#filelock), [`File.unlock`](/fs/#fileunlock).
 
 `close` releases the lock too.
 
@@ -5334,17 +6196,7 @@ second holds the lock
 
 ## Details, links and permissions
 
-- `Result<FileInfo> fileInfo(path : string)`<br />size, time, permissions and kind; a symbolic link is followed
-- `Result<FileInfo> linkInfo(path : string)`<br />the same about the link itself
-- `struct FileInfo { size : long; modified : long; mode : int; owner : int; group : int; kind : FileKind; }`
-- `enum FileKind { File, Directory, Symlink, Other }`
-- `Result<void> setPermissions(path : string, mode : int)`<br />the permission bits; octal 755 is 493
-- `bool isExecutable(path : string)`
-- `Result<void> setModifiedTime(path : string, milliseconds : long)`
-- `Result<void> symlink(target : string, path : string)`<br />a **symbolic link**: a file that points to another path
-- `Result<void> hardLink(target : string, path : string)`<br />a second name for the same file
-- `Result<string> readLink(path : string)`<br />where the link points
-- `Result<string> realPath(path : string)`<br />the full path without links, `.` and `..`
+In the reference: [`fileInfo`](/fs/#fileinfo), [`linkInfo`](/fs/#linkinfo), [`FileInfo`](/fs/#fileinfo-struct), [`FileKind`](/fs/#filekind), [`setPermissions`](/fs/#setpermissions), [`isExecutable`](/fs/#isexecutable), [`setModifiedTime`](/fs/#setmodifiedtime), [`symlink`](/fs/#symlink), [`hardLink`](/fs/#hardlink), [`readLink`](/fs/#readlink), [`realPath`](/fs/#realpath).
 
 ```saqut title="info.sqt"
 import { writeFile, fileInfo, linkInfo, setPermissions, isExecutable, setModifiedTime, modifiedTime, symlink, hardLink, readLink, realPath, FileInfo, FileKind } from "fs";
@@ -5394,12 +6246,7 @@ run.sh
 
 ## More directory and file tools
 
-- `Result<void> mkdirAll(path : string)`<br />also makes the missing parents; no error if it exists
-- `Result<string> createTempFile(prefix : string)`, `Result<string> createTempDirectory(prefix : string)`<br />a new private one in the temporary directory; you remove it yourself
-- `Result<void> writeFileAtomic(path : string, data : byte[])`<br />replaces the content so that a reader never sees half a file
-- `Result<DiskSpace> diskSpace(path : string)`<br />`struct DiskSpace { total : long; available : long; }`, in bytes
-- `Result<void> copyDirectory(from_ : string, to : string)`<br />copies a whole directory. `to` must **not** exist yet; an existing target is refused.
-- `Result<string[]> glob(pattern : string)`<br />paths matching a pattern: `*` any letters of one name, `?` one letter, `[a-z]` one of a set, `**` any number of directories
+In the reference: [`mkdirAll`](/fs/#mkdirall), [`createTempFile`](/fs/#createtempfile), [`createTempDirectory`](/fs/#createtempdirectory), [`writeFileAtomic`](/fs/#writefileatomic), [`diskSpace`](/fs/#diskspace), [`copyDirectory`](/fs/#copydirectory), [`glob`](/fs/#glob).
 
 ```saqut title="more.sqt"
 import { mkdirAll, createTempFile, createTempDirectory, writeFileAtomic, diskSpace, copyDirectory, glob, readFile, removeFile, removeAll, DiskSpace } from "fs";
@@ -5447,9 +6294,7 @@ true
 
 ## Watching for changes
 
-- `Result<channel<FileChange>> watch(path : string)`<br />changes of a directory (or a file) as they happen
-- `struct FileChange { path : string; oldPath : opt<string>; kind : FileChangeKind; }`<br />`oldPath` is the old name of a `Renamed`
-- `enum FileChangeKind { Created, Changed, Removed, Renamed, Overflow }`<br />`Overflow` means changes were lost; look at the directory again
+In the reference: [`watch`](/fs/#watch), [`FileChange`](/fs/#filechange), [`FileChangeKind`](/fs/#filechangekind).
 
 Only the directory itself is watched, not inside its subdirectories. Close the channel to stop.
 
@@ -8224,6 +9069,419 @@ int main() {
 
 **JSON** is a text format that many programs use to exchange data. It has numbers, texts, `true`, `false`, `null`, lists `[...]` and objects `{...}`, which are lists of named values. The `json` module reads it into a `Json` value and writes it back.
 
+## Reference
+
+Every name the `json` module exports. Methods need no import.
+
+### Json
+
+```saqut signature
+struct Json {
+    tag : JsonKind;
+    payload : string;
+    contents : opt<JsonContents>;
+}
+```
+
+One JSON value: a number, a text, `true`, `false`, `null`, a list or an object. Get one from [`parseJson`](/json/#parsejson), [`newJsonObject`](/json/#newjsonobject) or [`newJsonArray`](/json/#newjsonarray). The type has no fields for you to use.
+
+**Fields**
+
+- **tag** (`JsonKind`): used by the library
+- **payload** (`string`): used by the library
+- **contents** (`opt<JsonContents>`): used by the library
+
+### newJsonObject
+
+```saqut signature
+Json newJsonObject()
+```
+
+Makes an empty object.
+
+**Returns**: a [`Json`](/json/#json).
+
+### newJsonArray
+
+```saqut signature
+Json newJsonArray()
+```
+
+Makes an empty list.
+
+**Returns**: a [`Json`](/json/#json).
+
+### parseJson
+
+```saqut signature
+Result<Json> parseJson(text : string)
+```
+
+Reads a whole text as one JSON value. The text must follow the standard: no comments, no comma after the last item, no name twice in an object, no byte order mark, at most 512 levels.
+
+**Parameters**
+
+- **text** (`string`): the JSON text
+
+**Returns**: a [`Json`](/json/#json).
+
+**Errors**: The text is not valid JSON; the message names the line, the column and what was expected.
+
+#### Json.isNull
+
+```saqut signature
+bool isNull()
+```
+
+Is the value `null`?
+
+**Returns**: `true` or `false`.
+
+#### Json.isBool
+
+```saqut signature
+bool isBool()
+```
+
+Is the value `true` or `false`?
+
+**Returns**: `true` or `false`.
+
+#### Json.isNumber
+
+```saqut signature
+bool isNumber()
+```
+
+Is the value a number?
+
+**Returns**: `true` or `false`.
+
+#### Json.isString
+
+```saqut signature
+bool isString()
+```
+
+Is the value a text?
+
+**Returns**: `true` or `false`.
+
+#### Json.isArray
+
+```saqut signature
+bool isArray()
+```
+
+Is the value a list?
+
+**Returns**: `true` or `false`.
+
+#### Json.isObject
+
+```saqut signature
+bool isObject()
+```
+
+Is the value an object?
+
+**Returns**: `true` or `false`.
+
+#### Json.asString
+
+```saqut signature
+Result<string> asString()
+```
+
+Gives the text.
+
+**Returns**: the text.
+
+**Errors**: The value is not a text.
+
+#### Json.asBool
+
+```saqut signature
+Result<bool> asBool()
+```
+
+Gives the `bool`.
+
+**Returns**: the value.
+
+**Errors**: The value is not `true` or `false`.
+
+#### Json.asInt
+
+```saqut signature
+Result<int> asInt()
+```
+
+Gives the number as an `int`. A number keeps its text until you ask, so nothing is rounded on the way.
+
+**Returns**: the number.
+
+**Errors**: The value is not a number, is written with a point or an exponent, or does not fit an `int`.
+
+#### Json.asLong
+
+```saqut signature
+Result<long> asLong()
+```
+
+Like [`Json.asInt`](/json/#jsonasint), as a `long`.
+
+**Returns**: the number.
+
+**Errors**: The value is not a number, is written with a point or an exponent, or does not fit a `long`.
+
+#### Json.asDouble
+
+```saqut signature
+Result<double> asDouble()
+```
+
+Gives the number as a `double`.
+
+**Returns**: the number.
+
+**Errors**: The value is not a number.
+
+#### Json.has
+
+```saqut signature
+bool has(name : string)
+```
+
+Is there a field with this name?
+
+**Parameters**
+
+- **name** (`string`): the field name
+
+**Returns**: `true` or `false`; `false` when the value is not an object.
+
+#### Json.get
+
+```saqut signature
+Result<Json> get(name : string)
+```
+
+Gives the value of a field.
+
+**Parameters**
+
+- **name** (`string`): the field name
+
+**Returns**: a [`Json`](/json/#json).
+
+**Errors**: The value is not an object, or the field is missing.
+
+#### Json.getString
+
+```saqut signature
+Result<string> getString(name : string)
+```
+
+[`Json.get`](/json/#jsonget) and [`Json.asString`](/json/#jsonasstring) in one step.
+
+**Parameters**
+
+- **name** (`string`): the field name
+
+**Returns**: the text.
+
+**Errors**: The field is missing or is not a text, or the value is not an object.
+
+#### Json.getBool
+
+```saqut signature
+Result<bool> getBool(name : string)
+```
+
+[`Json.get`](/json/#jsonget) and [`Json.asBool`](/json/#jsonasbool) in one step.
+
+**Parameters**
+
+- **name** (`string`): the field name
+
+**Returns**: the value.
+
+**Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asBool`](/json/#jsonasbool).
+
+#### Json.getInt
+
+```saqut signature
+Result<int> getInt(name : string)
+```
+
+[`Json.get`](/json/#jsonget) and [`Json.asInt`](/json/#jsonasint) in one step.
+
+**Parameters**
+
+- **name** (`string`): the field name
+
+**Returns**: the number.
+
+**Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asInt`](/json/#jsonasint).
+
+#### Json.getLong
+
+```saqut signature
+Result<long> getLong(name : string)
+```
+
+[`Json.get`](/json/#jsonget) and [`Json.asLong`](/json/#jsonaslong) in one step.
+
+**Parameters**
+
+- **name** (`string`): the field name
+
+**Returns**: the number.
+
+**Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asLong`](/json/#jsonaslong).
+
+#### Json.getDouble
+
+```saqut signature
+Result<double> getDouble(name : string)
+```
+
+[`Json.get`](/json/#jsonget) and [`Json.asDouble`](/json/#jsonasdouble) in one step.
+
+**Parameters**
+
+- **name** (`string`): the field name
+
+**Returns**: the number.
+
+**Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asDouble`](/json/#jsonasdouble).
+
+#### Json.items
+
+```saqut signature
+Result<Json[]> items()
+```
+
+Gives the values of a list. It is the list's own array, so a later `push` shows in it.
+
+**Returns**: an array of [`Json`](/json/#json).
+
+**Errors**: The value is not a list.
+
+#### Json.keys
+
+```saqut signature
+Result<string[]> keys()
+```
+
+Gives the field names of an object, in the order they were read or set.
+
+**Returns**: a new array of names.
+
+**Errors**: The value is not an object.
+
+#### Json.count
+
+```saqut signature
+Result<int> count()
+```
+
+Counts the items of a list or the fields of an object.
+
+**Returns**: the number.
+
+**Errors**: The value is neither a list nor an object.
+
+#### Json.set
+
+```saqut signature
+void set(name : string, value : Json)
+void set(name : string, value : string)
+void set(name : string, value : int)
+void set(name : string, value : long)
+void set(name : string, value : double)
+void set(name : string, value : bool)
+```
+
+Puts a field into an object, or replaces it. A `Json` value is not copied: changing it later changes what the object holds.
+
+**Parameters**
+
+- **name** (`string`): the field name
+- **value** (`Json` or `string` or `int` or `long` or `double` or `bool`): the new value
+
+Calling it on a value that is not an object stops the program with a [panic](/errors/).
+
+#### Json.push
+
+```saqut signature
+void push(value : Json)
+void push(value : string)
+void push(value : int)
+void push(value : long)
+void push(value : double)
+void push(value : bool)
+```
+
+Adds a value to the end of a list. A `Json` value is not copied.
+
+**Parameters**
+
+- **value** (`Json` or `string` or `int` or `long` or `double` or `bool`): the value to add
+
+Calling it on a value that is not a list stops the program with a [panic](/errors/).
+
+#### Json.setNull
+
+```saqut signature
+void setNull(name : string)
+```
+
+Sets a field to `null`.
+
+**Parameters**
+
+- **name** (`string`): the field name
+
+It panics on a value that is not an object, like [`Json.set`](/json/#jsonset).
+
+#### Json.pushNull
+
+```saqut signature
+void pushNull()
+```
+
+Adds `null` to the end of a list.
+
+It panics on a value that is not a list, like [`Json.push`](/json/#jsonpush).
+
+#### Json.toString
+
+```saqut signature
+Result<string> toString()
+```
+
+Writes the value as JSON without spaces.
+
+**Returns**: the text.
+
+**Errors**: A text or a name is not UTF-8, a number is infinite or "not a number", or there are more than 512 levels, which includes a list that holds itself.
+
+#### Json.toPrettyString
+
+```saqut signature
+Result<string> toPrettyString()
+```
+
+Like [`Json.toString`](/json/#jsontostring), with one field or item per line, indented by two spaces.
+
+**Returns**: the text.
+
+**Errors**: As for [`Json.toString`](/json/#jsontostring).
+
+## First example
+
 ```saqut title="first.sqt"
 import { parseJson, Json } from "json";
 
@@ -8254,31 +9512,29 @@ In a saQut [string](/strings/), `{` and `}` are written twice. A text that comes
 
 ## Reading
 
-- `Result<Json> parseJson(text : string)`<br />the whole text as one value; the error names the line and the column
+In the reference: [`parseJson`](/json/#parsejson).
 
 The text must follow the JSON standard: no comments, no comma after the last item, no name twice in an object, no byte order mark, at most 512 levels of nesting.
 
 `Json` is the type of every value. These members ask what a value is, and none of them fails:
 
-- `bool isNull()`, `bool isBool()`, `bool isNumber()`, `bool isString()`, `bool isArray()`, `bool isObject()`
+In the reference: [`Json.isNull`](/json/#jsonisnull), [`Json.isBool`](/json/#jsonisbool), [`Json.isNumber`](/json/#jsonisnumber), [`Json.isString`](/json/#jsonisstring), [`Json.isArray`](/json/#jsonisarray), [`Json.isObject`](/json/#jsonisobject).
 
 These give the value itself and fail when it is another kind:
 
-- `Result<string> asString()`, `Result<bool> asBool()`, `Result<int> asInt()`, `Result<long> asLong()`, `Result<double> asDouble()`
+In the reference: [`Json.asString`](/json/#jsonasstring), [`Json.asBool`](/json/#jsonasbool), [`Json.asInt`](/json/#jsonasint), [`Json.asLong`](/json/#jsonaslong), [`Json.asDouble`](/json/#jsonasdouble).
 
 `asInt` and `asLong` accept only a number written without a point or an exponent that fits the type. A number keeps its text until you ask for a type, so nothing is rounded on the way.
 
 For an object:
 
-- `bool has(name : string)`<br />is there a field with this name; `false` for a value that is not an object
-- `Result<Json> get(name : string)`<br />the value of a field
-- `getString`, `getBool`, `getInt`, `getLong`, `getDouble`, each with `(name : string)`<br />`get` and the matching `as...` in one step
-- `Result<string[]> keys()`<br />the names, in the order they were read or set
+In the reference: [`Json.has`](/json/#jsonhas), [`Json.get`](/json/#jsonget).
+In the reference: [`Json.getString`](/json/#jsongetstring), [`Json.getBool`](/json/#jsongetbool), [`Json.getInt`](/json/#jsongetint), [`Json.getLong`](/json/#jsongetlong), [`Json.getDouble`](/json/#jsongetdouble).
+In the reference: [`Json.keys`](/json/#jsonkeys).
 
 For a list or an object:
 
-- `Result<Json[]> items()`<br />the values of a list; it is the list's own array, so `push` shows in it
-- `Result<int> count()`<br />number of items or fields
+In the reference: [`Json.items`](/json/#jsonitems), [`Json.count`](/json/#jsoncount).
 
 ```saqut title="read.sqt"
 import { parseJson, Json } from "json";
@@ -8377,12 +9633,7 @@ number 5e+09
 
 ## Writing
 
-- `Json newJsonObject()`, `Json newJsonArray()`<br />an empty object or list
-- `void set(name : string, value)`<br />puts a field into an object, or replaces it
-- `void push(value)`<br />adds to the end of a list
-- `void setNull(name : string)`, `void pushNull()`<br />the same with `null`
-- `Result<string> toString()`<br />the value as JSON without spaces
-- `Result<string> toPrettyString()`<br />one field or item per line, indented by two spaces
+In the reference: [`newJsonObject`](/json/#newjsonobject), [`newJsonArray`](/json/#newjsonarray), [`Json.set`](/json/#jsonset), [`Json.push`](/json/#jsonpush), [`Json.setNull`](/json/#jsonsetnull), [`Json.pushNull`](/json/#jsonpushnull), [`Json.toString`](/json/#jsontostring), [`Json.toPrettyString`](/json/#jsontoprettystring).
 
 The value given to `set` and `push` is a `Json`, `string`, `int`, `long`, `double` or `bool`. A `Json` is not copied: changing it later changes what the container holds.
 
@@ -9036,6 +10287,448 @@ Next: [config](/config/).
 
 A **map** stores values under keys. You give the key `"apple"` and get back the number stored for it. A **set** stores values without repeats. The two come from the `map` and `set` modules.
 
+## Reference
+
+Every name the `map` and `set` modules export. Methods need no import. `K` and `T` stand for a [key type](#which-types-can-be-keys), `V` for any type.
+
+### Entry
+
+```saqut signature
+struct Entry<K, V> {
+    key : K;
+    value : V;
+}
+```
+
+One key with its value.
+
+**Fields**
+
+- **key** (`K`): the key
+- **value** (`V`): the value
+
+### MapIterator class
+
+```saqut signature
+class MapIterator<K : Hashable, V> {
+    MapIterator(
+        items_ : opt<Entry<K, V>>[],
+        changes_ : long[]
+    );
+}
+```
+
+The walker that `for..in` uses on a map. You get one from [`Map.iterator`](/map/#mapiterator); you do not construct it yourself.
+
+**Parameters**
+
+- **items_**: used by the library
+- **changes_**: used by the library
+
+#### MapIterator.next
+
+```saqut signature
+bool next()
+```
+
+Moves to the next key.
+
+**Returns**: `false` when there is none left.
+
+It panics when a key was added or removed since the walk began.
+
+#### MapIterator.stale
+
+```saqut signature
+bool stale()
+```
+
+Was a key added or removed since the walk began?
+
+**Returns**: `true` or `false`.
+
+#### MapIterator.key
+
+```saqut signature
+K key()
+```
+
+The key the walker is at.
+
+**Returns**: the key.
+
+#### MapIterator.value
+
+```saqut signature
+V value()
+```
+
+The value the walker is at.
+
+**Returns**: the value.
+
+### Map
+
+```saqut signature
+class Map<K : Hashable, V> {
+    Map();
+}
+```
+
+Stores values under keys. Make one with `new Map<K, V>()`. It keeps the keys in the order they were first added.
+
+#### Map.set
+
+```saqut signature
+void set(key : K, value : V)
+```
+
+Stores a value. A key that is already there keeps its place in the order.
+
+**Parameters**
+
+- **key** (`K`): the key
+- **value** (`V`): the value
+
+#### Map.get
+
+```saqut signature
+opt<V> get(key : K)
+```
+
+Finds the value of a key.
+
+**Parameters**
+
+- **key** (`K`): the key
+
+**Returns**: the value, or `null` when the key is not there (see [opt](/optional/)).
+
+#### Map.getOr
+
+```saqut signature
+V getOr(key : K, fallback : V)
+```
+
+Like [`Map.get`](/map/#mapget), with a value of your own for a missing key.
+
+**Parameters**
+
+- **key** (`K`): the key
+- **fallback** (`V`): what to return when the key is not there
+
+**Returns**: the value or `fallback`.
+
+#### Map.has
+
+```saqut signature
+bool has(key : K)
+```
+
+Is the key there?
+
+**Parameters**
+
+- **key** (`K`): the key
+
+**Returns**: `true` or `false`.
+
+#### Map.remove
+
+```saqut signature
+bool remove(key : K)
+```
+
+Removes a key and its value.
+
+**Parameters**
+
+- **key** (`K`): the key
+
+**Returns**: `false` when the key was not there.
+
+#### Map.length
+
+```saqut signature
+int length()
+```
+
+Counts the keys.
+
+**Returns**: the number.
+
+#### Map.clear
+
+```saqut signature
+void clear()
+```
+
+Removes everything.
+
+#### Map.keys
+
+```saqut signature
+K[] keys()
+```
+
+Copies the keys into a new array, in order. Changing the map later does not change it.
+
+**Returns**: the array.
+
+#### Map.values
+
+```saqut signature
+V[] values()
+```
+
+Like [`Map.keys`](/map/#mapkeys), for the values.
+
+**Returns**: the array.
+
+#### Map.entries
+
+```saqut signature
+Entry<K, V>[] entries()
+```
+
+Like [`Map.keys`](/map/#mapkeys), for pairs.
+
+**Returns**: an array of [`Entry`](/map/#entry).
+
+#### Map.forEach
+
+```saqut signature
+void forEach(action : void(K, V))
+```
+
+Calls a function with every key and value. Inside it you may change the value of a key, but you may not add or remove a key: that panics.
+
+**Parameters**
+
+- **action** (`void(K, V)`): the function to call
+
+#### Map.iterator
+
+```saqut signature
+MapIterator<K, V> iterator()
+```
+
+Makes the walker that `for..in` uses. You do not need to call it.
+
+**Returns**: a [`MapIterator`](/map/#mapiterator-class).
+
+### mapOf
+
+```saqut signature
+Map<K, V> mapOf<K : Hashable, V>(
+    entries : Entry<K, V>[]
+)
+```
+
+Builds a map from pairs. A repeated key keeps its first place and its last value.
+
+**Parameters**
+
+- **entries** (`Entry<K, V>[]`): the pairs
+
+**Returns**: a `Map<K, V>`.
+
+### SetIterator class
+
+```saqut signature
+class SetIterator<T : Hashable> {
+    SetIterator(
+        walk_ : MapIterator<T, bool>
+    );
+}
+```
+
+The walker that `for..in` uses on a set. You get one from [`Set.iterator`](/map/#setiterator); you do not construct it yourself.
+
+**Parameters**
+
+- **walk_**: used by the library
+
+#### SetIterator.next
+
+```saqut signature
+bool next()
+```
+
+Moves to the next value.
+
+**Returns**: `false` when there is none left.
+
+It panics when a value was added or removed since the walk began.
+
+#### SetIterator.stale
+
+```saqut signature
+bool stale()
+```
+
+Was a value added or removed since the walk began?
+
+**Returns**: `true` or `false`.
+
+#### SetIterator.value
+
+```saqut signature
+T value()
+```
+
+The value the walker is at.
+
+**Returns**: the value.
+
+### Set
+
+```saqut signature
+class Set<T : Hashable> {
+    Set();
+}
+```
+
+Holds each value once, in the order they were added. Make one with `new Set<T>()`.
+
+#### Set.add
+
+```saqut signature
+bool add(value : T)
+```
+
+Adds a value.
+
+**Parameters**
+
+- **value** (`T`): the value
+
+**Returns**: `false` when it was already there.
+
+#### Set.has
+
+```saqut signature
+bool has(value : T)
+```
+
+Is the value there?
+
+**Parameters**
+
+- **value** (`T`): the value
+
+**Returns**: `true` or `false`.
+
+#### Set.remove
+
+```saqut signature
+bool remove(value : T)
+```
+
+Removes a value.
+
+**Parameters**
+
+- **value** (`T`): the value
+
+**Returns**: `false` when it was not there.
+
+#### Set.length
+
+```saqut signature
+int length()
+```
+
+Counts the values.
+
+**Returns**: the number.
+
+#### Set.clear
+
+```saqut signature
+void clear()
+```
+
+Removes everything.
+
+#### Set.items
+
+```saqut signature
+T[] items()
+```
+
+Copies the values into a new array, in order.
+
+**Returns**: the array.
+
+#### Set.iterator
+
+```saqut signature
+SetIterator<T> iterator()
+```
+
+Makes the walker that `for..in` uses.
+
+**Returns**: a [`SetIterator`](/map/#setiterator-class).
+
+#### Set.union
+
+```saqut signature
+Set<T> union(other : Set<T>)
+```
+
+The values that are in either set.
+
+**Parameters**
+
+- **other** (`Set<T>`): the second set
+
+**Returns**: a new set; both inputs stay as they are.
+
+#### Set.intersect
+
+```saqut signature
+Set<T> intersect(other : Set<T>)
+```
+
+The values that are in both sets.
+
+**Parameters**
+
+- **other** (`Set<T>`): the second set
+
+**Returns**: a new set.
+
+#### Set.subtract
+
+```saqut signature
+Set<T> subtract(other : Set<T>)
+```
+
+The values of this set that are not in the other.
+
+**Parameters**
+
+- **other** (`Set<T>`): the second set
+
+**Returns**: a new set.
+
+### setOf
+
+```saqut signature
+Set<T> setOf<T : Hashable>(items : T[])
+```
+
+Builds a set from an array. Repeated values are kept once.
+
+**Parameters**
+
+- **items** (`T[]`): the values
+
+**Returns**: a `Set<T>`.
+
+## First example
+
 Counting words is the usual first program for a map:
 
 ```saqut title="count.sqt"
@@ -9070,20 +10763,9 @@ green: 1
 
 ## Map members
 
-- `void set(key : K, value : V)`<br />stores a value; a key that is already there keeps its place in the order
-- `opt<V> get(key : K)`<br />the value, or `null` when the key is not there (see [opt](/optional/))
-- `V getOr(key : K, fallback : V)`<br />the value, or `fallback`
-- `bool has(key : K)`<br />is the key there
-- `bool remove(key : K)`<br />removes the key; `false` when it was not there
-- `int length()`<br />the number of keys
-- `void clear()`<br />removes everything
-- `K[] keys()`, `V[] values()`<br />a new [array](/arrays/) of the keys or of the values
-- `Entry<K, V>[] entries()`<br />a new array of pairs; an `Entry` is a [struct](/structs/) with the fields `key` and `value`
-- `void forEach(action : void(K, V))`<br />calls a function with every key and value
-- `MapIterator<K, V> iterator()`<br />what `for..in` uses; you do not need to call it
-- `Map<K, V> mapOf(entries : Entry<K, V>[])`<br />a function that builds a map from pairs; a repeated key keeps its first place and its last value
+In the reference: [`Map`](/map/#map), [`Map.set`](/map/#mapset), [`Map.get`](/map/#mapget), [`Map.getOr`](/map/#mapgetor), [`Map.has`](/map/#maphas), [`Map.remove`](/map/#mapremove), [`Map.length`](/map/#maplength), [`Map.clear`](/map/#mapclear), [`Map.keys`](/map/#mapkeys), [`Map.values`](/map/#mapvalues), [`Map.entries`](/map/#mapentries), [`Map.forEach`](/map/#mapforeach), [`Map.iterator`](/map/#mapiterator), [`MapIterator`](/map/#mapiterator-class), [`Entry`](/map/#entry), [`mapOf`](/map/#mapof).
 
-The `iterator()` walker has `next()`, `key()`, `value()` and `stale()` (true after a key was added or removed). The module exports it as `MapIterator`. How to give your own class such a walker is on the [classes](/classes/) page.
+How to give your own class the walker that `for..in` needs is on the [classes](/classes/) page.
 
 ```saqut title="lookup.sqt"
 import { Map } from "map";
@@ -9195,14 +10877,7 @@ int main() {
 
 A `Set<T>` holds each value once. It keeps the order in which the values were added.
 
-- `bool add(value : T)`<br />adds; `false` when it was already there
-- `bool has(value : T)`, `bool remove(value : T)`, `int length()`, `void clear()`
-- `T[] items()`<br />a new array of the values
-- `Set<T> union(other : Set<T>)`<br />values of either set
-- `Set<T> intersect(other : Set<T>)`<br />values in both
-- `Set<T> subtract(other : Set<T>)`<br />values of this set that are not in the other
-- `SetIterator<T> iterator()`<br />what `for..in` uses; its type is `SetIterator`, with `next()`, `value()` and `stale()`
-- `Set<T> setOf(items : T[])`<br />a function that builds a set from an array
+In the reference: [`Set`](/map/#set), [`Set.add`](/map/#setadd), [`Set.has`](/map/#sethas), [`Set.remove`](/map/#setremove), [`Set.length`](/map/#setlength), [`Set.clear`](/map/#setclear), [`Set.items`](/map/#setitems), [`Set.union`](/map/#setunion), [`Set.intersect`](/map/#setintersect), [`Set.subtract`](/map/#setsubtract), [`Set.iterator`](/map/#setiterator), [`SetIterator`](/map/#setiterator-class), [`setOf`](/map/#setof).
 
 The three set operations make a new set and leave both inputs as they are.
 
@@ -9974,6 +11649,196 @@ Next: [threads](/threads/).
 
 **TCP** is the way two programs send a stream of bytes to each other over a network. One side **listens** on a numbered **port**; the other **connects** to it. After that both can write and read. The `net` module does this. For web pages use [`http`](/http/), which is built for that protocol.
 
+## Reference
+
+Every name the `net` module exports. Methods need no import.
+
+### Connection
+
+```saqut signature
+struct Connection {
+    id : long;
+    remoteAddress : string;
+    remotePort : int;
+}
+```
+
+One TCP connection, made by [`tcpConnect`](/net/#tcpconnect) or [`Listener.accept`](/net/#listeneraccept). Close it when you are done.
+
+**Fields**
+
+- **id** (`long`): the number the library uses for the connection; do not change it
+- **remoteAddress** (`string`): the numeric address of the other side
+- **remotePort** (`int`): the port of the other side
+
+### Listener
+
+```saqut signature
+struct Listener {
+    id : long;
+    port : int;
+}
+```
+
+A listening socket, made by [`tcpListen`](/net/#tcplisten).
+
+**Fields**
+
+- **id** (`long`): the number the library uses for the listener; do not change it
+- **port** (`int`): the port it really listens on
+
+### tcpListen
+
+```saqut signature
+Result<Listener> tcpListen(
+    address : string,
+    port : int
+)
+```
+
+Listens for TCP connections.
+
+**Parameters**
+
+- **address** (`string`): a numeric address: `"127.0.0.1"` (this computer only), `"0.0.0.0"` (all IPv4) or `"::"` (all IPv4 and IPv6). Names are not looked up
+- **port** (`int`): 0 to 65535; with `0` the system picks a free one
+
+**Returns**: a [`Listener`](/net/#listener).
+
+**Errors**
+
+- The address is not numeric or the port is out of range.
+- The system refuses, for example because the port is in use.
+
+### tcpConnect
+
+```saqut signature
+Result<Connection> tcpConnect(
+    host : string,
+    port : int,
+    timeout : int
+)
+```
+
+Connects to another program. The addresses of a name are tried in turn.
+
+**Parameters**
+
+- **host** (`string`): a host name or a numeric address
+- **port** (`int`): 1 to 65535
+- **timeout** (`int`): the most milliseconds for the lookup and all attempts together, at least 1
+
+**Returns**: a [`Connection`](/net/#connection).
+
+**Errors**
+
+- The host, the port or the timeout is not valid, or the name has no address.
+- Nobody listens there (connection refused), or the time is over.
+
+#### Listener.accept
+
+```saqut signature
+Result<opt<Connection>> accept()
+```
+
+Waits for the next client.
+
+**Returns**: a [`Connection`](/net/#connection), or `null` once the listener is closed.
+
+**Errors**: The system cannot take the connection.
+
+#### Connection.read
+
+```saqut signature
+Result<byte[]> read(max : int)
+```
+
+Waits for at least one byte and reads what has arrived.
+
+**Parameters**
+
+- **max** (`int`): the largest number of bytes to return, at least 1
+
+**Returns**: the bytes; an empty array when the other side has finished.
+
+**Errors**
+
+- The value of `max` is below 1, or the timeout is negative.
+- The time set with [`Connection.setTimeout`](/net/#connectionsettimeout) is over. The connection stays open.
+- The connection is closed or has broken.
+
+#### Connection.write
+
+```saqut signature
+Result<void> write(data : byte[])
+```
+
+Writes all of the data and waits while the other side does not take it. Two writes at the same time take turns.
+
+**Parameters**
+
+- **data** (`byte[]`): the bytes to send
+
+**Errors**: The connection is closed or breaks, or the time is over. After such an error the connection is closed, because it is unknown how much went out.
+
+#### Connection.setTimeout
+
+```saqut signature
+void setTimeout(milliseconds : int)
+```
+
+Sets the longest wait of a later `read` or `write` without any progress.
+
+**Parameters**
+
+- **milliseconds** (`int`): the limit; `0`, the default, waits for ever. A negative value makes `read` and `write` fail
+
+#### Connection.close
+
+```saqut signature
+void close()
+```
+
+Closes the connection. A thread that waits in `read` or `write` wakes with an error. Closing again does nothing.
+
+#### Listener.close
+
+```saqut signature
+void close()
+```
+
+Stops listening. A waiting `accept` gives `null`. Open connections go on.
+
+#### Connection.localAddress
+
+```saqut signature
+Result<string> localAddress()
+```
+
+Asks the address on your side.
+
+**Returns**: the numeric address of this end of the connection.
+
+**Errors**: The connection is closed.
+
+### lookup
+
+```saqut signature
+Result<string[]> lookup(name : string)
+```
+
+Finds the numeric addresses of a host name. It waits at most 30 seconds.
+
+**Parameters**
+
+- **name** (`string`): a host name; a numeric address gives itself
+
+**Returns**: the addresses, in the order of the system, without repeats.
+
+**Errors**: The name is not valid or has no address, or the time is over.
+
+## First example
+
 This program is a server that sends back what it receives (an *echo* server), and a client, in one file:
 
 ```saqut title="echo.sqt"
@@ -10046,16 +11911,7 @@ hello
 
 ## Members
 
-- `Result<Listener> tcpListen(address : string, port : int)`<br />the address is a number: `"127.0.0.1"`, `"0.0.0.0"` (all IPv4) or `"::"` (all IPv4 and IPv6); names are not looked up
-- `Result<Connection> tcpConnect(host : string, port : int, timeout : int)`<br />a name or an address; the timeout covers the lookup and all attempts, at least 1
-- `Result<opt<Connection>> accept()` on a `Listener`<br />`null` once the listener is closed
-- `Result<byte[]> read(max : int)`, `Result<void> write(data : byte[])`
-- `void setTimeout(milliseconds : int)`<br />the longest wait of a later `read` or `write`; `0` (the default) waits for ever
-- `void close()` on a `Connection` or a `Listener`
-- `Result<string> localAddress()`<br />the address of this end
-- `Result<string[]> lookup(name : string)`<br />the numeric addresses of a host name; waits at most 30 seconds
-
-A `Connection` is a [struct](/structs/) with `id`, `remoteAddress` and `remotePort`. A `Listener` has `id` and `port`.
+In the reference: [`tcpListen`](/net/#tcplisten), [`tcpConnect`](/net/#tcpconnect), [`Listener.accept`](/net/#listeneraccept), [`Connection.read`](/net/#connectionread), [`Connection.write`](/net/#connectionwrite), [`Connection.setTimeout`](/net/#connectionsettimeout), [`Connection.close`](/net/#connectionclose), [`Listener.close`](/net/#listenerclose), [`Connection.localAddress`](/net/#connectionlocaladdress), [`lookup`](/net/#lookup).
 
 Bytes can arrive in pieces that do not match the writes. If your messages have a shape, for example lines, collect the pieces until you have a whole one.
 
@@ -11095,12 +12951,430 @@ relative "/a" to "b": one path is absolute and the other is not
 
 A **process** is a running program. The `process` module works with your own and starts others.
 
+## Reference
+
+Every name the `process` module exports. Methods need no import.
+
+### exit
+
+```saqut signature
+void exit(code : int)
+```
+
+Ends the program at once with this exit code. What was printed is written out; other threads are not waited for.
+
+**Parameters**
+
+- **code** (`int`): the exit code
+
+### pid
+
+```saqut signature
+int pid()
+```
+
+Asks your own number.
+
+**Returns**: the process number of this program.
+
+### cwd
+
+```saqut signature
+Result<string> cwd()
+```
+
+Asks the current directory. Relative paths start there.
+
+**Returns**: the path.
+
+**Errors**: The directory cannot be read, for example because it was removed.
+
+### chdir
+
+```saqut signature
+Result<void> chdir(path : string)
+```
+
+Changes the current directory, for every thread of the program.
+
+**Parameters**
+
+- **path** (`string`): the new directory
+
+**Errors**: The directory cannot be entered.
+
+### ExecResult
+
+```saqut signature
+struct ExecResult {
+    code : int;
+    output : byte[];
+    errorOutput : byte[];
+}
+```
+
+What a finished program gave, from [`exec`](/process/#exec).
+
+**Fields**
+
+- **code** (`int`): the exit code; 128 plus the signal number when a signal ended it
+- **output** (`byte[]`): what it wrote to standard output
+- **errorOutput** (`byte[]`): what it wrote to standard error
+
+### ProcessOptions
+
+```saqut signature
+struct ProcessOptions {
+    directory : opt<string>;
+    environment : opt<EnvEntry[]>;
+    timeout : opt<int>;
+}
+```
+
+Options for [`exec`](/process/#exec) and [`startProcess`](/process/#startprocess). Every field may be left out.
+
+**Fields**
+
+- **directory** (`opt<string>`): the working directory of the started program only (default: yours)
+- **environment** (`opt<EnvEntry[]>`): its whole environment, as `EnvEntry` values from [`sys`](/sys/) (default: yours)
+- **timeout** (`opt<int>`): milliseconds, more than 0 (default: none). When they pass, the program and what it started are killed. Such a program does not get `Ctrl+C` from the terminal
+
+### exec
+
+```saqut signature
+Result<ExecResult> exec(
+    program : string,
+    args : string[]
+)
+Result<ExecResult> exec(
+    program : string,
+    args : string[],
+    input : byte[]
+)
+Result<ExecResult> exec(
+    program : string,
+    args : string[],
+    options : ProcessOptions
+)
+Result<ExecResult> exec(
+    program : string,
+    args : string[],
+    input : byte[],
+    options : ProcessOptions
+)
+```
+
+Runs a program and waits until it ends. The name is looked up in `PATH`. No shell is used: each argument arrives as written.
+
+**Parameters**
+
+- **program** (`string`): the name or path of the program
+- **args** (`string[]`): its arguments
+- **input** (`byte[]`): what it reads from standard input; without it the input is at its end
+- **options** (`ProcessOptions`): directory, environment and time limit, see [`ProcessOptions`](/process/#processoptions)
+
+**Returns**: an [`ExecResult`](/process/#execresult). An exit code other than 0 is not an error.
+
+**Errors**
+
+- The program cannot be run, or an option is not valid.
+- The `timeout` passed; what the program had written is lost.
+
+### ProcessInput
+
+```saqut signature
+struct ProcessInput {
+    id : long;
+}
+```
+
+The standard input of a started program, the field `input` of a [`Process`](/process/#process).
+
+**Fields**
+
+- **id** (`long`): the number the library uses; do not change it
+
+### Process
+
+```saqut signature
+struct Process {
+    id : long;
+    input : ProcessInput;
+    output : channel<byte[]>;
+    errorOutput : channel<byte[]>;
+}
+```
+
+A program that is running, made by [`startProcess`](/process/#startprocess). It goes on living when your program ends.
+
+**Fields**
+
+- **id** (`long`): the number the library uses; do not change it
+- **input** (`ProcessInput`): its standard input
+- **output** (`channel<byte[]>`): what it writes to standard output, piece by piece
+- **errorOutput** (`channel<byte[]>`): what it writes to standard error, piece by piece
+
+### startProcess
+
+```saqut signature
+Result<Process> startProcess(
+    program : string,
+    args : string[]
+)
+Result<Process> startProcess(
+    program : string,
+    args : string[],
+    options : ProcessOptions
+)
+```
+
+Starts a program like [`exec`](/process/#exec) and returns while it runs. Both channels close when the program closes them. If you do not receive what it writes, it waits.
+
+**Parameters**
+
+- **program** (`string`): the name or path of the program
+- **args** (`string[]`): its arguments
+- **options** (`ProcessOptions`): directory, environment and time limit, see [`ProcessOptions`](/process/#processoptions)
+
+**Returns**: a [`Process`](/process/#process).
+
+**Errors**: The program cannot be run, or an option is not valid.
+
+#### ProcessInput.write
+
+```saqut signature
+Result<void> write(data : byte[])
+```
+
+Sends bytes to the input of the program. It waits while the program does not read.
+
+**Parameters**
+
+- **data** (`byte[]`): the bytes
+
+**Errors**: The input is closed, or the program no longer reads.
+
+#### ProcessInput.close
+
+```saqut signature
+void close()
+```
+
+Ends the input. A program such as `sort` waits for this.
+
+#### Process.kill
+
+```saqut signature
+void kill()
+```
+
+Ends the program for certain (`SIGKILL`). Nothing happens when it has ended.
+
+#### Process.wait
+
+```saqut signature
+Result<int> wait()
+```
+
+Waits until the program ends.
+
+**Returns**: the exit code; 128 plus the signal number when a signal ended it.
+
+**Errors**: The `timeout` of the options passed.
+
+### SIGHUP
+
+```saqut signature
+const SIGHUP : int = 1
+```
+
+The terminal was closed.
+
+### SIGINT
+
+```saqut signature
+const SIGINT : int = 2
+```
+
+`Ctrl+C`.
+
+### SIGQUIT
+
+```saqut signature
+const SIGQUIT : int = 3
+```
+
+`Ctrl+\`.
+
+### SIGKILL
+
+```saqut signature
+const SIGKILL : int = 9
+```
+
+Ends a process at once; it cannot be caught.
+
+### SIGUSR1
+
+```saqut signature
+const SIGUSR1 : int = 10
+```
+
+For your own use.
+
+### SIGUSR2
+
+```saqut signature
+const SIGUSR2 : int = 12
+```
+
+For your own use.
+
+### SIGPIPE
+
+```saqut signature
+const SIGPIPE : int = 13
+```
+
+A write to a pipe or a socket that nobody reads.
+
+### SIGTERM
+
+```saqut signature
+const SIGTERM : int = 15
+```
+
+The polite request to end.
+
+### SIGCHLD
+
+```saqut signature
+const SIGCHLD : int = 17
+```
+
+A started process ended or stopped.
+
+### SIGCONT
+
+```saqut signature
+const SIGCONT : int = 18
+```
+
+Continues a stopped process.
+
+### SIGSTOP
+
+```saqut signature
+const SIGSTOP : int = 19
+```
+
+Stops a process until `SIGCONT`; it cannot be caught.
+
+### SIGWINCH
+
+```saqut signature
+const SIGWINCH : int = 28
+```
+
+The size of the terminal changed.
+
+#### Process.pid
+
+```saqut signature
+int pid()
+```
+
+Asks the number the system gave the program.
+
+**Returns**: the number.
+
+#### Process.isRunning
+
+```saqut signature
+bool isRunning()
+```
+
+Has the program not ended yet?
+
+**Returns**: `true` or `false`.
+
+#### Process.signal
+
+```saqut signature
+Result<void> signal(number : int)
+```
+
+Sends a signal to this program, not to what it started. Nothing happens when it has ended.
+
+**Parameters**
+
+- **number** (`int`): the signal, 1 to 64
+
+**Errors**: The number is not from 1 to 64, or the system refuses.
+
+### sendSignal
+
+```saqut signature
+Result<void> sendSignal(
+    pid : int,
+    number : int
+)
+```
+
+Sends a signal to a process by its number. The system may have given the number of an ended process to another one, so for a program you started use [`Process.signal`](/process/#processsignal).
+
+**Parameters**
+
+- **pid** (`int`): the process number, 1 or more
+- **number** (`int`): the signal
+
+**Errors**: The process number is not positive, there is no such process, the signal is not valid or you may not send it.
+
+### parentPid
+
+```saqut signature
+int parentPid()
+```
+
+Asks who started your program.
+
+**Returns**: the number of that process.
+
+### findProgram
+
+```saqut signature
+opt<string> findProgram(name : string)
+```
+
+Finds the program that `exec(name, ...)` would run.
+
+**Parameters**
+
+- **name** (`string`): a program name; a name with `/` is taken as it is
+
+**Returns**: the path, or `null` when there is no such program that can be run.
+
+### signals function
+
+```saqut signature
+Result<channel<int>> signals(
+    numbers : int[]
+)
+```
+
+Catches signals. They no longer do what they did; their numbers arrive on the channel until it is closed.
+
+**Parameters**
+
+- **numbers** (`int[]`): the signal numbers to catch
+
+**Returns**: a `channel<int>`.
+
+**Errors**: A number is not a signal, or cannot be caught (`SIGKILL`, `SIGSTOP`).
+
 ## Your own program
 
-- `void exit(code : int)`<br />ends the program now with this code
-- `int pid()`<br />process number
-- `Result<string> cwd()`<br />current directory
-- `Result<void> chdir(path : string)`<br />changes it, for every thread of the program
+In the reference: [`exit`](/process/#exit), [`pid`](/process/#pid), [`cwd`](/process/#cwd), [`chdir`](/process/#chdir).
 
 `cwd` and `chdir` fail when the directory cannot be read or entered.
 
@@ -11149,9 +13423,7 @@ before
 
 ## Running another program
 
-- `Result<ExecResult> exec(program : string, args : string[])`
-- `Result<ExecResult> exec(program : string, args : string[], input : byte[])`
-- `struct ExecResult { code : int; output : byte[]; errorOutput : byte[]; }`
+In the reference: [`exec`](/process/#exec), [`ExecResult`](/process/#execresult).
 
 `exec` looks the program up in `PATH` and waits until it ends.
 
@@ -11199,21 +13471,15 @@ exec "no-such-program": No such file or directory
 
 ## Reading output while it runs
 
-- `Result<Process> startProcess(program : string, args : string[])`
+In the reference: [`startProcess`](/process/#startprocess).
 
 It returns while the other program is still running. A `Process` has:
 
-| Member | What it is |
-|---|---|
-| `output`, `errorOutput` | `channel<byte[]>`: what the program writes |
-| `input.write(data)` | sends bytes to its input; `Result<void>` |
-| `input.close()` | ends its input |
-| `wait()` | `Result<int>`: the exit code; 128 plus the signal number if a signal ended it |
-| `kill()` | ends it for certain (`SIGKILL`) |
+In the reference: [`Process`](/process/#process), [`ProcessInput.write`](/process/#processinputwrite), [`ProcessInput.close`](/process/#processinputclose), [`Process.wait`](/process/#processwait), [`Process.kill`](/process/#processkill).
 
 The input is a `ProcessInput`, the type to write when you pass it to a function:
 
-- `struct ProcessInput`
+In the reference: [`ProcessInput`](/process/#processinput).
 
 What to know:
 
@@ -11281,7 +13547,7 @@ int main() {
 
 ## Signals
 
-- `Result<channel<int>> signals(numbers : int[])`
+In the reference: [`signals`](/process/#signals-function).
 
 A **signal** is a message from the operating system, such as the one sent by `Ctrl+C` (number 2). After `signals([2])`, `Ctrl+C` no longer ends the program: the number 2 arrives on the channel, until the channel is closed.
 
@@ -11317,12 +13583,7 @@ To try it with the keyboard, delete the `exec` line, run the program and press `
 
 `exec` and `startProcess` also take options.
 
-- `struct ProcessOptions { directory : opt<string>; environment : opt<EnvEntry[]>; timeout : opt<int>; }`
-- `Result<ExecResult> exec(program : string, args : string[], options : ProcessOptions)`
-- `Result<ExecResult> exec(program : string, args : string[], input : byte[], options : ProcessOptions)`
-- `Result<Process> startProcess(program : string, args : string[], options : ProcessOptions)`
-
-Every field may be left out. `directory` is only for the started program. `environment` is its **whole** environment (`EnvEntry` is from [`sys`](/sys/)); without it the program gets yours. `timeout` is in milliseconds: when it passes, the program and what it started are killed, and `Ctrl+C` in the terminal does not reach a program with a timeout. After a timeout `exec` returns an error and the output is lost; with `startProcess` the output that had arrived stays.
+In the reference: [`ProcessOptions`](/process/#processoptions), [`exec`](/process/#exec), [`startProcess`](/process/#startprocess).
 
 ```saqut title="options.sqt"
 import { exec, ExecResult, ProcessOptions } from "process";
@@ -11361,15 +13622,11 @@ exec "sleep": timed out after 100 ms
 
 Members of `Process` besides those above:
 
-- `int pid()`<br />its process number
-- `bool isRunning()`<br />has it not ended yet
-- `Result<void> signal(number : int)`<br />sends a signal to it; nothing happens if it has ended
+In the reference: [`Process.pid`](/process/#processpid), [`Process.isRunning`](/process/#processisrunning), [`Process.signal`](/process/#processsignal).
 
 Other functions:
 
-- `Result<void> sendSignal(pid : int, number : int)`<br />sends a signal to a process by number. The number may have been reused after that process ended; for a program you started use `signal`.
-- `int parentPid()`<br />the number of the process that started yours
-- `opt<string> findProgram(name : string)`<br />the path `exec` would run, or `null`
+In the reference: [`sendSignal`](/process/#sendsignal), [`parentPid`](/process/#parentpid), [`findProgram`](/process/#findprogram).
 
 Signal numbers have names you can import: `SIGHUP`, `SIGINT`, `SIGQUIT`, `SIGKILL`, `SIGUSR1`, `SIGUSR2`, `SIGPIPE`, `SIGTERM`, `SIGCHLD`, `SIGCONT`, `SIGSTOP`, `SIGWINCH`.
 
@@ -21509,12 +23766,900 @@ Sırada: [for..in](/tr/for-in/).
 
 `fs` modülü dosya ve dizinlerle çalışır. Başarısız olabilen işlem [`Result`](/tr/errors/) döndürür.
 
+## Başvuru
+
+`fs` modülünün dışa aktardığı bütün adlar. Metotlar için import gerekmez. **Hatalar** altında "sistem reddederse" yazan yerde neden iletidedir; örneğin olmayan dosya ya da eksik izin.
+
+### readFile
+
+```saqut signature
+Result<byte[]> readFile(path : string)
+Result<byte[]> readFile(
+    path : string,
+    offset : long,
+    size : int
+)
+```
+
+Dosyanın tamamını ya da `offset` konumundan `size` bayt okur. Dosya sonunda daha az, sonrasında hiç bayt gelmez.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+- **offset** (`long`): başlangıç, bayt olarak, 0 ya da daha büyük
+- **size** (`int`): en çok kaç bayt, 0 ya da daha büyük
+
+**Dönüş**: baytlar.
+
+**Hatalar**: Sistem reddederse ya da `offset` veya `size` eksiyse.
+
+### writeFile
+
+```saqut signature
+Result<void> writeFile(
+    path : string,
+    data : byte[]
+)
+```
+
+Dosyayı yazar: yoksa oluşturur, varsa içeriğini değiştirir. Var olan dosya izinlerini korur.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+- **data** (`byte[]`): yeni içerik
+
+**Hatalar**: Sistem reddederse.
+
+### appendFile
+
+```saqut signature
+Result<void> appendFile(
+    path : string,
+    data : byte[]
+)
+```
+
+Dosyanın sonuna veri ekler; dosya yoksa oluşturur.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+- **data** (`byte[]`): eklenecek baytlar
+
+**Hatalar**: Sistem reddederse.
+
+### createFile
+
+```saqut signature
+Result<void> createFile(path : string)
+```
+
+Yeni boş bir dosya oluşturur.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+
+**Hatalar**: Ad zaten varsa ya da sistem reddederse.
+
+### copyFile
+
+```saqut signature
+Result<void> copyFile(
+    from_ : string,
+    to : string
+)
+```
+
+Dosyayı kopyalar; hedef varsa yerine geçer.
+
+**Parametreler**
+
+- **from_** (`string`): kopyalanacak dosya
+- **to** (`string`): hedef
+
+**Hatalar**: İki ad aynı dosyaysa ya da sistem reddederse.
+
+### renameFile
+
+```saqut signature
+Result<void> renameFile(
+    from_ : string,
+    to : string
+)
+```
+
+Dosyanın adını değiştirir ya da taşır; hedef varsa yerine geçer.
+
+**Parametreler**
+
+- **from_** (`string`): eski ad
+- **to** (`string`): yeni ad
+
+**Hatalar**: Sistem reddederse.
+
+### removeFile
+
+```saqut signature
+Result<void> removeFile(path : string)
+```
+
+Bir dosyayı ya da sembolik bağı siler; dizini değil.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+
+**Hatalar**: Yol bir dizinse ya da sistem reddederse.
+
+### existsFile
+
+```saqut signature
+bool existsFile(path : string)
+```
+
+Bu adda bir dosya ya da dizin var mı?
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Dönüş**: `true` ya da `false`.
+
+### isFile
+
+```saqut signature
+bool isFile(path : string)
+```
+
+Dosya mı?
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Dönüş**: `true` ya da `false`.
+
+### isDirectory
+
+```saqut signature
+bool isDirectory(path : string)
+```
+
+Dizin mi?
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Dönüş**: `true` ya da `false`.
+
+### isEmpty
+
+```saqut signature
+Result<bool> isEmpty(path : string)
+```
+
+İçi boş bir dizin ya da boyutu 0 olan bir dosya mı?
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Dönüş**: `true` ya da `false`.
+
+**Hatalar**: Sistem reddederse.
+
+### fileSize
+
+```saqut signature
+Result<long> fileSize(path : string)
+```
+
+Dosyanın boyutunu sorar.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+
+**Dönüş**: bayt olarak boyut.
+
+**Hatalar**: Yol bir dizinse ya da sistem reddederse.
+
+### modifiedTime
+
+```saqut signature
+Result<long> modifiedTime(path : string)
+```
+
+Son değişiklik zamanını sorar.
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Dönüş**: 1970-01-01 UTC'den bu yana milisaniye.
+
+**Hatalar**: Sistem reddederse.
+
+### File
+
+```saqut signature
+struct File {
+    id : long;
+    path : string;
+}
+```
+
+Nerede kaldığını hatırlayan açık bir dosya. İşiniz bitince kapatın.
+
+**Alanlar**
+
+- **id** (`long`): kütüphanenin kullandığı sayı; değiştirmeyin
+- **path** (`string`): açılırken verilen yol
+
+### openRead
+
+```saqut signature
+Result<File> openRead(path : string)
+```
+
+Var olan bir dosyayı okumak için açar.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+
+**Dönüş**: bir [`File`](/tr/fs/#file).
+
+**Hatalar**: Sistem reddederse.
+
+### openWrite
+
+```saqut signature
+Result<File> openWrite(path : string)
+```
+
+Dosyayı yazmak için açar: yoksa oluşturur, varsa içini boşaltır.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+
+**Dönüş**: bir [`File`](/tr/fs/#file).
+
+**Hatalar**: Sistem reddederse.
+
+### openAppend
+
+```saqut signature
+Result<File> openAppend(path : string)
+```
+
+Sonuna yazmak için açar; gerekirse oluşturur. Her yazma sona gider.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+
+**Dönüş**: bir [`File`](/tr/fs/#file).
+
+**Hatalar**: Sistem reddederse.
+
+### openUpdate
+
+```saqut signature
+Result<File> openUpdate(path : string)
+```
+
+Var olan dosyayı boşaltmadan okuyup yazmak için açar.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+
+**Dönüş**: bir [`File`](/tr/fs/#file).
+
+**Hatalar**: Dosya yoksa ya da sistem reddederse.
+
+#### File.read
+
+```saqut signature
+Result<byte[]> read(max : int)
+```
+
+Sıradaki baytları okur.
+
+**Parametreler**
+
+- **max** (`int`): en çok bayt sayısı, en az 1
+
+**Dönüş**: baytlar; dosya sonunda boş dizi.
+
+**Hatalar**: Verilen `max` 1'den küçükse, dosya kapalıysa ya da sistem reddederse.
+
+#### File.readLine
+
+```saqut signature
+Result<opt<string>> readLine()
+```
+
+Sıradaki satırı `\n` olmadan okur. Önündeki `\r` kalır.
+
+**Dönüş**: satır; dosya sonunda `null`.
+
+**Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+#### File.write
+
+```saqut signature
+Result<void> write(data : byte[])
+```
+
+Verinin tamamını bulunulan konuma yazar.
+
+**Parametreler**
+
+- **data** (`byte[]`): baytlar
+
+**Hatalar**: Dosya yalnız okumak için açılmışsa ya da kapalıysa veya sistem reddederse.
+
+#### File.seek
+
+```saqut signature
+Result<void> seek(position : long)
+```
+
+Bir konuma gider. Konum dosya sonunun ötesinde olabilir.
+
+**Parametreler**
+
+- **position** (`long`): baştan bayt, 0 ya da daha büyük
+
+**Hatalar**: Konum eksiyse ya da dosya kapalıysa.
+
+#### File.position
+
+```saqut signature
+Result<long> position()
+```
+
+Sonraki okuma ya da yazmanın yerini sorar.
+
+**Dönüş**: baştan bayt.
+
+**Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+#### File.truncate
+
+```saqut signature
+Result<void> truncate(size : long)
+```
+
+Dosyayı keser ya da (sıfırlarla) uzatır. Konum değişmez.
+
+**Parametreler**
+
+- **size** (`long`): yeni boyut, bayt, 0 ya da daha büyük
+
+**Hatalar**: Boyut eksiyse, dosya kapalıysa ya da sistem reddederse.
+
+#### File.sync
+
+```saqut signature
+Result<void> sync()
+```
+
+Yazılan veri diske gerçekten ulaşana kadar bekler.
+
+**Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+#### File.tryLock
+
+```saqut signature
+Result<bool> tryLock()
+```
+
+Başka tutan yoksa dosyanın kilidini alır. Kilit yalnız onu isteyenleri dışarıda tutar.
+
+**Dönüş**: başkası tutuyorsa `false`.
+
+**Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+#### File.lock
+
+```saqut signature
+Result<void> lock()
+```
+
+[`File.tryLock`](/tr/fs/#filetrylock) gibidir, ama kilit boşalana kadar bekler.
+
+**Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+#### File.unlock
+
+```saqut signature
+Result<void> unlock()
+```
+
+Kilidi bırakır.
+
+**Hatalar**: Dosya kapalıysa ya da sistem reddederse.
+
+#### File.close
+
+```saqut signature
+void close()
+```
+
+Dosyayı kapatır ve kilidini bırakır. İkinci kez kapatmak bir şey yapmaz.
+
+### list
+
+```saqut signature
+Result<string[]> list(path : string)
+```
+
+Dizindeki adları (yolları değil) listeler.
+
+**Parametreler**
+
+- **path** (`string`): dizin
+
+**Dönüş**: sıralı adlar.
+
+**Hatalar**: Sistem reddederse.
+
+### walk
+
+```saqut signature
+Result<string[]> walk(path : string)
+```
+
+Bir dizinin altındaki her şeyi, her derinlikte listeler. Sembolik bağların içine girmez.
+
+**Parametreler**
+
+- **path** (`string`): dizin
+
+**Dönüş**: her biri `path` ile başlayan sıralı yollar.
+
+**Hatalar**: Yol dizin değilse ya da sistem reddederse.
+
+### mkdir
+
+```saqut signature
+Result<void> mkdir(path : string)
+```
+
+Tek bir dizin oluşturur. Üst dizin var olmalıdır.
+
+**Parametreler**
+
+- **path** (`string`): dizin
+
+**Hatalar**: Üst dizin yoksa, ad zaten varsa ya da sistem reddederse.
+
+### rmdir
+
+```saqut signature
+Result<void> rmdir(path : string)
+```
+
+Boş bir dizini siler.
+
+**Parametreler**
+
+- **path** (`string`): dizin
+
+**Hatalar**: Dizin boş değilse ya da sistem reddederse.
+
+### removeAll
+
+```saqut signature
+Result<void> removeAll(path : string)
+```
+
+Dizini içindeki her şeyle siler. Sormaz. Sembolik bağın kendisi silinir, gösterdiği değil.
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Hatalar**: Yol yoksa ya da sistem reddederse.
+
+### FileKind
+
+```saqut signature
+enum FileKind {
+    File,
+    Directory,
+    Symlink,
+    Other
+}
+```
+
+Bir yolun neyi adlandırdığı; [`FileInfo`](/tr/fs/#fileinfo-struct) içindedir.
+
+**Değerler**
+
+- **File**: sıradan dosya
+- **Directory**: dizin
+- **Symlink**: sembolik bağ; yalnız [`linkInfo`](/tr/fs/#linkinfo) bildirir
+- **Other**: başka bir şey, örneğin aygıt
+
+### FileInfo struct
+
+```saqut signature
+struct FileInfo {
+    size : long;
+    modified : long;
+    mode : int;
+    owner : int;
+    group : int;
+    kind : FileKind;
+}
+```
+
+Bir dosya ya da dizinin ayrıntıları.
+
+**Alanlar**
+
+- **size** (`long`): bayt
+- **modified** (`long`): son değişiklik, 1970 UTC'den bu yana milisaniye
+- **mode** (`int`): izin bitleri, 0 ile 4095 (sekizli 644, 420 eder)
+- **owner** (`int`): sahibin numarası
+- **group** (`int`): grubun numarası
+- **kind** (`FileKind`): bir [`FileKind`](/tr/fs/#filekind)
+
+### fileInfo
+
+```saqut signature
+Result<FileInfo> fileInfo(path : string)
+```
+
+Ayrıntıları sorar. Sembolik bağ izlenir.
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Dönüş**: bir [`FileInfo`](/tr/fs/#fileinfo-struct).
+
+**Hatalar**: Sistem reddederse.
+
+### linkInfo
+
+```saqut signature
+Result<FileInfo> linkInfo(path : string)
+```
+
+[`fileInfo`](/tr/fs/#fileinfo) gibidir, bağın kendisi için.
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Dönüş**: bir [`FileInfo`](/tr/fs/#fileinfo-struct).
+
+**Hatalar**: Sistem reddederse.
+
+### setPermissions
+
+```saqut signature
+Result<void> setPermissions(
+    path : string,
+    mode : int
+)
+```
+
+İzin bitlerini değiştirir. Sembolik bağ izlenir.
+
+**Parametreler**
+
+- **path** (`string`): yol
+- **mode** (`int`): 0 ile 4095; sekizli 755, 493 eder
+
+**Hatalar**: Sayı aralık dışındaysa ya da sistem reddederse.
+
+### isExecutable
+
+```saqut signature
+bool isExecutable(path : string)
+```
+
+Bu program dosyayı çalıştırabilir mi?
+
+**Parametreler**
+
+- **path** (`string`): dosya
+
+**Dönüş**: `true` ya da `false`.
+
+### setModifiedTime
+
+```saqut signature
+Result<void> setModifiedTime(
+    path : string,
+    milliseconds : long
+)
+```
+
+Son değişiklik zamanını ayarlar.
+
+**Parametreler**
+
+- **path** (`string`): yol
+- **milliseconds** (`long`): 1970 UTC'den bu yana
+
+**Hatalar**: Sistem reddederse.
+
+### symlink
+
+```saqut signature
+Result<void> symlink(
+    target : string,
+    path : string
+)
+```
+
+Sembolik bağ yapar: başka bir yolu gösteren dosya.
+
+**Parametreler**
+
+- **target** (`string`): gösterdiği yer, yazıldığı gibi
+- **path** (`string`): yeni bağ
+
+**Hatalar**: Sistem reddederse, örneğin ad zaten varsa.
+
+### hardLink
+
+```saqut signature
+Result<void> hardLink(
+    target : string,
+    path : string
+)
+```
+
+Bir dosyaya ikinci bir ad verir.
+
+**Parametreler**
+
+- **target** (`string`): var olan dosya
+- **path** (`string`): ikinci ad
+
+**Hatalar**: Sistem reddederse.
+
+### readLink
+
+```saqut signature
+Result<string> readLink(path : string)
+```
+
+Sembolik bağın nereyi gösterdiğini okur.
+
+**Parametreler**
+
+- **path** (`string`): bağ
+
+**Dönüş**: bağda yazıldığı gibi hedef.
+
+**Hatalar**: Yol bağ değilse ya da sistem reddederse.
+
+### realPath
+
+```saqut signature
+Result<string> realPath(path : string)
+```
+
+Bağlar, `.` ve `..` olmadan tam yolu verir.
+
+**Parametreler**
+
+- **path** (`string`): var olan bir yol
+
+**Dönüş**: yol.
+
+**Hatalar**: Yol yoksa ya da sistem reddederse.
+
+### mkdirAll
+
+```saqut signature
+Result<void> mkdirAll(path : string)
+```
+
+Dizini ve eksik bütün üst dizinleri oluşturur. Zaten varsa hata değildir.
+
+**Parametreler**
+
+- **path** (`string`): dizin
+
+**Hatalar**: Yolun bir parçası dosyaysa ya da sistem reddederse.
+
+### createTempFile
+
+```saqut signature
+Result<string> createTempFile(
+    prefix : string
+)
+```
+
+Geçici dizinde yalnız size ait yeni boş bir dosya oluşturur. Silmek size düşer.
+
+**Parametreler**
+
+- **prefix** (`string`): adın başı, `/` içermez
+
+**Dönüş**: yol.
+
+**Hatalar**: Önekte `/` varsa ya da sistem reddederse.
+
+### createTempDirectory
+
+```saqut signature
+Result<string> createTempDirectory(
+    prefix : string
+)
+```
+
+[`createTempFile`](/tr/fs/#createtempfile) gibidir, dizin yapar. [`removeAll`](/tr/fs/#removeall) siler.
+
+**Parametreler**
+
+- **prefix** (`string`): adın başı, `/` içermez
+
+**Dönüş**: yol.
+
+**Hatalar**: Önekte `/` varsa ya da sistem reddederse.
+
+### writeFileAtomic
+
+```saqut signature
+Result<void> writeFileAtomic(
+    path : string,
+    data : byte[]
+)
+```
+
+İçeriği, okuyan hiçbir zaman yarım dosya görmeyecek biçimde değiştirir. Var olan dosyanın izinleri korunur.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+- **data** (`byte[]`): yeni içerik
+
+**Hatalar**: Sistem reddederse.
+
+### DiskSpace struct
+
+```saqut signature
+struct DiskSpace {
+    total : long;
+    available : long;
+}
+```
+
+Bir dosya sisteminin alanı, bayt olarak.
+
+**Alanlar**
+
+- **total** (`long`): toplam boyutu
+- **available** (`long`): hâlâ kullanabileceğiniz
+
+### diskSpace
+
+```saqut signature
+Result<DiskSpace> diskSpace(path : string)
+```
+
+Yolun bulunduğu dosya sisteminin alanını sorar.
+
+**Parametreler**
+
+- **path** (`string`): yol
+
+**Dönüş**: bir [`DiskSpace`](/tr/fs/#diskspace-struct).
+
+**Hatalar**: Sistem reddederse.
+
+### copyDirectory
+
+```saqut signature
+Result<void> copyDirectory(
+    from_ : string,
+    to : string
+)
+```
+
+Dizini içindekilerle kopyalar. Bağlar bağ kalır, izinler korunur. Hata olursa kopyalanmış olan kalır.
+
+**Parametreler**
+
+- **from_** (`string`): kopyalanacak dizin
+- **to** (`string`): hedef; var olmamalı, üst dizini var olmalı
+
+**Hatalar**: Kaynak dizin değilse, hedef varsa ya da kaynağın içindeyse veya sistem reddederse.
+
+### FileChangeKind
+
+```saqut signature
+enum FileChangeKind {
+    Created,
+    Changed,
+    Removed,
+    Renamed,
+    Overflow
+}
+```
+
+Bir [`FileChange`](/tr/fs/#filechange) değerinin türü.
+
+**Değerler**
+
+- **Created**: yeni bir şey, içeri taşınan da
+- **Changed**: içerik ya da öznitelik; birden çok kez gelebilir
+- **Removed**: silindi ya da dışarı taşındı
+- **Renamed**: dizin içinde adı değişti
+- **Overflow**: değişiklikler kayboldu; dizine yeniden bakın
+
+### FileChange
+
+```saqut signature
+struct FileChange {
+    path : string;
+    oldPath : opt<string>;
+    kind : FileChangeKind;
+}
+```
+
+Bir değişiklik; [`watch`](/tr/fs/#watch) verir.
+
+**Alanlar**
+
+- **path** (`string`): izlenen yolla başlayan yol
+- **oldPath** (`opt<string>`): `Renamed` öncesindeki ad, yoksa `null`
+- **kind** (`FileChangeKind`): bir [`FileChangeKind`](/tr/fs/#filechangekind)
+
+### watch
+
+```saqut signature
+Result<channel<FileChange>> watch(
+    path : string
+)
+```
+
+Bir dizinin (ya da tek dosyanın) değişikliklerini oldukça bildirir. Alt dizinlerin içi izlenmez. Durdurmak için kanalı kapatın; yol silinince de biter.
+
+**Parametreler**
+
+- **path** (`string`): izlenecek yol
+
+**Dönüş**: bir `channel<FileChange>`; bkz. [`FileChange`](/tr/fs/#filechange).
+
+**Hatalar**: Sistem reddederse, örneğin yol yoksa.
+
+### glob
+
+```saqut signature
+Result<string[]> glob(pattern : string)
+```
+
+Kalıba uyan yolları bulur: `*` bir adın herhangi harfleri, `?` tek harf, `[a-z]` ve `[!a-z]` bir kümeden biri, `**` istenen sayıda dizin. `.` ile başlayan adlar için kalıp da öyle başlamalıdır.
+
+**Parametreler**
+
+- **pattern** (`string`): kalıp; `/` ile biterse yalnız dizinler
+
+**Dönüş**: sıralı yollar; uyan yoksa boş dizi.
+
+**Hatalar**: Kapanmamış bir `[`.
+
 ## Okuma
 
-- `Result<byte[]> readFile(path : string)`
-- `Result<byte[]> readFile(path : string, offset : long, size : int)`
+Başvuruda: [`readFile`](/tr/fs/#readfile).
 
-İlki dosyanın tamamını, ikincisi `offset` konumundan `size` bayt okur; çok büyük dosyayı parça parça okumak için bunu kullanın. Bir dosyayı azar azar okumak için aşağıdaki [açık dosyalar](#açık-dosyalar) bölümüne bakın. İkisi de bayt verir; metne [`utf8` ya da `latin1`](/tr/encoding/) çevirir. Dosya okunamazsa hata döner.
+`readFile` dosyanın tamamını ya da bir bölümünü okur; çok büyük dosyada ikinci biçimi kullanın. Bir dosyayı azar azar okumak için aşağıdaki [açık dosyalar](#açık-dosyalar) bölümüne bakın. Bayt verir; metne [`utf8` ya da `latin1`](/tr/encoding/) çevirir.
 
 ```saqut title="read.sqt"
 import { readFile, writeFile } from "fs";
@@ -21554,12 +24699,7 @@ Konum `long` tipindedir; bu yüzden onu bir `long` değişkeninde tutun.
 
 ## Yazma
 
-- `Result<void> writeFile(path : string, data : byte[])`<br />dosyaya yazar: yoksa oluşturur, varsa içeriğini değiştirir
-- `Result<void> appendFile(path : string, data : byte[])`<br />veriyi sona ekler; dosya yoksa oluşturur
-- `Result<void> createFile(path : string)`<br />dosya oluşturur; dosya zaten varsa hata
-- `Result<void> copyFile(from_ : string, to : string)`<br />dosyayı kopyalar; hedefin üstüne yazar
-- `Result<void> renameFile(from_ : string, to : string)`<br />adını değiştirir; hedefin üstüne yazar
-- `Result<void> removeFile(path : string)`<br />dosyayı siler
+Başvuruda: [`writeFile`](/tr/fs/#writefile), [`appendFile`](/tr/fs/#appendfile), [`createFile`](/tr/fs/#createfile), [`copyFile`](/tr/fs/#copyfile), [`renameFile`](/tr/fs/#renamefile), [`removeFile`](/tr/fs/#removefile).
 
 İşlem yapılamazsa hata döner. `Result<void>` değer taşımayan sonuçtur: yalnız başarı ya da hata.
 
@@ -21596,12 +24736,7 @@ createFile "log.txt": File exists
 
 ## Bir yol hakkında soru sormak
 
-- `bool existsFile(path : string)`<br />bu adda bir dosya ya da dizin var mı
-- `bool isFile(path : string)`<br />dosya mı
-- `bool isDirectory(path : string)`<br />dizin mi
-- `Result<bool> isEmpty(path : string)`<br />dosya ya da dizin boş mu
-- `Result<long> fileSize(path : string)`<br />bayt olarak boyut
-- `Result<long> modifiedTime(path : string)`<br />son değişiklik zamanı, Unix milisaniyesi
+Başvuruda: [`existsFile`](/tr/fs/#existsfile), [`isFile`](/tr/fs/#isfile), [`isDirectory`](/tr/fs/#isdirectory), [`isEmpty`](/tr/fs/#isempty), [`fileSize`](/tr/fs/#filesize), [`modifiedTime`](/tr/fs/#modifiedtime).
 
 `bool` döndürenler hata vermez; diğerleri yol incelenemezse hata döner.
 
@@ -21631,11 +24766,7 @@ false
 
 ## Dizinler
 
-- `Result<string[]> list(path : string)`<br />dizindeki adlar (yol değil), sıralı
-- `Result<string[]> walk(path : string)`<br />altındaki her şeyin, her derinlikte, tam yolları; sembolik bağların içine girmez
-- `Result<void> mkdir(path : string)`<br />tek bir dizin oluşturur; üst dizin yoksa ya da ad zaten varsa hata
-- `Result<void> rmdir(path : string)`<br />boş dizini siler
-- `Result<void> removeAll(path : string)`<br />dizini içindekilerle siler
+Başvuruda: [`list`](/tr/fs/#list), [`walk`](/tr/fs/#walk), [`mkdir`](/tr/fs/#mkdir), [`rmdir`](/tr/fs/#rmdir), [`removeAll`](/tr/fs/#removeall).
 
 `rmdir` boş olmayan dizinde hata döner.
 
@@ -21679,21 +24810,11 @@ rmdir "out": Directory not empty
 
 Bazen dosyanın tamamını birden istemezsiniz. `File`, nerede kaldığını hatırlayan açık bir dosyadır; satır satır okuyabilir ya da tek bir yerini değiştirebilirsiniz.
 
-- `struct File`
-- `Result<File> openRead(path : string)`<br />var olan dosya, okumak için
-- `Result<File> openWrite(path : string)`<br />yazmak için: dosyayı oluşturur ya da boşaltır
-- `Result<File> openAppend(path : string)`<br />sonuna yazmak için; gerekirse dosyayı oluşturur
-- `Result<File> openUpdate(path : string)`<br />**var olan** dosyayı boşaltmadan okumak ve yazmak için. Dosya oluşturmaz.
+Başvuruda: [`File`](/tr/fs/#file), [`openRead`](/tr/fs/#openread), [`openWrite`](/tr/fs/#openwrite), [`openAppend`](/tr/fs/#openappend), [`openUpdate`](/tr/fs/#openupdate).
 
 `File` üyeleri:
 
-- `Result<byte[]> read(max : int)`<br />en çok `max` bayt; boş dizi sonu gösterir
-- `Result<opt<string>> readLine()`<br />sıradaki satır, satır sonu olmadan; sonda `null`
-- `Result<void> write(data : byte[])`
-- `Result<void> seek(position : long)`, `Result<long> position()`<br />bir bayt konumuna git ya da konumu sor
-- `Result<void> truncate(size : long)`<br />dosyayı kes ya da uzat
-- `Result<void> sync()`<br />veri diske yazılana kadar bekle
-- `void close()`<br />iki kez kapatmak bir şey yapmaz
+Başvuruda: [`File.read`](/tr/fs/#fileread), [`File.readLine`](/tr/fs/#filereadline), [`File.write`](/tr/fs/#filewrite), [`File.seek`](/tr/fs/#fileseek), [`File.position`](/tr/fs/#fileposition), [`File.truncate`](/tr/fs/#filetruncate), [`File.sync`](/tr/fs/#filesync), [`File.close`](/tr/fs/#fileclose).
 
 Açtığınızı kapatın: normal biten thread dosyalarını açık bırakır. Thread panic ile ölürse sahip olduğu dosyalar kapatılır ([ne olunca ne durur](/tr/what-stops-when/)).
 
@@ -21755,9 +24876,7 @@ openUpdate "missing.txt": No such file or directory
 
 **Kilit**, iki programın aynı dosya üzerinde aynı anda çalışmasını önler. Yalnız kilidi soran programları dışarıda tutar.
 
-- `Result<bool> tryLock()`<br />kilidi alır; başkası tutuyorsa `false`
-- `Result<void> lock()`<br />boşalana kadar bekler
-- `Result<void> unlock()`
+Başvuruda: [`File.tryLock`](/tr/fs/#filetrylock), [`File.lock`](/tr/fs/#filelock), [`File.unlock`](/tr/fs/#fileunlock).
 
 `close` da kilidi bırakır.
 
@@ -21793,17 +24912,7 @@ second holds the lock
 
 ## Ayrıntılar, bağlantılar ve izinler
 
-- `Result<FileInfo> fileInfo(path : string)`<br />boyut, zaman, izinler ve tür; sembolik bağlantı izlenir
-- `Result<FileInfo> linkInfo(path : string)`<br />aynısı bağlantının kendisi için
-- `struct FileInfo { size : long; modified : long; mode : int; owner : int; group : int; kind : FileKind; }`
-- `enum FileKind { File, Directory, Symlink, Other }`
-- `Result<void> setPermissions(path : string, mode : int)`<br />izin bitleri; sekizlik 755, 493 eder
-- `bool isExecutable(path : string)`
-- `Result<void> setModifiedTime(path : string, milliseconds : long)`
-- `Result<void> symlink(target : string, path : string)`<br />**sembolik bağlantı**: başka bir yolu gösteren dosya
-- `Result<void> hardLink(target : string, path : string)`<br />aynı dosyaya ikinci bir ad
-- `Result<string> readLink(path : string)`<br />bağlantının gösterdiği yer
-- `Result<string> realPath(path : string)`<br />bağlantı, `.` ve `..` olmadan tam yol
+Başvuruda: [`fileInfo`](/tr/fs/#fileinfo), [`linkInfo`](/tr/fs/#linkinfo), [`FileInfo`](/tr/fs/#fileinfo-struct), [`FileKind`](/tr/fs/#filekind), [`setPermissions`](/tr/fs/#setpermissions), [`isExecutable`](/tr/fs/#isexecutable), [`setModifiedTime`](/tr/fs/#setmodifiedtime), [`symlink`](/tr/fs/#symlink), [`hardLink`](/tr/fs/#hardlink), [`readLink`](/tr/fs/#readlink), [`realPath`](/tr/fs/#realpath).
 
 ```saqut title="info.sqt"
 import { writeFile, fileInfo, linkInfo, setPermissions, isExecutable, setModifiedTime, modifiedTime, symlink, hardLink, readLink, realPath, FileInfo, FileKind } from "fs";
@@ -21853,12 +24962,7 @@ run.sh
 
 ## Başka dizin ve dosya araçları
 
-- `Result<void> mkdirAll(path : string)`<br />eksik üst dizinleri de yapar; varsa hata değildir
-- `Result<string> createTempFile(prefix : string)`, `Result<string> createTempDirectory(prefix : string)`<br />geçici dizinde yeni ve size özel bir tane; siz silersiniz
-- `Result<void> writeFileAtomic(path : string, data : byte[])`<br />içeriği, okuyan hiç yarım dosya görmeyecek biçimde değiştirir
-- `Result<DiskSpace> diskSpace(path : string)`<br />`struct DiskSpace { total : long; available : long; }`, bayt cinsinden
-- `Result<void> copyDirectory(from_ : string, to : string)`<br />bütün bir dizini kopyalar. `to` henüz **olmamalı**; var olan hedef reddedilir.
-- `Result<string[]> glob(pattern : string)`<br />kalıba uyan yollar: `*` tek bir addaki herhangi harfler, `?` tek harf, `[a-z]` kümeden biri, `**` herhangi sayıda dizin
+Başvuruda: [`mkdirAll`](/tr/fs/#mkdirall), [`createTempFile`](/tr/fs/#createtempfile), [`createTempDirectory`](/tr/fs/#createtempdirectory), [`writeFileAtomic`](/tr/fs/#writefileatomic), [`diskSpace`](/tr/fs/#diskspace), [`copyDirectory`](/tr/fs/#copydirectory), [`glob`](/tr/fs/#glob).
 
 ```saqut title="more.sqt"
 import { mkdirAll, createTempFile, createTempDirectory, writeFileAtomic, diskSpace, copyDirectory, glob, readFile, removeFile, removeAll, DiskSpace } from "fs";
@@ -21906,9 +25010,7 @@ true
 
 ## Değişiklikleri izleme
 
-- `Result<channel<FileChange>> watch(path : string)`<br />bir dizinin (ya da dosyanın) değişiklikleri, oldukça
-- `struct FileChange { path : string; oldPath : opt<string>; kind : FileChangeKind; }`<br />`oldPath`, `Renamed` için eski addır
-- `enum FileChangeKind { Created, Changed, Removed, Renamed, Overflow }`<br />`Overflow` değişikliklerin kaybolduğu demektir; dizine yeniden bakın
+Başvuruda: [`watch`](/tr/fs/#watch), [`FileChange`](/tr/fs/#filechange), [`FileChangeKind`](/tr/fs/#filechangekind).
 
 Yalnız dizinin kendisi izlenir, alt dizinlerin içi izlenmez. Durdurmak için kanalı kapatın.
 
@@ -24684,6 +27786,419 @@ int main() {
 
 **JSON**, birçok programın veri alışverişinde kullandığı bir metin biçimidir. İçinde sayılar, metinler, `true`, `false`, `null`, `[...]` listeleri ve `{...}` nesneleri bulunur; nesne, adlandırılmış değerlerin listesidir. `json` modülü metni bir `Json` değerine okur ve yeniden metne yazar.
 
+## Başvuru
+
+`json` modülünün dışa aktardığı bütün adlar. Metotlar için import gerekmez.
+
+### Json
+
+```saqut signature
+struct Json {
+    tag : JsonKind;
+    payload : string;
+    contents : opt<JsonContents>;
+}
+```
+
+Bir JSON değeri: sayı, metin, `true`, `false`, `null`, liste ya da nesne. [`parseJson`](/tr/json/#parsejson), [`newJsonObject`](/tr/json/#newjsonobject) ya da [`newJsonArray`](/tr/json/#newjsonarray) ile alınır. Kullanacağınız bir alanı yoktur.
+
+**Alanlar**
+
+- **tag** (`JsonKind`): kütüphane kullanır
+- **payload** (`string`): kütüphane kullanır
+- **contents** (`opt<JsonContents>`): kütüphane kullanır
+
+### newJsonObject
+
+```saqut signature
+Json newJsonObject()
+```
+
+Boş bir nesne yapar.
+
+**Dönüş**: bir [`Json`](/tr/json/#json).
+
+### newJsonArray
+
+```saqut signature
+Json newJsonArray()
+```
+
+Boş bir liste yapar.
+
+**Dönüş**: bir [`Json`](/tr/json/#json).
+
+### parseJson
+
+```saqut signature
+Result<Json> parseJson(text : string)
+```
+
+Metnin tamamını bir JSON değeri olarak okur. Metin standarda uymalıdır: yorum yok, son öğeden sonra virgül yok, nesnede aynı ad iki kez yok, bayt sırası işareti yok, en çok 512 düzey.
+
+**Parametreler**
+
+- **text** (`string`): JSON metni
+
+**Dönüş**: bir [`Json`](/tr/json/#json).
+
+**Hatalar**: Metin geçerli JSON değilse; ileti satırı, sütunu ve neyin beklendiğini söyler.
+
+#### Json.isNull
+
+```saqut signature
+bool isNull()
+```
+
+Değer `null` mı?
+
+**Dönüş**: `true` ya da `false`.
+
+#### Json.isBool
+
+```saqut signature
+bool isBool()
+```
+
+Değer `true` ya da `false` mu?
+
+**Dönüş**: `true` ya da `false`.
+
+#### Json.isNumber
+
+```saqut signature
+bool isNumber()
+```
+
+Değer sayı mı?
+
+**Dönüş**: `true` ya da `false`.
+
+#### Json.isString
+
+```saqut signature
+bool isString()
+```
+
+Değer metin mi?
+
+**Dönüş**: `true` ya da `false`.
+
+#### Json.isArray
+
+```saqut signature
+bool isArray()
+```
+
+Değer liste mi?
+
+**Dönüş**: `true` ya da `false`.
+
+#### Json.isObject
+
+```saqut signature
+bool isObject()
+```
+
+Değer nesne mi?
+
+**Dönüş**: `true` ya da `false`.
+
+#### Json.asString
+
+```saqut signature
+Result<string> asString()
+```
+
+Metni verir.
+
+**Dönüş**: metin.
+
+**Hatalar**: Değer metin değilse.
+
+#### Json.asBool
+
+```saqut signature
+Result<bool> asBool()
+```
+
+`bool` değerini verir.
+
+**Dönüş**: değer.
+
+**Hatalar**: Değer `true` ya da `false` değilse.
+
+#### Json.asInt
+
+```saqut signature
+Result<int> asInt()
+```
+
+Sayıyı `int` olarak verir. Sayı siz isteyene kadar metin olarak durur; yolda yuvarlanmaz.
+
+**Dönüş**: sayı.
+
+**Hatalar**: Değer sayı değilse, nokta ya da üs ile yazılmışsa veya `int` türüne sığmıyorsa.
+
+#### Json.asLong
+
+```saqut signature
+Result<long> asLong()
+```
+
+[`Json.asInt`](/tr/json/#jsonasint) gibidir, `long` verir.
+
+**Dönüş**: sayı.
+
+**Hatalar**: Değer sayı değilse, nokta ya da üs ile yazılmışsa veya `long` türüne sığmıyorsa.
+
+#### Json.asDouble
+
+```saqut signature
+Result<double> asDouble()
+```
+
+Sayıyı `double` olarak verir.
+
+**Dönüş**: sayı.
+
+**Hatalar**: Değer sayı değilse.
+
+#### Json.has
+
+```saqut signature
+bool has(name : string)
+```
+
+Bu adda bir alan var mı?
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+
+**Dönüş**: `true` ya da `false`; değer nesne değilse `false`.
+
+#### Json.get
+
+```saqut signature
+Result<Json> get(name : string)
+```
+
+Bir alanın değerini verir.
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+
+**Dönüş**: bir [`Json`](/tr/json/#json).
+
+**Hatalar**: Değer nesne değilse ya da alan yoksa.
+
+#### Json.getString
+
+```saqut signature
+Result<string> getString(name : string)
+```
+
+[`Json.get`](/tr/json/#jsonget) ile [`Json.asString`](/tr/json/#jsonasstring) tek adımda.
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+
+**Dönüş**: metin.
+
+**Hatalar**: Alan yoksa ya da metin değilse veya değer nesne değilse.
+
+#### Json.getBool
+
+```saqut signature
+Result<bool> getBool(name : string)
+```
+
+[`Json.get`](/tr/json/#jsonget) ile [`Json.asBool`](/tr/json/#jsonasbool) tek adımda.
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+
+**Dönüş**: değer.
+
+**Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asBool`](/tr/json/#jsonasbool) ile aynı.
+
+#### Json.getInt
+
+```saqut signature
+Result<int> getInt(name : string)
+```
+
+[`Json.get`](/tr/json/#jsonget) ile [`Json.asInt`](/tr/json/#jsonasint) tek adımda.
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+
+**Dönüş**: sayı.
+
+**Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asInt`](/tr/json/#jsonasint) ile aynı.
+
+#### Json.getLong
+
+```saqut signature
+Result<long> getLong(name : string)
+```
+
+[`Json.get`](/tr/json/#jsonget) ile [`Json.asLong`](/tr/json/#jsonaslong) tek adımda.
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+
+**Dönüş**: sayı.
+
+**Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asLong`](/tr/json/#jsonaslong) ile aynı.
+
+#### Json.getDouble
+
+```saqut signature
+Result<double> getDouble(name : string)
+```
+
+[`Json.get`](/tr/json/#jsonget) ile [`Json.asDouble`](/tr/json/#jsonasdouble) tek adımda.
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+
+**Dönüş**: sayı.
+
+**Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asDouble`](/tr/json/#jsonasdouble) ile aynı.
+
+#### Json.items
+
+```saqut signature
+Result<Json[]> items()
+```
+
+Listenin değerlerini verir. Listenin kendi dizisidir; sonraki `push` onda görünür.
+
+**Dönüş**: bir [`Json`](/tr/json/#json) dizisi.
+
+**Hatalar**: Değer liste değilse.
+
+#### Json.keys
+
+```saqut signature
+Result<string[]> keys()
+```
+
+Nesnenin alan adlarını, okunma ya da yazılma sırasıyla verir.
+
+**Dönüş**: adlardan oluşan yeni bir dizi.
+
+**Hatalar**: Değer nesne değilse.
+
+#### Json.count
+
+```saqut signature
+Result<int> count()
+```
+
+Listenin öğelerini ya da nesnenin alanlarını sayar.
+
+**Dönüş**: sayı.
+
+**Hatalar**: Değer ne liste ne nesne ise.
+
+#### Json.set
+
+```saqut signature
+void set(name : string, value : Json)
+void set(name : string, value : string)
+void set(name : string, value : int)
+void set(name : string, value : long)
+void set(name : string, value : double)
+void set(name : string, value : bool)
+```
+
+Nesneye bir alan koyar ya da olanı değiştirir. `Json` değeri kopyalanmaz: sonradan değiştirirseniz nesnedeki de değişir.
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+- **value** (`Json` ya da `string` ya da `int` ya da `long` ya da `double` ya da `bool`): yeni değer
+
+Nesne olmayan bir değerde çağırmak programı [panic](/tr/errors/) ile durdurur.
+
+#### Json.push
+
+```saqut signature
+void push(value : Json)
+void push(value : string)
+void push(value : int)
+void push(value : long)
+void push(value : double)
+void push(value : bool)
+```
+
+Listenin sonuna değer ekler. `Json` değeri kopyalanmaz.
+
+**Parametreler**
+
+- **value** (`Json` ya da `string` ya da `int` ya da `long` ya da `double` ya da `bool`): eklenecek değer
+
+Liste olmayan bir değerde çağırmak programı [panic](/tr/errors/) ile durdurur.
+
+#### Json.setNull
+
+```saqut signature
+void setNull(name : string)
+```
+
+Bir alana `null` yazar.
+
+**Parametreler**
+
+- **name** (`string`): alan adı
+
+[`Json.set`](/tr/json/#jsonset) gibi, nesne olmayan değerde panic olur.
+
+#### Json.pushNull
+
+```saqut signature
+void pushNull()
+```
+
+Listenin sonuna `null` ekler.
+
+[`Json.push`](/tr/json/#jsonpush) gibi, liste olmayan değerde panic olur.
+
+#### Json.toString
+
+```saqut signature
+Result<string> toString()
+```
+
+Değeri boşluksuz JSON olarak yazar.
+
+**Dönüş**: metin.
+
+**Hatalar**: Bir metin ya da ad UTF-8 değilse, bir sayı sonsuz ya da "sayı değil" ise veya 512'den çok düzey varsa (kendini içeren liste de böyledir).
+
+#### Json.toPrettyString
+
+```saqut signature
+Result<string> toPrettyString()
+```
+
+[`Json.toString`](/tr/json/#jsontostring) gibidir; her alan ya da öğe ayrı satırda, iki boşluk içeriden.
+
+**Dönüş**: metin.
+
+**Hatalar**: [`Json.toString`](/tr/json/#jsontostring) ile aynı.
+
+## İlk örnek
+
 ```saqut title="first.sqt"
 import { parseJson, Json } from "json";
 
@@ -24714,31 +28229,29 @@ saQut [metinlerinde](/tr/strings/) `{` ve `}` iki kez yazılır. Dosyadan ya da 
 
 ## Okuma
 
-- `Result<Json> parseJson(text : string)`<br />metnin tamamını tek bir değer yapar; hata satırı ve sütunu söyler
+Başvuruda: [`parseJson`](/tr/json/#parsejson).
 
 Metin JSON standardına uymalıdır: yorum yok, son öğeden sonra virgül yok, bir nesnede aynı ad iki kez yok, bayt sıra işareti (BOM) yok, iç içe en fazla 512 düzey.
 
 Her değerin tipi `Json`'dur. Şu üyeler değerin ne olduğunu sorar ve hiçbiri hata vermez:
 
-- `bool isNull()`, `bool isBool()`, `bool isNumber()`, `bool isString()`, `bool isArray()`, `bool isObject()`
+Başvuruda: [`Json.isNull`](/tr/json/#jsonisnull), [`Json.isBool`](/tr/json/#jsonisbool), [`Json.isNumber`](/tr/json/#jsonisnumber), [`Json.isString`](/tr/json/#jsonisstring), [`Json.isArray`](/tr/json/#jsonisarray), [`Json.isObject`](/tr/json/#jsonisobject).
 
 Şunlar değerin kendisini verir; tür farklıysa hata döner:
 
-- `Result<string> asString()`, `Result<bool> asBool()`, `Result<int> asInt()`, `Result<long> asLong()`, `Result<double> asDouble()`
+Başvuruda: [`Json.asString`](/tr/json/#jsonasstring), [`Json.asBool`](/tr/json/#jsonasbool), [`Json.asInt`](/tr/json/#jsonasint), [`Json.asLong`](/tr/json/#jsonaslong), [`Json.asDouble`](/tr/json/#jsonasdouble).
 
 `asInt` ve `asLong` yalnız noktasız ve üssüz yazılmış, tipe sığan bir sayıyı kabul eder. Sayı, siz bir tip isteyene kadar metin olarak saklanır; arada yuvarlama olmaz.
 
 Nesne için:
 
-- `bool has(name : string)`<br />bu adda bir alan var mı; nesne olmayan değerde `false`
-- `Result<Json> get(name : string)`<br />bir alanın değeri
-- `getString`, `getBool`, `getInt`, `getLong`, `getDouble`, hepsi `(name : string)` alır<br />`get` ve ilgili `as...` tek adımda
-- `Result<string[]> keys()`<br />adlar, okundukları ya da eklendikleri sırayla
+Başvuruda: [`Json.has`](/tr/json/#jsonhas), [`Json.get`](/tr/json/#jsonget).
+Başvuruda: [`Json.getString`](/tr/json/#jsongetstring), [`Json.getBool`](/tr/json/#jsongetbool), [`Json.getInt`](/tr/json/#jsongetint), [`Json.getLong`](/tr/json/#jsongetlong), [`Json.getDouble`](/tr/json/#jsongetdouble).
+Başvuruda: [`Json.keys`](/tr/json/#jsonkeys).
 
 Liste ya da nesne için:
 
-- `Result<Json[]> items()`<br />listenin değerleri; listenin kendi dizisidir, `push` onda da görünür
-- `Result<int> count()`<br />öğe ya da alan sayısı
+Başvuruda: [`Json.items`](/tr/json/#jsonitems), [`Json.count`](/tr/json/#jsoncount).
 
 ```saqut title="read.sqt"
 import { parseJson, Json } from "json";
@@ -24837,12 +28350,7 @@ number 5e+09
 
 ## Yazma
 
-- `Json newJsonObject()`, `Json newJsonArray()`<br />boş bir nesne ya da liste
-- `void set(name : string, value)`<br />nesneye alan koyar ya da var olanı değiştirir
-- `void push(value)`<br />listenin sonuna ekler
-- `void setNull(name : string)`, `void pushNull()`<br />aynısı `null` ile
-- `Result<string> toString()`<br />değeri boşluksuz JSON olarak verir
-- `Result<string> toPrettyString()`<br />her alan ya da öğe ayrı satırda, iki boşluk girintiyle
+Başvuruda: [`newJsonObject`](/tr/json/#newjsonobject), [`newJsonArray`](/tr/json/#newjsonarray), [`Json.set`](/tr/json/#jsonset), [`Json.push`](/tr/json/#jsonpush), [`Json.setNull`](/tr/json/#jsonsetnull), [`Json.pushNull`](/tr/json/#jsonpushnull), [`Json.toString`](/tr/json/#jsontostring), [`Json.toPrettyString`](/tr/json/#jsontoprettystring).
 
 `set` ve `push`'a verilen değer `Json`, `string`, `int`, `long`, `double` ya da `bool` olur. `Json` kopyalanmaz: sonradan değiştirirseniz onu tutan yerde de değişir.
 
@@ -25496,6 +29004,448 @@ Sırada: [config](/tr/config/).
 
 **Map** (sözlük) değerleri anahtarların altında saklar. `"apple"` anahtarını verirsiniz, onun için saklanan sayıyı alırsınız. **Set** (küme) değerleri tekrarsız saklar. İkisi `map` ve `set` modüllerinden gelir.
 
+## Başvuru
+
+`map` ve `set` modüllerinin dışa aktardığı bütün adlar. Metotlar için import gerekmez. `K` ve `T` bir [anahtar tipi](#hangi-tipler-anahtar-olabilir), `V` herhangi bir tip demektir.
+
+### Entry
+
+```saqut signature
+struct Entry<K, V> {
+    key : K;
+    value : V;
+}
+```
+
+Bir anahtar ve değeri.
+
+**Alanlar**
+
+- **key** (`K`): anahtar
+- **value** (`V`): değer
+
+### MapIterator class
+
+```saqut signature
+class MapIterator<K : Hashable, V> {
+    MapIterator(
+        items_ : opt<Entry<K, V>>[],
+        changes_ : long[]
+    );
+}
+```
+
+`for..in` döngüsünün bir map üzerinde kullandığı gezici. [`Map.iterator`](/tr/map/#mapiterator) ile alınır; kendiniz kurmazsınız.
+
+**Parametreler**
+
+- **items_**: kütüphane kullanır
+- **changes_**: kütüphane kullanır
+
+#### MapIterator.next
+
+```saqut signature
+bool next()
+```
+
+Sonraki anahtara geçer.
+
+**Dönüş**: kalmadıysa `false`.
+
+Gezinti başladıktan sonra anahtar eklenip silindiyse panic olur.
+
+#### MapIterator.stale
+
+```saqut signature
+bool stale()
+```
+
+Gezinti başladıktan sonra anahtar eklendi ya da silindi mi?
+
+**Dönüş**: `true` ya da `false`.
+
+#### MapIterator.key
+
+```saqut signature
+K key()
+```
+
+Gezicinin durduğu anahtar.
+
+**Dönüş**: anahtar.
+
+#### MapIterator.value
+
+```saqut signature
+V value()
+```
+
+Gezicinin durduğu değer.
+
+**Dönüş**: değer.
+
+### Map
+
+```saqut signature
+class Map<K : Hashable, V> {
+    Map();
+}
+```
+
+Değerleri anahtarlar altında saklar. `new Map<K, V>()` ile kurulur. Anahtarları ilk eklenme sırasıyla tutar.
+
+#### Map.set
+
+```saqut signature
+void set(key : K, value : V)
+```
+
+Bir değer saklar. Zaten olan anahtar sıradaki yerini korur.
+
+**Parametreler**
+
+- **key** (`K`): anahtar
+- **value** (`V`): değer
+
+#### Map.get
+
+```saqut signature
+opt<V> get(key : K)
+```
+
+Anahtarın değerini bulur.
+
+**Parametreler**
+
+- **key** (`K`): anahtar
+
+**Dönüş**: değer; anahtar yoksa `null` ([opt](/tr/optional/)).
+
+#### Map.getOr
+
+```saqut signature
+V getOr(key : K, fallback : V)
+```
+
+[`Map.get`](/tr/map/#mapget) gibidir; anahtar yoksa sizin verdiğiniz değeri kullanır.
+
+**Parametreler**
+
+- **key** (`K`): anahtar
+- **fallback** (`V`): anahtar yoksa dönecek değer
+
+**Dönüş**: değer ya da `fallback`.
+
+#### Map.has
+
+```saqut signature
+bool has(key : K)
+```
+
+Anahtar var mı?
+
+**Parametreler**
+
+- **key** (`K`): anahtar
+
+**Dönüş**: `true` ya da `false`.
+
+#### Map.remove
+
+```saqut signature
+bool remove(key : K)
+```
+
+Anahtarı ve değerini siler.
+
+**Parametreler**
+
+- **key** (`K`): anahtar
+
+**Dönüş**: anahtar yoktuysa `false`.
+
+#### Map.length
+
+```saqut signature
+int length()
+```
+
+Anahtarları sayar.
+
+**Dönüş**: sayı.
+
+#### Map.clear
+
+```saqut signature
+void clear()
+```
+
+Her şeyi siler.
+
+#### Map.keys
+
+```saqut signature
+K[] keys()
+```
+
+Anahtarları sırayla yeni bir diziye kopyalar. Sonradan map'i değiştirmek diziyi değiştirmez.
+
+**Dönüş**: dizi.
+
+#### Map.values
+
+```saqut signature
+V[] values()
+```
+
+[`Map.keys`](/tr/map/#mapkeys) gibidir, değerler için.
+
+**Dönüş**: dizi.
+
+#### Map.entries
+
+```saqut signature
+Entry<K, V>[] entries()
+```
+
+[`Map.keys`](/tr/map/#mapkeys) gibidir, çiftler için.
+
+**Dönüş**: bir [`Entry`](/tr/map/#entry) dizisi.
+
+#### Map.forEach
+
+```saqut signature
+void forEach(action : void(K, V))
+```
+
+Her anahtar ve değerle bir fonksiyon çağırır. İçinde bir anahtarın değerini değiştirebilirsiniz; anahtar ekleyip silemezsiniz, panic olur.
+
+**Parametreler**
+
+- **action** (`void(K, V)`): çağrılacak fonksiyon
+
+#### Map.iterator
+
+```saqut signature
+MapIterator<K, V> iterator()
+```
+
+`for..in` döngüsünün kullandığı geziciyi yapar. Çağırmanız gerekmez.
+
+**Dönüş**: bir [`MapIterator`](/tr/map/#mapiterator-class).
+
+### mapOf
+
+```saqut signature
+Map<K, V> mapOf<K : Hashable, V>(
+    entries : Entry<K, V>[]
+)
+```
+
+Çiftlerden bir map kurar. Yinelenen anahtar ilk yerini ve son değerini alır.
+
+**Parametreler**
+
+- **entries** (`Entry<K, V>[]`): çiftler
+
+**Dönüş**: bir `Map<K, V>`.
+
+### SetIterator class
+
+```saqut signature
+class SetIterator<T : Hashable> {
+    SetIterator(
+        walk_ : MapIterator<T, bool>
+    );
+}
+```
+
+`for..in` döngüsünün bir set üzerinde kullandığı gezici. [`Set.iterator`](/tr/map/#setiterator) ile alınır; kendiniz kurmazsınız.
+
+**Parametreler**
+
+- **walk_**: kütüphane kullanır
+
+#### SetIterator.next
+
+```saqut signature
+bool next()
+```
+
+Sonraki değere geçer.
+
+**Dönüş**: kalmadıysa `false`.
+
+Gezinti başladıktan sonra değer eklenip silindiyse panic olur.
+
+#### SetIterator.stale
+
+```saqut signature
+bool stale()
+```
+
+Gezinti başladıktan sonra değer eklendi ya da silindi mi?
+
+**Dönüş**: `true` ya da `false`.
+
+#### SetIterator.value
+
+```saqut signature
+T value()
+```
+
+Gezicinin durduğu değer.
+
+**Dönüş**: değer.
+
+### Set class
+
+```saqut signature
+class Set<T : Hashable> {
+    Set();
+}
+```
+
+Her değeri bir kez, eklenme sırasıyla tutar. `new Set<T>()` ile kurulur.
+
+#### Set.add
+
+```saqut signature
+bool add(value : T)
+```
+
+Bir değer ekler.
+
+**Parametreler**
+
+- **value** (`T`): değer
+
+**Dönüş**: zaten varsa `false`.
+
+#### Set.has
+
+```saqut signature
+bool has(value : T)
+```
+
+Değer var mı?
+
+**Parametreler**
+
+- **value** (`T`): değer
+
+**Dönüş**: `true` ya da `false`.
+
+#### Set.remove
+
+```saqut signature
+bool remove(value : T)
+```
+
+Bir değeri siler.
+
+**Parametreler**
+
+- **value** (`T`): değer
+
+**Dönüş**: yoktuysa `false`.
+
+#### Set.length
+
+```saqut signature
+int length()
+```
+
+Değerleri sayar.
+
+**Dönüş**: sayı.
+
+#### Set.clear
+
+```saqut signature
+void clear()
+```
+
+Her şeyi siler.
+
+#### Set.items
+
+```saqut signature
+T[] items()
+```
+
+Değerleri sırayla yeni bir diziye kopyalar.
+
+**Dönüş**: dizi.
+
+#### Set.iterator
+
+```saqut signature
+SetIterator<T> iterator()
+```
+
+`for..in` döngüsünün kullandığı geziciyi yapar.
+
+**Dönüş**: bir [`SetIterator`](/tr/map/#setiterator-class).
+
+#### Set.union
+
+```saqut signature
+Set<T> union(other : Set<T>)
+```
+
+İki setten herhangi birindeki değerler.
+
+**Parametreler**
+
+- **other** (`Set<T>`): ikinci set
+
+**Dönüş**: yeni bir set; iki girdi de değişmez.
+
+#### Set.intersect
+
+```saqut signature
+Set<T> intersect(other : Set<T>)
+```
+
+İki sette de olan değerler.
+
+**Parametreler**
+
+- **other** (`Set<T>`): ikinci set
+
+**Dönüş**: yeni bir set.
+
+#### Set.subtract
+
+```saqut signature
+Set<T> subtract(other : Set<T>)
+```
+
+Bu setin ötekinde olmayan değerleri.
+
+**Parametreler**
+
+- **other** (`Set<T>`): ikinci set
+
+**Dönüş**: yeni bir set.
+
+### setOf
+
+```saqut signature
+Set<T> setOf<T : Hashable>(items : T[])
+```
+
+Bir diziden set kurar. Yinelenen değerler bir kez tutulur.
+
+**Parametreler**
+
+- **items** (`T[]`): değerler
+
+**Dönüş**: bir `Set<T>`.
+
+## İlk örnek
+
 Map için alışılmış ilk program kelime saymaktır:
 
 ```saqut title="count.sqt"
@@ -25530,20 +29480,9 @@ green: 1
 
 ## Map üyeleri
 
-- `void set(key : K, value : V)`<br />değeri saklar; zaten olan anahtar sıradaki yerini korur
-- `opt<V> get(key : K)`<br />değer, anahtar yoksa `null` (bkz. [opt](/tr/optional/))
-- `V getOr(key : K, fallback : V)`<br />değer, yoksa `fallback`
-- `bool has(key : K)`<br />anahtar var mı
-- `bool remove(key : K)`<br />anahtarı siler; yoksa `false`
-- `int length()`<br />anahtar sayısı
-- `void clear()`<br />hepsini siler
-- `K[] keys()`, `V[] values()`<br />anahtarların ya da değerlerin yeni bir [dizisi](/tr/arrays/)
-- `Entry<K, V>[] entries()`<br />çiftlerin yeni bir dizisi; `Entry`, `key` ve `value` alanları olan bir [struct](/tr/structs/)'tır
-- `void forEach(action : void(K, V))`<br />her anahtar ve değerle bir fonksiyonu çağırır
-- `MapIterator<K, V> iterator()`<br />`for..in`'in kullandığı şey; sizin çağırmanız gerekmez
-- `Map<K, V> mapOf(entries : Entry<K, V>[])`<br />çiftlerden map kuran fonksiyon; tekrarlanan anahtar ilk yerini ve son değerini alır
+Başvuruda: [`Map`](/tr/map/#map), [`Map.set`](/tr/map/#mapset), [`Map.get`](/tr/map/#mapget), [`Map.getOr`](/tr/map/#mapgetor), [`Map.has`](/tr/map/#maphas), [`Map.remove`](/tr/map/#mapremove), [`Map.length`](/tr/map/#maplength), [`Map.clear`](/tr/map/#mapclear), [`Map.keys`](/tr/map/#mapkeys), [`Map.values`](/tr/map/#mapvalues), [`Map.entries`](/tr/map/#mapentries), [`Map.forEach`](/tr/map/#mapforeach), [`Map.iterator`](/tr/map/#mapiterator), [`MapIterator`](/tr/map/#mapiterator-class), [`Entry`](/tr/map/#entry), [`mapOf`](/tr/map/#mapof).
 
-`iterator()` gezicisinin `next()`, `key()`, `value()` ve `stale()` (anahtar eklenmiş ya da silinmişse true) metodları vardır. Modül onu `MapIterator` adıyla dışa açar. Kendi sınıfınıza böyle bir gezici yazmak [class](/tr/classes/) sayfasındadır.
+Kendi sınıfınıza `for..in` döngüsünün istediği geziciyi yazmak [class](/tr/classes/) sayfasındadır.
 
 ```saqut title="lookup.sqt"
 import { Map } from "map";
@@ -25655,14 +29594,7 @@ int main() {
 
 `Set<T>` her değeri bir kez tutar ve eklenme sırasını korur.
 
-- `bool add(value : T)`<br />ekler; zaten varsa `false`
-- `bool has(value : T)`, `bool remove(value : T)`, `int length()`, `void clear()`
-- `T[] items()`<br />değerlerin yeni bir dizisi
-- `Set<T> union(other : Set<T>)`<br />iki kümenin herhangi birinde olanlar
-- `Set<T> intersect(other : Set<T>)`<br />ikisinde de olanlar
-- `Set<T> subtract(other : Set<T>)`<br />bu kümede olup ötekinde olmayanlar
-- `SetIterator<T> iterator()`<br />`for..in`'in kullandığı şey; tipi `SetIterator`'dır, `next()`, `value()` ve `stale()` metodları vardır
-- `Set<T> setOf(items : T[])`<br />diziden küme kuran fonksiyon
+Başvuruda: [`Set`](/tr/map/#set-class), [`Set.add`](/tr/map/#setadd), [`Set.has`](/tr/map/#sethas), [`Set.remove`](/tr/map/#setremove), [`Set.length`](/tr/map/#setlength), [`Set.clear`](/tr/map/#setclear), [`Set.items`](/tr/map/#setitems), [`Set.union`](/tr/map/#setunion), [`Set.intersect`](/tr/map/#setintersect), [`Set.subtract`](/tr/map/#setsubtract), [`Set.iterator`](/tr/map/#setiterator), [`SetIterator`](/tr/map/#setiterator-class), [`setOf`](/tr/map/#setof).
 
 Üç küme işlemi yeni bir küme yapar, iki girdi olduğu gibi kalır.
 
@@ -26434,6 +30366,196 @@ Sırada: [thread'ler](/tr/threads/).
 
 **TCP**, iki programın ağ üzerinden birbirine bayt akışı göndermesinin yoludur. Bir taraf numaralı bir **port**u **dinler**, öteki ona **bağlanır**. Sonra ikisi de yazar ve okur. Bunu `net` modülü yapar. Web sayfaları için o protokole göre yazılmış [`http`](/tr/http/) modülünü kullanın.
 
+## Başvuru
+
+`net` modülünün dışa aktardığı bütün adlar. Metotlar için import gerekmez.
+
+### Connection
+
+```saqut signature
+struct Connection {
+    id : long;
+    remoteAddress : string;
+    remotePort : int;
+}
+```
+
+Bir TCP bağlantısı; [`tcpConnect`](/tr/net/#tcpconnect) ya da [`Listener.accept`](/tr/net/#listeneraccept) yapar. İşiniz bitince kapatın.
+
+**Alanlar**
+
+- **id** (`long`): kütüphanenin bağlantı için kullandığı sayı; değiştirmeyin
+- **remoteAddress** (`string`): karşı tarafın sayısal adresi
+- **remotePort** (`int`): karşı tarafın portu
+
+### Listener
+
+```saqut signature
+struct Listener {
+    id : long;
+    port : int;
+}
+```
+
+Dinleyen bir soket; [`tcpListen`](/tr/net/#tcplisten) yapar.
+
+**Alanlar**
+
+- **id** (`long`): kütüphanenin dinleyici için kullandığı sayı; değiştirmeyin
+- **port** (`int`): gerçekte dinlediği port
+
+### tcpListen
+
+```saqut signature
+Result<Listener> tcpListen(
+    address : string,
+    port : int
+)
+```
+
+TCP bağlantılarını dinler.
+
+**Parametreler**
+
+- **address** (`string`): sayısal adres: `"127.0.0.1"` (yalnız bu bilgisayar), `"0.0.0.0"` (bütün IPv4) ya da `"::"` (bütün IPv4 ve IPv6). Ad çözülmez
+- **port** (`int`): 0 ile 65535 arası; `0` verilirse sistem boş bir port seçer
+
+**Dönüş**: bir [`Listener`](/tr/net/#listener).
+
+**Hatalar**
+
+- Adres sayısal değilse ya da port aralık dışındaysa.
+- Sistem reddederse, örneğin port kullanımdaysa.
+
+### tcpConnect
+
+```saqut signature
+Result<Connection> tcpConnect(
+    host : string,
+    port : int,
+    timeout : int
+)
+```
+
+Başka bir programa bağlanır. Bir adın adresleri sırayla denenir.
+
+**Parametreler**
+
+- **host** (`string`): makine adı ya da sayısal adres
+- **port** (`int`): 1 ile 65535 arası
+- **timeout** (`int`): ad çözme ve bütün denemeler için toplam en çok milisaniye, en az 1
+
+**Dönüş**: bir [`Connection`](/tr/net/#connection).
+
+**Hatalar**
+
+- Makine adı, port ya da süre geçersizse veya adın adresi yoksa.
+- Orada dinleyen yoksa (bağlantı reddedilir) ya da süre dolarsa.
+
+#### Listener.accept
+
+```saqut signature
+Result<opt<Connection>> accept()
+```
+
+Sıradaki istemciyi bekler.
+
+**Dönüş**: bir [`Connection`](/tr/net/#connection); dinleyici kapatıldıysa `null`.
+
+**Hatalar**: Sistem bağlantıyı alamazsa.
+
+#### Connection.read
+
+```saqut signature
+Result<byte[]> read(max : int)
+```
+
+En az bir bayt bekler ve geleni okur.
+
+**Parametreler**
+
+- **max** (`int`): döndürülecek en çok bayt sayısı, en az 1
+
+**Dönüş**: baytlar; karşı taraf bitirdiyse boş dizi.
+
+**Hatalar**
+
+- Verilen `max` 1'den küçükse ya da süre sınırı eksiyse.
+- [`Connection.setTimeout`](/tr/net/#connectionsettimeout) ile verilen süre dolarsa. Bağlantı açık kalır.
+- Bağlantı kapalıysa ya da koptuysa.
+
+#### Connection.write
+
+```saqut signature
+Result<void> write(data : byte[])
+```
+
+Verinin tamamını yazar; karşı taraf almadıkça bekler. Aynı anda iki yazma sırayla yapılır.
+
+**Parametreler**
+
+- **data** (`byte[]`): gönderilecek baytlar
+
+**Hatalar**: Bağlantı kapalıysa, koparsa ya da süre dolarsa. Böyle bir hatadan sonra bağlantı kapatılır, çünkü ne kadarının gittiği bilinmez.
+
+#### Connection.setTimeout
+
+```saqut signature
+void setTimeout(milliseconds : int)
+```
+
+Sonraki `read` ya da `write` çağrısının hiç ilerlemeden en çok ne kadar bekleyeceğini ayarlar.
+
+**Parametreler**
+
+- **milliseconds** (`int`): sınır; varsayılan `0` sonsuza kadar bekler. Eksi değer `read` ve `write` çağrılarını hataya düşürür
+
+#### Connection.close
+
+```saqut signature
+void close()
+```
+
+Bağlantıyı kapatır. `read` ya da `write` içinde bekleyen thread hata alarak uyanır. İkinci kez kapatmak bir şey yapmaz.
+
+#### Listener.close
+
+```saqut signature
+void close()
+```
+
+Dinlemeyi bırakır. Bekleyen `accept`, `null` verir. Açık bağlantılar sürer.
+
+#### Connection.localAddress
+
+```saqut signature
+Result<string> localAddress()
+```
+
+Sizin tarafınızdaki adresi sorar.
+
+**Dönüş**: bağlantının bu ucunun sayısal adresi.
+
+**Hatalar**: Bağlantı kapalıysa.
+
+### lookup
+
+```saqut signature
+Result<string[]> lookup(name : string)
+```
+
+Bir makine adının sayısal adreslerini bulur. En çok 30 saniye bekler.
+
+**Parametreler**
+
+- **name** (`string`): makine adı; sayısal adres kendisini verir
+
+**Dönüş**: adresler, sistemin sırasıyla, yinelemesiz.
+
+**Hatalar**: Ad geçersizse, adresi yoksa ya da süre dolarsa.
+
+## İlk örnek
+
 Bu program, aldığını geri gönderen bir sunucu (*echo*, yankı sunucusu) ile bir istemciyi tek dosyada barındırır:
 
 ```saqut title="echo.sqt"
@@ -26498,7 +30620,7 @@ hello
 
 - `tcpListen("127.0.0.1", 0)` yalnız bu bilgisayarda dinler. Port `0` sisteme boş bir port seçtirir, hangisi olduğunu `server.port` söyler.
 - `server.accept()` bir istemci bekler. Dinleyici kapatılınca `null` verir, döngü biter.
-- `spawn talk(connection)` her istemciyi kendi [thread](/tr/threads/)'inde işler; yavaş bir istemci ötekileri bekletmez.
+- `spawn talk(connection)` her istemciyi kendi [thread](/tr/threads/)'inde karşılar; böylece yavaş bir istemci ötekileri bekletmez.
 - `tcpConnect(host, port, timeout)` bağlanır. Süre milisaniyedir.
 - `read(max)` en az bir bayt bekler, en çok `max` verir. Boş dizi karşı tarafın bitirdiği demektir.
 - `write(data)` verinin tamamını yazar.
@@ -26506,16 +30628,11 @@ hello
 
 ## Üyeler
 
-- `Result<Listener> tcpListen(address : string, port : int)`<br />adres sayıdır: `"127.0.0.1"`, `"0.0.0.0"` (tüm IPv4) ya da `"::"` (tüm IPv4 ve IPv6); ad çözülmez
-- `Result<Connection> tcpConnect(host : string, port : int, timeout : int)`<br />ad ya da adres; süre ad çözmeyi ve tüm denemeleri kapsar, en az 1
+Başvuruda: [`tcpListen`](/tr/net/#tcplisten), [`tcpConnect`](/tr/net/#tcpconnect).
 - `Listener` üzerinde `Result<opt<Connection>> accept()`<br />dinleyici kapandıktan sonra `null`
-- `Result<byte[]> read(max : int)`, `Result<void> write(data : byte[])`
-- `void setTimeout(milliseconds : int)`<br />sonraki `read` ya da `write`'ın en uzun beklemesi; `0` (varsayılan) sonsuza kadar bekler
+Başvuruda: [`Connection.read`](/tr/net/#connectionread), [`Connection.write`](/tr/net/#connectionwrite), [`Connection.setTimeout`](/tr/net/#connectionsettimeout).
 - `Connection` ya da `Listener` üzerinde `void close()`
-- `Result<string> localAddress()`<br />bu uçtaki adres
-- `Result<string[]> lookup(name : string)`<br />bir sunucu adının sayısal adresleri; en çok 30 saniye bekler
-
-`Connection`; `id`, `remoteAddress` ve `remotePort` alanlı bir [struct](/tr/structs/)'tır. `Listener`'da `id` ve `port` vardır.
+Başvuruda: [`Connection.localAddress`](/tr/net/#connectionlocaladdress), [`lookup`](/tr/net/#lookup).
 
 Baytlar yazma sayısıyla uyuşmayan parçalar halinde gelebilir. Mesajlarınızın bir şekli varsa (örneğin satırlar), tamamı gelene kadar parçaları biriktirin.
 
@@ -27555,12 +31672,430 @@ relative "/a" to "b": one path is absolute and the other is not
 
 **Süreç** (process) çalışan bir programdır. `process` modülü kendi programınızla ilgilenir ve başka programlar başlatır.
 
+## Başvuru
+
+`process` modülünün dışa aktardığı bütün adlar. Metotlar için import gerekmez.
+
+### exit
+
+```saqut signature
+void exit(code : int)
+```
+
+Programı bu çıkış koduyla hemen bitirir. Yazdırılanlar dışarı yazılır; öteki thread'ler beklenmez.
+
+**Parametreler**
+
+- **code** (`int`): çıkış kodu
+
+### pid
+
+```saqut signature
+int pid()
+```
+
+Kendi numaranızı sorar.
+
+**Dönüş**: bu programın süreç numarası.
+
+### cwd
+
+```saqut signature
+Result<string> cwd()
+```
+
+Çalışma dizinini sorar. Göreli yollar oradan başlar.
+
+**Dönüş**: yol.
+
+**Hatalar**: Dizin okunamıyorsa, örneğin silinmişse.
+
+### chdir
+
+```saqut signature
+Result<void> chdir(path : string)
+```
+
+Çalışma dizinini değiştirir; programın bütün thread'leri için.
+
+**Parametreler**
+
+- **path** (`string`): yeni dizin
+
+**Hatalar**: Dizine girilemiyorsa.
+
+### ExecResult
+
+```saqut signature
+struct ExecResult {
+    code : int;
+    output : byte[];
+    errorOutput : byte[];
+}
+```
+
+Biten bir programın verdikleri; [`exec`](/tr/process/#exec) döndürür.
+
+**Alanlar**
+
+- **code** (`int`): çıkış kodu; bir sinyal bitirdiyse 128 artı sinyal numarası
+- **output** (`byte[]`): standart çıktıya yazdıkları
+- **errorOutput** (`byte[]`): standart hataya yazdıkları
+
+### ProcessOptions
+
+```saqut signature
+struct ProcessOptions {
+    directory : opt<string>;
+    environment : opt<EnvEntry[]>;
+    timeout : opt<int>;
+}
+```
+
+[`exec`](/tr/process/#exec) ve [`startProcess`](/tr/process/#startprocess) için seçenekler. Her alan verilmeyebilir.
+
+**Alanlar**
+
+- **directory** (`opt<string>`): yalnız başlatılan programın çalışma dizini (varsayılan: sizinki)
+- **environment** (`opt<EnvEntry[]>`): bütün ortam değişkenleri, [`sys`](/tr/sys/) modülünün `EnvEntry` değerleriyle (varsayılan: sizinki)
+- **timeout** (`opt<int>`): milisaniye, 0'dan büyük (varsayılan: yok). Dolunca program ve onun başlattıkları öldürülür. Böyle bir programa terminaldeki `Ctrl+C` ulaşmaz
+
+### exec
+
+```saqut signature
+Result<ExecResult> exec(
+    program : string,
+    args : string[]
+)
+Result<ExecResult> exec(
+    program : string,
+    args : string[],
+    input : byte[]
+)
+Result<ExecResult> exec(
+    program : string,
+    args : string[],
+    options : ProcessOptions
+)
+Result<ExecResult> exec(
+    program : string,
+    args : string[],
+    input : byte[],
+    options : ProcessOptions
+)
+```
+
+Bir program çalıştırır ve bitmesini bekler. Ad `PATH` içinde aranır. Kabuk kullanılmaz: her argüman yazıldığı gibi ulaşır.
+
+**Parametreler**
+
+- **program** (`string`): programın adı ya da yolu
+- **args** (`string[]`): argümanları
+- **input** (`byte[]`): standart girdiden okuyacağı; verilmezse girdi baştan bitmiştir
+- **options** (`ProcessOptions`): dizin, ortam ve süre sınırı; bkz. [`ProcessOptions`](/tr/process/#processoptions)
+
+**Dönüş**: bir [`ExecResult`](/tr/process/#execresult). 0 dışındaki çıkış kodu hata değildir.
+
+**Hatalar**
+
+- Program çalıştırılamıyorsa ya da bir seçenek geçersizse.
+- Süre (`timeout`) dolduysa; programın yazdıkları kaybolur.
+
+### ProcessInput
+
+```saqut signature
+struct ProcessInput {
+    id : long;
+}
+```
+
+Başlatılan programın standart girdisi; bir [`Process`](/tr/process/#process) değerinin `input` alanı.
+
+**Alanlar**
+
+- **id** (`long`): kütüphanenin kullandığı sayı; değiştirmeyin
+
+### Process
+
+```saqut signature
+struct Process {
+    id : long;
+    input : ProcessInput;
+    output : channel<byte[]>;
+    errorOutput : channel<byte[]>;
+}
+```
+
+Çalışan bir program; [`startProcess`](/tr/process/#startprocess) yapar. Programınız bitse de yaşamayı sürdürür.
+
+**Alanlar**
+
+- **id** (`long`): kütüphanenin kullandığı sayı; değiştirmeyin
+- **input** (`ProcessInput`): standart girdisi
+- **output** (`channel<byte[]>`): standart çıktıya yazdıkları, parça parça
+- **errorOutput** (`channel<byte[]>`): standart hataya yazdıkları, parça parça
+
+### startProcess
+
+```saqut signature
+Result<Process> startProcess(
+    program : string,
+    args : string[]
+)
+Result<Process> startProcess(
+    program : string,
+    args : string[],
+    options : ProcessOptions
+)
+```
+
+[`exec`](/tr/process/#exec) gibi bir program başlatır ve o çalışırken döner. Program kapattığında iki kanal da kapanır. Yazdıklarını almazsanız bekler.
+
+**Parametreler**
+
+- **program** (`string`): programın adı ya da yolu
+- **args** (`string[]`): argümanları
+- **options** (`ProcessOptions`): dizin, ortam ve süre sınırı; bkz. [`ProcessOptions`](/tr/process/#processoptions)
+
+**Dönüş**: bir [`Process`](/tr/process/#process).
+
+**Hatalar**: Program çalıştırılamıyorsa ya da bir seçenek geçersizse.
+
+#### ProcessInput.write
+
+```saqut signature
+Result<void> write(data : byte[])
+```
+
+Programın girdisine bayt gönderir. Program okumadıkça bekler.
+
+**Parametreler**
+
+- **data** (`byte[]`): baytlar
+
+**Hatalar**: Girdi kapalıysa ya da program artık okumuyorsa.
+
+#### ProcessInput.close
+
+```saqut signature
+void close()
+```
+
+Girdiyi bitirir. `sort` gibi bir program bunu bekler.
+
+#### Process.kill
+
+```saqut signature
+void kill()
+```
+
+Programı kesin olarak bitirir (`SIGKILL`). Bitmişse bir şey olmaz.
+
+#### Process.wait
+
+```saqut signature
+Result<int> wait()
+```
+
+Programın bitmesini bekler.
+
+**Dönüş**: çıkış kodu; bir sinyal bitirdiyse 128 artı sinyal numarası.
+
+**Hatalar**: Seçeneklerdeki süre (`timeout`) dolduysa.
+
+### SIGHUP
+
+```saqut signature
+const SIGHUP : int = 1
+```
+
+Terminal kapatıldı.
+
+### SIGINT
+
+```saqut signature
+const SIGINT : int = 2
+```
+
+`Ctrl+C`.
+
+### SIGQUIT
+
+```saqut signature
+const SIGQUIT : int = 3
+```
+
+`Ctrl+\`.
+
+### SIGKILL
+
+```saqut signature
+const SIGKILL : int = 9
+```
+
+Süreci hemen bitirir; yakalanamaz.
+
+### SIGUSR1
+
+```saqut signature
+const SIGUSR1 : int = 10
+```
+
+Kendi kullanımınız için.
+
+### SIGUSR2
+
+```saqut signature
+const SIGUSR2 : int = 12
+```
+
+Kendi kullanımınız için.
+
+### SIGPIPE
+
+```saqut signature
+const SIGPIPE : int = 13
+```
+
+Kimsenin okumadığı bir boruya ya da sokete yazma.
+
+### SIGTERM
+
+```saqut signature
+const SIGTERM : int = 15
+```
+
+Kibarca bitme isteği.
+
+### SIGCHLD
+
+```saqut signature
+const SIGCHLD : int = 17
+```
+
+Başlatılan bir süreç bitti ya da durdu.
+
+### SIGCONT
+
+```saqut signature
+const SIGCONT : int = 18
+```
+
+Durdurulmuş süreci sürdürür.
+
+### SIGSTOP
+
+```saqut signature
+const SIGSTOP : int = 19
+```
+
+Süreci `SIGCONT` gelene kadar durdurur; yakalanamaz.
+
+### SIGWINCH
+
+```saqut signature
+const SIGWINCH : int = 28
+```
+
+Terminalin boyutu değişti.
+
+#### Process.pid
+
+```saqut signature
+int pid()
+```
+
+Sistemin programa verdiği numarayı sorar.
+
+**Dönüş**: numara.
+
+#### Process.isRunning
+
+```saqut signature
+bool isRunning()
+```
+
+Program henüz bitmedi mi?
+
+**Dönüş**: `true` ya da `false`.
+
+#### Process.signal
+
+```saqut signature
+Result<void> signal(number : int)
+```
+
+Bu programa sinyal gönderir; onun başlattıklarına değil. Bitmişse bir şey olmaz.
+
+**Parametreler**
+
+- **number** (`int`): sinyal, 1 ile 64 arası
+
+**Hatalar**: Numara 1 ile 64 arasında değilse ya da sistem reddederse.
+
+### sendSignal
+
+```saqut signature
+Result<void> sendSignal(
+    pid : int,
+    number : int
+)
+```
+
+Bir sürece numarasıyla sinyal gönderir. Sistem biten bir sürecin numarasını başkasına vermiş olabilir; kendi başlattığınız program için [`Process.signal`](/tr/process/#processsignal) kullanın.
+
+**Parametreler**
+
+- **pid** (`int`): süreç numarası, 1 ya da daha büyük
+- **number** (`int`): sinyal
+
+**Hatalar**: Süreç numarası pozitif değilse, öyle bir süreç yoksa, sinyal geçersizse ya da gönderme izniniz yoksa.
+
+### parentPid
+
+```saqut signature
+int parentPid()
+```
+
+Programınızı kimin başlattığını sorar.
+
+**Dönüş**: o sürecin numarası.
+
+### findProgram
+
+```saqut signature
+opt<string> findProgram(name : string)
+```
+
+`exec(name, ...)` çağrısının çalıştıracağı programı bulur.
+
+**Parametreler**
+
+- **name** (`string`): program adı; içinde `/` olan ad olduğu gibi alınır
+
+**Dönüş**: yol; çalıştırılabilecek öyle bir program yoksa `null`.
+
+### signals
+
+```saqut signature
+Result<channel<int>> signals(
+    numbers : int[]
+)
+```
+
+Sinyalleri yakalar. Artık eski işlerini yapmazlar; numaraları, kanal kapanana kadar kanala gelir.
+
+**Parametreler**
+
+- **numbers** (`int[]`): yakalanacak sinyal numaraları
+
+**Dönüş**: bir `channel<int>`.
+
+**Hatalar**: Bir numara sinyal değilse ya da yakalanamıyorsa (`SIGKILL`, `SIGSTOP`).
+
 ## Kendi programınız
 
-- `void exit(code : int)`<br />programı hemen bu kodla bitirir
-- `int pid()`<br />süreç numarası
-- `Result<string> cwd()`<br />çalışma dizini
-- `Result<void> chdir(path : string)`<br />onu programın bütün thread'leri için değiştirir
+Başvuruda: [`exit`](/tr/process/#exit), [`pid`](/tr/process/#pid), [`cwd`](/tr/process/#cwd), [`chdir`](/tr/process/#chdir).
 
 `cwd` ve `chdir`, dizin okunamaz ya da içine girilemezse hata döner.
 
@@ -27609,9 +32144,7 @@ before
 
 ## Başka bir program çalıştırmak
 
-- `Result<ExecResult> exec(program : string, args : string[])`
-- `Result<ExecResult> exec(program : string, args : string[], input : byte[])`
-- `struct ExecResult { code : int; output : byte[]; errorOutput : byte[]; }`
+Başvuruda: [`exec`](/tr/process/#exec), [`ExecResult`](/tr/process/#execresult).
 
 `exec` programı `PATH`'te arar ve bitene kadar bekler.
 
@@ -27659,21 +32192,15 @@ exec "no-such-program": No such file or directory
 
 ## Çalışırken çıktıyı okumak
 
-- `Result<Process> startProcess(program : string, args : string[])`
+Başvuruda: [`startProcess`](/tr/process/#startprocess).
 
 Öteki program çalışırken geri döner. Bir `Process`'te şunlar vardır:
 
-| Üye | Nedir |
-|---|---|
-| `output`, `errorOutput` | `channel<byte[]>`: programın yazdıkları |
-| `input.write(data)` | girdisine bayt gönderir; `Result<void>` |
-| `input.close()` | girdisini bitirir |
-| `wait()` | `Result<int>`: çıkış kodu; sinyalle bittiyse 128 artı sinyal numarası |
-| `kill()` | onu kesin durdurur (`SIGKILL`) |
+Başvuruda: [`Process`](/tr/process/#process), [`ProcessInput.write`](/tr/process/#processinputwrite), [`ProcessInput.close`](/tr/process/#processinputclose), [`Process.wait`](/tr/process/#processwait), [`Process.kill`](/tr/process/#processkill).
 
 Girdinin tipi `ProcessInput`'tur; onu bir fonksiyona verirken bu adı yazarsınız:
 
-- `struct ProcessInput`
+Başvuruda: [`ProcessInput`](/tr/process/#processinput).
 
 Bilinmesi gerekenler:
 
@@ -27741,7 +32268,7 @@ int main() {
 
 ## Sinyaller
 
-- `Result<channel<int>> signals(numbers : int[])`
+Başvuruda: [`signals`](/tr/process/#signals).
 
 **Sinyal**, işletim sisteminden gelen bir mesajdır; `Ctrl+C`'nin gönderdiği gibi (numarası 2). `signals([2])` çağrıldıktan sonra `Ctrl+C` artık programı bitirmez: kanal kapatılana kadar kanala 2 sayısı gelir.
 
@@ -27777,12 +32304,7 @@ Klavyeyle denemek için `exec` satırını silin, programı çalıştırın ve `
 
 `exec` ve `startProcess` seçenek de alır.
 
-- `struct ProcessOptions { directory : opt<string>; environment : opt<EnvEntry[]>; timeout : opt<int>; }`
-- `Result<ExecResult> exec(program : string, args : string[], options : ProcessOptions)`
-- `Result<ExecResult> exec(program : string, args : string[], input : byte[], options : ProcessOptions)`
-- `Result<Process> startProcess(program : string, args : string[], options : ProcessOptions)`
-
-Her alan boş bırakılabilir. `directory` yalnız başlatılan program içindir. `environment` onun **bütün** ortamıdır (`EnvEntry` [`sys`](/tr/sys/) modülündendir); verilmezse sizinkini alır. `timeout` milisaniyedir: dolunca program ve onun başlattıkları öldürülür; zaman aşımlı bir programa uçbirimdeki `Ctrl+C` ulaşmaz. Zaman aşımından sonra `exec` hata döndürür ve çıktı kaybolur; `startProcess` ile o ana kadar gelen çıktı kalır.
+Başvuruda: [`ProcessOptions`](/tr/process/#processoptions), [`exec`](/tr/process/#exec), [`startProcess`](/tr/process/#startprocess).
 
 ```saqut title="options.sqt"
 import { exec, ExecResult, ProcessOptions } from "process";
@@ -27821,15 +32343,11 @@ exec "sleep": timed out after 100 ms
 
 `Process`'in yukarıdakilerden başka üyeleri:
 
-- `int pid()`<br />süreç numarası
-- `bool isRunning()`<br />henüz bitmedi mi
-- `Result<void> signal(number : int)`<br />ona sinyal gönderir; bitmişse bir şey olmaz
+Başvuruda: [`Process.pid`](/tr/process/#processpid), [`Process.isRunning`](/tr/process/#processisrunning), [`Process.signal`](/tr/process/#processsignal).
 
 Diğer işlevler:
 
-- `Result<void> sendSignal(pid : int, number : int)`<br />numarasıyla bir sürece sinyal gönderir. O süreç bitince numara başkasına verilmiş olabilir; kendi başlattığınız program için `signal` kullanın.
-- `int parentPid()`<br />sizi başlatan sürecin numarası
-- `opt<string> findProgram(name : string)`<br />`exec`'in çalıştıracağı yol ya da `null`
+Başvuruda: [`sendSignal`](/tr/process/#sendsignal), [`parentPid`](/tr/process/#parentpid), [`findProgram`](/tr/process/#findprogram).
 
 Sinyal numaralarının import edebileceğiniz adları vardır: `SIGHUP`, `SIGINT`, `SIGQUIT`, `SIGKILL`, `SIGUSR1`, `SIGUSR2`, `SIGPIPE`, `SIGTERM`, `SIGCHLD`, `SIGCONT`, `SIGSTOP`, `SIGWINCH`.
 
