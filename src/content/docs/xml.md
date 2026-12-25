@@ -27,7 +27,7 @@ Gives the outermost element of a document.
 
 **Errors**: The text is not well formed, has a DOCTYPE or nests deeper than 512; the message names line and column.
 
-**Error type**: `InvalidData`.
+**Error type**: `LimitReached` for too deep nesting, `InvalidData` for the other cases.
 
 ### XmlNode
 
@@ -74,7 +74,7 @@ The one child of this name.
 
 **Errors**: There is none, or more than one.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` when there is no such child, `InvalidData` when there is more than one.
 
 #### XmlNode.attribute
 
@@ -146,7 +146,7 @@ The element as XML, without a declaration or added white space.
 
 **Errors**: A bad name or character, invalid UTF-8, a repeated attribute or nesting over 512.
 
-**Error type**: `InvalidData`.
+**Error type**: `InvalidArgument` for a bad name or character, invalid UTF-8 or a repeated attribute, `LimitReached` for too deep nesting.
 
 ### newXmlNode
 

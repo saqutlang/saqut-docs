@@ -188,7 +188,7 @@ sunucularda gövde zaten `request.body` içindedir.
 - İstemci, gövde bitmeden göndermeyi bırakır ya da bağlantıyı kapatırsa.
 - Gövde geçersizse ya da `maxBody` değerinden büyükse.
 
-**Hata tipi**: Hatalı `max` için `InvalidArgument`, `streamBodies` yoksa `Other`, yanıt verilmişse ya da istemci gitmişse `Closed`; öteki durumlarda sistemin nedeni.
+**Hata tipi**: Geçersiz `max` ya da `streamBodies` olmaması durumunda `InvalidArgument`, yanıtlanmışsa ya da istemci gitmişse `Closed`; öteki durumlarda sistemin nedeni.
 
 #### HttpExchange.start
 
@@ -243,7 +243,7 @@ işlerini de yapar.
 - Bir başlık geçersizse.
 - İstek zaten yanıtlandıysa ya da istemci gittiyse.
 
-**Hata tipi**: Dosya yoksa ya da izin verilmeyen durum kodu veya başlık için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+**Hata tipi**: Yolda dosya yoksa `NotFound`; yol bir dosya değilse ya da durum kodu veya başlığa izin verilmiyorsa `InvalidArgument`; öteki durumlarda sistemin nedeni.
 
 #### HttpExchange.upgrade
 
@@ -606,7 +606,7 @@ Dosya alanı olan bir formun gövdesini parçalara böler. `request.body` üzeri
 - Gövde yarıda kesilmişse ya da bozuksa.
 - 1000'den çok parça varsa ya da bir parçanın başlıkları 8192 bayttan uzunsa.
 
-**Hata tipi**: `Other`.
+**Hata tipi**: `InvalidData`.
 
 ### HttpFetch struct
 
@@ -751,7 +751,7 @@ Yönlendirmeler `httpFetch` gibi izlenir. `timeout`, başlıkları beklemeyi ve 
 
 **Dönüş**: bir [`HttpIncoming`](/tr/http/#httpincoming).
 
-**Hatalar**: `maxBody` ile ilgili olan dışında [`httpFetch`](/tr/http/#httpfetch) ile aynı.
+**Hatalar**: gövdenin `maxBody`'den büyük olması dışında [`httpFetch`](/tr/http/#httpfetch) ile aynı.
 
 ## En küçük sunucu
 

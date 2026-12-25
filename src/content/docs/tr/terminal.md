@@ -41,7 +41,7 @@ Terminalin şu anki boyutu.
 
 **Hatalar**: Standart çıktı, girdi ve hatanın hiçbiri terminal değildir ya da terminal boyutu söylemez.
 
-**Hata tipi**: `Other`.
+**Hata tipi**: `Unsupported`.
 
 ### Size struct
 

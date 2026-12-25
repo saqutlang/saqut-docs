@@ -187,7 +187,7 @@ otherwise the body is already in `request.body`.
 - The client stops sending or closes the connection before the body is complete.
 - The body is not valid or is larger than `maxBody`.
 
-**Error type**: `InvalidArgument` for a bad `max`, `Other` without `streamBodies`, `Closed` when it is answered or the client has gone; otherwise the system's reason.
+**Error type**: `InvalidArgument` for a bad `max` or without `streamBodies`, `Closed` when it is answered or the client has gone; otherwise the system's reason.
 
 #### HttpExchange.start
 
@@ -243,7 +243,7 @@ already has the file).
 - A header is not allowed.
 - The exchange is already answered, or the client has gone.
 
-**Error type**: `InvalidArgument` when there is no file, or for a status or header that is not allowed; otherwise the system's reason.
+**Error type**: `NotFound` when there is no file at the path, `InvalidArgument` when the path is not a file or a status or header is not allowed; otherwise the system's reason.
 
 #### HttpExchange.upgrade
 
@@ -605,7 +605,7 @@ Splits the body of a form with a file field. It works on `request.body`; on a se
 - The body is cut off or badly formed.
 - There are more than 1000 parts, or the headers of a part are longer than 8192 bytes.
 
-**Error type**: `Other`.
+**Error type**: `InvalidData`.
 
 ### HttpFetch struct
 
@@ -750,7 +750,7 @@ and then every `read` separately. Close what you open.
 
 **Returns**: an [`HttpIncoming`](/http/#httpincoming).
 
-**Errors**: those of [`httpFetch`](/http/#httpfetch), except the one about `maxBody`.
+**Errors**: those of [`httpFetch`](/http/#httpfetch), except the one about a body larger than `maxBody`.
 
 ## The smallest server
 

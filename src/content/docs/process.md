@@ -196,7 +196,7 @@ Sends a signal to this program, not to what it started. Nothing happens when it 
 
 **Errors**: The number is not from 1 to 64, or the system refuses.
 
-**Error type**: `Other` for a number outside 1 to 64; otherwise the system's reason.
+**Error type**: `InvalidArgument` for a number outside 1 to 64; otherwise the system's reason.
 
 ### ProcessInput
 
@@ -330,7 +330,7 @@ Sends a signal to a process by its number. The system may have given the number 
 
 **Errors**: The process number is not positive, there is no such process, the signal is not valid or you may not send it.
 
-**Error type**: `InvalidArgument` for a number that is not positive; otherwise the system's reason.
+**Error type**: `InvalidArgument` for a process number that is not positive or a signal that is not valid; otherwise the system's reason.
 
 ### signals function
 

@@ -63,7 +63,7 @@ Gives at least one and at most `max` bytes, as soon as there are any. An empty a
 
 **Errors**: `max` is below 1, or the input cannot be read.
 
-**Error type**: `Other` when `max` is below 1; otherwise the system's reason.
+**Error type**: `InvalidArgument` when `max` is below 1; otherwise the system's reason.
 
 ### write
 

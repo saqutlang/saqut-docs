@@ -490,9 +490,9 @@ Result<DateTime> parseDateTime(
 - **pattern** (`string`): metnin biçimi
 - **names** (`DateNames`): başka adlar; varsayılan İngilizce
 
-**Hatalar**: Metin uymaz, tarih yoktur, parçalar çelişir ya da kalıptaki tırnak kapanmamıştır.
+**Hatalar**: Metin uymuyor, tarih yok, parçalar çelişiyor, kalıptaki tırnak kapanmamış ya da `h` `a` olmadan kullanılmış.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Kapanmamış tırnaklı ya da `a` olmadan `h` içeren kalıp için `InvalidArgument`; metin yanlışsa `InvalidData`.
 
 ### localOffset
 
@@ -524,7 +524,7 @@ Adı verilen dilimin o andaki offset'i, dakika olarak.
 
 **Hatalar**: Böyle bir dilim yoktur ya da adda `..` vardır veya `/` ile başlar.
 
-**Hata tipi**: `InvalidArgument`.
+**Hata tipi**: Bilinmeyen dilim için `NotFound`, `..` içeren ya da `/` ile başlayan ad için `InvalidArgument`, bozuk dilim dosyası için `InvalidData`.
 
 ### formatDuration
 

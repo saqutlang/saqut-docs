@@ -63,7 +63,7 @@ Bayt gelir gelmez en az bir, en çok `max` bayt verir. Boş dizi girdinin bitti�
 
 **Hatalar**: `max` 1'den küçüktür ya da girdi okunamaz.
 
-**Hata tipi**: `max` 1'den küçükse `Other`; öteki durumlarda sistemin nedeni.
+**Hata tipi**: `max` 1'den küçükse `InvalidArgument`; öteki durumlarda sistemin nedeni.
 
 ### write
 

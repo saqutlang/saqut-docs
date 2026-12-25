@@ -196,7 +196,7 @@ Bu programa sinyal gönderir; onun başlattıklarına değil. Bitmişse bir şey
 
 **Hatalar**: Numara 1 ile 64 arasında değilse ya da sistem reddederse.
 
-**Hata tipi**: 1-64 dışındaki sayı için `Other`; öteki durumlarda sistemin nedeni.
+**Hata tipi**: 1-64 dışındaki sayı için `InvalidArgument`; öteki durumlarda sistemin nedeni.
 
 ### ProcessInput
 
@@ -330,7 +330,7 @@ Bir sürece numarasıyla sinyal gönderir. Sistem biten bir sürecin numarasın�
 
 **Hatalar**: Süreç numarası pozitif değilse, öyle bir süreç yoksa, sinyal geçersizse ya da gönderme izniniz yoksa.
 
-**Hata tipi**: Pozitif olmayan numara için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+**Hata tipi**: Pozitif olmayan süreç numarası ya da geçersiz sinyal için `InvalidArgument`; öteki durumlarda sistemin nedeni.
 
 ### signals
 

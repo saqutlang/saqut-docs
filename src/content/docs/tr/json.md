@@ -229,7 +229,7 @@ Bir alanın değerini verir.
 
 **Hatalar**: Değer nesne değilse ya da alan yoksa.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Alan yoksa `NotFound`, değer nesne değilse `InvalidData`.
 
 #### Json.getString
 
@@ -247,7 +247,7 @@ Result<string> getString(name : string)
 
 **Hatalar**: Alan yoksa ya da metin değilse veya değer nesne değilse.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Alan yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Json.getBool
 
@@ -265,7 +265,7 @@ Result<bool> getBool(name : string)
 
 **Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asBool`](/tr/json/#jsonasbool) ile aynı.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Alan yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Json.getInt
 
@@ -283,7 +283,7 @@ Result<int> getInt(name : string)
 
 **Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asInt`](/tr/json/#jsonasint) ile aynı.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Alan yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Json.getLong
 
@@ -301,7 +301,7 @@ Result<long> getLong(name : string)
 
 **Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asLong`](/tr/json/#jsonaslong) ile aynı.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Alan yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Json.getDouble
 
@@ -319,7 +319,7 @@ Result<double> getDouble(name : string)
 
 **Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asDouble`](/tr/json/#jsonasdouble) ile aynı.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Alan yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Json.items
 
@@ -438,7 +438,7 @@ Değeri boşluksuz JSON olarak yazar.
 
 **Hatalar**: Bir metin ya da ad UTF-8 değilse, bir sayı sonsuz ya da "sayı değil" ise veya 512'den çok düzey varsa (kendini içeren liste de böyledir).
 
-**Hata tipi**: 512'den çok düzey için `LimitReached`, öteki durumlar için `InvalidData`.
+**Hata tipi**: UTF-8 olmayan metin ya da yazılamayan sayı için `InvalidArgument`, 512'den çok düzey için `LimitReached`.
 
 #### Json.toPrettyString
 
@@ -452,7 +452,7 @@ Result<string> toPrettyString()
 
 **Hatalar**: [`Json.toString`](/tr/json/#jsontostring) ile aynı.
 
-**Hata tipi**: 512'den çok düzey için `LimitReached`, öteki durumlar için `InvalidData`.
+**Hata tipi**: UTF-8 olmayan metin ya da yazılamayan sayı için `InvalidArgument`, 512'den çok düzey için `LimitReached`.
 
 ## İlk örnek
 

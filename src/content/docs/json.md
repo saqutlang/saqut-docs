@@ -229,7 +229,7 @@ Gives the value of a field.
 
 **Errors**: The value is not an object, or the field is missing.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing field, `InvalidData` when the value is not an object.
 
 #### Json.getString
 
@@ -247,7 +247,7 @@ Result<string> getString(name : string)
 
 **Errors**: The field is missing or is not a text, or the value is not an object.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing field, `InvalidData` for another kind.
 
 #### Json.getBool
 
@@ -265,7 +265,7 @@ Result<bool> getBool(name : string)
 
 **Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asBool`](/json/#jsonasbool).
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing field, `InvalidData` for another kind.
 
 #### Json.getInt
 
@@ -283,7 +283,7 @@ Result<int> getInt(name : string)
 
 **Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asInt`](/json/#jsonasint).
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing field, `InvalidData` for another kind.
 
 #### Json.getLong
 
@@ -301,7 +301,7 @@ Result<long> getLong(name : string)
 
 **Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asLong`](/json/#jsonaslong).
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing field, `InvalidData` for another kind.
 
 #### Json.getDouble
 
@@ -319,7 +319,7 @@ Result<double> getDouble(name : string)
 
 **Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asDouble`](/json/#jsonasdouble).
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing field, `InvalidData` for another kind.
 
 #### Json.items
 
@@ -438,7 +438,7 @@ Writes the value as JSON without spaces.
 
 **Errors**: A text or a name is not UTF-8, a number is infinite or "not a number", or there are more than 512 levels, which includes a list that holds itself.
 
-**Error type**: `LimitReached` for more than 512 levels, `InvalidData` for the other cases.
+**Error type**: `InvalidArgument` for a text that is not UTF-8 or a number that cannot be written, `LimitReached` for more than 512 levels.
 
 #### Json.toPrettyString
 
@@ -452,7 +452,7 @@ Like [`Json.toString`](/json/#jsontostring), with one field or item per line, in
 
 **Errors**: As for [`Json.toString`](/json/#jsontostring).
 
-**Error type**: `LimitReached` for more than 512 levels, `InvalidData` for the other cases.
+**Error type**: `InvalidArgument` for a text that is not UTF-8 or a number that cannot be written, `LimitReached` for more than 512 levels.
 
 ## First example
 

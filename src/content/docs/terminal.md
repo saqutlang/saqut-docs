@@ -41,7 +41,7 @@ The size of the terminal now.
 
 **Errors**: Standard output, input and error are none of them a terminal, or the terminal does not tell.
 
-**Error type**: `Other`.
+**Error type**: `Unsupported`.
 
 ### Size struct
 

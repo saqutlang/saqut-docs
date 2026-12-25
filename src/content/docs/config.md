@@ -35,7 +35,7 @@ Reads INI text. The format is described under [INI](/config/#ini).
 
 **Errors**: A line is malformed or the text has a zero byte; the message names line and column.
 
-**Error type**: `InvalidData` for a malformed line, `InvalidArgument` for a zero byte.
+**Error type**: `InvalidData`.
 
 ### Ini struct
 
@@ -395,7 +395,7 @@ The value of a key. `get("a.b")` asks for a key named `a.b`, not for `b` inside 
 
 **Errors**: The value is not a table, or the key is missing.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing key, `InvalidData` when the value is not a table.
 
 #### Toml.getString
 
@@ -411,7 +411,7 @@ Result<string> getString(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing key, `InvalidData` for another kind.
 
 #### Toml.getBool
 
@@ -427,7 +427,7 @@ Result<bool> getBool(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing key, `InvalidData` for another kind.
 
 #### Toml.getInt
 
@@ -443,7 +443,7 @@ Result<int> getInt(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing key, `InvalidData` for another kind.
 
 #### Toml.getLong
 
@@ -459,7 +459,7 @@ Result<long> getLong(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing key, `InvalidData` for another kind.
 
 #### Toml.getDouble
 
@@ -475,7 +475,7 @@ Result<double> getDouble(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing key, `InvalidData` for another kind.
 
 #### Toml.getDate
 
@@ -491,7 +491,7 @@ Result<string> getDate(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing key, `InvalidData` for another kind.
 
 #### Toml.items
 
@@ -578,7 +578,7 @@ The value as TOML text; for a table, plain keys first, then sections.
 
 **Errors**: A string is not UTF-8, the tree is deeper than 512, or the text would pass 100 MB.
 
-**Error type**: `LimitReached` for too deep nesting, `InvalidData` for the other cases.
+**Error type**: `InvalidArgument` for a string that is not UTF-8, `LimitReached` for too deep nesting or too long a text.
 
 ### newTomlTable
 

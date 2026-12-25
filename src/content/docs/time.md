@@ -490,9 +490,9 @@ Reads a text written with a pattern of [`DateTime.format`](/time/#datetimeformat
 - **pattern** (`string`): the form of the text
 - **names** (`DateNames`): other names; the default is English
 
-**Errors**: The text does not match, the date does not exist, the parts contradict each other, or a quote in the pattern is not closed.
+**Errors**: The text does not match, the date does not exist, the parts contradict each other, a quote in the pattern is not closed, or `h` is used without `a`.
 
-**Error type**: `InvalidData`.
+**Error type**: `InvalidArgument` for a pattern with an open quote, or with `h` and no `a`; `InvalidData` when the text is wrong.
 
 ### localOffset
 
@@ -524,7 +524,7 @@ The offset of a named zone at that moment, in minutes.
 
 **Errors**: There is no such zone, or the name has `..` or starts with `/`.
 
-**Error type**: `InvalidArgument`.
+**Error type**: `NotFound` for an unknown zone, `InvalidArgument` for a name with `..` or a leading `/`, `InvalidData` for a damaged zone file.
 
 ### formatDuration
 

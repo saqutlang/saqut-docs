@@ -35,7 +35,7 @@ INI metnini okur. Biçim [INI](/tr/config/#ini) bölümünde anlatılır.
 
 **Hatalar**: Bir satır bozuktur ya da metinde sıfır bayt vardır; ileti satır ve sütunu söyler.
 
-**Hata tipi**: Bozuk satır için `InvalidData`, sıfır bayt için `InvalidArgument`.
+**Hata tipi**: `InvalidData`.
 
 ### Ini struct
 
@@ -395,7 +395,7 @@ Anahtarın değeri. `get("a.b")`, `a` içindeki `b`'yi değil `a.b` adlı anahta
 
 **Hatalar**: Değer tablo değildir ya da anahtar yoktur.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Anahtar yoksa `NotFound`, değer tablo değilse `InvalidData`.
 
 #### Toml.getString
 
@@ -411,7 +411,7 @@ Result<string> getString(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Anahtar yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Toml.getBool
 
@@ -427,7 +427,7 @@ Result<bool> getBool(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Anahtar yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Toml.getInt
 
@@ -443,7 +443,7 @@ Result<int> getInt(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Anahtar yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Toml.getLong
 
@@ -459,7 +459,7 @@ Result<long> getLong(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Anahtar yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Toml.getDouble
 
@@ -475,7 +475,7 @@ Result<double> getDouble(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Anahtar yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Toml.getDate
 
@@ -491,7 +491,7 @@ Result<string> getDate(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Anahtar yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Toml.items
 
@@ -578,7 +578,7 @@ Değeri TOML metni yapar; tabloda önce düz anahtarlar, sonra bölümler.
 
 **Hatalar**: Metin UTF-8 değildir, ağaç 512'den derindir ya da çıktı 100 MB'ı aşar.
 
-**Hata tipi**: Fazla derin iç içelik için `LimitReached`, öteki durumlar için `InvalidData`.
+**Hata tipi**: UTF-8 olmayan metin için `InvalidArgument`; fazla derin iç içelik ya da fazla uzun metin için `LimitReached`.
 
 ### newTomlTable
 

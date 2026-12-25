@@ -27,7 +27,7 @@ Belgenin en dıştaki elemanını verir.
 
 **Hatalar**: Metin kurallı değildir, DOCTYPE içerir ya da 512'den derindir; ileti satır ve sütunu söyler.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Fazla derin iç içelik için `LimitReached`, öteki durumlar için `InvalidData`.
 
 ### XmlNode
 
@@ -74,7 +74,7 @@ Bu adlı tek alt eleman.
 
 **Hatalar**: Hiç yoktur ya da birden çoktur.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Böyle bir çocuk yoksa `NotFound`, birden fazlaysa `InvalidData`.
 
 #### XmlNode.attribute
 
@@ -146,7 +146,7 @@ Elemanı XML yapar; bildirim ve ek boşluk koymaz.
 
 **Hatalar**: Geçersiz ad ya da karakter, geçersiz UTF-8, yinelenen nitelik ya da 512'den derinlik.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Geçersiz ad ya da karakter, bozuk UTF-8 veya yinelenen öznitelik için `InvalidArgument`, fazla derin iç içelik için `LimitReached`.
 
 ### newXmlNode
 
