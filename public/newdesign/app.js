@@ -13,6 +13,26 @@ if (calm) root.classList.add('still');
 
 // ---- scenes: how far each one is scrolled, 0 to 1
 const play = {};
+// The steps of a scene follow the finger: each one rests with a slow drift in the middle of its
+// share and travels to the next one in the rest, so that no stretch of scrolling looks stuck.
+const travel = (scene, progress) => {
+	const lists = all('.acts', scene);
+	const count = lists[0].children.length;
+	const now = Math.min(count - 1, Math.floor(progress * count));
+	if (!calm) {
+		lists.forEach((list) => [...list.children].forEach((part, index) => {
+			const away = progress * count - 0.5 - index;
+			const first = index === 0 && away < 0;
+			const last = index === count - 1 && away > 0;
+			const far = Math.sign(away) * smooth(clamp((Math.abs(away) - 0.28) / 0.44));
+			const offset = 0.14 * away + (first || last ? 0 : 0.86 * far);
+			part.style.setProperty('--off', (-offset).toFixed(4));
+			part.style.opacity = clamp(1.25 - Math.abs(offset) * 2.3).toFixed(3);
+		}));
+	}
+	act(scene, now);
+	return now;
+};
 const act = (scene, now) => {
 	if (scene.dataset.act === String(now)) return;
 	scene.dataset.act = now;
@@ -95,7 +115,7 @@ play.race = (scene) => {
 	return (progress) => {
 		const now = Math.min(rounds.length - 1, Math.floor(progress * rounds.length));
 		if (scene.dataset.act !== String(now)) label(list, rounds[now]);
-		act(scene, now);
+		travel(scene, progress);
 		race(list, rounds[now], smooth(clamp((progress * rounds.length - now) * 1.7 + (now ? 0 : 0.12))));
 	};
 };
@@ -134,12 +154,9 @@ play.flow = (scene) => {
 	};
 };
 
-play.catch = (scene) => (progress) => act(scene, progress < 0.3 ? 0 : progress < 0.68 ? 1 : 2);
+play.catch = (scene) => (progress) => travel(scene, progress);
 
-play.tour = (scene) => {
-	const count = scene.querySelector('.acts').children.length;
-	return (progress) => act(scene, Math.min(count - 1, Math.floor(progress * count)));
-};
+play.tour = (scene) => (progress) => travel(scene, progress);
 
 // the road is painted down to a line at two thirds of the window
 play.road = (scene) => {
@@ -187,6 +204,69 @@ if (calm) {
 	addEventListener('resize', ask);
 	update();
 }
+// ---- the button at the bottom: one press, one scene
+const down = document.createElement('button');
+down.type = 'button';
+down.className = 'down';
+down.innerHTML = '<span class="steps" aria-hidden="true"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>';
+document.querySelector('main').after(down);
+const sections = all('main > section');
+const topOf = (element) => element.getBoundingClientRect().top + scrollY;
+const middle = (element) => {
+	const height = element.offsetHeight;
+	return topOf(element) - Math.max(0, (innerHeight - height) / 2);
+};
+// Where a press can stop. `from` marks a scene that plays while it is scrolled through.
+const stops = () => sections.flatMap((section) => {
+	const top = topOf(section);
+	const name = section.dataset.scene;
+	if (calm) return name === 'tour' ? [...section.querySelector('.acts').children].map((part) => ({ y: topOf(part) - 100 })) : [{ y: top }];
+	if (name === 'road') return all('li', section).map((stop, index) => ({ y: index ? topOf(stop) - innerHeight * 0.36 : top }));
+	// what is taller than the window gets a second stop at its end
+	if (section.matches('.ten') && section.offsetHeight > innerHeight + 60) return [{ y: top }, { y: top + section.offsetHeight - innerHeight }];
+	if (!section.querySelector('.stage')) return [{ y: name ? middle(section) : top }];
+	const way = section.offsetHeight - innerHeight;
+	if (name === 'open') return [{ y: top }];
+	const steps = section.querySelector('.acts')?.children.length;
+	if (!steps) return [{ y: top + way * 0.94, from: top }];
+	const rest = name === 'race' ? 0.7 : 0.5; // the bars need a little longer
+	return Array.from({ length: steps }, (_, index) => ({ y: top + (way * (index + rest)) / steps }));
+});
+let ride = 0;
+const glide = (to, time) => new Promise((done) => {
+	const [mine, from, start] = [++ride, scrollY, performance.now()];
+	const step = (now) => {
+		if (mine !== ride) return done(false);
+		const share = clamp((now - start) / time);
+		scrollTo({ top: from + (to - from) * smooth(share), behavior: 'instant' });
+		share < 1 ? requestAnimationFrame(step) : done(true);
+	};
+	requestAnimationFrame(step);
+});
+for (const name of ['wheel', 'touchstart', 'keydown']) addEventListener(name, () => { ride += 1; }, { passive: true });
+down.addEventListener('click', async () => {
+	const next = stops().find(({ y }) => y > scrollY + 24);
+	if (!next) return;
+	if (calm) return scrollTo({ top: next.y, behavior: 'instant' });
+	if (next.from === undefined) return void glide(next.y, 850);
+	if (next.from > scrollY && !(await glide(next.from, 700))) return;
+	glide(next.y, 2600);
+});
+const guide = () => {
+	const section = sections.findLast((one) => one.getBoundingClientRect().top <= innerHeight / 2) ?? sections[0];
+	down.classList.toggle('away', section.matches('.block, .how, .end'));
+	down.tabIndex = section.matches('.block, .how, .end') ? -1 : 0;
+	const count = calm ? 0 : section.querySelector('.acts')?.children.length ?? 0;
+	const now = Number(section.dataset.act ?? 0);
+	const steps = down.firstChild;
+	if (steps.childElementCount !== count) steps.innerHTML = '<i></i>'.repeat(count);
+	[...steps.children].forEach((dot, index) => dot.classList.toggle('on', index === now));
+	down.setAttribute('aria-label', (turkish ? 'Sonraki sahne' : 'Next scene') + (count ? ` (${now + 1}/${count})` : ''));
+};
+addEventListener('scroll', () => requestAnimationFrame(guide), { passive: true });
+addEventListener('resize', guide);
+guide();
+
 const watch = new IntersectionObserver((entries) => entries.forEach((entry) => {
 	if (entry.isIntersecting) entry.target.classList.add('seen');
 }), { threshold: 0.2 });
