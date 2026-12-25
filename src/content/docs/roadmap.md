@@ -44,6 +44,7 @@ What saQut can do today, and what it will gain if you wait a little.
 <ul class="roadmap-done" aria-label="Tools: available">
 <li><a href="/cli/"><code>build</code>: a single executable file</a></li>
 <li><code>--cpu</code>: choose the target processor (with the next release)</li>
+<li>Your <code>/** */</code> comments shown in the editor (with the next release)</li>
 <li><a href="/cli/"><code>bench --profile</code>: which functions take the time</a></li>
 <li><a href="/cli/"><code>ir --why</code>: what the compiler made faster</a></li>
 </ul>
@@ -109,10 +110,6 @@ What saQut can do today, and what it will gain if you wait a little.
 <li>
 <h3>Formatter</h3>
 <p>Puts your code in one consistent layout with one command.</p>
-</li>
-<li>
-<h3>Documentation comments</h3>
-<p>Describe a function with <code>/** */</code>; your text and the meaning of each parameter appear in the editor of whoever calls it.</p>
 </li>
 <li>
 <h3>Package manager</h3>

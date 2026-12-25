@@ -44,6 +44,7 @@ saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 <ul class="roadmap-done" aria-label="Araçlar: hazır">
 <li><a href="/tr/cli/"><code>build</code>: tek dosyalık çalıştırılabilir program</a></li>
 <li><code>--cpu</code>: hedef işlemciyi seçme (sonraki sürümle)</li>
+<li><code>/** */</code> ile yazdığın açıklamalar editörde (sonraki sürümle)</li>
 <li><a href="/tr/cli/"><code>bench --profile</code>: süreyi hangi fonksiyonlar alıyor</a></li>
 <li><a href="/tr/cli/"><code>ir --why</code>: derleyici neyi hızlandırdı</a></li>
 </ul>
@@ -109,10 +110,6 @@ saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 <li>
 <h3>Formatter</h3>
 <p>Kodu tek komutla aynı düzene sokar.</p>
-</li>
-<li>
-<h3>Belge yorumları</h3>
-<p>Fonksiyonunu <code>/** */</code> ile anlatırsın; açıklaman ve her parametrenin anlamı, onu kullanan kişinin editöründe çıkar.</p>
 </li>
 <li>
 <h3>Paket yöneticisi</h3>
