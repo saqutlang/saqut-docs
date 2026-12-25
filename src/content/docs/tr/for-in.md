@@ -1,6 +1,6 @@
 ---
 title: "for..in"
-description: "for..in bir dizinin her elemanını ya da bir metnin her harfini sırayla gezer."
+description: "for..in bir dizinin, metnin, map'in ya da set'in her elemanını sırayla gezer."
 ---
 
 `for..in`, bir listenin her elemanı için bloğu bir kez çalıştırır. `["apple", "pear"]` gibi bir listeye [dizi](/tr/arrays/) denir.
@@ -74,6 +74,73 @@ int main() {
 ```text output
 97
 98
+```
+
+## Map, Set ve kendi sınıflarınız
+
+`for..in` bir [Map ya da Set](/tr/map/) de gezer; sıra, eklenme sırasıdır. Map için iki ad yazın: biri anahtar, biri değer.
+
+```saqut title="formap.sqt"
+import { Map } from "map";
+import { setOf } from "set";
+
+int main() {
+    let ages : Map<string, int> = new Map<string, int>();
+    ages.set("Ada", 36);
+    ages.set("Alan", 41);
+    for (const name : string, age : int in ages) {
+        print(name + " is " + age.toString());
+    }
+    for (const word : string in setOf(["b", "a", "b"])) {
+        print(word);
+    }
+    return 0;
+}
+```
+
+```text output
+Ada is 36
+Alan is 41
+b
+a
+```
+
+Gezerken anahtar ya da değer eklemek, silmek panic verir. Kendi sınıfınız da [`iterator()` metodu](/tr/classes/) varsa gezilebilir:
+
+```saqut title="forclass.sqt"
+class Countdown {
+    private at : int;
+
+    Countdown(start : int) {
+        this.at = start + 1;
+    }
+
+    public Countdown iterator() {
+        return this;
+    }
+
+    public bool next() {
+        this.at -= 1;
+        return this.at > 0;
+    }
+
+    public int value() {
+        return this.at;
+    }
+}
+
+int main() {
+    for (const n : int in new Countdown(3)) {
+        print(n);
+    }
+    return 0;
+}
+```
+
+```text output
+3
+2
+1
 ```
 
 ## Sık yapılan yanlışlar

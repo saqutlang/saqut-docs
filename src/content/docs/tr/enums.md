@@ -58,6 +58,29 @@ int main() {
 1
 ```
 
+## Enum değerini yazdırmak
+
+`toString()` değerin adını verir; `print` de, dizi içinde bile, böyle yazar:
+
+```saqut title="enumprint.sqt"
+enum Color { Red, Green, Blue }
+
+int main() {
+    let c : Color = Color.Green;
+    print(c);
+    print("color: " + c.toString());
+    let all : Color[] = [Color.Red, Color.Blue];
+    print(all);
+    return 0;
+}
+```
+
+```text output
+Green
+color: Green
+[Red, Blue]
+```
+
 ## Sık yapılan yanlışlar
 
 ```saqut title="missing.sqt"

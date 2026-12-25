@@ -395,6 +395,7 @@ int main() {
 query from=home page
 form name=Ada Lovelace
 form city=İzmir
+
 ```
 
 ## Cookies
@@ -547,6 +548,7 @@ int main() {
 ```text output
 title file=- type=- data=holiday
 photo file=sea.txt type=text/plain data=waves
+
 ```
 
 `parseMultipart` works on a body that is in memory. For large files, send the file as the body of a `PUT` and read it in pieces (see Limits below).
@@ -619,6 +621,7 @@ int main() {
 part 1
 part 2
 part 3
+
 ```
 
 ## Limits

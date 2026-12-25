@@ -395,6 +395,7 @@ int main() {
 query from=home page
 form name=Ada Lovelace
 form city=İzmir
+
 ```
 
 ## Çerezler
@@ -547,6 +548,7 @@ int main() {
 ```text output
 title file=- type=- data=holiday
 photo file=sea.txt type=text/plain data=waves
+
 ```
 
 `parseMultipart` bellekteki bir gövdede çalışır. Büyük dosyalar için dosyayı `PUT` gövdesi olarak gönderin ve parça parça okuyun (aşağıda Sınırlar).
@@ -619,6 +621,7 @@ int main() {
 part 1
 part 2
 part 3
+
 ```
 
 ## Sınırlar

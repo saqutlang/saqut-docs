@@ -169,6 +169,163 @@ int main() {
 3.14
 ```
 
+## Kendi sınıfınızı for..in ile gezmek
+
+Bir sınıfta public `iterator()` metodu varsa [`for..in`](/tr/for-in/) ile gezilebilir. Metot bir *gezici* döndürür: sıradakine geçip eleman olup olmadığını söyleyen `bool next()` ve onu veren `value()` metodları olan bir nesne.
+
+```saqut title="iterplain.sqt"
+class NamesIterator {
+    private names : string[];
+    private at : int = -1;
+
+    NamesIterator(names_ : string[]) {
+        this.names = names_;
+    }
+
+    public bool next() {
+        this.at += 1;
+        return this.at < this.names.length;
+    }
+
+    public string value() {
+        return this.names[this.at];
+    }
+}
+
+class Team {
+    private names : string[] = [];
+
+    public void join(name : string) {
+        this.names.push(name);
+    }
+
+    public NamesIterator iterator() {
+        return new NamesIterator(this.names);
+    }
+}
+
+int main() {
+    let team = new Team();
+    team.join("Ada");
+    team.join("Alan");
+    for (const name : string in team) {
+        print(name);
+    }
+    return 0;
+}
+```
+
+```text output
+Ada
+Alan
+```
+
+Gezicide `key()` de varsa her turda iki şey gelir, döngüye iki ad yazmanız gerekir:
+
+```saqut title="iterclass.sqt"
+class NamesIterator {
+    private names : string[];
+    private at : int = -1;
+
+    NamesIterator(names_ : string[]) {
+        this.names = names_;
+    }
+
+    public bool next() {
+        this.at += 1;
+        return this.at < this.names.length;
+    }
+
+    public string value() {
+        return this.names[this.at];
+    }
+
+    public int key() {
+        return this.at;
+    }
+}
+
+class Team {
+    private names : string[] = [];
+
+    public void join(name : string) {
+        this.names.push(name);
+    }
+
+    public NamesIterator iterator() {
+        return new NamesIterator(this.names);
+    }
+}
+
+int main() {
+    let team = new Team();
+    team.join("Ada");
+    team.join("Alan");
+    for (const number : int, name : string in team) {
+        print(number.toString() + " " + name);
+    }
+    return 0;
+}
+```
+
+```text output
+0 Ada
+1 Alan
+```
+
+Tek adla derlenmez:
+
+```saqut title="iteronevar.sqt"
+class NamesIterator {
+    private names : string[];
+    private at : int = -1;
+
+    NamesIterator(names_ : string[]) {
+        this.names = names_;
+    }
+
+    public bool next() {
+        this.at += 1;
+        return this.at < this.names.length;
+    }
+
+    public string value() {
+        return this.names[this.at];
+    }
+
+    public int key() {
+        return this.at;
+    }
+}
+
+class Team {
+    private names : string[] = [];
+
+    public void join(name : string) {
+        this.names.push(name);
+    }
+
+    public NamesIterator iterator() {
+        return new NamesIterator(this.names);
+    }
+}
+
+int main() {
+    let team = new Team();
+    team.join("Ada");
+    team.join("Alan");
+    for (const name : string in team) {
+        print(name);
+    }
+    return 0;
+}
+```
+
+```text error
+iteronevar.sqt:39:5: error: `Team` gives a key and a value in each round [TypeMismatch]
+  hint: write a name for the key and one for the value, or walk `keys()`
+```
+
 ## Sık yapılan yanlışlar
 
 ```saqut title="private.sqt"

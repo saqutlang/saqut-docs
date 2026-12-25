@@ -89,6 +89,35 @@ no phone
 555
 ```
 
+## opt yazdırmak
+
+Bir `opt<T>`'nin `toString()`'i içindeki değerin metni ya da `null`'dur. `print` de böyle yazar:
+
+```saqut title="optprint.sqt"
+opt<int> half(n : int) {
+    if (n % 2 == 0) {
+        return n / 2;
+    }
+    return null;
+}
+
+int main() {
+    print(half(10));
+    print(half(7));
+    print("result: " + half(8).toString());
+    let halves : opt<int>[] = [half(2), half(3)];
+    print(halves);
+    return 0;
+}
+```
+
+```text output
+5
+null
+result: 4
+[1, null]
+```
+
 ## Sık yapılan yanlışlar
 
 `null` denetimi tipi değiştirmez; değeri `??` ya da `else` ile açın:
