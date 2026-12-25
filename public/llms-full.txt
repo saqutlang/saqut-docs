@@ -6223,6 +6223,686 @@ Next: [what is a program](/program/). If you already know Java, C#, JavaScript o
 
 **There is no HTTPS.** The server speaks plain HTTP and the client refuses `https://` addresses. To offer a site over HTTPS, put a program such as nginx in front of your server; see [HTTPS](#https).
 
+## Reference
+
+Every name the `http` module exports. A name is imported like this:
+`import { httpListen, HttpServer } from "http";`. Methods need no import. A function whose
+result is a `Result` can fail; [errors](/errors/) shows how to handle that with `catch` and `?`.
+
+### httpListen
+
+```saqut signature
+Result<HttpServer> httpListen(address : string, port : int)
+Result<HttpServer> httpListen(address : string, port : int,
+    options : HttpServerOptions)
+```
+
+Opens a web server. It listens at once and receives requests in the background; take them with
+[`accept`](/http/#httpserveraccept).
+
+**Parameters**
+
+- **address** (`string`): the numeric IP address to listen on. `"127.0.0.1"` accepts only your own computer, `"0.0.0.0"` the whole network. A name such as `"localhost"` is not accepted.
+- **port** (`int`): 0 to 65535. With `0` the system picks a free port; read it from `server.port`.
+- **options** ([`HttpServerOptions`](/http/#httpserveroptions), may be left out): limits for clients. Left out, every limit has its default.
+
+**Returns**: an [`HttpServer`](/http/#httpserver).
+
+**Errors**
+
+- The address is not a numeric IP address, or the port is outside 0 to 65535.
+- A field of `options` is below its smallest value.
+- The system refuses, for example because the port is already in use.
+
+### HttpServerOptions
+
+```saqut signature
+struct HttpServerOptions {
+    maxBody : opt<int>;
+    maxHeaderBytes : opt<int>;
+    requestTimeout : opt<int>;
+    idleTimeout : opt<int>;
+    maxConnections : opt<int>;
+    streamBodies : opt<bool>;
+}
+```
+
+The limits of a server. Every field may be left out. A request over a limit is answered by the
+server itself and never reaches your program.
+
+**Fields**
+
+- **maxBody** (`opt<int>`, default 1 MiB, at least 0): bytes of a request body, also with `streamBodies`. A larger one gets status 413.
+- **maxHeaderBytes** (`opt<int>`, default 64 KiB, at least 64): bytes of the header section. A larger one gets status 431.
+- **requestTimeout** (`opt<int>`, default 30000, at least 1): milliseconds a whole request may take to arrive. A request that is late gets status 408. With `streamBodies` it is also the longest wait for more of the body.
+- **idleTimeout** (`opt<int>`, default 60000, at least 1): milliseconds a connection may stay quiet after a response before it is closed.
+- **maxConnections** (`opt<int>`, default 1024, at least 1): connections open at once. More clients wait.
+- **streamBodies** (`opt<bool>`, default `false`): `true` makes `accept` return before the body has arrived; read it with [`read`](/http/#httpexchangeread).
+
+Two limits cannot be changed: a request has at most 100 header lines (else 431) and its first
+line at most 8000 bytes (else 414).
+
+### HttpServer
+
+```saqut signature
+struct HttpServer {
+    id : long;
+    port : int;
+}
+```
+
+A listening server, made by [`httpListen`](/http/#httplisten).
+
+**Fields**
+
+- **id** (`long`): the number the library uses for this server. Do not change it.
+- **port** (`int`): the port the server really listens on.
+
+#### HttpServer.accept
+
+```saqut signature
+Result<opt<HttpExchange>> accept()
+```
+
+Waits for the next request from any client.
+
+**Returns**: an [`HttpExchange`](/http/#httpexchange), or `null` once the server is closed.
+
+**Errors**: none at present. The type is a `Result`, so a `catch` is still required.
+
+You have 60 seconds to answer an exchange; after that its connection is closed. If the thread
+that holds it dies of a panic before answering, the client gets status 500 at once
+([what stops when](/what-stops-when/)).
+
+#### HttpServer.close
+
+```saqut signature
+void close()
+```
+
+Stops the server. A waiting `accept` returns `null`. Requests that you have already accepted can
+still be answered.
+
+### HttpExchange
+
+```saqut signature
+struct HttpExchange {
+    id : long;
+    request : HttpRequest;
+    address : string;
+}
+```
+
+One request and the way to answer it, made by [`accept`](/http/#httpserveraccept). It is
+answered once: with `reply`, `replyFile`, `start` or `upgrade`.
+
+**Fields**
+
+- **id** (`long`): the number the library uses for this exchange. Do not change it.
+- **request** ([`HttpRequest`](/http/#httprequest)): what the client asked.
+- **address** (`string`): the numeric address of the client. Behind a proxy it is the address of the proxy.
+
+#### HttpExchange.reply
+
+```saqut signature
+Result<void> reply(response : HttpResponse)
+```
+
+Sends the whole response. The server writes `Content-Length` and `Connection` itself. For a
+`HEAD` request and for status 204 and 304 no body is sent.
+
+**Parameters**
+
+- **response** ([`HttpResponse`](/http/#httpresponse)): status, headers and body.
+
+**Errors**
+
+- The status is outside 200 to 599.
+- A header name is not valid, or a value holds a control character such as a line break.
+- The headers include `Content-Length`, `Connection` or `Transfer-Encoding`.
+- The exchange is already answered, or its 60 seconds are over.
+- Another thread is reading the request body.
+- The response cannot be sent, for example because the client has gone.
+
+After an error about the status or a header the exchange can still be answered.
+
+#### HttpExchange.read
+
+```saqut signature
+Result<byte[]> read(max : int)
+```
+
+Reads the next piece of the request body. It works only on a server with `streamBodies`;
+otherwise the body is already in `request.body`.
+
+**Parameters**
+
+- **max** (`int`): the largest number of bytes to return, at least 1.
+
+**Returns**: the bytes; an empty array when the body has ended.
+
+**Errors**
+
+- The value of `max` is below 1.
+- The server does not have `streamBodies`.
+- The exchange is already answered, or another thread is reading the body.
+- The client stops sending or closes the connection before the body is complete.
+- The body is not valid or is larger than `maxBody`.
+
+#### HttpExchange.start
+
+```saqut signature
+Result<HttpBody> start(status : int, headers : HttpHeader[])
+```
+
+Sends the status and headers now and lets you send the body in pieces. Without a
+`Content-Length` header the body may have any length. With one, you must write exactly that many
+bytes.
+
+**Parameters**
+
+- **status** (`int`): 200 to 599.
+- **headers** (`HttpHeader[]`): the response headers. `Connection` and `Transfer-Encoding` are not allowed.
+
+**Returns**: an [`HttpBody`](/http/#httpbody).
+
+**Errors**
+
+- The status or a header is not allowed (as for [`reply`](/http/#httpexchangereply)), or `Content-Length` is not a number. The exchange can still be answered.
+- The exchange is already answered, or another thread is reading the request body.
+- The headers cannot be sent.
+
+#### HttpExchange.replyFile
+
+```saqut signature
+Result<void> replyFile(path : string, headers : HttpHeader[])
+Result<void> replyFile(path : string)
+```
+
+Sends a file as the response, piece by piece, so a large file does not fill the memory. It
+answers `GET` and `HEAD`; another method gets status 405. It also handles `Range` (status 206,
+or 416 for a range outside the file) and `ETag` and `Last-Modified` (status 304 when the client
+already has the file).
+
+**Parameters**
+
+- **path** (`string`): the file. It is used as it is, so never build it directly from the request; [`fileResponse`](/http/#fileresponse) checks the path for you.
+- **headers** (`HttpHeader[]`, may be left out): headers to add. A `Content-Type` here replaces the one taken from the file extension. Do not give `Content-Length`.
+
+**Errors**
+
+- There is no file at `path`, or the file cannot be read. When there is no file at `path`, the exchange can still be answered.
+- A header is not allowed.
+- The exchange is already answered, or the client has gone.
+
+#### HttpExchange.upgrade
+
+```saqut signature
+Result<Connection> upgrade(headers : HttpHeader[])
+```
+
+Answers `101 Switching Protocols` and hands the connection to you. The library writes
+`Connection: Upgrade`.
+
+**Parameters**
+
+- **headers** (`HttpHeader[]`): the response headers, with `Upgrade` among them.
+
+**Returns**: a [`net`](/net/) `Connection`. You read, write and close it.
+
+**Errors**
+
+- The request does not have both `Upgrade` and `Connection: upgrade`. The exchange can still be answered.
+- A header is not allowed.
+- The client sent data before the answer.
+- The exchange is already answered, or the client has gone.
+
+### HttpBody
+
+```saqut signature
+struct HttpBody {
+    id : long;
+}
+```
+
+The body of a response that [`start`](/http/#httpexchangestart) began. The connection is closed
+when nothing is written for 60 seconds.
+
+**Fields**
+
+- **id** (`long`): the number the library uses for this body. Do not change it.
+
+#### HttpBody.write
+
+```saqut signature
+Result<void> write(data : byte[])
+```
+
+Sends a piece of the body at once. It waits while the client does not take the data. After a
+`HEAD` request nothing is sent.
+
+**Parameters**
+
+- **data** (`byte[]`): the bytes to send.
+
+**Errors**
+
+- The client has gone.
+- The body is closed, or its 60 seconds are over.
+- The pieces are longer than the declared `Content-Length`.
+- The status is 204 or 304, which have no body.
+- Another thread is writing the body.
+
+#### HttpBody.close
+
+```saqut signature
+Result<void> close()
+```
+
+Ends the body. Always call it.
+
+**Errors**
+
+- Fewer bytes were written than the declared `Content-Length`; the connection is closed.
+- The body is already closed, or another thread is writing it.
+- The end cannot be sent, for example because the client has gone.
+
+### HttpRequest
+
+```saqut signature
+struct HttpRequest {
+    method : string;
+    path : string;
+    query : string;
+    headers : HttpHeader[];
+    body : byte[];
+}
+```
+
+A request that passed the server's checks.
+
+**Fields**
+
+- **method** (`string`): for example `"GET"` or `"POST"`.
+- **path** (`string`): the path of the address, percent decoded. It never holds a `..` part.
+- **query** (`string`): the part after `?`, as the client sent it, without the `?`.
+- **headers** (`HttpHeader[]`): the headers; their names are in lower case.
+- **body** (`byte[]`): the content. It is empty on a server with `streamBodies`.
+
+#### HttpRequest.queryPairs
+
+```saqut signature
+QueryPair[] queryPairs()
+```
+
+Splits and decodes `query`. A `+` becomes a space.
+
+**Returns**: an array of `QueryPair` (`name`, `value`) from the [url](/url/) module. A name without `=` has an empty value.
+
+#### HttpRequest.formPairs
+
+```saqut signature
+Result<QueryPair[]> formPairs()
+```
+
+Decodes the body of a simple browser form.
+
+**Returns**: an array of `QueryPair` (`name`, `value`) from the [url](/url/) module.
+
+**Errors**: the `Content-Type` of the request is not `application/x-www-form-urlencoded`.
+
+### HttpResponse
+
+```saqut signature
+struct HttpResponse {
+    status : int;
+    headers : HttpHeader[];
+    body : byte[];
+}
+```
+
+A status, headers and a body. You build one for [`reply`](/http/#httpexchangereply), and
+[`httpFetch`](/http/#httpfetch) gives you one.
+
+**Fields**
+
+- **status** (`int`): for example 200 or 404.
+- **headers** (`HttpHeader[]`): the headers. In a response the client received, their names are in lower case.
+- **body** (`byte[]`): the content.
+
+### HttpHeader
+
+```saqut signature
+struct HttpHeader {
+    name : string;
+    value : string;
+}
+```
+
+One header line.
+
+**Fields**
+
+- **name** (`string`): for example `"Content-Type"`.
+- **value** (`string`): the text after the name.
+
+### textResponse
+
+```saqut signature
+HttpResponse textResponse(status : int, text : string)
+```
+
+Makes a plain text response in UTF-8. It does not check the status; `reply` does.
+
+**Parameters**
+
+- **status** (`int`): the status number.
+- **text** (`string`): the body.
+
+**Returns**: an `HttpResponse` with `Content-Type: text/plain; charset=utf-8`.
+
+### headerValue
+
+```saqut signature
+opt<string> headerValue(headers : HttpHeader[], name : string)
+```
+
+Looks for a header by name. Upper and lower case letters are the same.
+
+**Parameters**
+
+- **headers** (`HttpHeader[]`): the headers to search.
+- **name** (`string`): the header name.
+
+**Returns**: the value of the first header with that name, or `null`.
+
+### matchPath
+
+```saqut signature
+opt<string[]> matchPath(pattern : string, path : string)
+```
+
+Compares a path with a pattern. A part of the pattern that starts with `:` matches any one part
+of the path that is not empty.
+
+**Parameters**
+
+- **pattern** (`string`): for example `"/users/:id"`.
+- **path** (`string`): the path of the request.
+
+**Returns**: the parts of the path that stand where the `:names` are, in order, or `null` when the path does not fit. `"/a"` and `"/a/"` are different.
+
+### mimeType
+
+```saqut signature
+string mimeType(path : string)
+```
+
+Gives the content type for a file name, from its extension.
+
+**Parameters**
+
+- **path** (`string`): a file name or path.
+
+**Returns**: the content type; text types end with `; charset=utf-8`. An unknown extension gives `application/octet-stream`.
+
+### fileResponse
+
+```saqut signature
+HttpResponse fileResponse(root : string, request : HttpRequest)
+```
+
+Makes a response from a file below a folder, for a whole static site. A folder gives its
+`index.html`; an address of a folder without the final `/` gets status 301 to the address with
+it. The file is read into memory as a whole. Symbolic links are followed, also out of the folder.
+
+**Parameters**
+
+- **root** (`string`): the folder. `""` is the current folder.
+- **request** (`HttpRequest`): its `path` picks the file, its `method` must be `GET` or `HEAD`.
+
+**Returns**: status 200 with the file; 404 when it is not there, cannot be read or has a name that starts with `.`; 405 for another method.
+
+### cookies function
+
+```saqut signature
+QueryPair[] cookies(request : HttpRequest)
+```
+
+Reads the cookies the client sent. The values are not decoded; quotes around a value are removed.
+
+**Parameters**
+
+- **request** (`HttpRequest`): the request.
+
+**Returns**: an array of `QueryPair` (`name`, `value`) from the [url](/url/) module, in the order sent.
+
+### CookieOptions
+
+```saqut signature
+struct CookieOptions {
+    path : opt<string>;
+    domain : opt<string>;
+    maxAge : opt<int>;
+    httpOnly : opt<bool>;
+    secure : opt<bool>;
+    sameSite : opt<string>;
+}
+```
+
+The attributes of a cookie. Every field may be left out; then the attribute is not written.
+
+**Fields**
+
+- **path** (`opt<string>`): the paths the browser sends the cookie to.
+- **domain** (`opt<string>`): the host names the browser sends it to.
+- **maxAge** (`opt<int>`): seconds the browser keeps it.
+- **httpOnly** (`opt<bool>`, default `false`): scripts in the page cannot read it.
+- **secure** (`opt<bool>`, default `false`): the browser sends it only over HTTPS.
+- **sameSite** (`opt<string>`): `"Strict"`, `"Lax"` or `"None"`.
+
+### setCookie
+
+```saqut signature
+Result<HttpHeader> setCookie(name : string, value : string,
+    options : CookieOptions)
+```
+
+Builds the `Set-Cookie` header. Add it to the headers of a response.
+
+**Parameters**
+
+- **name** (`string`): the cookie name.
+- **value** (`string`): the value; it may be empty.
+- **options** (`CookieOptions`): the attributes.
+
+**Returns**: an `HttpHeader`.
+
+**Errors**
+
+- The name is not valid.
+- The value holds a space, quote, comma, semicolon, backslash, control byte or a letter outside ASCII. Encode it first.
+- The `path` or `domain` option holds a character that is not allowed.
+- The `sameSite` option is not one of the three words.
+
+### FormPart
+
+```saqut signature
+struct FormPart {
+    name : string;
+    fileName : opt<string>;
+    contentType : opt<string>;
+    data : byte[];
+}
+```
+
+One field of a `multipart/form-data` body.
+
+**Fields**
+
+- **name** (`string`): the name of the form field.
+- **fileName** (`opt<string>`): the file name; `null` for a field that is not a file.
+- **contentType** (`opt<string>`): the content type of the part, or `null`.
+- **data** (`byte[]`): the content.
+
+### parseMultipart
+
+```saqut signature
+Result<FormPart[]> parseMultipart(request : HttpRequest)
+```
+
+Splits the body of a form with a file field. It works on `request.body`; on a server with
+`streamBodies`, read the body first and put it there.
+
+**Parameters**
+
+- **request** (`HttpRequest`): the request.
+
+**Returns**: an array of [`FormPart`](/http/#formpart), at most 1000.
+
+**Errors**
+
+- The `Content-Type` is not `multipart/form-data`, or its boundary is missing or longer than 70 bytes.
+- The body is cut off or badly formed.
+- There are more than 1000 parts, or the headers of a part are longer than 8192 bytes.
+
+### HttpFetch struct
+
+```saqut signature
+struct HttpFetch {
+    url : string;
+    method : opt<string>;
+    headers : opt<HttpHeader[]>;
+    body : opt<byte[]>;
+    timeout : opt<int>;
+    maxRedirects : opt<int>;
+    maxBody : opt<int>;
+}
+```
+
+What the client should ask for. Only `url` is needed.
+
+**Fields**
+
+- **url** (`string`): an `http://` address.
+- **method** (`opt<string>`, default `"GET"`): the method. `CONNECT` is not allowed.
+- **headers** (`opt<HttpHeader[]>`, default none): headers to send. `Host`, `Content-Length`, `Connection`, `Transfer-Encoding`, `Upgrade` and `Expect` are written by the library and must not be given.
+- **body** (`opt<byte[]>`, default empty): the content to send.
+- **timeout** (`opt<int>`, default 30000): milliseconds, more than 0.
+- **maxRedirects** (`opt<int>`, default 5): how many redirects are followed, 0 or more. With `0` the redirect itself is returned.
+- **maxBody** (`opt<int>`, default 16 MiB): the largest body that `httpFetch` collects. `httpOpen` does not use it.
+
+### httpGet
+
+```saqut signature
+Result<HttpResponse> httpGet(url : string)
+```
+
+Gets an address with `GET`. It is `httpFetch` with only `url` set.
+
+**Parameters**
+
+- **url** (`string`): an `http://` address.
+
+**Returns**: an `HttpResponse`.
+
+**Errors**: those of [`httpFetch`](/http/#httpfetch); the message starts with `httpFetch`.
+
+### httpFetch
+
+```saqut signature
+Result<HttpResponse> httpFetch(fetch : HttpFetch)
+```
+
+Sends a request and collects the whole response. A status such as 404 is not an error.
+`timeout` bounds everything together.
+
+A **redirect** is a response that says "look at another address" (status 301, 302, 303, 307 or
+308). The client follows it. After 303, and after 301 or 302 to a `POST`, the next request is a
+`GET` without a body. `Authorization`, `Cookie` and `Proxy-Authorization` are not sent on to
+another host or port.
+
+**Parameters**
+
+- **fetch** (`HttpFetch`): the request.
+
+**Returns**: an `HttpResponse`.
+
+**Errors**
+
+- The address cannot be read, is not `http://` (there is no HTTPS), or holds a user name or a `%` in the host.
+- The method, a header, `timeout` or `maxRedirects` is not allowed.
+- The host is not found, the connection is refused or breaks, or the response is not valid HTTP.
+- The time is over.
+- There are more redirects than `maxRedirects`.
+- The body is larger than `maxBody`.
+
+### HttpIncoming
+
+```saqut signature
+struct HttpIncoming {
+    id : long;
+    status : int;
+    headers : HttpHeader[];
+    url : string;
+}
+```
+
+A response whose body you have not read yet, made by [`httpOpen`](/http/#httpopen).
+
+**Fields**
+
+- **id** (`long`): the number the library uses for this response. Do not change it.
+- **status** (`int`): the status number.
+- **headers** (`HttpHeader[]`): the headers; their names are in lower case.
+- **url** (`string`): the address after the redirects.
+
+#### HttpIncoming.read
+
+```saqut signature
+Result<byte[]> read(max : int)
+```
+
+Reads the next piece of the body.
+
+**Parameters**
+
+- **max** (`int`): the largest number of bytes to return, at least 1.
+
+**Returns**: the bytes; an empty array when the body has ended.
+
+**Errors**
+
+- The value of `max` is below 1.
+- The response is closed, or another thread is reading it.
+- Nothing arrives within `timeout`, or the connection breaks before the body is complete.
+
+#### HttpIncoming.close
+
+```saqut signature
+void close()
+```
+
+Ends the response. A connection whose body was not read to the end is closed.
+
+### httpOpen
+
+```saqut signature
+Result<HttpIncoming> httpOpen(fetch : HttpFetch)
+```
+
+Sends a request and returns as soon as the headers of the response are there. Use it for large
+downloads. Redirects are followed as by `httpFetch`. `timeout` bounds the wait for the headers
+and then every `read` separately. Close what you open.
+
+**Parameters**
+
+- **fetch** (`HttpFetch`): the request.
+
+**Returns**: an [`HttpIncoming`](/http/#httpincoming).
+
+**Errors**: those of [`httpFetch`](/http/#httpfetch), except the one about `maxBody`.
+
 ## The smallest server
 
 This program answers every request with `hello`. It runs until you stop it with Ctrl+C.
@@ -6253,11 +6933,9 @@ int main() {
 
 Start it with `saqut run first.sqt`, then open `http://127.0.0.1:8080/` in a browser.
 
-- `httpListen(address, port)` opens the server. `127.0.0.1` means only your own computer can reach it; `0.0.0.0` opens it to the network. With port `0` the system picks a free port, and `server.port` tells which.
-- `server.accept()` waits for the next request. It gives `null` after `server.close()`, so the loop ends.
-- `exchange.request` is what was asked; `exchange.reply(...)` answers it.
-- `struct HttpServer`<br />a listening server; `port` is the port it really got
-- `struct HttpExchange`<br />one request and the way to answer it
+- `httpListen(address, port)` opens the server ([reference](/http/#httplisten)).
+- `server.accept()` waits for the next request. When it gives `null`, the loop ends ([reference](/http/#httpserveraccept)).
+- `exchange.request` is what was asked; `exchange.reply(...)` answers it ([reference](/http/#httpexchange)).
 
 The other examples on this page send requests to their own server, so that you can run them and see the result. `spawn serve(copy server)` runs the server in another [thread](/threads/) while `main` acts as the client.
 
@@ -6383,12 +7061,7 @@ GET /users/42 -> 200 user 42
 GET /users/42/posts -> 404 not found
 ```
 
-- `textResponse(status, text)` makes a plain text response.
-- `headerValue(headers, name)` gives the first header of that name, in any letter case, or `null`. The names of a request's headers are in lower case.
-- `matchPath("/users/:id", path)` gives the pieces that stand where the `:names` are, or `null` when the path has another shape.
-- `struct HttpRequest`<br />what was asked: `method`, `path`, `query`, `headers`, `body`
-
-`exchange.address` is the numeric address of the client (of the proxy, when there is one).
+The example uses [`textResponse`](/http/#textresponse), [`headerValue`](/http/#headervalue) and [`matchPath`](/http/#matchpath) with the fields of [`HttpRequest`](/http/#httprequest).
 
 ## JSON
 
@@ -6457,13 +7130,11 @@ int main() {
 400 field "name": expected a string, found the number 5
 ```
 
-`HttpResponse` is a [struct](/structs/) with `status`, `headers` and `body`; `HttpHeader` has `name` and `value`. The server writes `Content-Length` and `Connection` itself, and giving them is an error.
+[`HttpResponse`](/http/#httpresponse) is a [struct](/structs/), so you can build one yourself, as here.
 
 ## Files
 
-- `HttpResponse fileResponse(root : string, request : HttpRequest)`<br />answers with a file below the folder: `index.html` for a folder, 404 for what is not there or has a name starting with `.`, and only `GET` and `HEAD`. It reads the whole file into memory.
-
-- `Result<void> replyFile(path : string)`, `Result<void> replyFile(path : string, headers : HttpHeader[])`<br />sends a file piece by piece, so a large file does not fill the memory. It also handles `Range` (a part of the file, status 206) and `ETag` / `Last-Modified` (status 304 when the client already has the file). A second argument adds headers. The path is used as it is, so never build it directly from the request.
+There are two ways to send files. [`fileResponse`](/http/#fileresponse) serves a whole folder; [`replyFile`](/http/#httpexchangereplyfile) sends one file in pieces.
 
 ```saqut title="files.sqt"
 import { httpListen, httpFetch, fileResponse, mimeType, headerValue, HttpServer,
@@ -6549,14 +7220,11 @@ image/png
 application/octet-stream
 ```
 
-- `string mimeType(path : string)`<br />the content type that the extension stands for.
+[`mimeType`](/http/#mimetype) is what `fileResponse` and `replyFile` use to choose the content type.
 
 ## Forms
 
-A browser sends a simple form as `application/x-www-form-urlencoded`. These two methods of a request decode it. Both give an array of `QueryPair` from the [url](/url/) module.
-
-- `Result<QueryPair[]> formPairs()`<br />the fields of the form in the body
-- `QueryPair[] queryPairs()`<br />the part of the address after `?`
+A browser sends a simple form as `application/x-www-form-urlencoded`. Two methods of a request decode it: [`formPairs`](/http/#httprequestformpairs) reads the body and [`queryPairs`](/http/#httprequestquerypairs) the part of the address after `?`.
 
 ```saqut title="form.sqt"
 import { httpListen, httpFetch, textResponse, HttpServer, HttpExchange, HttpRequest, HttpResponse,
@@ -6624,10 +7292,7 @@ form city=İzmir
 
 A **cookie** is a small value that the server asks the browser to keep and send back with later requests.
 
-- `QueryPair[] cookies(request : HttpRequest)`<br />the cookies the client sent
-- `Result<HttpHeader> setCookie(name : string, value : string, options : CookieOptions)`<br />builds the `Set-Cookie` header
-
-`CookieOptions` has `path`, `domain`, `maxAge` (seconds), `httpOnly`, `secure` and `sameSite` (`"Strict"`, `"Lax"`, `"None"`); all may be left out.
+[`cookies`](/http/#cookies-function) reads them, and [`setCookie`](/http/#setcookie) builds the header with the attributes of [`CookieOptions`](/http/#cookieoptions).
 
 ```saqut title="cookie.sqt"
 import { httpListen, httpFetch, textResponse, headerValue, cookies, setCookie, HttpServer,
@@ -6708,7 +7373,7 @@ A value with a space or a semicolon must be encoded first, for example with `url
 
 ## File upload
 
-A form with a file field sends `multipart/form-data`. `parseMultipart(request)` splits it into `FormPart` values: `name`, `fileName` and `contentType` (both may be `null`) and `data` (bytes). At most 1000 parts.
+A form with a file field sends `multipart/form-data`. [`parseMultipart`](/http/#parsemultipart) splits it into [`FormPart`](/http/#formpart) values.
 
 ```saqut title="multipart.sqt"
 import { httpListen, httpFetch, textResponse, parseMultipart, HttpServer, HttpExchange,
@@ -6780,7 +7445,7 @@ photo file=sea.txt type=text/plain data=waves
 
 ## A response in pieces
 
-`exchange.start(status, headers)` sends the status and headers at once and returns an `HttpBody`. Then `body.write(data)` sends a piece and `body.close()` ends it. This suits live updates. `write` returns an error when the client has gone. A connection with nothing written for 60 seconds is closed.
+[`start`](/http/#httpexchangestart) sends the status and headers at once and returns an [`HttpBody`](/http/#httpbody). Then [`write`](/http/#httpbodywrite) sends a piece and [`close`](/http/#httpbodyclose) ends it. This suits live updates.
 
 ```saqut title="stream.sqt"
 import { httpListen, httpOpen, HttpServer, HttpExchange, HttpHeader, HttpBody,
@@ -6851,18 +7516,7 @@ part 3
 
 ## Limits
 
-`httpListen` has sensible limits. To change them, give an `HttpServerOptions`; every field may be left out.
-
-| Field | Meaning | Default |
-|---|---|---|
-| `maxBody` | bytes of a request body | 1 MiB |
-| `maxHeaderBytes` | bytes of the header section | 64 KiB |
-| `requestTimeout` | milliseconds for a whole request; with `streamBodies` also for one `read` | 30000 |
-| `idleTimeout` | milliseconds a kept connection may stay quiet | 60000 |
-| `maxConnections` | connections open at once | 1024 |
-| `streamBodies` | `accept` returns before the body arrives; read it with `exchange.read(max)` | false |
-
-A request over a limit is answered by the server and never reaches your program. You must answer a request within 60 seconds, or the connection is closed. If the thread that holds the request dies of a panic, there is no 60 second wait: the client gets `500` at once ([what stops when](/what-stops-when/)).
+`httpListen` has sensible limits. To change them, give an [`HttpServerOptions`](/http/#httpserveroptions). This example lowers `maxBody` and reads the body in pieces.
 
 ```saqut title="limits.sqt"
 import { httpListen, httpFetch, textResponse, HttpServer, HttpExchange, HttpResponse, HttpFetch,
@@ -6934,7 +7588,7 @@ int main() {
 
 ## Taking over the connection
 
-Some protocols, such as WebSocket, start as an HTTP request and then use the connection for their own messages. `exchange.upgrade(headers)` answers `101 Switching Protocols` and returns a [`net`](/net/) `Connection`. The library provides only the connection, not WebSocket itself.
+Some protocols, such as WebSocket, start as an HTTP request and then use the connection for their own messages. [`upgrade`](/http/#httpexchangeupgrade) answers `101 Switching Protocols` and returns a [`net`](/net/) `Connection`. The library provides only the connection, not WebSocket itself.
 
 ```saqut title="upgrade.sqt"
 import { httpListen, HttpServer, HttpExchange, HttpHeader } from "http";
@@ -6994,15 +7648,9 @@ ping
 
 ## The client
 
-- `Result<HttpResponse> httpGet(url : string)`<br />gets an address
-- `Result<HttpResponse> httpFetch(fetch : HttpFetch)`<br />any request; collects the whole response
-- `Result<HttpIncoming> httpOpen(fetch : HttpFetch)`<br />returns when the headers are there; read the body with `read(max)` and then `close()`
+[`httpGet`](/http/#httpget) gets an address, [`httpFetch`](/http/#httpfetch) sends any request described by an [`HttpFetch`](/http/#httpfetch-struct), and [`httpOpen`](/http/#httpopen) gives an [`HttpIncoming`](/http/#httpincoming) whose body you read in pieces, for large downloads. The `httpOpen` example is in "A response in pieces" above.
 
 A status such as 404 is not an error; look at `response.status`.
-
-`HttpFetch` has `url` (needed), `method` (`"GET"`), `headers`, `body`, `timeout` (milliseconds, 30000), `maxRedirects` (5) and `maxBody` (16 MiB, for `httpFetch`). The library writes `Host`, `Content-Length`, `Connection`, `Transfer-Encoding`, `Upgrade` and `Expect`; do not give them. An `HttpIncoming` has `status`, `headers` and `url` (the address after redirects). The `httpOpen` example is in "A response in pieces" above; use it for large downloads.
-
-A **redirect** is an answer that says "look at another address". The client follows up to `maxRedirects` of them.
 
 ```saqut title="redirect.sqt"
 import { httpListen, httpFetch, fileResponse, headerValue, HttpServer, HttpExchange,
@@ -7102,8 +7750,6 @@ server {
     }
 }
 ```
-
-Behind a proxy, `exchange.address` is the address of the proxy.
 
 For an outgoing `https://` request, the same idea applies: a local proxy that speaks TLS, and `http://` from your program to it.
 
@@ -22001,6 +22647,687 @@ Sırada: [program nedir](/tr/program/). Java, C#, JavaScript ya da Go biliyorsan
 
 **HTTPS yoktur.** Sunucu düz HTTP konuşur, istemci `https://` adreslerini reddeder. Bir siteyi HTTPS ile sunmak için sunucunuzun önüne nginx gibi bir program koyun; bkz. [HTTPS](#https).
 
+## Başvuru
+
+`http` modülünün dışa aktardığı bütün adlar. Bir ad şöyle içe aktarılır:
+`import { httpListen, HttpServer } from "http";`. Metotlar için import gerekmez. Sonucu `Result`
+olan bir fonksiyon başarısız olabilir; bunu `catch` ve `?` ile karşılamayı
+[hatalar](/tr/errors/) sayfası anlatır.
+
+### httpListen
+
+```saqut signature
+Result<HttpServer> httpListen(address : string, port : int)
+Result<HttpServer> httpListen(address : string, port : int,
+    options : HttpServerOptions)
+```
+
+Bir web sunucusu açar. Hemen dinlemeye başlar ve istekleri arka planda alır; onları
+[`accept`](/tr/http/#httpserveraccept) ile alırsınız.
+
+**Parametreler**
+
+- **address** (`string`): dinlenecek sayısal IP adresi. `"127.0.0.1"` yalnız kendi bilgisayarınızı, `"0.0.0.0"` bütün ağı kabul eder. `"localhost"` gibi bir ad kabul edilmez.
+- **port** (`int`): 0 ile 65535 arası. `0` verirseniz sistem boş bir port seçer; hangisi olduğunu `server.port` söyler.
+- **options** ([`HttpServerOptions`](/tr/http/#httpserveroptions), verilmeyebilir): istemciler için sınırlar. Verilmezse her sınırın varsayılan değeri geçerlidir.
+
+**Dönüş**: bir [`HttpServer`](/tr/http/#httpserver).
+
+**Hatalar**
+
+- Adres sayısal bir IP adresi değilse ya da port 0 ile 65535 dışındaysa.
+- Bir `options` alanı en küçük değerinin altındaysa.
+- Sistem reddederse, örneğin port zaten kullanılıyorsa.
+
+### HttpServerOptions
+
+```saqut signature
+struct HttpServerOptions {
+    maxBody : opt<int>;
+    maxHeaderBytes : opt<int>;
+    requestTimeout : opt<int>;
+    idleTimeout : opt<int>;
+    maxConnections : opt<int>;
+    streamBodies : opt<bool>;
+}
+```
+
+Bir sunucunun sınırları. Her alan verilmeyebilir. Sınırı aşan isteği sunucu kendisi yanıtlar;
+istek programınıza hiç ulaşmaz.
+
+**Alanlar**
+
+- **maxBody** (`opt<int>`, varsayılan 1 MiB, en az 0): istek gövdesinin bayt sayısı, `streamBodies` açıkken de. Daha büyüğü 413 durumunu alır.
+- **maxHeaderBytes** (`opt<int>`, varsayılan 64 KiB, en az 64): başlık bölümünün bayt sayısı. Daha büyüğü 431 durumunu alır.
+- **requestTimeout** (`opt<int>`, varsayılan 30000, en az 1): bir isteğin tamamının gelmesi için milisaniye. Geciken istek 408 durumunu alır. `streamBodies` açıkken gövdenin devamı için en uzun bekleme de budur.
+- **idleTimeout** (`opt<int>`, varsayılan 60000, en az 1): bir yanıttan sonra bağlantının kapatılmadan sessiz kalabileceği milisaniye.
+- **maxConnections** (`opt<int>`, varsayılan 1024, en az 1): aynı anda açık bağlantı sayısı. Fazla istemci bekler.
+- **streamBodies** (`opt<bool>`, varsayılan `false`): `true` ise `accept` gövde gelmeden döner; gövdeyi [`read`](/tr/http/#httpexchangeread) ile okursunuz.
+
+İki sınır değiştirilemez: bir istekte en çok 100 başlık satırı (fazlası 431) ve ilk satırında en
+çok 8000 bayt (fazlası 414) olabilir.
+
+### HttpServer
+
+```saqut signature
+struct HttpServer {
+    id : long;
+    port : int;
+}
+```
+
+Dinleyen sunucu; [`httpListen`](/tr/http/#httplisten) yapar.
+
+**Alanlar**
+
+- **id** (`long`): kütüphanenin bu sunucu için kullandığı sayı. Değiştirmeyin.
+- **port** (`int`): sunucunun gerçekte dinlediği port.
+
+#### HttpServer.accept
+
+```saqut signature
+Result<opt<HttpExchange>> accept()
+```
+
+Herhangi bir istemciden gelecek sıradaki isteği bekler.
+
+**Dönüş**: bir [`HttpExchange`](/tr/http/#httpexchange); sunucu kapatıldıysa `null`.
+
+**Hatalar**: şu an yok. Tipi `Result` olduğu için `catch` yine gereklidir.
+
+Bir isteği yanıtlamak için 60 saniyeniz vardır; sonra bağlantısı kapatılır. İsteği tutan thread
+yanıt vermeden panic ile ölürse istemci hemen 500 durumunu alır
+([ne olunca ne durur](/tr/what-stops-when/)).
+
+#### HttpServer.close
+
+```saqut signature
+void close()
+```
+
+Sunucuyu durdurur. Bekleyen `accept`, `null` döndürür. Önceden aldığınız istekleri yine
+yanıtlayabilirsiniz.
+
+### HttpExchange
+
+```saqut signature
+struct HttpExchange {
+    id : long;
+    request : HttpRequest;
+    address : string;
+}
+```
+
+Bir istek ve onu yanıtlamanın yolu; [`accept`](/tr/http/#httpserveraccept) yapar. Bir kez
+yanıtlanır: `reply`, `replyFile`, `start` ya da `upgrade` ile.
+
+**Alanlar**
+
+- **id** (`long`): kütüphanenin bu istek için kullandığı sayı. Değiştirmeyin.
+- **request** ([`HttpRequest`](/tr/http/#httprequest)): istemcinin istediği.
+- **address** (`string`): istemcinin sayısal adresi. Araya vekil sunucu varsa onun adresidir.
+
+#### HttpExchange.reply
+
+```saqut signature
+Result<void> reply(response : HttpResponse)
+```
+
+Yanıtın tamamını gönderir. `Content-Length` ve `Connection` başlıklarını sunucu kendisi yazar.
+`HEAD` isteğinde ve 204 ile 304 durumlarında gövde gönderilmez.
+
+**Parametreler**
+
+- **response** ([`HttpResponse`](/tr/http/#httpresponse)): durum, başlıklar ve gövde.
+
+**Hatalar**
+
+- Durum 200 ile 599 dışındaysa.
+- Bir başlık adı geçersizse ya da bir değerde satır sonu gibi bir denetim karakteri varsa.
+- Başlıklar arasında `Content-Length`, `Connection` ya da `Transfer-Encoding` varsa.
+- İstek zaten yanıtlandıysa ya da 60 saniyesi dolduysa.
+- Başka bir thread istek gövdesini okuyorsa.
+- Yanıt gönderilemezse, örneğin istemci gittiyse.
+
+Durumla ya da bir başlıkla ilgili hatadan sonra istek yine yanıtlanabilir.
+
+#### HttpExchange.read
+
+```saqut signature
+Result<byte[]> read(max : int)
+```
+
+İstek gövdesinin sıradaki parçasını okur. Yalnız `streamBodies` açık bir sunucuda çalışır; öteki
+sunucularda gövde zaten `request.body` içindedir.
+
+**Parametreler**
+
+- **max** (`int`): döndürülecek en çok bayt sayısı, en az 1.
+
+**Dönüş**: baytlar; gövde bittiyse boş dizi.
+
+**Hatalar**
+
+- Verilen `max` 1'den küçükse.
+- Sunucuda `streamBodies` açık değilse.
+- İstek zaten yanıtlandıysa ya da gövdeyi başka bir thread okuyorsa.
+- İstemci, gövde bitmeden göndermeyi bırakır ya da bağlantıyı kapatırsa.
+- Gövde geçersizse ya da `maxBody` değerinden büyükse.
+
+#### HttpExchange.start
+
+```saqut signature
+Result<HttpBody> start(status : int, headers : HttpHeader[])
+```
+
+Durumu ve başlıkları hemen gönderir, gövdeyi parça parça göndermenizi sağlar. `Content-Length`
+başlığı yoksa gövde herhangi bir uzunlukta olabilir. Varsa tam o kadar bayt yazmanız gerekir.
+
+**Parametreler**
+
+- **status** (`int`): 200 ile 599 arası.
+- **headers** (`HttpHeader[]`): yanıt başlıkları. `Connection` ve `Transfer-Encoding` verilemez.
+
+**Dönüş**: bir [`HttpBody`](/tr/http/#httpbody).
+
+**Hatalar**
+
+- Durum ya da bir başlık geçersizse ([`reply`](/tr/http/#httpexchangereply) gibi) ya da `Content-Length` bir sayı değilse. İstek yine yanıtlanabilir.
+- İstek zaten yanıtlandıysa ya da başka bir thread istek gövdesini okuyorsa.
+- Başlıklar gönderilemezse.
+
+#### HttpExchange.replyFile
+
+```saqut signature
+Result<void> replyFile(path : string, headers : HttpHeader[])
+Result<void> replyFile(path : string)
+```
+
+Yanıt olarak bir dosyayı parça parça gönderir; büyük dosya belleği doldurmaz. `GET` ve `HEAD`
+isteklerini yanıtlar; başka bir yöntem 405 durumunu alır. `Range` (206 durumu; dosyanın dışında
+bir aralık için 416) ile `ETag` ve `Last-Modified` (istemcide dosya zaten varsa 304 durumu)
+işlerini de yapar.
+
+**Parametreler**
+
+- **path** (`string`): dosya. Olduğu gibi kullanılır, bu yüzden onu doğrudan istekten kurmayın; [`fileResponse`](/tr/http/#fileresponse) yolu sizin için denetler.
+- **headers** (`HttpHeader[]`, verilmeyebilir): eklenecek başlıklar. Buradaki `Content-Type`, dosya uzantısından alınanın yerine geçer. `Content-Length` vermeyin.
+
+**Hatalar**
+
+- Verilen `path` bir dosya değilse ya da dosya okunamazsa. Yol bir dosya değilse istek yine yanıtlanabilir.
+- Bir başlık geçersizse.
+- İstek zaten yanıtlandıysa ya da istemci gittiyse.
+
+#### HttpExchange.upgrade
+
+```saqut signature
+Result<Connection> upgrade(headers : HttpHeader[])
+```
+
+`101 Switching Protocols` yanıtını verir ve bağlantıyı size devreder. `Connection: Upgrade`
+başlığını kütüphane yazar.
+
+**Parametreler**
+
+- **headers** (`HttpHeader[]`): yanıt başlıkları; aralarında `Upgrade` olmalı.
+
+**Dönüş**: bir [`net`](/tr/net/) `Connection`. Okumak, yazmak ve kapatmak size düşer.
+
+**Hatalar**
+
+- İstekte hem `Upgrade` hem `Connection: upgrade` yoksa. İstek yine yanıtlanabilir.
+- Bir başlık geçersizse.
+- İstemci yanıttan önce veri gönderdiyse.
+- İstek zaten yanıtlandıysa ya da istemci gittiyse.
+
+### HttpBody
+
+```saqut signature
+struct HttpBody {
+    id : long;
+}
+```
+
+[`start`](/tr/http/#httpexchangestart) ile başlayan bir yanıtın gövdesi. 60 saniye hiçbir şey
+yazılmazsa bağlantı kapatılır.
+
+**Alanlar**
+
+- **id** (`long`): kütüphanenin bu gövde için kullandığı sayı. Değiştirmeyin.
+
+#### HttpBody.write
+
+```saqut signature
+Result<void> write(data : byte[])
+```
+
+Gövdenin bir parçasını hemen gönderir. İstemci veriyi almadıkça bekler. `HEAD` isteğinden sonra
+hiçbir şey gönderilmez.
+
+**Parametreler**
+
+- **data** (`byte[]`): gönderilecek baytlar.
+
+**Hatalar**
+
+- İstemci gittiyse.
+- Gövde kapalıysa ya da 60 saniyesi dolduysa.
+- Parçalar bildirilen `Content-Length` değerini aşıyorsa.
+- Durum gövdesi olmayan 204 ya da 304 ise.
+- Gövdeyi başka bir thread yazıyorsa.
+
+#### HttpBody.close
+
+```saqut signature
+Result<void> close()
+```
+
+Gövdeyi bitirir. Her zaman çağırın.
+
+**Hatalar**
+
+- Bildirilen `Content-Length` değerinden az bayt yazıldıysa; bağlantı kapatılır.
+- Gövde zaten kapalıysa ya da başka bir thread yazıyorsa.
+- Son parça gönderilemezse, örneğin istemci gittiyse.
+
+### HttpRequest
+
+```saqut signature
+struct HttpRequest {
+    method : string;
+    path : string;
+    query : string;
+    headers : HttpHeader[];
+    body : byte[];
+}
+```
+
+Sunucunun denetimlerinden geçmiş bir istek.
+
+**Alanlar**
+
+- **method** (`string`): örneğin `"GET"` ya da `"POST"`.
+- **path** (`string`): adresin yol kısmı, yüzde kodlaması çözülmüş. İçinde `..` parçası olmaz.
+- **query** (`string`): `?` işaretinden sonrası, istemcinin gönderdiği gibi, `?` olmadan.
+- **headers** (`HttpHeader[]`): başlıklar; adları küçük harflidir.
+- **body** (`byte[]`): içerik. `streamBodies` açık bir sunucuda boştur.
+
+#### HttpRequest.queryPairs
+
+```saqut signature
+QueryPair[] queryPairs()
+```
+
+`query` değerini böler ve çözer. `+` boşluk olur.
+
+**Dönüş**: [url](/tr/url/) modülünün `QueryPair` (`name`, `value`) dizisi. `=` olmayan adın değeri boştur.
+
+#### HttpRequest.formPairs
+
+```saqut signature
+Result<QueryPair[]> formPairs()
+```
+
+Basit bir tarayıcı formunun gövdesini çözer.
+
+**Dönüş**: [url](/tr/url/) modülünün `QueryPair` (`name`, `value`) dizisi.
+
+**Hatalar**: isteğin `Content-Type` değeri `application/x-www-form-urlencoded` değilse.
+
+### HttpResponse
+
+```saqut signature
+struct HttpResponse {
+    status : int;
+    headers : HttpHeader[];
+    body : byte[];
+}
+```
+
+Durum, başlıklar ve gövde. [`reply`](/tr/http/#httpexchangereply) için siz kurarsınız;
+[`httpFetch`](/tr/http/#httpfetch) de size bir tane verir.
+
+**Alanlar**
+
+- **status** (`int`): örneğin 200 ya da 404.
+- **headers** (`HttpHeader[]`): başlıklar. İstemcinin aldığı yanıtta adları küçük harflidir.
+- **body** (`byte[]`): içerik.
+
+### HttpHeader
+
+```saqut signature
+struct HttpHeader {
+    name : string;
+    value : string;
+}
+```
+
+Bir başlık satırı.
+
+**Alanlar**
+
+- **name** (`string`): örneğin `"Content-Type"`.
+- **value** (`string`): adın karşısındaki metin.
+
+### textResponse
+
+```saqut signature
+HttpResponse textResponse(status : int, text : string)
+```
+
+UTF-8 düz metin yanıtı yapar. Durumu denetlemez; onu `reply` denetler.
+
+**Parametreler**
+
+- **status** (`int`): durum sayısı.
+- **text** (`string`): gövde.
+
+**Dönüş**: `Content-Type: text/plain; charset=utf-8` başlıklı bir `HttpResponse`.
+
+### headerValue
+
+```saqut signature
+opt<string> headerValue(headers : HttpHeader[], name : string)
+```
+
+Bir başlığı adıyla arar. Büyük ve küçük harf fark etmez.
+
+**Parametreler**
+
+- **headers** (`HttpHeader[]`): içinde arama yapılacak başlıklar.
+- **name** (`string`): başlık adı.
+
+**Dönüş**: o addaki ilk başlığın değeri ya da `null`.
+
+### matchPath
+
+```saqut signature
+opt<string[]> matchPath(pattern : string, path : string)
+```
+
+Bir yolu bir kalıpla karşılaştırır. Kalıbın `:` ile başlayan parçası, yolun boş olmayan herhangi
+bir parçasıyla eşleşir.
+
+**Parametreler**
+
+- **pattern** (`string`): örneğin `"/users/:id"`.
+- **path** (`string`): isteğin yolu.
+
+**Dönüş**: `:adlar`ın yerinde duran yol parçaları, sırayla; yol kalıba uymuyorsa `null`. `"/a"` ile `"/a/"` farklıdır.
+
+### mimeType
+
+```saqut signature
+string mimeType(path : string)
+```
+
+Dosya adının uzantısından içerik tipini verir.
+
+**Parametreler**
+
+- **path** (`string`): dosya adı ya da yolu.
+
+**Dönüş**: içerik tipi; metin tipleri `; charset=utf-8` ile biter. Bilinmeyen uzantı `application/octet-stream` verir.
+
+### fileResponse
+
+```saqut signature
+HttpResponse fileResponse(root : string, request : HttpRequest)
+```
+
+Bir klasörün altındaki dosyadan yanıt yapar; durağan bir sitenin tamamı için. Klasör kendi
+`index.html` dosyasını verir; sonunda `/` olmayan klasör adresi, `/` eklenmiş adrese 301 durumuyla
+yönlendirilir. Dosyanın tamamı belleğe okunur. Sembolik bağlar izlenir, klasörün dışına çıksalar
+da.
+
+**Parametreler**
+
+- **root** (`string`): klasör. `""` bulunulan klasördür.
+- **request** (`HttpRequest`): `path` alanı dosyayı seçer, `method` alanı `GET` ya da `HEAD` olmalıdır.
+
+**Dönüş**: dosyayla 200; dosya yoksa, okunamıyorsa ya da adı `.` ile başlıyorsa 404; başka bir yöntemde 405.
+
+### cookies fonksiyonu
+
+```saqut signature
+QueryPair[] cookies(request : HttpRequest)
+```
+
+İstemcinin gönderdiği çerezleri okur. Değerler çözülmez; değeri saran tırnaklar kaldırılır.
+
+**Parametreler**
+
+- **request** (`HttpRequest`): istek.
+
+**Dönüş**: [url](/tr/url/) modülünün `QueryPair` (`name`, `value`) dizisi, gönderildiği sırayla.
+
+### CookieOptions
+
+```saqut signature
+struct CookieOptions {
+    path : opt<string>;
+    domain : opt<string>;
+    maxAge : opt<int>;
+    httpOnly : opt<bool>;
+    secure : opt<bool>;
+    sameSite : opt<string>;
+}
+```
+
+Bir çerezin öznitelikleri. Her alan verilmeyebilir; verilmeyen öznitelik yazılmaz.
+
+**Alanlar**
+
+- **path** (`opt<string>`): tarayıcının çerezi göndereceği yollar.
+- **domain** (`opt<string>`): tarayıcının çerezi göndereceği alan adları.
+- **maxAge** (`opt<int>`): tarayıcının çerezi saklayacağı saniye.
+- **httpOnly** (`opt<bool>`, varsayılan `false`): sayfadaki betikler çerezi okuyamaz.
+- **secure** (`opt<bool>`, varsayılan `false`): tarayıcı çerezi yalnız HTTPS üzerinden gönderir.
+- **sameSite** (`opt<string>`): `"Strict"`, `"Lax"` ya da `"None"`.
+
+### setCookie
+
+```saqut signature
+Result<HttpHeader> setCookie(name : string, value : string,
+    options : CookieOptions)
+```
+
+`Set-Cookie` başlığını kurar. Onu bir yanıtın başlıklarına ekleyin.
+
+**Parametreler**
+
+- **name** (`string`): çerezin adı.
+- **value** (`string`): değer; boş olabilir.
+- **options** (`CookieOptions`): öznitelikler.
+
+**Dönüş**: bir `HttpHeader`.
+
+**Hatalar**
+
+- Ad geçersizse.
+- Değerde boşluk, tırnak, virgül, noktalı virgül, ters eğik çizgi, denetim baytı ya da ASCII dışı bir harf varsa. Önce kodlayın.
+- Verilen `path` ya da `domain` izin verilmeyen bir karakter içeriyorsa.
+- Verilen `sameSite` üç sözcükten biri değilse.
+
+### FormPart
+
+```saqut signature
+struct FormPart {
+    name : string;
+    fileName : opt<string>;
+    contentType : opt<string>;
+    data : byte[];
+}
+```
+
+`multipart/form-data` gövdesinin bir alanı.
+
+**Alanlar**
+
+- **name** (`string`): form alanının adı.
+- **fileName** (`opt<string>`): dosya adı; dosya olmayan alanda `null`.
+- **contentType** (`opt<string>`): parçanın içerik tipi ya da `null`.
+- **data** (`byte[]`): içerik.
+
+### parseMultipart
+
+```saqut signature
+Result<FormPart[]> parseMultipart(request : HttpRequest)
+```
+
+Dosya alanı olan bir formun gövdesini parçalara böler. `request.body` üzerinde çalışır;
+`streamBodies` açık bir sunucuda önce gövdeyi okuyup oraya koyun.
+
+**Parametreler**
+
+- **request** (`HttpRequest`): istek.
+
+**Dönüş**: [`FormPart`](/tr/http/#formpart) dizisi, en çok 1000 parça.
+
+**Hatalar**
+
+- İsteğin `Content-Type` değeri `multipart/form-data` değilse ya da sınır metni (boundary) yoksa veya 70 bayttan uzunsa.
+- Gövde yarıda kesilmişse ya da bozuksa.
+- 1000'den çok parça varsa ya da bir parçanın başlıkları 8192 bayttan uzunsa.
+
+### HttpFetch struct
+
+```saqut signature
+struct HttpFetch {
+    url : string;
+    method : opt<string>;
+    headers : opt<HttpHeader[]>;
+    body : opt<byte[]>;
+    timeout : opt<int>;
+    maxRedirects : opt<int>;
+    maxBody : opt<int>;
+}
+```
+
+İstemcinin ne isteyeceği. Yalnız `url` gereklidir.
+
+**Alanlar**
+
+- **url** (`string`): bir `http://` adresi.
+- **method** (`opt<string>`, varsayılan `"GET"`): yöntem. `CONNECT` kullanılamaz.
+- **headers** (`opt<HttpHeader[]>`, varsayılan yok): gönderilecek başlıklar. `Host`, `Content-Length`, `Connection`, `Transfer-Encoding`, `Upgrade` ve `Expect` başlıklarını kütüphane yazar; bunlar verilemez.
+- **body** (`opt<byte[]>`, varsayılan boş): gönderilecek içerik.
+- **timeout** (`opt<int>`, varsayılan 30000): milisaniye, 0'dan büyük.
+- **maxRedirects** (`opt<int>`, varsayılan 5): kaç yönlendirmenin izleneceği, 0 ya da daha çok. `0` verilirse yönlendirmenin kendisi döner.
+- **maxBody** (`opt<int>`, varsayılan 16 MiB): `httpFetch`'in toplayacağı en büyük gövde. `httpOpen` bunu kullanmaz.
+
+### httpGet
+
+```saqut signature
+Result<HttpResponse> httpGet(url : string)
+```
+
+Bir adresi `GET` ile getirir. Yalnız `url` verilmiş bir `httpFetch`'tir.
+
+**Parametreler**
+
+- **url** (`string`): bir `http://` adresi.
+
+**Dönüş**: bir `HttpResponse`.
+
+**Hatalar**: [`httpFetch`](/tr/http/#httpfetch) ile aynı; ileti `httpFetch` ile başlar.
+
+### httpFetch
+
+```saqut signature
+Result<HttpResponse> httpFetch(fetch : HttpFetch)
+```
+
+İsteği gönderir ve yanıtın tamamını toplar. 404 gibi bir durum hata değildir. `timeout` hepsinin
+toplamını sınırlar.
+
+**Yönlendirme** (redirect), "başka bir adrese bak" diyen yanıttır (301, 302, 303, 307 ya da 308
+durumu). İstemci onu izler. 303'ten sonra ve bir `POST` isteğine gelen 301 ya da 302'den sonra
+sıradaki istek gövdesiz bir `GET` olur. `Authorization`, `Cookie` ve `Proxy-Authorization`
+başka bir makineye ya da porta gönderilmez.
+
+**Parametreler**
+
+- **fetch** (`HttpFetch`): istek.
+
+**Dönüş**: bir `HttpResponse`.
+
+**Hatalar**
+
+- Adres okunamıyorsa, `http://` değilse (HTTPS yoktur) ya da içinde kullanıcı adı veya makine adında `%` varsa.
+- Yöntem, bir başlık, `timeout` ya da `maxRedirects` geçersizse.
+- Makine bulunamazsa, bağlantı reddedilir ya da koparsa veya yanıt geçerli HTTP değilse.
+- Süre dolarsa.
+- Yönlendirme sayısı `maxRedirects` değerini aşarsa.
+- Gövde `maxBody` değerinden büyükse.
+
+### HttpIncoming
+
+```saqut signature
+struct HttpIncoming {
+    id : long;
+    status : int;
+    headers : HttpHeader[];
+    url : string;
+}
+```
+
+Gövdesi henüz okunmamış bir yanıt; [`httpOpen`](/tr/http/#httpopen) yapar.
+
+**Alanlar**
+
+- **id** (`long`): kütüphanenin bu yanıt için kullandığı sayı. Değiştirmeyin.
+- **status** (`int`): durum sayısı.
+- **headers** (`HttpHeader[]`): başlıklar; adları küçük harflidir.
+- **url** (`string`): yönlendirmelerden sonraki adres.
+
+#### HttpIncoming.read
+
+```saqut signature
+Result<byte[]> read(max : int)
+```
+
+Gövdenin sıradaki parçasını okur.
+
+**Parametreler**
+
+- **max** (`int`): döndürülecek en çok bayt sayısı, en az 1.
+
+**Dönüş**: baytlar; gövde bittiyse boş dizi.
+
+**Hatalar**
+
+- Verilen `max` 1'den küçükse.
+- Yanıt kapatılmışsa ya da başka bir thread okuyorsa.
+- Bekleme `timeout` süresini aşarsa ya da bağlantı gövde bitmeden koparsa.
+
+#### HttpIncoming.close
+
+```saqut signature
+void close()
+```
+
+Yanıtı bitirir. Gövdesi sonuna kadar okunmamış bir bağlantı kapatılır.
+
+### httpOpen
+
+```saqut signature
+Result<HttpIncoming> httpOpen(fetch : HttpFetch)
+```
+
+İsteği gönderir ve yanıtın başlıkları gelir gelmez döner. Büyük indirmeler için kullanın.
+Yönlendirmeler `httpFetch` gibi izlenir. `timeout`, başlıkları beklemeyi ve sonra her `read`
+çağrısını ayrı ayrı sınırlar. Açtığınızı kapatın.
+
+**Parametreler**
+
+- **fetch** (`HttpFetch`): istek.
+
+**Dönüş**: bir [`HttpIncoming`](/tr/http/#httpincoming).
+
+**Hatalar**: `maxBody` ile ilgili olan dışında [`httpFetch`](/tr/http/#httpfetch) ile aynı.
+
 ## En küçük sunucu
 
 Bu program her isteğe `hello` diye yanıt verir. Ctrl+C ile durdurana kadar çalışır.
@@ -22031,11 +23358,9 @@ int main() {
 
 `saqut run first.sqt` ile başlatın, sonra tarayıcıda `http://127.0.0.1:8080/` adresini açın.
 
-- `httpListen(address, port)` sunucuyu açar. `127.0.0.1`, yalnız kendi bilgisayarınız ulaşabilir demektir; `0.0.0.0` ağa açar. Port `0` verilirse sistem boş bir port seçer, hangisi olduğunu `server.port` söyler.
-- `server.accept()` sıradaki isteği bekler. `server.close()` sonrasında `null` verir, döngü biter.
-- `exchange.request` istenen şeydir; `exchange.reply(...)` yanıtlar.
-- `struct HttpServer`<br />dinleyen sunucu; `port` gerçekte aldığı porttur
-- `struct HttpExchange`<br />bir istek ve onu yanıtlamanın yolu
+- `httpListen(address, port)` sunucuyu açar ([başvuru](/tr/http/#httplisten)).
+- `server.accept()` sıradaki isteği bekler. `null` verdiğinde döngü biter ([başvuru](/tr/http/#httpserveraccept)).
+- `exchange.request` istenen şeydir; `exchange.reply(...)` yanıtlar ([başvuru](/tr/http/#httpexchange)).
 
 Bu sayfadaki öteki örnekler kendi sunucularına istek gönderir; böylece çalıştırıp sonucu görebilirsiniz. `spawn serve(copy server)` sunucuyu başka bir [thread](/tr/threads/)'de çalıştırır, `main` ise istemci olur.
 
@@ -22161,12 +23486,7 @@ GET /users/42 -> 200 user 42
 GET /users/42/posts -> 404 not found
 ```
 
-- `textResponse(status, text)` düz metin yanıtı yapar.
-- `headerValue(headers, name)` o addaki ilk başlığı (büyük küçük harf fark etmez) ya da `null` verir. İsteğin başlık adları küçük harflidir.
-- `matchPath("/users/:id", path)` `:adlar`ın yerinde duran parçaları verir; yolun şekli başkaysa `null`.
-- `struct HttpRequest`<br />istenen şey: `method`, `path`, `query`, `headers`, `body`
-
-`exchange.address` istemcinin sayısal adresidir (araya vekil sunucu varsa onunki).
+Örnek, [`HttpRequest`](/tr/http/#httprequest) alanlarıyla birlikte [`textResponse`](/tr/http/#textresponse), [`headerValue`](/tr/http/#headervalue) ve [`matchPath`](/tr/http/#matchpath) kullanır.
 
 ## JSON
 
@@ -22235,13 +23555,11 @@ int main() {
 400 field "name": expected a string, found the number 5
 ```
 
-`HttpResponse`; `status`, `headers` ve `body` alanlı bir [struct](/tr/structs/)'tır. `HttpHeader`'da `name` ve `value` vardır. `Content-Length` ve `Connection` başlıklarını sunucu kendisi yazar; onları vermek hatadır.
+[`HttpResponse`](/tr/http/#httpresponse) bir [struct](/tr/structs/) olduğu için, burada yapıldığı gibi kendiniz de kurabilirsiniz.
 
 ## Dosyalar
 
-- `HttpResponse fileResponse(root : string, request : HttpRequest)`<br />klasörün altındaki bir dosyayla yanıt verir: klasör için `index.html`, olmayan ya da adı `.` ile başlayan için 404, yalnız `GET` ve `HEAD`. Dosyanın tamamını belleğe okur.
-
-- `Result<void> replyFile(path : string)`, `Result<void> replyFile(path : string, headers : HttpHeader[])`<br />dosyayı parça parça gönderir; büyük dosya belleği doldurmaz. `Range` (dosyanın bir bölümü, durum 206) ve `ETag` / `Last-Modified` (istemcide dosya zaten varsa durum 304) işlerini de yapar. İkinci argüman başlık ekler. Yol olduğu gibi kullanılır; onu doğrudan istekten kurmayın.
+Dosya göndermenin iki yolu vardır. [`fileResponse`](/tr/http/#fileresponse) bir klasörün tamamını sunar; [`replyFile`](/tr/http/#httpexchangereplyfile) tek bir dosyayı parça parça gönderir.
 
 ```saqut title="files.sqt"
 import { httpListen, httpFetch, fileResponse, mimeType, headerValue, HttpServer,
@@ -22327,14 +23645,11 @@ image/png
 application/octet-stream
 ```
 
-- `string mimeType(path : string)`<br />uzantının karşılık geldiği içerik tipidir.
+`fileResponse` ve `replyFile` içerik tipini seçmek için [`mimeType`](/tr/http/#mimetype) kullanır.
 
 ## Formlar
 
-Tarayıcı basit bir formu `application/x-www-form-urlencoded` olarak gönderir. İsteğin şu iki metodu onu çözer. İkisi de [url](/tr/url/) modülünün `QueryPair` dizisini verir.
-
-- `Result<QueryPair[]> formPairs()`<br />gövdedeki formun alanları
-- `QueryPair[] queryPairs()`<br />adresin `?` sonrası
+Tarayıcı basit bir formu `application/x-www-form-urlencoded` olarak gönderir. İsteğin iki metodu onu çözer: [`formPairs`](/tr/http/#httprequestformpairs) gövdeyi, [`queryPairs`](/tr/http/#httprequestquerypairs) adresin `?` sonrasını okur.
 
 ```saqut title="form.sqt"
 import { httpListen, httpFetch, textResponse, HttpServer, HttpExchange, HttpRequest, HttpResponse,
@@ -22402,10 +23717,7 @@ form city=İzmir
 
 **Çerez** (cookie), sunucunun tarayıcıdan saklamasını ve sonraki isteklerde geri göndermesini istediği küçük bir değerdir.
 
-- `QueryPair[] cookies(request : HttpRequest)`<br />istemcinin gönderdiği çerezler
-- `Result<HttpHeader> setCookie(name : string, value : string, options : CookieOptions)`<br />`Set-Cookie` başlığını kurar
-
-`CookieOptions`: `path`, `domain`, `maxAge` (saniye), `httpOnly`, `secure`, `sameSite` (`"Strict"`, `"Lax"`, `"None"`); hepsi verilmeyebilir.
+[`cookies`](/tr/http/#cookies-fonksiyonu) onları okur; [`setCookie`](/tr/http/#setcookie) başlığı [`CookieOptions`](/tr/http/#cookieoptions) öznitelikleriyle kurar.
 
 ```saqut title="cookie.sqt"
 import { httpListen, httpFetch, textResponse, headerValue, cookies, setCookie, HttpServer,
@@ -22486,7 +23798,7 @@ setCookie "name": the value holds a space, quote, comma, semicolon, backslash or
 
 ## Dosya yükleme
 
-Dosya alanı olan form `multipart/form-data` gönderir. `parseMultipart(request)` onu `FormPart` değerlerine böler: `name`, `fileName` ve `contentType` (ikisi de `null` olabilir) ve `data` (baytlar). En çok 1000 parça.
+Dosya alanı olan form `multipart/form-data` gönderir. [`parseMultipart`](/tr/http/#parsemultipart) onu [`FormPart`](/tr/http/#formpart) değerlerine böler.
 
 ```saqut title="multipart.sqt"
 import { httpListen, httpFetch, textResponse, parseMultipart, HttpServer, HttpExchange,
@@ -22558,7 +23870,7 @@ photo file=sea.txt type=text/plain data=waves
 
 ## Parça parça yanıt
 
-`exchange.start(status, headers)` durum ve başlıkları hemen gönderir ve bir `HttpBody` döndürür. Sonra `body.write(data)` bir parça gönderir, `body.close()` bitirir. Canlı güncellemeler için uygundur. İstemci gittiyse `write` hata döner. 60 saniye hiçbir şey yazılmazsa bağlantı kapatılır.
+[`start`](/tr/http/#httpexchangestart) durum ve başlıkları hemen gönderir ve bir [`HttpBody`](/tr/http/#httpbody) döndürür. Sonra [`write`](/tr/http/#httpbodywrite) bir parça gönderir, [`close`](/tr/http/#httpbodyclose) bitirir. Canlı güncellemeler için uygundur.
 
 ```saqut title="stream.sqt"
 import { httpListen, httpOpen, HttpServer, HttpExchange, HttpHeader, HttpBody,
@@ -22629,18 +23941,7 @@ part 3
 
 ## Sınırlar
 
-`httpListen`'in makul sınırları vardır. Değiştirmek için bir `HttpServerOptions` verin; her alan atlanabilir.
-
-| Alan | Anlamı | Varsayılan |
-|---|---|---|
-| `maxBody` | istek gövdesinin bayt sayısı | 1 MiB |
-| `maxHeaderBytes` | başlık bölümünün bayt sayısı | 64 KiB |
-| `requestTimeout` | isteğin tamamı için milisaniye; `streamBodies` ile tek `read` için de | 30000 |
-| `idleTimeout` | açık tutulan bağlantının sessiz kalabileceği milisaniye | 60000 |
-| `maxConnections` | aynı anda açık bağlantı | 1024 |
-| `streamBodies` | `accept` gövde gelmeden döner; `exchange.read(max)` ile okunur | false |
-
-Sınırı aşan isteği sunucu kendisi yanıtlar, programınıza hiç ulaşmaz. Bir isteği 60 saniye içinde yanıtlamalısınız, yoksa bağlantı kapatılır. İsteği elinde tutan thread panic ile ölürse 60 saniye beklenmez: istemci hemen `500` alır ([ne olunca ne durur](/tr/what-stops-when/)).
+`httpListen`'in makul sınırları vardır. Değiştirmek için bir [`HttpServerOptions`](/tr/http/#httpserveroptions) verin. Bu örnek `maxBody` değerini düşürür ve gövdeyi parça parça okur.
 
 ```saqut title="limits.sqt"
 import { httpListen, httpFetch, textResponse, HttpServer, HttpExchange, HttpResponse, HttpFetch,
@@ -22712,7 +24013,7 @@ int main() {
 
 ## Bağlantıyı devralma
 
-WebSocket gibi bazı protokoller HTTP isteği olarak başlar, sonra bağlantıyı kendi mesajları için kullanır. `exchange.upgrade(headers)` `101 Switching Protocols` yanıtını verir ve bir [`net`](/tr/net/) `Connection`'ı döndürür. Kütüphane yalnız bağlantıyı verir, WebSocket'in kendisini değil.
+WebSocket gibi bazı protokoller HTTP isteği olarak başlar, sonra bağlantıyı kendi mesajları için kullanır. [`upgrade`](/tr/http/#httpexchangeupgrade) `101 Switching Protocols` yanıtını verir ve bir [`net`](/tr/net/) `Connection`'ı döndürür. Kütüphane yalnız bağlantıyı verir, WebSocket'in kendisini değil.
 
 ```saqut title="upgrade.sqt"
 import { httpListen, HttpServer, HttpExchange, HttpHeader } from "http";
@@ -22772,15 +24073,9 @@ ping
 
 ## İstemci
 
-- `Result<HttpResponse> httpGet(url : string)`<br />bir adresi getirir
-- `Result<HttpResponse> httpFetch(fetch : HttpFetch)`<br />her türlü istek; yanıtın tamamını toplar
-- `Result<HttpIncoming> httpOpen(fetch : HttpFetch)`<br />başlıklar gelince döner; gövdeyi `read(max)` ile okuyun, sonra `close()`
+[`httpGet`](/tr/http/#httpget) bir adresi getirir, [`httpFetch`](/tr/http/#httpfetch) bir [`HttpFetch`](/tr/http/#httpfetch-struct) ile anlatılan herhangi bir isteği gönderir, [`httpOpen`](/tr/http/#httpopen) ise büyük indirmeler için gövdesini parça parça okuduğunuz bir [`HttpIncoming`](/tr/http/#httpincoming) verir. `httpOpen` örneği yukarıda "Parça parça yanıt" bölümündedir.
 
-404 gibi bir durum hata değildir; `response.status`'a bakın.
-
-`HttpFetch`: `url` (zorunlu), `method` (`"GET"`), `headers`, `body`, `timeout` (milisaniye, 30000), `maxRedirects` (5), `maxBody` (16 MiB, `httpFetch` için). `Host`, `Content-Length`, `Connection`, `Transfer-Encoding`, `Upgrade` ve `Expect` başlıklarını kütüphane yazar; vermeyin. `HttpIncoming`'de `status`, `headers` ve `url` (yönlendirmelerden sonraki adres) vardır. `httpOpen` örneği yukarıda "Parça parça yanıt" bölümündedir; büyük indirmeler için onu kullanın.
-
-**Yönlendirme yanıtı** (redirect) "başka adrese bak" diyen yanıttır. İstemci en çok `maxRedirects` kadarını izler.
+404 gibi bir durum hata değildir; `response.status` değerine bakın.
 
 ```saqut title="redirect.sqt"
 import { httpListen, httpFetch, fileResponse, headerValue, HttpServer, HttpExchange,
@@ -22880,8 +24175,6 @@ server {
     }
 }
 ```
-
-Vekil sunucunun arkasında `exchange.address` vekilin adresidir.
 
 Dışarıya `https://` isteği için de aynı fikir geçerlidir: TLS konuşan yerel bir vekil ve programınızdan ona `http://`.
 
