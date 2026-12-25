@@ -218,6 +218,37 @@ code, pre { font-family: var(--mono); font-variant-ligatures: none; }
 .how dd { margin: 0.2rem 0 0; font-weight: 600; font-size: 1.15rem; }
 .how .go.next { box-shadow: inset 0 0 0 2px #efe4f355; }
 
+/* ---- what is saQut */
+.tour { height: 520svh; background: linear-gradient(var(--paper), #ddf5ee 12%, #f1e6ff 55%, #ffe9d2 90%, var(--paper)); }
+.tour .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; align-content: center; padding-top: 4rem; }
+.tour .acts { align-items: center; }
+.tour .acts > div { align-content: center; }
+.tour .acts h2 { font-size: clamp(2rem, 4.6vw, 4rem); }
+.tour .code { font-size: clamp(0.72rem, 1.05vw, 0.98rem); line-height: 1.55; }
+.out { font-size: 1rem; line-height: 1.5; padding: 0.9rem 1.4rem; border-radius: 1rem; background: #fff; justify-self: start; }
+.group { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0.8rem 2rem; align-items: baseline; }
+.chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chips li { padding: 0.5rem 1rem; border-radius: 99px; font-weight: 600; background: color-mix(in srgb, var(--c) 20%, var(--paper)); }
+
+/* ---- the roadmap */
+.road { background: linear-gradient(var(--paper), #ffe6ec 15%, #ffe9d2 50%, #f1e6ff 88%, var(--night)); padding-block: clamp(3rem, 8vh, 6rem) clamp(7rem, 20vh, 13rem); }
+.road h2 { text-align: center; }
+.road ol { list-style: none; padding: 0; margin-top: 2rem; }
+.road li { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 15rem; align-items: center; }
+.road li > svg { position: absolute; left: 50%; top: 0; width: 22rem; height: 100%; translate: -50% 0; overflow: visible; }
+.road path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.road .bed { stroke: #33263d14; stroke-width: 22; }
+.road .paint { stroke: var(--c); stroke-width: 22; clip-path: inset(-10% -50% calc(100% - var(--q, 1) * 100%) -50%); }
+.road li > div { grid-column: 1; text-align: right; display: grid; gap: 0.5rem; justify-items: end; padding-right: clamp(4rem, 9vw, 9rem); transition: opacity 0.5s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.road li:nth-child(even) > div { grid-column: 2; text-align: left; justify-items: start; padding: 0 0 0 clamp(4rem, 9vw, 9rem); }
+.road h3 { font-size: clamp(1.6rem, 3vw, 2.6rem); }
+.road p { max-width: 24rem; color: var(--soft); }
+.js .road li:not(.on) > div { opacity: 0.25; transform: translateY(1.5rem); }
+.how .more dt { color: var(--night-ink); font-weight: 750; font-size: 1.3rem; }
+.how .more dd { font-weight: 400; color: var(--night-soft); font-size: 1.05rem; }
+.past { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 1.5rem; border-top: 6px solid; border-image: var(--rainbow) 1; padding-top: 1.4rem; }
+.past b { display: block; font-size: 1.6rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
 /* ---- search */
 dialog { border: 0; padding: 0; margin: 10svh auto auto; width: min(44rem, calc(100vw - 2rem)); max-height: 78svh; border-radius: var(--round); color: var(--ink); background: var(--paper); box-shadow: 0 3rem 8rem -2rem #22183099; }
 dialog[open] { display: flex; flex-direction: column; }
@@ -234,7 +265,7 @@ dialog input:focus { outline: 0; border-color: var(--pink); }
 @media (max-width: 60rem) {
 	.open .words { justify-content: flex-end; padding-bottom: 9svh; }
 	.open .mark { width: min(56vw, 34svh); top: 25%; right: auto; left: 50%; translate: -50% -50%; }
-	.flow .stage, .catch .stage { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+	.flow .stage, .catch .stage, .tour .stage { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
 	.flow .code { display: none; }
 	.plant { aspect-ratio: 1 / 0.85; max-height: 46svh; }
 	.detail { grid-template-columns: minmax(0, 1fr); }
@@ -244,10 +275,20 @@ dialog input:focus { outline: 0; border-color: var(--pink); }
 	.pair .one, .pair .dots { margin-bottom: 0.8rem; }
 	.cells { grid-template-columns: repeat(8, 1fr); max-width: 24rem; }
 }
+@media (max-width: 56rem) {
+	.bar nav .wide { display: none; }
+}
 @media (max-width: 40rem) {
 	body { font-size: 1.0625rem; }
 	.bar { padding-inline: 0.9rem; }
 	.bar .wide { display: none; }
+	.group { grid-template-columns: minmax(0, 1fr); }
+	.road li { grid-template-columns: 5.5rem minmax(0, 1fr); min-height: 11rem; }
+	.road li > svg { left: 2.2rem; width: 5rem; }
+	.road li > div, .road li:nth-child(even) > div { grid-column: 2; text-align: left; justify-items: start; padding: 0; }
+	.road h2 { text-align: left; }
+	.road path.bed, .road path.paint { stroke-width: 14; }
+	.tour .code { font-size: 0.7rem; padding: 0.9rem; }
 	.bar a, .bar button { padding-inline: 0.6rem; }
 	.lane { grid-template-columns: 1fr; gap: 0.15rem; }
 	.lane .track { height: 1rem; margin-right: 5.2rem; }
@@ -270,11 +311,15 @@ dialog input:focus { outline: 0; border-color: var(--pink); }
 	h2, .catch .acts h2 { font-size: clamp(2rem, 4vw, 3rem); }
 	.open h1 { font-size: clamp(2.7rem, 5.4vw, 4.4rem); }
 	.open .words { gap: 1.1rem; }
-	.flow .code { font-size: 0.78rem; line-height: 1.55; }
+	.flow .code, .tour .code { font-size: 0.78rem; line-height: 1.5; }
+	.tour .acts h2 { font-size: clamp(2rem, 4vw, 3rem); }
 }
 
 /* no scroll effects: every scene is an ordinary section that shows its last state */
-.still .open, .still .race, .still .rounds, .still .flow, .still .catch, .still .keep { height: auto; }
+.still .open, .still .race, .still .rounds, .still .flow, .still .catch, .still .keep, .still .tour { height: auto; }
+/* the tour has no single last state: all its steps stand below each other */
+.still .tour .acts { display: contents; }
+.still .tour .acts > div { grid-area: auto; opacity: 1; transform: none; }
 .still .stage { position: relative; height: auto; min-height: 100svh; padding-block: 6rem; }
 .still .open .words, .still .open .mark { opacity: 1; transform: none; }
 .still * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

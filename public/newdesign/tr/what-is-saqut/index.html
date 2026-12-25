@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>saQut nedir?</title>
+<meta name="description" content="saQut; struct, sınıf, generic ve green thread içeren, Linux için derlenen bir programlama dilidir.">
+<meta name="theme-color" content="#ffdbe6">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/newdesign/style.css">
+<script type="module" src="/newdesign/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<header class="bar">
+<a class="home" href="/newdesign/tr/"><svg  viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="na" gradientUnits="userSpaceOnUse" x1="40" y1="20" x2="200" y2="220"><stop stop-color="#ff2e7e"/><stop offset="1" stop-color="#ffb01f"/></linearGradient><linearGradient id="nb" gradientUnits="userSpaceOnUse" x1="160" y1="160" x2="240" y2="244"><stop stop-color="#7b2ff0"/><stop offset="1" stop-color="#3f6bff"/></linearGradient><mask id="nm" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><path fill="#fff" d="M0 0H256V256H0Z"/><path fill="none" stroke="#000" stroke-width="26" stroke-linecap="round" transform="translate(112 114) scale(1.16) translate(-121 -120)" d="M156 82C146 66 124 60 106 66C82 74 80 102 102 112C118 119 130 119 142 126C164 138 158 166 136 173C116 179 96 172 86 156"/><path fill="none" stroke="#000" stroke-width="18" stroke-linejoin="round" d="M150 158C196 158 236 190 244 246C190 242 152 206 150 158Z"/></mask></defs><circle fill="#fff" cx="112" cy="116" r="70"/><circle mask="url(#nm)" fill="url(#na)" cx="120" cy="120" r="106"/><g class="leaf-fly"><path class="leaf" fill="url(#nb)" d="M150 158C196 158 236 190 244 246C190 242 152 206 150 158Z"/></g></svg>saQut</a>
+<nav aria-label="Ana menü" style="display:contents">
+<a class="wide" href="/newdesign/tr/what-is-saqut/">saQut nedir?</a>
+<a class="wide" href="/newdesign/tr/speed/">Hız</a>
+<a class="wide" href="/newdesign/tr/roadmap/">Yol haritası</a>
+<a href="/tr/getting-started/">Belgeler</a>
+<a class="wide" href="https://github.com/saqutlang/saqut">GitHub</a>
+</nav>
+<button type="button" data-search aria-label="Ara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="wide">Ara</span></button>
+<a href="/newdesign/what-is-saqut/" hreflang="en">EN</a>
+</header>
+<main id="main">
+<section class="top"><div class="wrap"><h1>Okuması kolay, makineye yakın.</h1><p class="lead">saQut, Linux için statik tipli bir dildir. Dosyanı yazarsın, saqut run dersin, LLVM onu makine koduna çevirir.</p></div></section>
+<section class="tour" data-scene="tour"><div class="stage wrap"><div class="acts"><div style="order:0" class=on><h2>Verini adıyla anlat.</h2><p class="lead">Struct alanlarını sen yazarsın, eksik ya da yanlış tipte alan derlenmez.</p></div><div style="order:1"><h2>Büyüyünce sınıflara böl.</h2><p class="lead">Tekli kalıtım, interface ve generic’ler var.</p></div><div style="order:2"><h2>Boş değer sürpriz yapmaz.</h2><p class="lead">Yalnız opt olan bir değer boş olabilir, onu da kullanmadan önce sorarsın.</p></div><div style="order:3"><h2>Hatayı görmezden gelemezsin.</h2><p class="lead">Başarısız olabilen fonksiyon Result döndürür. Ne yapılacağına çağıran karar verir.</p></div><div style="order:4"><h2>Sayılar kendi kendine değişmez.</h2><p class="lead">Dönüşümü as ile sen yazarsın. Küsurat sessizce kaybolmaz.</p></div></div><div class="acts"><div style="order:0" class=on><pre class="code"><span class="k">struct</span> User {
+    name : <span class="t">string</span>;
+    age : <span class="t">int</span>;
+}
+
+<span class="k">let</span> users : User[] = [
+    {name = <span class="s">"Ada"</span>, age = <span class="n">36</span>},
+    {name = <span class="s">"Linus"</span>, age = <span class="n">21</span>}
+];
+<span class="k">for</span> (<span class="k">const</span> user : User <span class="k">in</span> users) {
+    print(user.name);
+}</pre><pre class="out">Ada
+Linus</pre></div><div style="order:1"><pre class="code"><span class="k">interface</span> Shape {
+    <span class="t">double</span> area();
+}
+
+<span class="k">class</span> Square <span class="k">implements</span> Shape {
+    <span class="k">private</span> side : <span class="t">double</span>;
+
+    <span class="k">public</span> Square(side : <span class="t">double</span>) {
+        <span class="k">this</span>.side = side;
+    }
+
+    <span class="k">public</span> <span class="t">double</span> area() {
+        <span class="k">return</span> <span class="k">this</span>.side * <span class="k">this</span>.side;
+    }
+}
+
+<span class="k">let</span> shape : Shape = <span class="k">new</span> Square(<span class="n">1.5</span>);
+print(shape.area());</pre><pre class="out">2.25</pre></div><div style="order:2"><pre class="code"><span class="k">let</span> nickname : <span class="t">opt</span>&lt;<span class="t">string</span>&gt; = <span class="k">null</span>;
+
+print(nickname ?? <span class="s">"no nickname"</span>);</pre><pre class="out">no nickname</pre></div><div style="order:3"><pre class="code"><span class="k">let</span> age : <span class="t">int</span> = <span class="t">int</span>.parse(<span class="s">"ten"</span>) <span class="k">catch</span> e {
+    print(<span class="s">"that is not a number"</span>);
+    <span class="k">yield</span> <span class="n">0</span>;
+};
+
+print(age);</pre><pre class="out">that is not a number
+0</pre></div><div style="order:4"><pre class="code"><span class="k">let</span> price : <span class="t">double</span> = <span class="n">9.75</span>;
+<span class="k">let</span> whole : <span class="t">int</span> = price <span class="k">as</span> <span class="t">int</span>;
+
+print(whole);</pre><pre class="out">9</pre></div></div></div></section>
+<section class="block wrap"><h2>Bugün ne durumda?</h2><p class="lead">“Kararlı”, yazılmış ve testlerle kapsanmış demek. Sözdizimi beta boyunca değişebilir.</p><div class="group" style="--c:var(--mint)"><h3>Kararlı</h3><ul class="chips"><li>Struct</li><li>Sınıf</li><li>Interface</li><li>Enum</li><li>Generic</li><li>Lambda</li><li>Modül</li><li>opt ve Result</li><li>Sınır denetimleri</li><li>Referans sayımı</li><li>weak</li><li>Metin ve diziler</li><li>decimal</li><li>Matematik</li></ul></div><div class="group" style="--c:var(--blue)"><h3>Beta</h3><ul class="chips"><li>Green thread</li><li>Kanal</li><li>mutex ve atomic</li><li>VS Code eklentisi</li><li>Dil sunucusu</li><li>Hata ayıklayıcı</li><li>Dosyalar</li><li>Zaman</li><li>Süreçler</li><li>Map ve Set</li><li>JSON, CSV, XML</li><li>Düzenli ifadeler</li><li>TCP ve HTTP</li></ul></div><div class="group" style="--c:var(--ember)"><h3>Deneysel</h3><ul class="chips"><li>Tek başına çalışan program</li><li>gdb ve lldb bilgisi</li></ul></div><div class="group" style="--c:var(--violet)"><h3>Sırada</h3><ul class="chips"><li>C kütüphanesi çağırma</li><li>Tek dosyalık kurulum</li></ul></div><div class="gos"><a class="go next" href="../roadmap/">Yol haritasını gör</a></div></section>
+<section class="end"><div class="wrap"><h2>Kendi programında gör.</h2><div class="gos"><a class="go first" href="../#install">Bugün dene</a></div><footer class="foot"><a href="/tr/getting-started/">Belgeler</a><a href="/newdesign/tr/what-is-saqut/">saQut nedir?</a><a href="/newdesign/tr/speed/">Hız</a><a href="/newdesign/tr/roadmap/">Yol haritası</a><a href="https://github.com/saqutlang/saqut">GitHub</a><a href="https://github.com/saqutlang/saqut/blob/v2/LICENSE">MIT lisansı</a></footer></div></section>
+</main>
+<dialog aria-label="Ara"><input type="search" placeholder="Belgelerde ara" aria-label="Belgelerde ara" autocomplete="off" spellcheck="false"><div id="found" aria-live="polite"></div></dialog>
+</body>
+</html>

@@ -16,10 +16,10 @@ const play = {};
 const act = (scene, now) => {
 	if (scene.dataset.act === String(now)) return;
 	scene.dataset.act = now;
-	all('.acts > div', scene).forEach((part, index) => {
+	all('.acts', scene).forEach((acts) => [...acts.children].forEach((part, index) => {
 		part.classList.toggle('on', index === now);
 		part.setAttribute('aria-hidden', index !== now);
-	});
+	}));
 };
 
 // the strands: waves that lie down as lanes
@@ -135,6 +135,22 @@ play.flow = (scene) => {
 };
 
 play.catch = (scene) => (progress) => act(scene, progress < 0.3 ? 0 : progress < 0.68 ? 1 : 2);
+
+play.tour = (scene) => {
+	const count = scene.querySelector('.acts').children.length;
+	return (progress) => act(scene, Math.min(count - 1, Math.floor(progress * count)));
+};
+
+// the road is painted down to a line at two thirds of the window
+play.road = (scene) => {
+	const stops = all('li', scene);
+	return () => stops.forEach((stop) => {
+		const box = stop.getBoundingClientRect();
+		const share = clamp((innerHeight * 0.66 - box.top) / box.height);
+		stop.style.setProperty('--q', calm ? 1 : share.toFixed(3));
+		stop.classList.toggle('on', calm || share > 0.3);
+	});
+};
 
 play.keep = (scene) => {
 	const cells = all('.cells i', scene);

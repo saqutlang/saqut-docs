@@ -10,6 +10,8 @@ import re
 import shutil
 from pathlib import Path
 
+import side_pages
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DOCS = ROOT / 'src/content/docs'
@@ -49,7 +51,7 @@ def percentages():
 
 
 WORDS = re.compile(r'(?P<c>//[^\n]*)|(?P<s>"[^"\n]*")|(?P<k>\b(?:let|const|for|in|if|else|while|return|spawn|copy|move|struct|'
-                   r'import|from|catch|yield|new|class)\b)|(?P<t>\b(?:int|double|decimal|string|void|channel|bool)\b)|'
+                   r'import|from|catch|yield|new|class|interface|implements|private|public|this|null|as)\b)|(?P<t>\b(?:int|double|decimal|string|void|channel|bool|opt)\b)|'
                    r'(?P<n>\b\d[\d.]*\b)')
 
 
@@ -138,7 +140,9 @@ def shell(t, body, page):
 <header class="bar">
 <a class="home" href="{here}">{logo('n')}saQut</a>
 <nav aria-label="{t['menu']}" style="display:contents">
+<a class="wide" href="{here}what-is-saqut/">{t['know']}</a>
 <a class="wide" href="{here}speed/">{t['speed']}</a>
+<a class="wide" href="{here}roadmap/">{t['roadmap']}</a>
 <a href="{t['docs_url']}">{t['docs']}</a>
 <a class="wide" href="https://github.com/saqutlang/saqut">GitHub</a>
 </nav>
@@ -157,6 +161,10 @@ def shell(t, body, page):
 def foot(t):
     links = ''.join(f'<a href="{url}">{name}</a>' for name, url in t['foot'])
     return f'<footer class="foot">{links}</footer>'
+
+
+def end(t):
+    return f'''<section class="end"><div class="wrap"><h2>{t['s_end']}</h2><div class="gos"><a class="go first" href="../#install">{t['try']}</a></div>{foot(t)}</div></section>'''
 
 
 def home(t, data):
@@ -181,7 +189,7 @@ def home(t, data):
         f'<div{" class=on" if n == 0 else ""}><h2>{title}</h2><p class="lead">{text}</p></div>' for n, (title, text) in enumerate(parts)) + '</div>'
     return shell(t, f'''
 <section class="open" data-scene="open"><div class="stage"><canvas aria-hidden="true"></canvas>{logo('h', 'class="mark"')}
-<div class="wrap words"><h1>{t['h1']}</h1><p class="lead">{t['lead']}</p><div class="gos"><a class="go first" href="#install">{t['try']}</a><a class="go next" href="{t['root']}what-is-saqut/">{t['know']}</a></div><p class="beta">{t['beta']}</p></div></div></section>
+<div class="wrap words"><h1>{t['h1']}</h1><p class="lead">{t['lead']}</p><div class="gos"><a class="go first" href="#install">{t['try']}</a><a class="go next" href="what-is-saqut/">{t['know']}</a></div><p class="beta">{t['beta']}</p></div></div></section>
 
 <section class="race" data-scene="race" data-rounds="{html.escape(json.dumps(rounds))}"><div class="stage"><div class="wrap">{acts(t['race'])}</div><div class="wrap">{lanes(peers)}</div></div></section>
 
@@ -227,7 +235,7 @@ def speed(t, data):
 <section class="block wrap"><h2>{t['s_one']}</h2><div class="pick" role="group" aria-label="{t['s_one']}">{names}</div>
 <div class="detail"><div><h3></h3><p class="what"></p><p class="note lead"></p></div>{lanes(LANGUAGES)}</div></section>
 <section class="how"><div class="block wrap"><h2>{t['how'][0]}</h2><p class="lead">{t['how'][1]}</p><dl>{how}</dl><div class="gos"><a class="go next" href="{t['root']}benchmarks/">{t['how'][3]}</a><a class="go next" href="https://github.com/saqutlang/saqut/tree/v2/benchmark">{t['how'][4]}</a></div></div></section>
-<section class="end"><div class="wrap"><h2>{t['s_end']}</h2><div class="gos"><a class="go first" href="../#install">{t['try']}</a></div>{foot(t)}</div></section>
+{end(t)}
 <script type="application/json" id="programs">{json.dumps(data, ensure_ascii=False)}</script>
 ''', 'speed/')
 
@@ -236,7 +244,7 @@ TR = {
     'lang': 'tr', 'folder': 'tr/', 'root': '/tr/', 'percent': lambda value: f'%{value}',
     'titles': {'': ('saQut: sistem dili, yüksek seviye rahatlığında', 'saQut, Linux için statik tipli, makine koduna derlenen bir programlama dilidir. GC yoktur.'),
                'speed/': ('saQut ne kadar hızlı?', 'On program, yedi ölçüm: saQut; C++, Rust, Go ve Java ile karşılaştırıldı.')},
-    'skip': 'İçeriğe geç', 'menu': 'Ana menü', 'speed': 'Hız', 'docs': 'Belgeler', 'docs_url': '/tr/getting-started/',
+    'skip': 'İçeriğe geç', 'menu': 'Ana menü', 'speed': 'Hız', 'roadmap': 'Yol haritası', 'docs': 'Belgeler', 'docs_url': '/tr/getting-started/',
     'search': 'Ara', 'ask': 'Belgelerde ara',
     'h1': 'Sistem dili, yüksek seviye rahatlığında.',
     'lead': 'saQut makine koduna derlenir. Belleği kendisi toplar ama GC duraksaması yoktur. Thread, HTTP ve JSON içindedir.',
@@ -253,7 +261,7 @@ TR = {
     'keep': ('Bellek, iş biter bitmez boşalır.', 'Bir nesneyi son kullanan bıraktığı anda nesne gider; free yazmazsın. Birbirini gösteren nesneleri döngü toplayıcı temizler.'),
     'box': ('Kütüphane aramadan başla.', 'Web sunucusundan düzenli ifadelere kadar hepsi derleyiciyle birlikte gelir. Bir ada dokun, sayfası açılsın.'),
     'end': ('Bugün dene.', 'Derleyici, bağlayıcı ya da LLVM kurman gerekmez. Dört satırı uçbirime yapıştır.', 'Komutu kopyala', 'İlk programını yaz'),
-    'foot': [('Belgeler', '/tr/getting-started/'), ('Yol haritası', '/tr/roadmap/'), ('GitHub', 'https://github.com/saqutlang/saqut'), ('MIT lisansı', 'https://github.com/saqutlang/saqut/blob/v2/LICENSE')],
+    'foot': [('Belgeler', '/tr/getting-started/'), ('saQut nedir?', '/newdesign/tr/what-is-saqut/'), ('Hız', '/newdesign/tr/speed/'), ('Yol haritası', '/newdesign/tr/roadmap/'), ('GitHub', 'https://github.com/saqutlang/saqut'), ('MIT lisansı', 'https://github.com/saqutlang/saqut/blob/v2/LICENSE')],
     's_top': ('Yüksek seviye rahatlığı, makine hızı.', 'Üç işte saQut’un gücü, hemen altında on programın tamamı. Çubuk uzadıkça program hızlanır.'),
     'wins': [('collatz', 'Go', 'Tam sayı hesabında Go’nun 2 katı'), ('binarytrees', 'C++', 'Milyonlarca küçük nesnede C++’ın 1,5 katı'), ('fib', 'C++', 'Fonksiyon çağrısında C++ ile yan yana')],
     's_duel': ('Rakibini seç.', 'Sağa uzanan renkli çubuk saQut’un, sola uzanan gri çubuk rakibin kaç kat hızlı olduğunu gösterir. Ölçek logaritmiktir. Dizi döngülerinde, en çok da matmul’da saQut geride. Programa dokununca ayrıntısı açılır.'),
@@ -268,7 +276,7 @@ EN = {
     'lang': 'en', 'folder': '', 'root': '/', 'percent': lambda value: f'{value}%',
     'titles': {'': ('saQut: a systems language with high-level comfort', 'saQut is a statically typed language for Linux that compiles to machine code. It has no garbage collector pauses.'),
                'speed/': ('How fast is saQut?', 'Ten programs, seven measurements: saQut compared with C++, Rust, Go and Java.')},
-    'skip': 'Skip to content', 'menu': 'Main menu', 'speed': 'Speed', 'docs': 'Docs', 'docs_url': '/getting-started/',
+    'skip': 'Skip to content', 'menu': 'Main menu', 'speed': 'Speed', 'roadmap': 'Roadmap', 'docs': 'Docs', 'docs_url': '/getting-started/',
     'search': 'Search', 'ask': 'Search the documentation',
     'h1': 'A systems language with <span>high-level</span> comfort.',
     'lead': 'saQut compiles to machine code. It frees memory for you, without garbage collector pauses. Threads, HTTP and JSON are built in.',
@@ -285,7 +293,7 @@ EN = {
     'keep': ('Memory is freed the moment you are done.', 'An object goes away when its last user lets go, and you never write free. Objects that point at each other are cleaned up by the cycle collector.'),
     'box': ('Start without hunting for libraries.', 'From a web server to regular expressions, everything comes with the compiler. Pick a name to open its page.'),
     'end': ('Try it today.', 'You do not need to install a compiler, a linker or LLVM. Paste these four lines into a terminal.', 'Copy the command', 'Write your first program'),
-    'foot': [('Documentation', '/getting-started/'), ('Roadmap', '/roadmap/'), ('GitHub', 'https://github.com/saqutlang/saqut'), ('MIT licence', 'https://github.com/saqutlang/saqut/blob/v2/LICENSE')],
+    'foot': [('Documentation', '/getting-started/'), ('What is saQut?', '/newdesign/what-is-saqut/'), ('Speed', '/newdesign/speed/'), ('Roadmap', '/newdesign/roadmap/'), ('GitHub', 'https://github.com/saqutlang/saqut'), ('MIT licence', 'https://github.com/saqutlang/saqut/blob/v2/LICENSE')],
     's_top': ('High-level comfort at machine speed.', 'Three jobs where saQut is strong, and all ten programs right below. The longer the bar, the faster the program.'),
     'wins': [('collatz', 'Go', 'Twice as fast as Go in integer math'), ('binarytrees', 'C++', '1.5 times as fast as C++ with millions of small objects'), ('fib', 'C++', 'Side by side with C++ in function calls')],
     's_duel': ('Pick a rival.', 'A coloured bar to the right shows how many times faster saQut is, a grey bar to the left how many times faster the rival is. The scale is logarithmic. In loops over arrays, matmul above all, saQut trails. Pick a program for its details.'),
@@ -299,12 +307,17 @@ EN = {
 
 
 def main():
-    for t in (TR, EN):
+    for t, side in ((TR, side_pages.TR), (EN, side_pages.EN)):
         data = programs(t['folder'])
         folder = OUT / t['folder']
         (folder / 'speed').mkdir(parents=True, exist_ok=True)
         (folder / 'index.html').write_text(home(t, data))
         (folder / 'speed/index.html').write_text(speed(t, data))
+        for page, words in side.items():
+            t['titles'][page] = words['titles']
+            body = side_pages.what(words, code, end(t)) if page == 'what-is-saqut/' else side_pages.roadmap(words, code, end(t), RAINBOW)
+            (folder / page).mkdir(exist_ok=True)
+            (folder / page / 'index.html').write_text(shell(t, body, page))
     for name in ('style.css', 'app.js'):
         shutil.copyfile(HERE / name, OUT / name)
 
