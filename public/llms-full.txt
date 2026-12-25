@@ -4202,6 +4202,541 @@ Programs keep their settings (a port, a name, a path) in a file, so that they ca
 
 All three parse a `string`. Read a file first with [`fs`](/fs/) and [`utf8`](/encoding/). Mistakes come back as [`Result`](/errors/) errors.
 
+## Reference
+
+Import `loadEnvFile` and `parseEnvFile` from `"dotenv"`, the INI names from `"ini"` and the TOML names from `"toml"`. Methods need none.
+
+### parseIni
+
+```saqut signature
+Result<Ini> parseIni(text : string)
+```
+
+Reads INI text. The format is described under [INI](/config/#ini).
+
+**Parameters**
+
+- **text** (`string`): the text
+
+**Errors**: A line is malformed or the text has a zero byte; the message names line and column.
+
+### Ini struct
+
+```saqut signature
+struct Ini {
+    sections : IniNames;
+    contents : IniSection[];
+}
+```
+
+Settings: named sections of keys with text values. It may be sent to a thread.
+
+**Fields**
+
+- **sections** (`IniNames`): used by the module; do not change
+- **contents** (`IniSection[]`): used by the module; do not change
+
+#### Ini.get
+
+```saqut signature
+opt<string> get(
+    section : string,
+    key : string
+)
+```
+
+The value of a key, or `null`.
+
+**Parameters**
+
+- **section** (`string`): section name, `""` for keys before the first section
+- **key** (`string`): key name
+
+#### Ini.has
+
+```saqut signature
+bool has(section : string, key : string)
+```
+
+Says whether the key exists.
+
+**Parameters**
+
+- **section** (`string`): section name, `""` for keys before the first section
+- **key** (`string`): key name
+
+#### Ini.sections
+
+```saqut signature
+string[] sections()
+```
+
+The section names, in order.
+
+#### Ini.keys
+
+```saqut signature
+string[] keys(section : string)
+```
+
+The keys of a section, in order; empty if there is no such section.
+
+**Parameters**
+
+- **section** (`string`): section name, `""` for keys before the first section
+
+#### Ini.set
+
+```saqut signature
+void set(
+    section : string,
+    key : string,
+    value : string
+)
+```
+
+Sets a value; the section is added if needed.
+
+**Parameters**
+
+- **section** (`string`): section name, `""` for keys before the first section
+- **key** (`string`): key name
+- **value** (`string`): the value
+
+#### Ini.remove
+
+```saqut signature
+void remove(section : string, key : string)
+```
+
+Removes a key if it exists; the section stays.
+
+**Parameters**
+
+- **section** (`string`): section name, `""` for keys before the first section
+- **key** (`string`): key name
+
+#### Ini.removeSection
+
+```saqut signature
+void removeSection(section : string)
+```
+
+Removes a section with its keys, if it exists.
+
+**Parameters**
+
+- **section** (`string`): section name, `""` for keys before the first section
+
+#### Ini.toString
+
+```saqut signature
+Result<string> toString()
+```
+
+The settings as text; comments and layout of the original are not kept.
+
+**Errors**: A name or value set by the program cannot be written.
+
+### newIni
+
+```saqut signature
+Ini newIni()
+```
+
+Empty settings.
+
+### loadEnvFile
+
+```saqut signature
+Result<void> loadEnvFile(path : string)
+```
+
+Reads a file and sets the variables the environment does not have yet: what the program was started with wins. Of a repeated name the last line counts.
+
+**Parameters**
+
+- **path** (`string`): path of the file
+
+**Errors**: The file cannot be read or has a mistake; then nothing is set.
+
+### parseEnvFile
+
+```saqut signature
+Result<EnvEntry[]> parseEnvFile(
+    text : string
+)
+```
+
+Gives the pairs of a `.env` text in order, repeats included. A name has ASCII letters, digits and `_` and does not start with a digit. A line may start with `export`. Nothing is expanded: `$HOME` stays as written. `EnvEntry` comes from [`sys`](/sys/#enventry).
+
+**Parameters**
+
+- **text** (`string`): the text
+
+**Errors**: A line is malformed or the text has a zero byte; the message names line and column.
+
+### parseToml
+
+```saqut signature
+Result<Toml> parseToml(text : string)
+```
+
+Reads TOML 1.0.0 text strictly and gives its table.
+
+**Parameters**
+
+- **text** (`string`): the text
+
+**Errors**: A syntax mistake, a key defined twice, a number beyond 64 bits, a date that does not exist, over 512 levels, or text that is not UTF-8. The message names line and column.
+
+### Toml struct
+
+```saqut signature
+struct Toml {
+    tag : TomlKind;
+    payload : string;
+    contents : opt<TomlContents>;
+}
+```
+
+One TOML value: a table, an array or a single value. It may be sent to a thread.
+
+**Fields**
+
+- **tag** (`TomlKind`): used by the module; do not change
+- **payload** (`string`): used by the module; do not change
+- **contents** (`opt<TomlContents>`): used by the module; do not change
+
+#### Toml.isString
+
+```saqut signature
+bool isString()
+```
+
+Says whether the value is a string.
+
+#### Toml.isInt
+
+```saqut signature
+bool isInt()
+```
+
+Says whether the value is an integer.
+
+#### Toml.isDouble
+
+```saqut signature
+bool isDouble()
+```
+
+Says whether the value is a float.
+
+#### Toml.isNumber
+
+```saqut signature
+bool isNumber()
+```
+
+Says whether the value is an integer or a float.
+
+#### Toml.isBool
+
+```saqut signature
+bool isBool()
+```
+
+Says whether the value is a boolean.
+
+#### Toml.isDate
+
+```saqut signature
+bool isDate()
+```
+
+Says whether the value is a date, a time or both.
+
+#### Toml.isArray
+
+```saqut signature
+bool isArray()
+```
+
+Says whether the value is an array.
+
+#### Toml.isTable
+
+```saqut signature
+bool isTable()
+```
+
+Says whether the value is a table.
+
+#### Toml.asString
+
+```saqut signature
+Result<string> asString()
+```
+
+This value as a string.
+
+**Errors**: The value is of another kind.
+
+#### Toml.asBool
+
+```saqut signature
+Result<bool> asBool()
+```
+
+This value as a `bool`.
+
+**Errors**: The value is of another kind.
+
+#### Toml.asInt
+
+```saqut signature
+Result<int> asInt()
+```
+
+This value as a `int`.
+
+**Errors**: The value is of another kind.
+
+#### Toml.asLong
+
+```saqut signature
+Result<long> asLong()
+```
+
+This value as a `long`.
+
+**Errors**: The value is of another kind.
+
+#### Toml.asDouble
+
+```saqut signature
+Result<double> asDouble()
+```
+
+This value as a `double`.
+
+**Errors**: The value is of another kind.
+
+#### Toml.asDate
+
+```saqut signature
+Result<string> asDate()
+```
+
+This value as a date or time, as the file wrote it.
+
+**Errors**: The value is of another kind.
+
+#### Toml.has
+
+```saqut signature
+bool has(name : string)
+```
+
+Says whether the table has the key; `false` if the value is not a table.
+
+**Parameters**
+
+- **name** (`string`): the key
+
+#### Toml.get
+
+```saqut signature
+Result<Toml> get(name : string)
+```
+
+The value of a key. `get("a.b")` asks for a key named `a.b`, not for `b` inside `a`.
+
+**Parameters**
+
+- **name** (`string`): the key
+
+**Errors**: The value is not a table, or the key is missing.
+
+#### Toml.getString
+
+```saqut signature
+Result<string> getString(name : string)
+```
+
+[`Toml.get`](/config/#tomlget) followed by [`Toml.asString`](/config/#tomlasstring).
+
+**Parameters**
+
+- **name** (`string`): the key
+
+**Errors**: The value is not a table, the key is missing, or its value is of another kind.
+
+#### Toml.getBool
+
+```saqut signature
+Result<bool> getBool(name : string)
+```
+
+[`Toml.get`](/config/#tomlget) followed by [`Toml.asBool`](/config/#tomlasbool).
+
+**Parameters**
+
+- **name** (`string`): the key
+
+**Errors**: The value is not a table, the key is missing, or its value is of another kind.
+
+#### Toml.getInt
+
+```saqut signature
+Result<int> getInt(name : string)
+```
+
+[`Toml.get`](/config/#tomlget) followed by [`Toml.asInt`](/config/#tomlasint).
+
+**Parameters**
+
+- **name** (`string`): the key
+
+**Errors**: The value is not a table, the key is missing, or its value is of another kind.
+
+#### Toml.getLong
+
+```saqut signature
+Result<long> getLong(name : string)
+```
+
+[`Toml.get`](/config/#tomlget) followed by [`Toml.asLong`](/config/#tomlaslong).
+
+**Parameters**
+
+- **name** (`string`): the key
+
+**Errors**: The value is not a table, the key is missing, or its value is of another kind.
+
+#### Toml.getDouble
+
+```saqut signature
+Result<double> getDouble(name : string)
+```
+
+[`Toml.get`](/config/#tomlget) followed by [`Toml.asDouble`](/config/#tomlasdouble).
+
+**Parameters**
+
+- **name** (`string`): the key
+
+**Errors**: The value is not a table, the key is missing, or its value is of another kind.
+
+#### Toml.getDate
+
+```saqut signature
+Result<string> getDate(name : string)
+```
+
+[`Toml.get`](/config/#tomlget) followed by [`Toml.asDate`](/config/#tomlasdate).
+
+**Parameters**
+
+- **name** (`string`): the key
+
+**Errors**: The value is not a table, the key is missing, or its value is of another kind.
+
+#### Toml.items
+
+```saqut signature
+Result<Toml[]> items()
+```
+
+The values of an array: its own list, not a copy.
+
+**Errors**: The value is not an array.
+
+#### Toml.keys
+
+```saqut signature
+Result<string[]> keys()
+```
+
+A copy of the keys of a table, in order.
+
+**Errors**: The value is not a table.
+
+#### Toml.count
+
+```saqut signature
+Result<int> count()
+```
+
+The number of items of an array or keys of a table.
+
+**Errors**: The value is neither.
+
+#### Toml.set
+
+```saqut signature
+void set(name : string, value : Toml)
+void set(name : string, value : string)
+void set(name : string, value : int)
+void set(name : string, value : long)
+void set(name : string, value : double)
+void set(name : string, value : bool)
+```
+
+Puts a key into a table.
+
+**Parameters**
+
+- **name** (`string`): the key
+- **value** (`Toml` or `string` or `int` or `long` or `double` or `bool`): a `Toml` or a plain value; it is not copied, so a later change shows in the container
+
+**Errors**: Panics if this value is not a table.
+
+#### Toml.push
+
+```saqut signature
+void push(value : Toml)
+void push(value : string)
+void push(value : int)
+void push(value : long)
+void push(value : double)
+void push(value : bool)
+```
+
+Appends to an array.
+
+**Parameters**
+
+- **value** (`Toml` or `string` or `int` or `long` or `double` or `bool`): a `Toml` or a plain value; it is not copied, so a later change shows in the container
+
+**Errors**: Panics if this value is not an array.
+
+#### Toml.toString
+
+```saqut signature
+Result<string> toString()
+```
+
+The value as TOML text; for a table, plain keys first, then sections.
+
+**Errors**: A string is not UTF-8, the tree is deeper than 512, or the text would pass 100 MB.
+
+### newTomlTable
+
+```saqut signature
+Toml newTomlTable()
+```
+
+An empty table, to build a document.
+
+### newTomlArray
+
+```saqut signature
+Toml newTomlArray()
+```
+
+An empty array.
+
 ## INI
 
 ```saqut title="ini.sqt"
@@ -4261,14 +4796,6 @@ width = 800
 
 Keys before the first `[section]` line are in the section `""`. Names are case sensitive and blanks around names and values are dropped. Lines starting with `;` or `#` are comments. A value may be in single or double quotes to keep its spaces. A repeated key keeps the last value. All values are text; convert numbers with `int.parse`.
 
-Members:
-
-- `Ini newIni()`, `Result<Ini> parseIni(text : string)`
-- `opt<string> get(section : string, key : string)`, `bool has(section : string, key : string)`
-- `string[] sections()`, `string[] keys(section : string)`
-- `void set(section : string, key : string, value : string)`, `void remove(section : string, key : string)`, `void removeSection(section : string)`
-- `Result<string> toString()`<br />writes the settings back; comments and the layout of the original are not kept
-
 ## .env
 
 A **`.env` file** holds environment variables: named values that a program gets from the system (see [sys](/sys/)). It is a usual place for passwords, so keep it out of version control.
@@ -4300,10 +4827,6 @@ DB_HOST = db
 DB_PORT = 5432
 PASSWORD = p#ss $word
 ```
-
-- `Result<EnvEntry[]> parseEnvFile(text : string)`<br />gives the pairs in order. `EnvEntry` comes from `sys` and has `name` and `value`. A line may start with `export`. Nothing is expanded: `$HOME` stays as written.
-
-- `Result<void> loadEnvFile(path : string)`<br />reads a file and sets the variables that are not set yet. What the program was started with wins over the file.
 
 ```saqut title="envload.sqt"
 import { loadEnvFile } from "dotenv";
@@ -4392,25 +4915,6 @@ b
 Ada
 Alan
 ```
-
-Reading:
-
-- `Result<Toml> parseToml(text : string)`
-- `has(name)`, `Result<Toml> get(name)`<br />`get("a.b")` asks for a key named `a.b`, not for `b` inside `a`
-- `getString`, `getBool`, `getInt`, `getLong`, `getDouble`, `getDate`<br />the value of a key, as a `Result`
-- `asString`, `asBool`, `asInt`, `asLong`, `asDouble`, `asDate`<br />this value itself
-- `items()` of an array, `keys()` of a table, `count()` of either
-- `isString`, `isInt`, `isDouble`, `isNumber`, `isBool`, `isDate`, `isArray`, `isTable`
-
-A date or time is kept as the text the file wrote.
-
-Building and writing:
-
-- `Toml newTomlTable()`, `Toml newTomlArray()`
-- `set(name, value)` on a table, `push(value)` on an array; the value is a `Toml`, `string`, `int`, `long`, `double` or `bool`
-- `Result<string> toString()`
-
-`set` on something that is not a table, or `push` on something that is not an array, stops the program with a panic. A value is not copied when added: a later change to it shows in the container.
 
 ```saqut title="tomlbuild.sqt"
 import { newTomlTable, newTomlArray, Toml } from "toml";
@@ -4558,6 +5062,160 @@ Next: [cli](/cli-module/).
 
 **CSV** (comma separated values) is a simple text format for tables: one row per line, commas between the values. Spreadsheet programs can save and open it. The `csv` module reads and writes it.
 
+## Reference
+
+Names need an import from `"csv"`; methods need none. Every value is text: no types are guessed.
+
+### parseCsv
+
+```saqut signature
+Result<Csv> parseCsv(text : string)
+Result<Csv> parseCsv(
+    text : string,
+    separator : string
+)
+```
+
+Reads a table whose first line names the columns. A value in quotes may hold the separator, line breaks and doubled quotes (`""`).
+
+**Parameters**
+
+- **text** (`string`): the CSV text
+- **separator** (`string`): one ASCII character other than `"` and line breaks; the default is `,`
+
+**Errors**: The text is empty or malformed, rows differ in length, or a column name is empty or repeated. The message names the line and column. Another separator than allowed is an error too.
+
+### Csv
+
+```saqut signature
+struct Csv {
+    header : CsvHeader;
+    records : CsvRow[];
+}
+```
+
+A table: column names and rows.
+
+**Fields**
+
+- **header** (`CsvHeader`): used by the module; do not change
+- **records** (`CsvRow[]`): used by the module; do not change
+
+#### Csv.names
+
+```saqut signature
+string[] names()
+```
+
+The column names, in order.
+
+#### Csv.rows
+
+```saqut signature
+CsvRow[] rows()
+```
+
+The rows, without the line of names.
+
+#### Csv.toString
+
+```saqut signature
+string toString()
+```
+
+The table as text: `,` between values, CRLF (two invisible characters) after every line. A value is quoted only when it has to be.
+
+### CsvRow
+
+```saqut signature
+struct CsvRow {
+    header : CsvHeader;
+    fields : string[];
+}
+```
+
+One row: a value for every column.
+
+**Fields**
+
+- **header** (`CsvHeader`): used by the module; do not change
+- **fields** (`string[]`): used by the module; do not change
+
+#### CsvRow.get
+
+```saqut signature
+Result<string> get(name : string)
+```
+
+The value in the column of this name.
+
+**Parameters**
+
+- **name** (`string`): column name
+
+**Errors**: There is no such column.
+
+#### CsvRow.has
+
+```saqut signature
+bool has(name : string)
+```
+
+Says whether there is a column with this name.
+
+**Parameters**
+
+- **name** (`string`): column name
+
+#### CsvRow.values
+
+```saqut signature
+string[] values()
+```
+
+All values of the row, in column order.
+
+### parseCsvRecords
+
+```saqut signature
+Result<string[][]> parseCsvRecords(
+    text : string
+)
+Result<string[][]> parseCsvRecords(
+    text : string,
+    separator : string
+)
+```
+
+Reads a text without a line of names; every line is a row. All rows must have as many fields as the first.
+
+**Parameters**
+
+- **text** (`string`): the CSV text
+- **separator** (`string`): one ASCII character other than `"` and line breaks; the default is `,`
+
+**Errors**: The text is empty or malformed, or rows differ in length.
+
+### newCsv
+
+```saqut signature
+Result<Csv> newCsv(
+    names : string[],
+    rows : string[][]
+)
+```
+
+Makes a table from column names and rows, to be written with [`Csv.toString`](/csv/#csvtostring).
+
+**Parameters**
+
+- **names** (`string[]`): column names
+- **rows** (`string[][]`): the rows of values
+
+**Errors**: No column, an empty or repeated name, or a row with another number of values.
+
+## First example
+
 ```saqut title="first.sqt"
 import { parseCsv, Csv, CsvRow } from "csv";
 
@@ -4585,24 +5243,6 @@ Kim lives in Izmir
 The first line holds the column names. `rows` gives the other lines, and `get` finds a value by its column name.
 
 ## Reading
-
-- `Result<Csv> parseCsv(text : string)`<br />a table whose first line names the columns
-- `Result<Csv> parseCsv(text : string, separator : string)`<br />the same with another separator: one ASCII character other than `"` and line breaks
-- `Result<string[][]> parseCsvRecords(text : string)`<br />a text without a line of names; every line is a row
-- `Result<string[][]> parseCsvRecords(text : string, separator : string)`<br />the same with another separator
-
-A value in quotes may hold the separator, line breaks and quotes written twice (`""`). Every value is text; no types are guessed, so convert with [`int.parse`](/errors/) and similar.
-
-A `Csv` has:
-
-- `string[] names()`<br />the column names
-- `CsvRow[] rows()`<br />the rows without the line of names
-
-A `CsvRow` has:
-
-- `Result<string> get(name : string)`<br />the value in this column; an error when there is no such column
-- `bool has(name : string)`<br />is there a column with this name
-- `string[] values()`<br />all values, in column order
 
 ```saqut title="row.sqt"
 import { parseCsv, Csv, CsvRow } from "csv";
@@ -4661,11 +5301,6 @@ a + b
 ```
 
 ## Writing
-
-- `Result<Csv> newCsv(names : string[], rows : string[][])`<br />a table from column names and rows
-- `string toString()`<br />the table as text
-
-A value is put in quotes only when it has to be. Every line ends with CR and LF, two invisible characters that the CSV standard uses.
 
 ```saqut title="write.sqt"
 import { newCsv, Csv } from "csv";
@@ -5187,12 +5822,176 @@ The extension talks to `saqut lsp` (language server) and `saqut dap` (debugger).
 
 ## /encoding/
 
-Files and streams carry bytes. An **encoding** says which bytes stand for which letters. Both modules have the same two functions:
-
-- `byte[] encode(text : string)`<br />text to bytes
-- `Result<string> decode(data : byte[])`<br />bytes to text; an error if the bytes are not valid
+Files and streams carry bytes. An **encoding** says which bytes stand for which letters.
 
 Nothing is converted behind your back: you choose the encoding and call it.
+
+## Reference
+
+Import `encode` and `decode` from `"utf8"` or `"latin1"`; both have the same names.
+These names need an import from `"encoding"`.
+
+### encode
+
+```saqut signature
+byte[] encode(text : string)
+byte[] encode(text : string)
+```
+
+Turns text into bytes.
+
+**Parameters**
+
+- **text** (`string`): the text
+
+**Errors**: `latin1` panics for a letter above U+00FF, which Latin-1 does not have.
+
+### decode
+
+```saqut signature
+Result<string> decode(data : byte[])
+Result<string> decode(data : byte[])
+```
+
+Turns bytes into text.
+
+**Parameters**
+
+- **data** (`byte[]`): the bytes
+
+**Errors**: `utf8`: the bytes are not valid UTF-8; the message says where. `latin1` accepts every byte.
+
+### base64Encode
+
+```saqut signature
+string base64Encode(data : byte[])
+```
+
+Writes bytes as base64 (letters, digits, `+`, `/`, `=`), without line breaks.
+
+**Parameters**
+
+- **data** (`byte[]`): the bytes
+
+### base64Decode
+
+```saqut signature
+Result<byte[]> base64Decode(text : string)
+```
+
+Reads padded base64 back to bytes.
+
+**Parameters**
+
+- **text** (`string`): the text
+
+**Errors**: White space, line breaks, wrong length or padding, or another character.
+
+### base64UrlEncode
+
+```saqut signature
+string base64UrlEncode(data : byte[])
+```
+
+The form for addresses and file names: `-` and `_`, no `=`.
+
+**Parameters**
+
+- **data** (`byte[]`): the bytes
+
+### base64UrlDecode
+
+```saqut signature
+Result<byte[]> base64UrlDecode(
+    text : string
+)
+```
+
+Reads that form, with or without `=`.
+
+**Parameters**
+
+- **text** (`string`): the text
+
+**Errors**: As strict as [`base64Decode`](/encoding/#base64decode).
+
+### hexEncode
+
+```saqut signature
+string hexEncode(data : byte[])
+```
+
+Two lower case hexadecimal digits for every byte.
+
+**Parameters**
+
+- **data** (`byte[]`): the bytes
+
+### hexDecode
+
+```saqut signature
+Result<byte[]> hexDecode(text : string)
+```
+
+Pairs of hexadecimal digits back to bytes.
+
+**Parameters**
+
+- **text** (`string`): the text
+
+**Errors**: An odd number of digits or another character, also a space or `0x`.
+
+### urlEncode
+
+```saqut signature
+string urlEncode(text : string)
+```
+
+Text for one part of a web address; a space becomes `%20`.
+
+**Parameters**
+
+- **text** (`string`): the text
+
+### urlDecode
+
+```saqut signature
+Result<string> urlDecode(text : string)
+```
+
+Turns `%XX` back into bytes; `+` stays `+`.
+
+**Parameters**
+
+- **text** (`string`): the text
+
+**Errors**: A `%` without two hexadecimal digits, or a result that is not UTF-8.
+
+### htmlEscape
+
+```saqut signature
+string htmlEscape(text : string)
+```
+
+Rewrites `& < > " '` so that a web page shows them as text.
+
+**Parameters**
+
+- **text** (`string`): the text
+
+### htmlUnescape
+
+```saqut signature
+string htmlUnescape(text : string)
+```
+
+The reverse, also numeric references such as `&#39;`; unknown names stay.
+
+**Parameters**
+
+- **text** (`string`): the text
+
+## First example
 
 ```saqut title="use.sqt"
 import { encode, decode } from "utf8";
@@ -5253,19 +6052,6 @@ panic: character does not fit in Latin-1
 ## The encoding module: base64, hex, URL and HTML
 
 Sometimes bytes or text must go where only some characters are allowed. The `encoding` module converts between the forms.
-
-| Signature | What it gives |
-|---|---|
-| `string base64Encode(data : byte[])` | **base64**: bytes written with letters, digits, `+`, `/` and `=` |
-| `Result<byte[]> base64Decode(text : string)` | back to bytes; spaces, line breaks and wrong padding are errors |
-| `string base64UrlEncode(data : byte[])` | the form for addresses and file names: `-` and `_`, no `=` |
-| `Result<byte[]> base64UrlDecode(text : string)` | back to bytes, with or without `=` |
-| `string hexEncode(data : byte[])` | two lower case hexadecimal digits for each byte |
-| `Result<byte[]> hexDecode(text : string)` | back to bytes; an odd number of digits or another character is an error |
-| `string urlEncode(text : string)` | text for one part of a web address; a space becomes `%20` |
-| `Result<string> urlDecode(text : string)` | back to text; `+` stays `+` |
-| `string htmlEscape(text : string)` | `& < > " '` written so that a web page shows them as text |
-| `string htmlUnescape(text : string)` | the reverse; unknown names stay as they are |
 
 ```saqut title="base.sqt"
 import { base64Encode, base64Decode, base64UrlEncode, base64UrlDecode, hexEncode, hexDecode } from "encoding";
@@ -7807,6 +8593,184 @@ Next: [your first program](/hello-world/).
 
 A **hash function** turns any amount of bytes into a short value of fixed size, called a hash or **digest**. The same bytes always give the same digest, and a small change gives a completely different one. The `hash` module has these functions.
 
+## Reference
+
+Every name needs an import from `"hash"`; methods need none.
+
+### sha256
+
+```saqut signature
+byte[] sha256(data : byte[])
+```
+
+The 32 byte SHA-256 digest, the usual choice.
+
+**Parameters**
+
+- **data** (`byte[]`): the bytes to hash
+
+### sha512
+
+```saqut signature
+byte[] sha512(data : byte[])
+```
+
+The 64 byte SHA-512 digest.
+
+**Parameters**
+
+- **data** (`byte[]`): the bytes to hash
+
+### hmacSha256
+
+```saqut signature
+byte[] hmacSha256(
+    key : byte[],
+    data : byte[]
+)
+```
+
+32 byte HMAC-SHA-256 of the data under the key.
+
+**Parameters**
+
+- **key** (`byte[]`): the secret key
+- **data** (`byte[]`): the message
+
+### hmacSha512
+
+```saqut signature
+byte[] hmacSha512(
+    key : byte[],
+    data : byte[]
+)
+```
+
+64 byte HMAC-SHA-512 of the data under the key.
+
+**Parameters**
+
+- **key** (`byte[]`): the secret key
+- **data** (`byte[]`): the message
+
+### constantTimeEquals
+
+```saqut signature
+bool constantTimeEquals(
+    a : byte[],
+    b : byte[]
+)
+```
+
+Says whether two byte arrays are equal; the time does not depend on where they differ. Different lengths give `false` at once.
+
+**Parameters**
+
+- **a** (`byte[]`): first
+- **b** (`byte[]`): second
+
+### newSha256
+
+```saqut signature
+Sha256 newSha256()
+```
+
+An empty SHA-256.
+
+### Sha256 struct
+
+```saqut signature
+struct Sha256 {
+    state : uint[];
+    constants : uint[];
+    words : uint[];
+    block : byte[];
+    filled : int;
+    total : ulong;
+}
+```
+
+A SHA-256 fed piece by piece, for data that does not fit into memory.
+
+**Fields**
+
+- **state** (`uint[]`): used by the module; do not change
+- **constants** (`uint[]`): used by the module; do not change
+- **words** (`uint[]`): used by the module; do not change
+- **block** (`byte[]`): used by the module; do not change
+- **filled** (`int`): used by the module; do not change
+- **total** (`ulong`): used by the module; do not change
+
+#### Sha256.update
+
+```saqut signature
+void update(data : byte[])
+```
+
+Adds the next bytes; you may change the array afterwards.
+
+**Parameters**
+
+- **data** (`byte[]`): the bytes to hash
+
+#### Sha256.digest
+
+```saqut signature
+byte[] digest()
+```
+
+The 32 byte digest of everything added so far; you can add more afterwards.
+
+### crc32
+
+```saqut signature
+uint crc32(data : byte[])
+```
+
+The CRC-32 of zlib, gzip and PNG: finds accidental damage, not tampering.
+
+**Parameters**
+
+- **data** (`byte[]`): the bytes to hash
+
+### fnv1a
+
+```saqut signature
+ulong fnv1a(data : byte[])
+```
+
+A fast 64 bit hash for hash tables; not for security.
+
+**Parameters**
+
+- **data** (`byte[]`): the bytes to hash
+
+### md5
+
+```saqut signature
+byte[] md5(data : byte[])
+```
+
+16 byte digest, for old formats only: collisions are easy to make.
+
+**Parameters**
+
+- **data** (`byte[]`): the bytes to hash
+
+### sha1
+
+```saqut signature
+byte[] sha1(data : byte[])
+```
+
+20 byte digest, for old formats only: collisions are practical.
+
+**Parameters**
+
+- **data** (`byte[]`): the bytes to hash
+
+## First example
+
 ```saqut title="first.sqt"
 import { sha256 } from "hash";
 import { hexEncode } from "encoding";
@@ -7825,15 +8789,6 @@ int main() {
 `"hello" as byte[]` gives the bytes of the text. [`hexEncode`](/encoding/) writes the 32 bytes of the digest as letters and digits.
 
 ## Which one
-
-| Function | Result | For |
-|---|---|---|
-| `uint crc32(data : byte[])` | 32 bit number | finding accidental damage (zlib, gzip, PNG) |
-| `ulong fnv1a(data : byte[])` | 64 bit number | hash tables |
-| `byte[] md5(data : byte[])` | 16 bytes | old formats only |
-| `byte[] sha1(data : byte[])` | 20 bytes | old formats only |
-| `byte[] sha256(data : byte[])` | 32 bytes | the usual choice |
-| `byte[] sha512(data : byte[])` | 64 bytes | |
 
 `crc32`, `fnv1a`, `md5` and `sha1` do not protect against someone who wants to fool you.
 
@@ -7864,11 +8819,6 @@ aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d
 
 ## Large data, piece by piece
 
-- `struct Sha256`
-- `Sha256 newSha256()`<br />an empty SHA-256
-- `void update(data : byte[])`<br />adds the next bytes
-- `byte[] digest()`<br />the digest of everything added so far; you can add more afterwards
-
 ```saqut title="pieces.sqt"
 import { sha256, newSha256, Sha256 } from "hash";
 import { hexEncode } from "encoding";
@@ -7894,10 +8844,6 @@ The repository's `examples/sha256sum.sqt` uses this to hash files that are read 
 ## Proving who sent it: HMAC
 
 An **HMAC** is a digest made with a secret key. Someone who knows the key can check that a message was made by another holder of the key and was not changed.
-
-- `byte[] hmacSha256(key : byte[], data : byte[])`<br />32 bytes
-- `byte[] hmacSha512(key : byte[], data : byte[])`<br />64 bytes
-- `bool constantTimeEquals(a : byte[], b : byte[])`<br />are the bytes the same; the time does not depend on where they differ
 
 Compare such codes with `constantTimeEquals`. An ordinary comparison stops at the first difference, and the time it takes can tell an attacker how much was right. Make keys with [`secureBytes`](/random/).
 
@@ -11088,6 +12034,168 @@ Next: [common thread mistakes](/thread-mistakes/).
 
 A **log** is the list of messages a program writes about what it is doing. The `log` module puts the time and a **level** in front of each one. A level says how serious it is: `Debug`, `Info`, `Warn`, `Error`.
 
+## Reference
+
+`LogLevel`, `Logger`, `newLogger` and `logToFile` need an import from `"log"`; methods need none. A line that cannot be written to the file goes to standard error with the reason, and the program continues.
+
+### newLogger
+
+```saqut signature
+Logger newLogger(level : LogLevel)
+```
+
+A logger to standard error. The level word is colored when standard error is a terminal and `NO_COLOR` is not set.
+
+**Parameters**
+
+- **level** (`LogLevel`): lines below it are dropped
+
+### logToFile
+
+```saqut signature
+Result<Logger> logToFile(path : string)
+Result<Logger> logToFile(
+    path : string,
+    level : LogLevel
+)
+```
+
+A logger that appends to a file, creating it; without colors.
+
+**Parameters**
+
+- **path** (`string`): the file
+- **level** (`LogLevel`): the default is `Info`
+
+**Errors**: The file cannot be opened.
+
+### Logger
+
+```saqut signature
+struct Logger {
+    level : LogLevel;
+    fields : string;
+    file : opt<File>;
+    colored : bool;
+}
+```
+
+Where lines go and from which level. It may be sent to a thread.
+
+**Fields**
+
+- **level** (`LogLevel`): the lowest level written
+- **fields** (`string`): the text [`Logger.with`](/log/#loggerwith) collected
+- **file** (`opt<File>`): the file, `null` for standard error
+- **colored** (`bool`): whether the level word is colored
+
+#### Logger.with
+
+```saqut signature
+Logger with(key : string, value : string)
+Logger with(key : string, value : int)
+Logger with(key : string, value : long)
+Logger with(key : string, value : double)
+Logger with(key : string, value : bool)
+```
+
+A new logger whose lines end with `key=value`; the old one does not change.
+
+**Parameters**
+
+- **key** (`string`): field name
+- **value** (`string` or `int` or `long` or `double` or `bool`): field value
+
+#### Logger.debug
+
+```saqut signature
+void debug(message : string)
+```
+
+Writes one line at level `Debug`; nothing if the logger starts higher.
+
+**Parameters**
+
+- **message** (`string`): the text of the line
+
+#### Logger.info
+
+```saqut signature
+void info(message : string)
+```
+
+Writes one line at level `Info`; nothing if the logger starts higher.
+
+**Parameters**
+
+- **message** (`string`): the text of the line
+
+#### Logger.warn
+
+```saqut signature
+void warn(message : string)
+```
+
+Writes one line at level `Warn`; nothing if the logger starts higher.
+
+**Parameters**
+
+- **message** (`string`): the text of the line
+
+#### Logger.error
+
+```saqut signature
+void error(message : string)
+```
+
+Writes one line at level `Error`; nothing if the logger starts higher.
+
+**Parameters**
+
+- **message** (`string`): the text of the line
+
+#### Logger.isEnabled
+
+```saqut signature
+bool isEnabled(level : LogLevel)
+```
+
+Says whether a line of this level would be written; use it to skip useless work.
+
+**Parameters**
+
+- **level** (`LogLevel`): the level
+
+#### Logger.close
+
+```saqut signature
+void close()
+```
+
+Closes the file of this logger and of those made from it with `with`; standard error stays open.
+
+### LogLevel
+
+```saqut signature
+enum LogLevel {
+    Debug,
+    Info,
+    Warn,
+    Error
+}
+```
+
+How serious a line is.
+
+**Values**
+
+- **Debug**: details
+- **Info**: normal events
+- **Warn**: something odd
+- **Error**: a failure
+
+## First example
+
 ```saqut fragment title="first.sqt"
 import { newLogger, Logger, LogLevel } from "log";
 
@@ -11118,18 +12226,6 @@ The time is in UTC and differs on every run.
 - `with(key, value)` returns a new logger whose lines end with `key=value`. The old logger does not change. The value can be a `string`, `int`, `long`, `double` or `bool`.
 
 The level word is colored when standard error is a terminal and `NO_COLOR` is not set.
-
-## Members
-
-- `Logger newLogger(level : LogLevel)`
-- `Result<Logger> logToFile(path : string)`<br />appends to a file, creating it; from `Info`, without colors
-- `Result<Logger> logToFile(path : string, level : LogLevel)`
-- `Logger with(key : string, value : ...)`
-- `void debug(message : string)`, `void info(...)`, `void warn(...)`, `void error(...)`
-- `bool isEnabled(level : LogLevel)`<br />would a line of this level be written? Use it to skip work nobody will see
-- `void close()`<br />closes the file of the logger (and of loggers made from it with `with`); standard error stays open
-
-`LogLevel` is an [enum](/enums/) with `Debug`, `Info`, `Warn` and `Error`. `Logger` is a [struct](/structs/) with `level`, `fields`, `file` and `colored`.
 
 ## Writing to a file
 
@@ -13010,6 +14106,60 @@ int main() {
 
 Functions for the [cycle collector](/memory/#cycles). Most programs never need them.
 
+## Reference
+
+Every name needs an import from `"memory"`. None returns an error.
+
+### collectCycles
+
+```saqut signature
+long collectCycles()
+```
+
+Frees every unreachable cycle now.
+
+**Returns**: The number of objects and arrays freed; strings are not counted.
+
+### setCycleMode
+
+```saqut signature
+void setCycleMode(mode : int)
+```
+
+Chooses when the collector runs.
+
+**Parameters**
+
+- **mode** (`int`): 0 automatic (default), 1 only when asked, 2 never (cycles leak)
+
+### CycleStats struct
+
+```saqut signature
+struct CycleStats {
+    candidates : long;
+    collected : long;
+    runs : long;
+}
+```
+
+What the collector did so far.
+
+**Fields**
+
+- **candidates** (`long`): candidates registered
+- **collected** (`long`): objects collected
+- **runs** (`long`): collections run
+
+### cycleStats
+
+```saqut signature
+CycleStats cycleStats()
+```
+
+Gives these numbers.
+
+## First example
+
 ```saqut title="first.sqt"
 import { collectCycles, setCycleMode, cycleStats, CycleStats } from "memory";
 
@@ -13038,12 +14188,6 @@ int main() {
 1
 1
 ```
-
-| Signature | What it does |
-|---|---|
-| `long collectCycles()` | frees every unreachable cycle now; returns the number of objects and arrays freed |
-| `void setCycleMode(mode : int)` | 0 automatic (default), 1 only when asked, 2 never (cycles leak) |
-| `CycleStats cycleStats()` | `candidates`, `collected` and `runs`, all `long` |
 
 None of them returns an error.
 
@@ -16788,10 +17932,43 @@ Next: [locks and atomics](/locks/).
 
 ## /serialize/
 
-To **serialize** a value is to turn it into bytes, so that it can be kept in a file. To **deserialize** is to read the value back from those bytes. The `serialize` module has these two functions:
+To **serialize** a value is to turn it into bytes, so that it can be kept in a file. To **deserialize** is to read the value back from those bytes.
 
-- `byte[] serialize<T : Serializable>(value : T)`<br />the value as compact bytes
-- `Result<T> deserialize<T : Serializable>(data : byte[])`<br />the value the bytes hold; any other bytes are an error
+## Reference
+
+Both names need an import from `"serialize"`. The type must be `Serializable`: see [What can be serialized](/serialize/#what-can-be-serialized).
+
+### serialize
+
+```saqut signature
+byte[] serialize<T : Serializable>(
+    value : T
+)
+```
+
+The value as compact bytes. A struct or array reached twice is written once; cycles are kept.
+
+**Parameters**
+
+- **value** (`T`): the value
+
+### deserialize
+
+```saqut signature
+Result<T> deserialize<T : Serializable>(
+    data : byte[]
+)
+```
+
+Reads the value back. You write the type: `deserialize<City>(data)`.
+
+**Parameters**
+
+- **data** (`byte[]`): bytes from [`serialize`](/serialize/#serialize)
+
+**Errors**: The bytes are damaged or were written from another type.
+
+## First example
 
 ```saqut title="first.sqt"
 import { serialize, deserialize } from "serialize";
@@ -21911,6 +23088,185 @@ Next: [for loop](/for-loop/).
 
 **XML** is a text format made of **elements**. An element has a name, written as a tag like `<note>`, may have **attributes** like `to="Ada"`, and holds text and other elements. The `xml` module reads and writes it.
 
+## Reference
+
+`parseXml`, `newXmlNode` and the type names need an import from `"xml"`; methods need none.
+
+### parseXml
+
+```saqut signature
+Result<XmlNode> parseXml(text : string)
+```
+
+Gives the outermost element of a document.
+
+**Parameters**
+
+- **text** (`string`): the XML text
+
+**Errors**: The text is not well formed, has a DOCTYPE or nests deeper than 512; the message names line and column.
+
+### XmlNode
+
+```saqut signature
+struct XmlNode {
+    name : string;
+    attributes : XmlAttribute[];
+    content : XmlPart[];
+}
+```
+
+An element. Comments, processing instructions and the XML declaration are not kept.
+
+**Fields**
+
+- **name** (`string`): the tag name
+- **attributes** (`XmlAttribute[]`): its attributes
+- **content** (`XmlPart[]`): text and elements, in order
+
+#### XmlNode.children
+
+```saqut signature
+XmlNode[] children()
+XmlNode[] children(name : string)
+```
+
+The child elements in order, only direct ones; with `name`, only those of this name.
+
+**Parameters**
+
+- **name** (`string`): element name
+
+#### XmlNode.child
+
+```saqut signature
+Result<XmlNode> child(name : string)
+```
+
+The one child of this name.
+
+**Parameters**
+
+- **name** (`string`): element name
+
+**Errors**: There is none, or more than one.
+
+#### XmlNode.attribute
+
+```saqut signature
+opt<string> attribute(name : string)
+```
+
+The value of an attribute, or `null`.
+
+**Parameters**
+
+- **name** (`string`): attribute name
+
+#### XmlNode.text
+
+```saqut signature
+string text()
+```
+
+All text in the element and below, white space included. A tree made to contain itself never ends.
+
+#### XmlNode.setAttribute
+
+```saqut signature
+void setAttribute(
+    name : string,
+    value : string
+)
+```
+
+Adds an attribute or changes its value.
+
+**Parameters**
+
+- **name** (`string`): attribute name
+- **value** (`string`): its value
+
+#### XmlNode.addText
+
+```saqut signature
+void addText(text : string)
+```
+
+Puts text at the end of the content; empty text adds nothing.
+
+**Parameters**
+
+- **text** (`string`): the text
+
+#### XmlNode.addChild
+
+```saqut signature
+void addChild(child : XmlNode)
+```
+
+Puts an element at the end: the element itself, not a copy.
+
+**Parameters**
+
+- **child** (`XmlNode`): the element
+
+#### XmlNode.toString
+
+```saqut signature
+Result<string> toString()
+```
+
+The element as XML, without a declaration or added white space.
+
+**Errors**: A bad name or character, invalid UTF-8, a repeated attribute or nesting over 512.
+
+### newXmlNode
+
+```saqut signature
+XmlNode newXmlNode(name : string)
+```
+
+An element with no attributes and no content. The name is checked by [`XmlNode.toString`](/xml/#xmlnodetostring).
+
+**Parameters**
+
+- **name** (`string`): element name
+
+### XmlPart
+
+```saqut signature
+struct XmlPart {
+    text : string;
+    element : opt<XmlNode>;
+}
+```
+
+One piece of the content: a child element or a run of text.
+
+**Fields**
+
+- **text** (`string`): the text
+- **element** (`opt<XmlNode>`): the element; `null` for text
+
+### XmlAttribute
+
+```saqut signature
+struct XmlAttribute {
+    name : string;
+    value : string;
+}
+```
+
+One attribute of an element.
+
+**Fields**
+
+- **name** (`string`): its name
+- **value** (`string`): its value
+
+## First example
+
 ```saqut title="first.sqt"
 import { parseXml, XmlNode } from "xml";
 
@@ -21939,24 +23295,6 @@ See you
 `parseXml` gives the outermost element. `attribute` gives `null` when there is no such attribute, so `??` supplies another value. `child` finds the one inner element with a name.
 
 ## Reading
-
-- `Result<XmlNode> parseXml(text : string)`<br />the outermost element; the error says the line, the column and what was expected
-
-Members of `XmlNode`:
-
-- `XmlNode[] children()`<br />the inner elements, in order
-- `XmlNode[] children(name : string)`<br />those with this name; only direct children, not deeper ones
-- `Result<XmlNode> child(name : string)`<br />exactly one child of this name; none and several are errors
-- `opt<string> attribute(name : string)`<br />the value of an attribute, or `null`
-- `string text()`<br />all the text in the element and below, white space included
-
-The types, whose fields you can read directly:
-
-- `struct XmlNode { name : string; attributes : XmlAttribute[]; content : XmlPart[]; }`
-- `struct XmlAttribute { name : string; value : string; }`
-- `struct XmlPart { text : string; element : opt<XmlNode>; }`<br />one piece of the content: a child element, or a run of text (then `element` is `null`)
-
-Comments are not kept.
 
 ```saqut title="walk.sqt"
 import { parseXml, XmlNode, XmlPart, XmlAttribute } from "xml";
@@ -22001,12 +23339,6 @@ element: other
 ```
 
 ## Building and writing
-
-- `XmlNode newXmlNode(name : string)`<br />an element with nothing in it
-- `void setAttribute(name : string, value : string)`<br />adds an attribute or changes its value
-- `void addText(text : string)`<br />text at the end of the content
-- `void addChild(child : XmlNode)`<br />an element at the end; the element itself, not a copy
-- `Result<string> toString()`<br />the element as XML, without added white space
 
 `toString` replaces characters such as `<` and `&` with their XML forms, so you write text as it is.
 
@@ -26535,6 +27867,541 @@ Programlar ayarlarını (port, ad, yol) kodu değiştirmeden değiştirilebilsin
 
 Üçü de `string` ayrıştırır. Dosyayı önce [`fs`](/tr/fs/) ve [`utf8`](/tr/encoding/) ile okuyun. Yanlışlar [`Result`](/tr/errors/) hatası olarak döner.
 
+## Başvuru
+
+`loadEnvFile` ve `parseEnvFile` `"dotenv"`'den, INI adları `"ini"`'den, TOML adları `"toml"`'dan import edilir. Metotlar import istemez.
+
+### parseIni
+
+```saqut signature
+Result<Ini> parseIni(text : string)
+```
+
+INI metnini okur. Biçim [INI](/tr/config/#ini) bölümünde anlatılır.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+**Hatalar**: Bir satır bozuktur ya da metinde sıfır bayt vardır; ileti satır ve sütunu söyler.
+
+### Ini struct
+
+```saqut signature
+struct Ini {
+    sections : IniNames;
+    contents : IniSection[];
+}
+```
+
+Ayarlar: metin değerli anahtarlardan oluşan adlı bölümler. Bir thread'e gönderilebilir.
+
+**Alanlar**
+
+- **sections** (`IniNames`): modülün kendi alanı; değiştirmeyin
+- **contents** (`IniSection[]`): modülün kendi alanı; değiştirmeyin
+
+#### Ini.get
+
+```saqut signature
+opt<string> get(
+    section : string,
+    key : string
+)
+```
+
+Anahtarın değeri ya da `null`.
+
+**Parametreler**
+
+- **section** (`string`): bölüm adı; ilk bölümden önceki anahtarlar için `""`
+- **key** (`string`): anahtar adı
+
+#### Ini.has
+
+```saqut signature
+bool has(section : string, key : string)
+```
+
+Anahtarın olup olmadığını söyler.
+
+**Parametreler**
+
+- **section** (`string`): bölüm adı; ilk bölümden önceki anahtarlar için `""`
+- **key** (`string`): anahtar adı
+
+#### Ini.sections
+
+```saqut signature
+string[] sections()
+```
+
+Bölüm adları, sırayla.
+
+#### Ini.keys
+
+```saqut signature
+string[] keys(section : string)
+```
+
+Bölümün anahtarları, sırayla; bölüm yoksa boş.
+
+**Parametreler**
+
+- **section** (`string`): bölüm adı; ilk bölümden önceki anahtarlar için `""`
+
+#### Ini.set
+
+```saqut signature
+void set(
+    section : string,
+    key : string,
+    value : string
+)
+```
+
+Değer atar; gerekirse bölüm eklenir.
+
+**Parametreler**
+
+- **section** (`string`): bölüm adı; ilk bölümden önceki anahtarlar için `""`
+- **key** (`string`): anahtar adı
+- **value** (`string`): değer
+
+#### Ini.remove
+
+```saqut signature
+void remove(section : string, key : string)
+```
+
+Varsa anahtarı siler; bölüm kalır.
+
+**Parametreler**
+
+- **section** (`string`): bölüm adı; ilk bölümden önceki anahtarlar için `""`
+- **key** (`string`): anahtar adı
+
+#### Ini.removeSection
+
+```saqut signature
+void removeSection(section : string)
+```
+
+Varsa bölümü anahtarlarıyla siler.
+
+**Parametreler**
+
+- **section** (`string`): bölüm adı; ilk bölümden önceki anahtarlar için `""`
+
+#### Ini.toString
+
+```saqut signature
+Result<string> toString()
+```
+
+Ayarları metin yapar; özgün metnin yorumları ve düzeni korunmaz.
+
+**Hatalar**: Programın koyduğu bir ad ya da değer yazılamaz.
+
+### newIni
+
+```saqut signature
+Ini newIni()
+```
+
+Boş ayarlar.
+
+### loadEnvFile
+
+```saqut signature
+Result<void> loadEnvFile(path : string)
+```
+
+Dosyayı okur ve ortamda henüz olmayan değişkenleri ayarlar: programın başlatıldığı değer üstündür. Yinelenen adda son satır geçerlidir.
+
+**Parametreler**
+
+- **path** (`string`): dosya yolu
+
+**Hatalar**: Dosya okunamaz ya da hatalıdır; o zaman hiçbir şey ayarlanmaz.
+
+### parseEnvFile
+
+```saqut signature
+Result<EnvEntry[]> parseEnvFile(
+    text : string
+)
+```
+
+`.env` metnindeki çiftleri sırayla, tekrarlarla verir. Ad ASCII harf, rakam ve `_` içerir, rakamla başlamaz. Satır `export` ile başlayabilir. Hiçbir şey genişletilmez: `$HOME` yazıldığı gibi kalır. `EnvEntry` [`sys`](/tr/sys/#enventry) modülündendir.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+**Hatalar**: Bir satır bozuktur ya da metinde sıfır bayt vardır; ileti satır ve sütunu söyler.
+
+### parseToml
+
+```saqut signature
+Result<Toml> parseToml(text : string)
+```
+
+TOML 1.0.0 metnini katı biçimde okur ve tablosunu verir.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+**Hatalar**: Sözdizimi hatası, iki kez tanımlanan anahtar, 64 biti aşan sayı, olmayan tarih, 512'den derin iç içelik ya da UTF-8 olmayan metin. İleti satır ve sütunu söyler.
+
+### Toml struct
+
+```saqut signature
+struct Toml {
+    tag : TomlKind;
+    payload : string;
+    contents : opt<TomlContents>;
+}
+```
+
+Tek bir TOML değeri: tablo, dizi ya da tekil değer. Bir thread'e gönderilebilir.
+
+**Alanlar**
+
+- **tag** (`TomlKind`): modülün kendi alanı; değiştirmeyin
+- **payload** (`string`): modülün kendi alanı; değiştirmeyin
+- **contents** (`opt<TomlContents>`): modülün kendi alanı; değiştirmeyin
+
+#### Toml.isString
+
+```saqut signature
+bool isString()
+```
+
+Değerin metin olup olmadığını söyler.
+
+#### Toml.isInt
+
+```saqut signature
+bool isInt()
+```
+
+Değerin tam sayı olup olmadığını söyler.
+
+#### Toml.isDouble
+
+```saqut signature
+bool isDouble()
+```
+
+Değerin ondalıklı sayı olup olmadığını söyler.
+
+#### Toml.isNumber
+
+```saqut signature
+bool isNumber()
+```
+
+Değerin tam ya da ondalıklı sayı olup olmadığını söyler.
+
+#### Toml.isBool
+
+```saqut signature
+bool isBool()
+```
+
+Değerin mantıksal değer olup olmadığını söyler.
+
+#### Toml.isDate
+
+```saqut signature
+bool isDate()
+```
+
+Değerin tarih, saat ya da ikisi olup olmadığını söyler.
+
+#### Toml.isArray
+
+```saqut signature
+bool isArray()
+```
+
+Değerin dizi olup olmadığını söyler.
+
+#### Toml.isTable
+
+```saqut signature
+bool isTable()
+```
+
+Değerin tablo olup olmadığını söyler.
+
+#### Toml.asString
+
+```saqut signature
+Result<string> asString()
+```
+
+Bu değer, metin olarak.
+
+**Hatalar**: Değer başka türdendir.
+
+#### Toml.asBool
+
+```saqut signature
+Result<bool> asBool()
+```
+
+Bu değer, `bool` olarak.
+
+**Hatalar**: Değer başka türdendir.
+
+#### Toml.asInt
+
+```saqut signature
+Result<int> asInt()
+```
+
+Bu değer, `int` olarak.
+
+**Hatalar**: Değer başka türdendir.
+
+#### Toml.asLong
+
+```saqut signature
+Result<long> asLong()
+```
+
+Bu değer, `long` olarak.
+
+**Hatalar**: Değer başka türdendir.
+
+#### Toml.asDouble
+
+```saqut signature
+Result<double> asDouble()
+```
+
+Bu değer, `double` olarak.
+
+**Hatalar**: Değer başka türdendir.
+
+#### Toml.asDate
+
+```saqut signature
+Result<string> asDate()
+```
+
+Bu değer, tarih ya da saat, dosyada yazıldığı gibi olarak.
+
+**Hatalar**: Değer başka türdendir.
+
+#### Toml.has
+
+```saqut signature
+bool has(name : string)
+```
+
+Tabloda anahtar olup olmadığını söyler; değer tablo değilse `false`.
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+
+#### Toml.get
+
+```saqut signature
+Result<Toml> get(name : string)
+```
+
+Anahtarın değeri. `get("a.b")`, `a` içindeki `b`'yi değil `a.b` adlı anahtarı ister.
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+
+**Hatalar**: Değer tablo değildir ya da anahtar yoktur.
+
+#### Toml.getString
+
+```saqut signature
+Result<string> getString(name : string)
+```
+
+[`Toml.get`](/tr/config/#tomlget) ve ardından [`Toml.asString`](/tr/config/#tomlasstring).
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+
+**Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+#### Toml.getBool
+
+```saqut signature
+Result<bool> getBool(name : string)
+```
+
+[`Toml.get`](/tr/config/#tomlget) ve ardından [`Toml.asBool`](/tr/config/#tomlasbool).
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+
+**Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+#### Toml.getInt
+
+```saqut signature
+Result<int> getInt(name : string)
+```
+
+[`Toml.get`](/tr/config/#tomlget) ve ardından [`Toml.asInt`](/tr/config/#tomlasint).
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+
+**Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+#### Toml.getLong
+
+```saqut signature
+Result<long> getLong(name : string)
+```
+
+[`Toml.get`](/tr/config/#tomlget) ve ardından [`Toml.asLong`](/tr/config/#tomlaslong).
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+
+**Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+#### Toml.getDouble
+
+```saqut signature
+Result<double> getDouble(name : string)
+```
+
+[`Toml.get`](/tr/config/#tomlget) ve ardından [`Toml.asDouble`](/tr/config/#tomlasdouble).
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+
+**Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+#### Toml.getDate
+
+```saqut signature
+Result<string> getDate(name : string)
+```
+
+[`Toml.get`](/tr/config/#tomlget) ve ardından [`Toml.asDate`](/tr/config/#tomlasdate).
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+
+**Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
+
+#### Toml.items
+
+```saqut signature
+Result<Toml[]> items()
+```
+
+Dizinin değerleri: kopya değil, kendi listesi.
+
+**Hatalar**: Değer dizi değildir.
+
+#### Toml.keys
+
+```saqut signature
+Result<string[]> keys()
+```
+
+Tablonun anahtarlarının kopyası, sırayla.
+
+**Hatalar**: Değer tablo değildir.
+
+#### Toml.count
+
+```saqut signature
+Result<int> count()
+```
+
+Dizinin eleman ya da tablonun anahtar sayısı.
+
+**Hatalar**: Değer ikisi de değildir.
+
+#### Toml.set
+
+```saqut signature
+void set(name : string, value : Toml)
+void set(name : string, value : string)
+void set(name : string, value : int)
+void set(name : string, value : long)
+void set(name : string, value : double)
+void set(name : string, value : bool)
+```
+
+Tabloya anahtar koyar.
+
+**Parametreler**
+
+- **name** (`string`): anahtar
+- **value** (`Toml` ya da `string` ya da `int` ya da `long` ya da `double` ya da `bool`): bir `Toml` ya da düz değer; kopyalanmaz, sonraki değişiklik kapsayıcıda görünür
+
+**Hatalar**: Bu değer tablo değilse panik verir.
+
+#### Toml.push
+
+```saqut signature
+void push(value : Toml)
+void push(value : string)
+void push(value : int)
+void push(value : long)
+void push(value : double)
+void push(value : bool)
+```
+
+Diziye ekler.
+
+**Parametreler**
+
+- **value** (`Toml` ya da `string` ya da `int` ya da `long` ya da `double` ya da `bool`): bir `Toml` ya da düz değer; kopyalanmaz, sonraki değişiklik kapsayıcıda görünür
+
+**Hatalar**: Bu değer dizi değilse panik verir.
+
+#### Toml.toString
+
+```saqut signature
+Result<string> toString()
+```
+
+Değeri TOML metni yapar; tabloda önce düz anahtarlar, sonra bölümler.
+
+**Hatalar**: Metin UTF-8 değildir, ağaç 512'den derindir ya da çıktı 100 MB'ı aşar.
+
+### newTomlTable
+
+```saqut signature
+Toml newTomlTable()
+```
+
+Belge kurmak için boş tablo.
+
+### newTomlArray
+
+```saqut signature
+Toml newTomlArray()
+```
+
+Boş dizi.
+
 ## INI
 
 ```saqut title="ini.sqt"
@@ -26594,14 +28461,6 @@ width = 800
 
 İlk `[bölüm]` satırından önceki anahtarlar `""` bölümündedir. Adlar büyük küçük harfe duyarlıdır; ad ve değerlerin çevresindeki boşluklar atılır. `;` ya da `#` ile başlayan satırlar yorumdur. Boşlukları korumak için değer tek ya da çift tırnağa alınabilir. Tekrarlanan anahtar son değeri tutar. Tüm değerler metindir; sayıları `int.parse` ile çevirin.
 
-Üyeler:
-
-- `Ini newIni()`, `Result<Ini> parseIni(text : string)`
-- `opt<string> get(section : string, key : string)`, `bool has(section : string, key : string)`
-- `string[] sections()`, `string[] keys(section : string)`
-- `void set(section : string, key : string, value : string)`, `void remove(section : string, key : string)`, `void removeSection(section : string)`
-- `Result<string> toString()`<br />ayarları geri yazar; özgün metnin yorumları ve düzeni korunmaz
-
 ## .env
 
 **`.env` dosyası** ortam değişkenlerini tutar: programın sistemden aldığı adlandırılmış değerler (bkz. [sys](/tr/sys/)). Parolaların alışılmış yeridir; sürüm denetimine koymayın.
@@ -26633,10 +28492,6 @@ DB_HOST = db
 DB_PORT = 5432
 PASSWORD = p#ss $word
 ```
-
-- `Result<EnvEntry[]> parseEnvFile(text : string)`<br />çiftleri sırayla verir. `EnvEntry` `sys` modülündendir; `name` ve `value` alanları vardır. Satır `export` ile başlayabilir. Hiçbir şey açılmaz: `$HOME` yazıldığı gibi kalır.
-
-- `Result<void> loadEnvFile(path : string)`<br />dosyayı okur ve henüz ayarlanmamış değişkenleri ayarlar. Programın başlatıldığı ortam dosyadan önce gelir.
 
 ```saqut title="envload.sqt"
 import { loadEnvFile } from "dotenv";
@@ -26725,25 +28580,6 @@ b
 Ada
 Alan
 ```
-
-Okuma:
-
-- `Result<Toml> parseToml(text : string)`
-- `has(name)`, `Result<Toml> get(name)`<br />`get("a.b")` `a` içindeki `b`'yi değil, adı `a.b` olan anahtarı sorar
-- `getString`, `getBool`, `getInt`, `getLong`, `getDouble`, `getDate`<br />bir anahtarın değeri, `Result` olarak
-- `asString`, `asBool`, `asInt`, `asLong`, `asDouble`, `asDate`<br />bu değerin kendisi
-- dizide `items()`, tabloda `keys()`, ikisinde `count()`
-- `isString`, `isInt`, `isDouble`, `isNumber`, `isBool`, `isDate`, `isArray`, `isTable`
-
-Tarih ya da saat, dosyada yazıldığı metin olarak tutulur.
-
-Kurma ve yazma:
-
-- `Toml newTomlTable()`, `Toml newTomlArray()`
-- tabloda `set(name, value)`, dizide `push(value)`; değer `Toml`, `string`, `int`, `long`, `double` ya da `bool`
-- `Result<string> toString()`
-
-Tablo olmayan bir şeyde `set` ya da dizi olmayanda `push` programı panic ile durdurur. Eklenen değer kopyalanmaz: sonradan yapılan değişiklik kapsayanda görünür.
 
 ```saqut title="tomlbuild.sqt"
 import { newTomlTable, newTomlArray, Toml } from "toml";
@@ -26891,6 +28727,160 @@ Sırada: [cli](/tr/cli-module/).
 
 **CSV** (virgülle ayrılmış değerler), tablolar için basit bir metin biçimidir: her satır bir kayıt, değerlerin arasında virgül. Hesap tablosu programları bu biçimde kaydedip açabilir. `csv` modülü onu okur ve yazar.
 
+## Başvuru
+
+Adlar `"csv"`'den import ister; metotlar istemez. Her değer metindir: tip tahmini yapılmaz.
+
+### parseCsv
+
+```saqut signature
+Result<Csv> parseCsv(text : string)
+Result<Csv> parseCsv(
+    text : string,
+    separator : string
+)
+```
+
+İlk satırı sütun adları olan tabloyu okur. Tırnaklı değer ayırıcı, satır sonu ve ikilenmiş tırnak (`""`) içerebilir.
+
+**Parametreler**
+
+- **text** (`string`): CSV metni
+- **separator** (`string`): `"` ve satır sonu dışında tek bir ASCII karakter; varsayılan `,`
+
+**Hatalar**: Metin boş ya da bozuktur, satır uzunlukları farklıdır ya da sütun adı boş veya yinelenmiştir. İleti satır ve sütunu söyler. İzin verilmeyen ayırıcı da hatadır.
+
+### Csv
+
+```saqut signature
+struct Csv {
+    header : CsvHeader;
+    records : CsvRow[];
+}
+```
+
+Bir tablo: sütun adları ve satırlar.
+
+**Alanlar**
+
+- **header** (`CsvHeader`): modülün kendi alanı; değiştirmeyin
+- **records** (`CsvRow[]`): modülün kendi alanı; değiştirmeyin
+
+#### Csv.names
+
+```saqut signature
+string[] names()
+```
+
+Sütun adları, sırayla.
+
+#### Csv.rows
+
+```saqut signature
+CsvRow[] rows()
+```
+
+Ad satırı dışındaki satırlar.
+
+#### Csv.toString
+
+```saqut signature
+string toString()
+```
+
+Tabloyu metin yapar: değerler arasında `,`, her satırdan sonra CRLF (görünmeyen iki karakter). Değer yalnız gerektiğinde tırnaklanır.
+
+### CsvRow
+
+```saqut signature
+struct CsvRow {
+    header : CsvHeader;
+    fields : string[];
+}
+```
+
+Bir satır: her sütun için bir değer.
+
+**Alanlar**
+
+- **header** (`CsvHeader`): modülün kendi alanı; değiştirmeyin
+- **fields** (`string[]`): modülün kendi alanı; değiştirmeyin
+
+#### CsvRow.get
+
+```saqut signature
+Result<string> get(name : string)
+```
+
+Bu adlı sütundaki değer.
+
+**Parametreler**
+
+- **name** (`string`): sütun adı
+
+**Hatalar**: Böyle bir sütun yoktur.
+
+#### CsvRow.has
+
+```saqut signature
+bool has(name : string)
+```
+
+Bu adlı sütun olup olmadığını söyler.
+
+**Parametreler**
+
+- **name** (`string`): sütun adı
+
+#### CsvRow.values
+
+```saqut signature
+string[] values()
+```
+
+Satırın bütün değerleri, sütun sırasıyla.
+
+### parseCsvRecords
+
+```saqut signature
+Result<string[][]> parseCsvRecords(
+    text : string
+)
+Result<string[][]> parseCsvRecords(
+    text : string,
+    separator : string
+)
+```
+
+Ad satırı olmayan metni okur; her satır bir kayıttır. Bütün satırlar ilki kadar alan içermelidir.
+
+**Parametreler**
+
+- **text** (`string`): CSV metni
+- **separator** (`string`): `"` ve satır sonu dışında tek bir ASCII karakter; varsayılan `,`
+
+**Hatalar**: Metin boş ya da bozuktur veya satır uzunlukları farklıdır.
+
+### newCsv
+
+```saqut signature
+Result<Csv> newCsv(
+    names : string[],
+    rows : string[][]
+)
+```
+
+Sütun adları ve satırlardan tablo kurar; [`Csv.toString`](/tr/csv/#csvtostring) ile yazılır.
+
+**Parametreler**
+
+- **names** (`string[]`): sütun adları
+- **rows** (`string[][]`): değer satırları
+
+**Hatalar**: Sütun yoktur, ad boş ya da yinelenmiştir veya bir satırın değer sayısı farklıdır.
+
+## İlk örnek
+
 ```saqut title="first.sqt"
 import { parseCsv, Csv, CsvRow } from "csv";
 
@@ -26918,24 +28908,6 @@ Kim lives in Izmir
 İlk satır sütun adlarını tutar. `rows` diğer satırları verir, `get` değeri sütun adıyla bulur.
 
 ## Okuma
-
-- `Result<Csv> parseCsv(text : string)`<br />ilk satırı sütun adları olan bir tablo
-- `Result<Csv> parseCsv(text : string, separator : string)`<br />aynısı başka bir ayraçla: `"` ve satır sonu dışında tek bir ASCII karakter
-- `Result<string[][]> parseCsvRecords(text : string)`<br />ad satırı olmayan metin; her satır bir kayıttır
-- `Result<string[][]> parseCsvRecords(text : string, separator : string)`<br />aynısı başka bir ayraçla
-
-Tırnak içindeki bir değer ayracı, satır sonlarını ve iki kez yazılmış tırnakları (`""`) taşıyabilir. Her değer metindir; tip tahmini yapılmaz, gerekirse [`int.parse`](/tr/errors/) gibi işlevlerle dönüştürün.
-
-`Csv` üzerinde:
-
-- `string[] names()`<br />sütun adları
-- `CsvRow[] rows()`<br />ad satırı hariç satırlar
-
-`CsvRow` üzerinde:
-
-- `Result<string> get(name : string)`<br />bu sütundaki değer; öyle bir sütun yoksa hata
-- `bool has(name : string)`<br />bu adda sütun var mı
-- `string[] values()`<br />sütun sırasıyla bütün değerler
 
 ```saqut title="row.sqt"
 import { parseCsv, Csv, CsvRow } from "csv";
@@ -26994,11 +28966,6 @@ a + b
 ```
 
 ## Yazma
-
-- `Result<Csv> newCsv(names : string[], rows : string[][])`<br />sütun adları ve satırlardan bir tablo
-- `string toString()`<br />tablonun metni
-
-Bir değer yalnız gerektiğinde tırnak içine alınır. Her satır CR ve LF ile biter; bunlar CSV standardının kullandığı, görünmeyen iki karakterdir.
 
 ```saqut title="write.sqt"
 import { newCsv, Csv } from "csv";
@@ -27520,12 +29487,176 @@ Eklenti `saqut lsp` (dil sunucusu) ve `saqut dap` (hata ayıklayıcı) ile konu�
 
 ## /tr/encoding/
 
-Dosyalar ve akışlar bayt taşır. **Kodlama**, hangi baytların hangi harfe karşılık geldiğini söyler. İki modülde de aynı iki fonksiyon vardır:
-
-- `byte[] encode(text : string)`<br />metinden bayta
-- `Result<string> decode(data : byte[])`<br />bayttan metne; baytlar geçerli değilse hata
+Dosyalar ve akışlar bayt taşır. **Kodlama**, hangi baytların hangi harfe karşılık geldiğini söyler.
 
 Arkanızdan bir çeviri yapılmaz: kodlamayı siz seçer, siz çağırırsınız.
+
+## Başvuru
+
+`encode` ve `decode` `"utf8"` ya da `"latin1"`'den import edilir; adları aynıdır.
+Bu adlar `"encoding"`'den import ister.
+
+### encode
+
+```saqut signature
+byte[] encode(text : string)
+byte[] encode(text : string)
+```
+
+Metni bayta çevirir.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+**Hatalar**: `latin1`, Latin-1'de olmayan U+00FF üstü harfte panik verir.
+
+### decode
+
+```saqut signature
+Result<string> decode(data : byte[])
+Result<string> decode(data : byte[])
+```
+
+Baytları metne çevirir.
+
+**Parametreler**
+
+- **data** (`byte[]`): baytlar
+
+**Hatalar**: `utf8`: baytlar geçerli UTF-8 değildir; ileti yerini söyler. `latin1` her baytı kabul eder.
+
+### base64Encode
+
+```saqut signature
+string base64Encode(data : byte[])
+```
+
+Baytları base64 (harf, rakam, `+`, `/`, `=`) olarak yazar; satır sonu koymaz.
+
+**Parametreler**
+
+- **data** (`byte[]`): baytlar
+
+### base64Decode
+
+```saqut signature
+Result<byte[]> base64Decode(text : string)
+```
+
+Dolgulu base64'ü bayta çevirir.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+**Hatalar**: Boşluk, satır sonu, yanlış uzunluk ya da dolgu veya başka karakter.
+
+### base64UrlEncode
+
+```saqut signature
+string base64UrlEncode(data : byte[])
+```
+
+Adres ve dosya adları için biçim: `-` ve `_`, `=` yok.
+
+**Parametreler**
+
+- **data** (`byte[]`): baytlar
+
+### base64UrlDecode
+
+```saqut signature
+Result<byte[]> base64UrlDecode(
+    text : string
+)
+```
+
+O biçimi `=` ile ya da `=` olmadan okur.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+**Hatalar**: [`base64Decode`](/tr/encoding/#base64decode) kadar katıdır.
+
+### hexEncode
+
+```saqut signature
+string hexEncode(data : byte[])
+```
+
+Her bayt için iki küçük harfli onaltılık rakam.
+
+**Parametreler**
+
+- **data** (`byte[]`): baytlar
+
+### hexDecode
+
+```saqut signature
+Result<byte[]> hexDecode(text : string)
+```
+
+Onaltılık rakam çiftlerini bayta çevirir.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+**Hatalar**: Tek sayıda rakam ya da başka karakter; boşluk ve `0x` de.
+
+### urlEncode
+
+```saqut signature
+string urlEncode(text : string)
+```
+
+Web adresinin bir parçası için metin; boşluk `%20` olur.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+### urlDecode
+
+```saqut signature
+Result<string> urlDecode(text : string)
+```
+
+`%XX`'leri bayta çevirir; `+`, `+` kalır.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+**Hatalar**: İki onaltılık rakamı olmayan `%` ya da UTF-8 olmayan sonuç.
+
+### htmlEscape
+
+```saqut signature
+string htmlEscape(text : string)
+```
+
+`& < > " '` karakterlerini web sayfasının metin olarak göstereceği biçime çevirir.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+### htmlUnescape
+
+```saqut signature
+string htmlUnescape(text : string)
+```
+
+Tersi; `&#39;` gibi sayısal başvurular da. Bilinmeyen adlar aynen kalır.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+## İlk örnek
 
 ```saqut title="use.sqt"
 import { encode, decode } from "utf8";
@@ -27586,19 +29717,6 @@ panic: character does not fit in Latin-1
 ## encoding modülü: base64, hex, URL ve HTML
 
 Bazen baytların ya da metnin yalnız belirli karakterlere izin verilen bir yere gitmesi gerekir. `encoding` modülü biçimler arasında çevirir.
-
-| İmza | Ne verir |
-|---|---|
-| `string base64Encode(data : byte[])` | **base64**: baytlar harf, rakam, `+`, `/` ve `=` ile yazılır |
-| `Result<byte[]> base64Decode(text : string)` | baytlara geri; boşluk, satır sonu ve yanlış dolgu hatadır |
-| `string base64UrlEncode(data : byte[])` | adres ve dosya adı biçimi: `-` ve `_`, `=` yok |
-| `Result<byte[]> base64UrlDecode(text : string)` | baytlara geri, `=` olsa da olmasa da |
-| `string hexEncode(data : byte[])` | her bayt için iki küçük harfli onaltılık rakam |
-| `Result<byte[]> hexDecode(text : string)` | baytlara geri; tek sayıda rakam ya da başka bir karakter hatadır |
-| `string urlEncode(text : string)` | web adresinin bir parçası için metin; boşluk `%20` olur |
-| `Result<string> urlDecode(text : string)` | metne geri; `+` `+` olarak kalır |
-| `string htmlEscape(text : string)` | `& < > " '` web sayfasında metin olarak görünecek biçimde yazılır |
-| `string htmlUnescape(text : string)` | tersi; bilinmeyen adlar olduğu gibi kalır |
 
 ```saqut title="base.sqt"
 import { base64Encode, base64Decode, base64UrlEncode, base64UrlDecode, hexEncode, hexDecode } from "encoding";
@@ -30140,6 +32258,184 @@ Sırada: [ilk programınız](/tr/hello-world/).
 
 **Özet işlevi** (hash), ne kadar uzun olursa olsun baytları sabit boyutlu kısa bir değere çevirir; bu değere özet (digest) denir. Aynı baytlar her zaman aynı özeti verir, küçük bir değişiklik bambaşka bir özet verir. `hash` modülünde bu işlevler vardır.
 
+## Başvuru
+
+Her ad `"hash"`'ten import ister; metotlar istemez.
+
+### sha256
+
+```saqut signature
+byte[] sha256(data : byte[])
+```
+
+32 baytlık SHA-256 özeti; olağan seçim.
+
+**Parametreler**
+
+- **data** (`byte[]`): özetlenecek baytlar
+
+### sha512
+
+```saqut signature
+byte[] sha512(data : byte[])
+```
+
+64 baytlık SHA-512 özeti.
+
+**Parametreler**
+
+- **data** (`byte[]`): özetlenecek baytlar
+
+### hmacSha256
+
+```saqut signature
+byte[] hmacSha256(
+    key : byte[],
+    data : byte[]
+)
+```
+
+Verinin anahtarla 32 baytlık HMAC-SHA-256'sı.
+
+**Parametreler**
+
+- **key** (`byte[]`): gizli anahtar
+- **data** (`byte[]`): ileti
+
+### hmacSha512
+
+```saqut signature
+byte[] hmacSha512(
+    key : byte[],
+    data : byte[]
+)
+```
+
+Verinin anahtarla 64 baytlık HMAC-SHA-512'si.
+
+**Parametreler**
+
+- **key** (`byte[]`): gizli anahtar
+- **data** (`byte[]`): ileti
+
+### constantTimeEquals
+
+```saqut signature
+bool constantTimeEquals(
+    a : byte[],
+    b : byte[]
+)
+```
+
+İki bayt dizisinin eşit olup olmadığını söyler; süre farkın yerine bağlı değildir. Uzunluk farklıysa hemen `false`.
+
+**Parametreler**
+
+- **a** (`byte[]`): birinci
+- **b** (`byte[]`): ikinci
+
+### newSha256
+
+```saqut signature
+Sha256 newSha256()
+```
+
+Boş bir SHA-256.
+
+### Sha256 struct
+
+```saqut signature
+struct Sha256 {
+    state : uint[];
+    constants : uint[];
+    words : uint[];
+    block : byte[];
+    filled : int;
+    total : ulong;
+}
+```
+
+Parça parça beslenen SHA-256; belleğe sığmayan veri için.
+
+**Alanlar**
+
+- **state** (`uint[]`): modülün kendi alanı; değiştirmeyin
+- **constants** (`uint[]`): modülün kendi alanı; değiştirmeyin
+- **words** (`uint[]`): modülün kendi alanı; değiştirmeyin
+- **block** (`byte[]`): modülün kendi alanı; değiştirmeyin
+- **filled** (`int`): modülün kendi alanı; değiştirmeyin
+- **total** (`ulong`): modülün kendi alanı; değiştirmeyin
+
+#### Sha256.update
+
+```saqut signature
+void update(data : byte[])
+```
+
+Sıradaki baytları ekler; diziyi sonra değiştirebilirsiniz.
+
+**Parametreler**
+
+- **data** (`byte[]`): özetlenecek baytlar
+
+#### Sha256.digest
+
+```saqut signature
+byte[] digest()
+```
+
+O ana kadar eklenenlerin 32 baytlık özeti; sonra eklemeye devam edilebilir.
+
+### crc32
+
+```saqut signature
+uint crc32(data : byte[])
+```
+
+zlib, gzip ve PNG'nin CRC-32'si: kaza bozulmasını bulur, kasıtlı değişikliği değil.
+
+**Parametreler**
+
+- **data** (`byte[]`): özetlenecek baytlar
+
+### fnv1a
+
+```saqut signature
+ulong fnv1a(data : byte[])
+```
+
+Karma tabloları için hızlı 64 bitlik özet; güvenlik için değil.
+
+**Parametreler**
+
+- **data** (`byte[]`): özetlenecek baytlar
+
+### md5
+
+```saqut signature
+byte[] md5(data : byte[])
+```
+
+16 baytlık özet, yalnız eski biçimler için: çakışma üretmek kolaydır.
+
+**Parametreler**
+
+- **data** (`byte[]`): özetlenecek baytlar
+
+### sha1
+
+```saqut signature
+byte[] sha1(data : byte[])
+```
+
+20 baytlık özet, yalnız eski biçimler için: çakışma üretilebilir.
+
+**Parametreler**
+
+- **data** (`byte[]`): özetlenecek baytlar
+
+## İlk örnek
+
 ```saqut title="first.sqt"
 import { sha256 } from "hash";
 import { hexEncode } from "encoding";
@@ -30158,15 +32454,6 @@ int main() {
 `"hello" as byte[]` metnin baytlarını verir. [`hexEncode`](/tr/encoding/) özetin 32 baytını harf ve rakamlarla yazar.
 
 ## Hangisi
-
-| İşlev | Sonuç | Nerede |
-|---|---|---|
-| `uint crc32(data : byte[])` | 32 bitlik sayı | kazara bozulmayı bulmak (zlib, gzip, PNG) |
-| `ulong fnv1a(data : byte[])` | 64 bitlik sayı | karma tablolar |
-| `byte[] md5(data : byte[])` | 16 bayt | yalnız eski biçimler |
-| `byte[] sha1(data : byte[])` | 20 bayt | yalnız eski biçimler |
-| `byte[] sha256(data : byte[])` | 32 bayt | olağan seçim |
-| `byte[] sha512(data : byte[])` | 64 bayt | |
 
 `crc32`, `fnv1a`, `md5` ve `sha1` sizi kandırmak isteyen birine karşı korumaz.
 
@@ -30197,11 +32484,6 @@ aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d
 
 ## Büyük veri, parça parça
 
-- `struct Sha256`
-- `Sha256 newSha256()`<br />boş bir SHA-256
-- `void update(data : byte[])`<br />sıradaki baytları ekler
-- `byte[] digest()`<br />o ana kadar eklenen her şeyin özeti; sonra eklemeye devam edebilirsiniz
-
 ```saqut title="pieces.sqt"
 import { sha256, newSha256, Sha256 } from "hash";
 import { hexEncode } from "encoding";
@@ -30227,10 +32509,6 @@ Depodaki `examples/sha256sum.sqt`, blok blok okunan dosyaların özetini böyle 
 ## Kimin gönderdiğini kanıtlamak: HMAC
 
 **HMAC**, gizli bir anahtarla yapılan özettir. Anahtarı bilen, iletinin anahtara sahip biri tarafından üretildiğini ve değişmediğini denetleyebilir.
-
-- `byte[] hmacSha256(key : byte[], data : byte[])`<br />32 bayt
-- `byte[] hmacSha512(key : byte[], data : byte[])`<br />64 bayt
-- `bool constantTimeEquals(a : byte[], b : byte[])`<br />baytlar aynı mı; süre farkın nerede olduğuna bağlı değildir
 
 Bu kodları `constantTimeEquals` ile karşılaştırın. Sıradan karşılaştırma ilk farkta durur ve geçen süre saldırgana ne kadarının doğru olduğunu söyleyebilir. Anahtarları [`secureBytes`](/tr/random/) ile üretin.
 
@@ -33422,6 +35700,168 @@ Sırada: [sık yapılan thread yanlışları](/tr/thread-mistakes/).
 
 **Log** (günlük), programın ne yaptığını anlatan mesaj listesidir. `log` modülü her mesajın önüne zamanı ve bir **düzey** koyar. Düzey ne kadar ciddi olduğunu söyler: `Debug`, `Info`, `Warn`, `Error`.
 
+## Başvuru
+
+`LogLevel`, `Logger`, `newLogger` ve `logToFile` `"log"`'dan import ister; metotlar istemez. Dosyaya yazılamayan satır nedeniyle birlikte standart hataya gider, program sürer.
+
+### newLogger
+
+```saqut signature
+Logger newLogger(level : LogLevel)
+```
+
+Standart hataya yazan logger. Standart hata terminalse ve `NO_COLOR` ayarlı değilse düzey sözcüğü renklidir.
+
+**Parametreler**
+
+- **level** (`LogLevel`): bunun altındaki satırlar atılır
+
+### logToFile
+
+```saqut signature
+Result<Logger> logToFile(path : string)
+Result<Logger> logToFile(
+    path : string,
+    level : LogLevel
+)
+```
+
+Dosyaya ekleyerek yazan, gerekirse dosyayı oluşturan, renksiz logger.
+
+**Parametreler**
+
+- **path** (`string`): dosya
+- **level** (`LogLevel`): varsayılan `Info`
+
+**Hatalar**: Dosya açılamaz.
+
+### Logger
+
+```saqut signature
+struct Logger {
+    level : LogLevel;
+    fields : string;
+    file : opt<File>;
+    colored : bool;
+}
+```
+
+Satırların nereye ve hangi düzeyden itibaren gideceği. Bir thread'e gönderilebilir.
+
+**Alanlar**
+
+- **level** (`LogLevel`): yazılan en düşük düzey
+- **fields** (`string`): [`Logger.with`](/tr/log/#loggerwith)'in biriktirdiği metin
+- **file** (`opt<File>`): dosya; standart hata için `null`
+- **colored** (`bool`): düzey sözcüğü renkli mi
+
+#### Logger.with
+
+```saqut signature
+Logger with(key : string, value : string)
+Logger with(key : string, value : int)
+Logger with(key : string, value : long)
+Logger with(key : string, value : double)
+Logger with(key : string, value : bool)
+```
+
+Satırları `key=value` ile biten yeni logger; eskisi değişmez.
+
+**Parametreler**
+
+- **key** (`string`): alan adı
+- **value** (`string` ya da `int` ya da `long` ya da `double` ya da `bool`): alan değeri
+
+#### Logger.debug
+
+```saqut signature
+void debug(message : string)
+```
+
+`Debug` düzeyinde bir satır yazar; logger daha yüksekten başlıyorsa yazmaz.
+
+**Parametreler**
+
+- **message** (`string`): satırın metni
+
+#### Logger.info
+
+```saqut signature
+void info(message : string)
+```
+
+`Info` düzeyinde bir satır yazar; logger daha yüksekten başlıyorsa yazmaz.
+
+**Parametreler**
+
+- **message** (`string`): satırın metni
+
+#### Logger.warn
+
+```saqut signature
+void warn(message : string)
+```
+
+`Warn` düzeyinde bir satır yazar; logger daha yüksekten başlıyorsa yazmaz.
+
+**Parametreler**
+
+- **message** (`string`): satırın metni
+
+#### Logger.error
+
+```saqut signature
+void error(message : string)
+```
+
+`Error` düzeyinde bir satır yazar; logger daha yüksekten başlıyorsa yazmaz.
+
+**Parametreler**
+
+- **message** (`string`): satırın metni
+
+#### Logger.isEnabled
+
+```saqut signature
+bool isEnabled(level : LogLevel)
+```
+
+Bu düzeyde satır yazılıp yazılmayacağını söyler; boşa işi atlamak için.
+
+**Parametreler**
+
+- **level** (`LogLevel`): düzey
+
+#### Logger.close
+
+```saqut signature
+void close()
+```
+
+Bu logger'ın ve `with` ile ondan üretilenlerin dosyasını kapatır; standart hata açık kalır.
+
+### LogLevel
+
+```saqut signature
+enum LogLevel {
+    Debug,
+    Info,
+    Warn,
+    Error
+}
+```
+
+Satırın ciddiyeti.
+
+**Değerler**
+
+- **Debug**: ayrıntı
+- **Info**: olağan olaylar
+- **Warn**: tuhaf bir durum
+- **Error**: hata
+
+## İlk örnek
+
 ```saqut fragment title="first.sqt"
 import { newLogger, Logger, LogLevel } from "log";
 
@@ -33452,18 +35892,6 @@ Zaman UTC'dir ve her çalıştırmada farklıdır.
 - `with(key, value)` satırları `key=value` ile biten yeni bir logger döndürür. Eski logger değişmez. Değer `string`, `int`, `long`, `double` ya da `bool` olabilir.
 
 Standart hata bir terminalse ve `NO_COLOR` ayarlanmamışsa düzey sözcüğü renklidir.
-
-## Üyeler
-
-- `Logger newLogger(level : LogLevel)`
-- `Result<Logger> logToFile(path : string)`<br />dosyaya ekler, yoksa oluşturur; `Info`'dan başlar, renksizdir
-- `Result<Logger> logToFile(path : string, level : LogLevel)`
-- `Logger with(key : string, value : ...)`
-- `void debug(message : string)`, `void info(...)`, `void warn(...)`, `void error(...)`
-- `bool isEnabled(level : LogLevel)`<br />bu düzeyde satır yazılır mı? Kimsenin görmeyeceği işi atlamak için
-- `void close()`<br />logger'ın (ve `with` ile ondan yapılanların) dosyasını kapatır; standart hata açık kalır
-
-`LogLevel`; `Debug`, `Info`, `Warn`, `Error` değerli bir [enum](/tr/enums/)'dur. `Logger`; `level`, `fields`, `file` ve `colored` alanlı bir [struct](/tr/structs/)'tır.
 
 ## Dosyaya yazma
 
@@ -35344,6 +37772,60 @@ int main() {
 
 [Döngü toplayıcıya](/tr/memory/#döngüler) ait fonksiyonlar. Programların çoğunun bunlara ihtiyacı olmaz.
 
+## Başvuru
+
+Her ad `"memory"`'den import ister. Hiçbiri hata döndürmez.
+
+### collectCycles
+
+```saqut signature
+long collectCycles()
+```
+
+Erişilemeyen bütün döngüleri hemen boşaltır.
+
+**Dönüş**: Boşaltılan nesne ve dizi sayısı; metinler sayılmaz.
+
+### setCycleMode
+
+```saqut signature
+void setCycleMode(mode : int)
+```
+
+Toplayıcının ne zaman çalışacağını seçer.
+
+**Parametreler**
+
+- **mode** (`int`): 0 otomatik (varsayılan), 1 yalnız istenince, 2 hiç (döngüler sızar)
+
+### CycleStats struct
+
+```saqut signature
+struct CycleStats {
+    candidates : long;
+    collected : long;
+    runs : long;
+}
+```
+
+Toplayıcının şimdiye kadar yaptıkları.
+
+**Alanlar**
+
+- **candidates** (`long`): kaydedilen aday
+- **collected** (`long`): toplanan nesne
+- **runs** (`long`): çalışma sayısı
+
+### cycleStats
+
+```saqut signature
+CycleStats cycleStats()
+```
+
+Bu sayıları verir.
+
+## İlk örnek
+
 ```saqut title="first.sqt"
 import { collectCycles, setCycleMode, cycleStats, CycleStats } from "memory";
 
@@ -35372,12 +37854,6 @@ int main() {
 1
 1
 ```
-
-| İmza | Ne yapar |
-|---|---|
-| `long collectCycles()` | ulaşılamayan bütün döngüleri hemen temizler; serbest bırakılan nesne ve dizi sayısını döndürür |
-| `void setCycleMode(mode : int)` | 0 otomatik (varsayılan), 1 yalnız istenince, 2 hiç (döngüler sızar) |
-| `CycleStats cycleStats()` | `candidates`, `collected` ve `runs`, hepsi `long` |
 
 Hiçbiri hata döndürmez.
 
@@ -39126,10 +41602,43 @@ Sırada: [kilitler ve atomikler](/tr/locks/).
 
 ## /tr/serialize/
 
-Bir değeri **serileştirmek** (serialize), onu dosyada saklanabilecek baytlara çevirmektir. **Geri çözmek** (deserialize), o baytlardan değeri yeniden okumaktır. `serialize` modülünde bu iki işlev vardır:
+Bir değeri **serileştirmek** (serialize), onu dosyada saklanabilecek baytlara çevirmektir. **Geri çözmek** (deserialize), o baytlardan değeri yeniden okumaktır.
 
-- `byte[] serialize<T : Serializable>(value : T)`<br />değerin sıkı bayt hali
-- `Result<T> deserialize<T : Serializable>(data : byte[])`<br />baytların tuttuğu değer; başka her bayt dizisi hatadır
+## Başvuru
+
+İki ad da `"serialize"`'den import ister. Tip `Serializable` olmalıdır: bkz. [Neler serileştirilebilir](/tr/serialize/#neler-serileştirilebilir).
+
+### serialize
+
+```saqut signature
+byte[] serialize<T : Serializable>(
+    value : T
+)
+```
+
+Değeri sıkışık baytlara çevirir. İki kez ulaşılan struct ya da dizi bir kez yazılır; döngüler korunur.
+
+**Parametreler**
+
+- **value** (`T`): değer
+
+### deserialize
+
+```saqut signature
+Result<T> deserialize<T : Serializable>(
+    data : byte[]
+)
+```
+
+Değeri geri okur. Tipi siz yazarsınız: `deserialize<City>(data)`.
+
+**Parametreler**
+
+- **data** (`byte[]`): [`serialize`](/tr/serialize/#serialize)'ın verdiği baytlar
+
+**Hatalar**: Baytlar bozuktur ya da başka tipten yazılmıştır.
+
+## İlk örnek
 
 ```saqut title="first.sqt"
 import { serialize, deserialize } from "serialize";
@@ -44248,6 +46757,185 @@ Sırada: [for döngüsü](/tr/for-loop/).
 
 **XML**, **öğelerden** oluşan bir metin biçimidir. Öğenin `<note>` gibi etiketle yazılan bir adı vardır, `to="Ada"` gibi **öznitelikleri** olabilir ve içinde metin ile başka öğeler tutar. `xml` modülü onu okur ve yazar.
 
+## Başvuru
+
+`parseXml`, `newXmlNode` ve tip adları `"xml"`'den import ister; metotlar istemez.
+
+### parseXml
+
+```saqut signature
+Result<XmlNode> parseXml(text : string)
+```
+
+Belgenin en dıştaki elemanını verir.
+
+**Parametreler**
+
+- **text** (`string`): XML metni
+
+**Hatalar**: Metin kurallı değildir, DOCTYPE içerir ya da 512'den derindir; ileti satır ve sütunu söyler.
+
+### XmlNode
+
+```saqut signature
+struct XmlNode {
+    name : string;
+    attributes : XmlAttribute[];
+    content : XmlPart[];
+}
+```
+
+Bir eleman. Yorumlar, işlem komutları ve XML bildirimi saklanmaz.
+
+**Alanlar**
+
+- **name** (`string`): etiket adı
+- **attributes** (`XmlAttribute[]`): nitelikleri
+- **content** (`XmlPart[]`): sırayla metin ve elemanlar
+
+#### XmlNode.children
+
+```saqut signature
+XmlNode[] children()
+XmlNode[] children(name : string)
+```
+
+Sırayla alt elemanlar, yalnız doğrudan olanlar; `name` verilirse yalnız o addakiler.
+
+**Parametreler**
+
+- **name** (`string`): eleman adı
+
+#### XmlNode.child
+
+```saqut signature
+Result<XmlNode> child(name : string)
+```
+
+Bu adlı tek alt eleman.
+
+**Parametreler**
+
+- **name** (`string`): eleman adı
+
+**Hatalar**: Hiç yoktur ya da birden çoktur.
+
+#### XmlNode.attribute
+
+```saqut signature
+opt<string> attribute(name : string)
+```
+
+Niteliğin değeri ya da `null`.
+
+**Parametreler**
+
+- **name** (`string`): nitelik adı
+
+#### XmlNode.text
+
+```saqut signature
+string text()
+```
+
+Elemandaki ve altındaki bütün metin, boşluklar dahil. Kendini içeren ağaçta bitmez.
+
+#### XmlNode.setAttribute
+
+```saqut signature
+void setAttribute(
+    name : string,
+    value : string
+)
+```
+
+Nitelik ekler ya da değerini değiştirir.
+
+**Parametreler**
+
+- **name** (`string`): nitelik adı
+- **value** (`string`): değeri
+
+#### XmlNode.addText
+
+```saqut signature
+void addText(text : string)
+```
+
+İçeriğin sonuna metin koyar; boş metin eklenmez.
+
+**Parametreler**
+
+- **text** (`string`): metin
+
+#### XmlNode.addChild
+
+```saqut signature
+void addChild(child : XmlNode)
+```
+
+Sona eleman koyar: kopyası değil kendisi.
+
+**Parametreler**
+
+- **child** (`XmlNode`): eleman
+
+#### XmlNode.toString
+
+```saqut signature
+Result<string> toString()
+```
+
+Elemanı XML yapar; bildirim ve ek boşluk koymaz.
+
+**Hatalar**: Geçersiz ad ya da karakter, geçersiz UTF-8, yinelenen nitelik ya da 512'den derinlik.
+
+### newXmlNode
+
+```saqut signature
+XmlNode newXmlNode(name : string)
+```
+
+Niteliksiz, içeriksiz eleman. Ad [`XmlNode.toString`](/tr/xml/#xmlnodetostring) sırasında denetlenir.
+
+**Parametreler**
+
+- **name** (`string`): eleman adı
+
+### XmlPart
+
+```saqut signature
+struct XmlPart {
+    text : string;
+    element : opt<XmlNode>;
+}
+```
+
+İçeriğin bir parçası: alt eleman ya da metin.
+
+**Alanlar**
+
+- **text** (`string`): metin
+- **element** (`opt<XmlNode>`): eleman; metinde `null`
+
+### XmlAttribute
+
+```saqut signature
+struct XmlAttribute {
+    name : string;
+    value : string;
+}
+```
+
+Bir elemanın niteliği.
+
+**Alanlar**
+
+- **name** (`string`): adı
+- **value** (`string`): değeri
+
+## İlk örnek
+
 ```saqut title="first.sqt"
 import { parseXml, XmlNode } from "xml";
 
@@ -44276,24 +46964,6 @@ See you
 `parseXml` en dıştaki öğeyi verir. Öznitelik yoksa `attribute` `null` döndürür, `??` onun yerine başka bir değer koyar. `child` bu addaki tek iç öğeyi bulur.
 
 ## Okuma
-
-- `Result<XmlNode> parseXml(text : string)`<br />en dıştaki öğe; hata satırı, sütunu ve ne beklendiğini söyler
-
-`XmlNode` üyeleri:
-
-- `XmlNode[] children()`<br />iç öğeler, sırayla
-- `XmlNode[] children(name : string)`<br />bu ada sahip olanlar; yalnız doğrudan çocuklar, daha derindekiler değil
-- `Result<XmlNode> child(name : string)`<br />bu addan tam bir çocuk; hiç olmaması ve birkaç tane olması hatadır
-- `opt<string> attribute(name : string)`<br />özniteliğin değeri ya da `null`
-- `string text()`<br />öğenin ve altındakilerin bütün metni, boşluklar dahil
-
-Alanlarını doğrudan okuyabileceğiniz tipler:
-
-- `struct XmlNode { name : string; attributes : XmlAttribute[]; content : XmlPart[]; }`
-- `struct XmlAttribute { name : string; value : string; }`
-- `struct XmlPart { text : string; element : opt<XmlNode>; }`<br />içeriğin bir parçası: bir çocuk öğe ya da bir metin parçası (o zaman `element` `null`'dır)
-
-Yorumlar saklanmaz.
 
 ```saqut title="walk.sqt"
 import { parseXml, XmlNode, XmlPart, XmlAttribute } from "xml";
@@ -44338,12 +47008,6 @@ element: other
 ```
 
 ## Kurma ve yazma
-
-- `XmlNode newXmlNode(name : string)`<br />içi boş bir öğe
-- `void setAttribute(name : string, value : string)`<br />öznitelik ekler ya da değerini değiştirir
-- `void addText(text : string)`<br />içeriğin sonuna metin
-- `void addChild(child : XmlNode)`<br />sona bir öğe; kopyası değil, öğenin kendisi
-- `Result<string> toString()`<br />öğenin XML metni, fazladan boşluk olmadan
 
 `toString` `<` ve `&` gibi karakterleri XML karşılıklarıyla değiştirir; metni olduğu gibi yazarsınız.
 
