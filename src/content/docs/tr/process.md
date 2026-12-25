@@ -222,3 +222,103 @@ int main() {
 ```
 
 Klavyeyle denemek için `exec` satırını silin, programı çalıştırın ve `Ctrl+C`'ye basın.
+
+## Dizin, ortam ve zaman aşımı
+
+`exec` ve `startProcess` seçenek de alır.
+
+- `struct ProcessOptions { directory : opt<string>; environment : opt<EnvEntry[]>; timeout : opt<int>; }`
+- `Result<ExecResult> exec(program : string, args : string[], options : ProcessOptions)`
+- `Result<ExecResult> exec(program : string, args : string[], input : byte[], options : ProcessOptions)`
+- `Result<Process> startProcess(program : string, args : string[], options : ProcessOptions)`
+
+Her alan boş bırakılabilir. `directory` yalnız başlatılan program içindir. `environment` onun **bütün** ortamıdır (`EnvEntry` [`sys`](/tr/sys/) modülündendir); verilmezse sizinkini alır. `timeout` milisaniyedir: dolunca program ve onun başlattıkları öldürülür; zaman aşımlı bir programa uçbirimdeki `Ctrl+C` ulaşmaz. Zaman aşımından sonra `exec` hata döndürür ve çıktı kaybolur; `startProcess` ile o ana kadar gelen çıktı kalır.
+
+```saqut title="options.sqt"
+import { exec, ExecResult, ProcessOptions } from "process";
+import { mkdir } from "fs";
+
+Result<void> work() {
+    mkdir("sub")?;
+    let options : ProcessOptions = {directory = "sub"};
+    let where : ExecResult = exec("pwd", [], options)?;
+    print((where.output as string).trim().endsWith("/sub").toString());
+
+    let clean : ProcessOptions = {environment = []};
+    let env : ExecResult = exec("env", [], clean)?;
+    print(env.output.length);
+
+    let quick : ProcessOptions = {timeout = 100};
+    exec("sleep", ["30"], quick)?;
+    return;
+}
+
+int main() {
+    work() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text output
+true
+0
+exec "sleep": timed out after 100 ms
+```
+
+## Başlatılan programla ilgilenmek
+
+`Process`'in yukarıdakilerden başka üyeleri:
+
+- `int pid()`<br />süreç numarası
+- `bool isRunning()`<br />henüz bitmedi mi
+- `Result<void> signal(number : int)`<br />ona sinyal gönderir; bitmişse bir şey olmaz
+
+Diğer işlevler:
+
+- `Result<void> sendSignal(pid : int, number : int)`<br />numarasıyla bir sürece sinyal gönderir. O süreç bitince numara başkasına verilmiş olabilir; kendi başlattığınız program için `signal` kullanın.
+- `int parentPid()`<br />sizi başlatan sürecin numarası
+- `opt<string> findProgram(name : string)`<br />`exec`'in çalıştıracağı yol ya da `null`
+
+Sinyal numaralarının import edebileceğiniz adları vardır: `SIGHUP`, `SIGINT`, `SIGQUIT`, `SIGKILL`, `SIGUSR1`, `SIGUSR2`, `SIGPIPE`, `SIGTERM`, `SIGCHLD`, `SIGCONT`, `SIGSTOP`, `SIGWINCH`.
+
+```saqut title="signals.sqt"
+import { startProcess, sendSignal, parentPid, findProgram, Process, SIGTERM } from "process";
+
+Result<void> work() {
+    let sleeper : Process = startProcess("sleep", ["30"])?;
+    print((sleeper.pid() > 0).toString());
+    print(sleeper.isRunning().toString());
+    sleeper.signal(SIGTERM)?;
+    print(sleeper.wait()?);
+    print(sleeper.isRunning().toString());
+
+    let other : Process = startProcess("sleep", ["30"])?;
+    sendSignal(other.pid(), SIGTERM)?;
+    print(other.wait()?);
+
+    print((parentPid() > 0).toString());
+    print((findProgram("sh") != null).toString());
+    print(findProgram("no-such-program") ?? "not found");
+    return;
+}
+
+int main() {
+    work() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text output
+true
+true
+143
+false
+143
+true
+true
+not found
+```

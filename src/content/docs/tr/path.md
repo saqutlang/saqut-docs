@@ -40,3 +40,40 @@ false
 photos/cat.png
 /
 ```
+
+## Adları ayırma ve değiştirme
+
+- `string[] split(path : string)`<br />adlar tek tek; baştaki `/` ayrı bir parçadır
+- `Result<string> relative(from_ : string, to : string)`<br />bir dizinden diğerine giden yol, yalnız metne bakarak
+- `string stem(path : string)`<br />uzantısız son ad
+- `string withExtension(path : string, extension_ : string)`<br />başka bir uzantı; boş verilirse kaldırır
+
+```saqut title="more.sqt"
+import { split, relative, stem, withExtension } from "path";
+
+Result<void> work() {
+    print(split("/a/b/c.txt").join(" | "));
+    print(relative("a/b", "a/c")?);
+    print(stem("a/b.tar.gz"));
+    print(withExtension("photos/cat.png", "jpg"));
+    print(withExtension("photos/cat.png", ""));
+    relative("/a", "b")?;
+    return;
+}
+
+int main() {
+    work() catch e {
+        print(e.message);
+    };
+    return 0;
+}
+```
+
+```text output
+/ | a | b | c.txt
+../c
+b.tar
+photos/cat.jpg
+photos/cat
+relative "/a" to "b": one path is absolute and the other is not
+```
