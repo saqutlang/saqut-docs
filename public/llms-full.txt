@@ -4938,7 +4938,7 @@ Reads INI text. The format is described under [INI](/config/#ini).
 
 **Errors**: A line is malformed or the text has a zero byte; the message names line and column.
 
-**Error type**: `InvalidData` for a malformed line, `InvalidArgument` for a zero byte.
+**Error type**: `InvalidData`.
 
 ### Ini struct
 
@@ -5298,7 +5298,7 @@ The value of a key. `get("a.b")` asks for a key named `a.b`, not for `b` inside 
 
 **Errors**: The value is not a table, or the key is missing.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing key, `InvalidData` when the value is not a table.
 
 #### Toml.getString
 
@@ -5314,7 +5314,7 @@ Result<string> getString(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing key, `InvalidData` for another kind.
 
 #### Toml.getBool
 
@@ -5330,7 +5330,7 @@ Result<bool> getBool(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing key, `InvalidData` for another kind.
 
 #### Toml.getInt
 
@@ -5346,7 +5346,7 @@ Result<int> getInt(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing key, `InvalidData` for another kind.
 
 #### Toml.getLong
 
@@ -5362,7 +5362,7 @@ Result<long> getLong(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing key, `InvalidData` for another kind.
 
 #### Toml.getDouble
 
@@ -5378,7 +5378,7 @@ Result<double> getDouble(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing key, `InvalidData` for another kind.
 
 #### Toml.getDate
 
@@ -5394,7 +5394,7 @@ Result<string> getDate(name : string)
 
 **Errors**: The value is not a table, the key is missing, or its value is of another kind.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing key, `InvalidData` for another kind.
 
 #### Toml.items
 
@@ -5481,7 +5481,7 @@ The value as TOML text; for a table, plain keys first, then sections.
 
 **Errors**: A string is not UTF-8, the tree is deeper than 512, or the text would pass 100 MB.
 
-**Error type**: `LimitReached` for too deep nesting, `InvalidData` for the other cases.
+**Error type**: `InvalidArgument` for a string that is not UTF-8, `LimitReached` for too deep nesting or too long a text.
 
 ### newTomlTable
 
@@ -7188,6 +7188,19 @@ An `Error` carries more than its text. The extra fields help your program decide
 | `stack` | `string` | the path of the error: where it was made, then every `?` it passed |
 
 `ErrorType` is an [enum](/enums/) with the values `Other`, `NotFound`, `AlreadyExists`, `PermissionDenied`, `TimedOut`, `Closed`, `ConnectionFailed`, `InvalidData`, `InvalidArgument`, `Unsupported` and `LimitReached`. The errors of the standard library fill in the type, so you can choose by kind instead of reading the message:
+
+The standard library chooses the kind by one rule:
+
+| Kind | Meaning |
+|---|---|
+| `InvalidArgument` | the value you gave is wrong |
+| `InvalidData` | the data that was read is damaged |
+| `NotFound` | what was looked for is not there |
+| `Unsupported` | it cannot be done here |
+| `LimitReached` | a limit was passed |
+| `Other` | none of the above |
+
+The other names say what they are. When the operating system reports the failure, its reason decides the kind.
 
 ```saqut title="kind.sqt"
 import { readFile } from "fs";
@@ -10185,7 +10198,7 @@ otherwise the body is already in `request.body`.
 - The client stops sending or closes the connection before the body is complete.
 - The body is not valid or is larger than `maxBody`.
 
-**Error type**: `InvalidArgument` for a bad `max`, `Other` without `streamBodies`, `Closed` when it is answered or the client has gone; otherwise the system's reason.
+**Error type**: `InvalidArgument` for a bad `max` or without `streamBodies`, `Closed` when it is answered or the client has gone; otherwise the system's reason.
 
 #### HttpExchange.start
 
@@ -10241,7 +10254,7 @@ already has the file).
 - A header is not allowed.
 - The exchange is already answered, or the client has gone.
 
-**Error type**: `InvalidArgument` when there is no file, or for a status or header that is not allowed; otherwise the system's reason.
+**Error type**: `NotFound` when there is no file at the path, `InvalidArgument` when the path is not a file or a status or header is not allowed; otherwise the system's reason.
 
 #### HttpExchange.upgrade
 
@@ -10603,7 +10616,7 @@ Splits the body of a form with a file field. It works on `request.body`; on a se
 - The body is cut off or badly formed.
 - There are more than 1000 parts, or the headers of a part are longer than 8192 bytes.
 
-**Error type**: `Other`.
+**Error type**: `InvalidData`.
 
 ### HttpFetch struct
 
@@ -10748,7 +10761,7 @@ and then every `read` separately. Close what you open.
 
 **Returns**: an [`HttpIncoming`](/http/#httpincoming).
 
-**Errors**: those of [`httpFetch`](/http/#httpfetch), except the one about `maxBody`.
+**Errors**: those of [`httpFetch`](/http/#httpfetch), except the one about a body larger than `maxBody`.
 
 ## The smallest server
 
@@ -12258,7 +12271,7 @@ Gives the value of a field.
 
 **Errors**: The value is not an object, or the field is missing.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing field, `InvalidData` when the value is not an object.
 
 #### Json.getString
 
@@ -12276,7 +12289,7 @@ Result<string> getString(name : string)
 
 **Errors**: The field is missing or is not a text, or the value is not an object.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing field, `InvalidData` for another kind.
 
 #### Json.getBool
 
@@ -12294,7 +12307,7 @@ Result<bool> getBool(name : string)
 
 **Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asBool`](/json/#jsonasbool).
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing field, `InvalidData` for another kind.
 
 #### Json.getInt
 
@@ -12312,7 +12325,7 @@ Result<int> getInt(name : string)
 
 **Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asInt`](/json/#jsonasint).
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing field, `InvalidData` for another kind.
 
 #### Json.getLong
 
@@ -12330,7 +12343,7 @@ Result<long> getLong(name : string)
 
 **Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asLong`](/json/#jsonaslong).
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing field, `InvalidData` for another kind.
 
 #### Json.getDouble
 
@@ -12348,7 +12361,7 @@ Result<double> getDouble(name : string)
 
 **Errors**: As for [`Json.get`](/json/#jsonget) and [`Json.asDouble`](/json/#jsonasdouble).
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` for a missing field, `InvalidData` for another kind.
 
 #### Json.items
 
@@ -12467,7 +12480,7 @@ Writes the value as JSON without spaces.
 
 **Errors**: A text or a name is not UTF-8, a number is infinite or "not a number", or there are more than 512 levels, which includes a list that holds itself.
 
-**Error type**: `LimitReached` for more than 512 levels, `InvalidData` for the other cases.
+**Error type**: `InvalidArgument` for a text that is not UTF-8 or a number that cannot be written, `LimitReached` for more than 512 levels.
 
 #### Json.toPrettyString
 
@@ -12481,7 +12494,7 @@ Like [`Json.toString`](/json/#jsontostring), with one field or item per line, in
 
 **Errors**: As for [`Json.toString`](/json/#jsontostring).
 
-**Error type**: `LimitReached` for more than 512 levels, `InvalidData` for the other cases.
+**Error type**: `InvalidArgument` for a text that is not UTF-8 or a number that cannot be written, `LimitReached` for more than 512 levels.
 
 ## First example
 
@@ -17273,7 +17286,7 @@ Sends a signal to this program, not to what it started. Nothing happens when it 
 
 **Errors**: The number is not from 1 to 64, or the system refuses.
 
-**Error type**: `Other` for a number outside 1 to 64; otherwise the system's reason.
+**Error type**: `InvalidArgument` for a number outside 1 to 64; otherwise the system's reason.
 
 ### ProcessInput
 
@@ -17407,7 +17420,7 @@ Sends a signal to a process by its number. The system may have given the number 
 
 **Errors**: The process number is not positive, there is no such process, the signal is not valid or you may not send it.
 
-**Error type**: `InvalidArgument` for a number that is not positive; otherwise the system's reason.
+**Error type**: `InvalidArgument` for a process number that is not positive or a signal that is not valid; otherwise the system's reason.
 
 ### signals function
 
@@ -19527,7 +19540,7 @@ Gives at least one and at most `max` bytes, as soon as there are any. An empty a
 
 **Errors**: `max` is below 1, or the input cannot be read.
 
-**Error type**: `Other` when `max` is below 1; otherwise the system's reason.
+**Error type**: `InvalidArgument` when `max` is below 1; otherwise the system's reason.
 
 ### write
 
@@ -20916,7 +20929,7 @@ The size of the terminal now.
 
 **Errors**: Standard output, input and error are none of them a terminal, or the terminal does not tell.
 
-**Error type**: `Other`.
+**Error type**: `Unsupported`.
 
 ### Size struct
 
@@ -22279,9 +22292,9 @@ Reads a text written with a pattern of [`DateTime.format`](/time/#datetimeformat
 - **pattern** (`string`): the form of the text
 - **names** (`DateNames`): other names; the default is English
 
-**Errors**: The text does not match, the date does not exist, the parts contradict each other, or a quote in the pattern is not closed.
+**Errors**: The text does not match, the date does not exist, the parts contradict each other, a quote in the pattern is not closed, or `h` is used without `a`.
 
-**Error type**: `InvalidData`.
+**Error type**: `InvalidArgument` for a pattern with an open quote, or with `h` and no `a`; `InvalidData` when the text is wrong.
 
 ### localOffset
 
@@ -22313,7 +22326,7 @@ The offset of a named zone at that moment, in minutes.
 
 **Errors**: There is no such zone, or the name has `..` or starts with `/`.
 
-**Error type**: `InvalidArgument`.
+**Error type**: `NotFound` for an unknown zone, `InvalidArgument` for a name with `..` or a leading `/`, `InvalidData` for a damaged zone file.
 
 ### formatDuration
 
@@ -24265,7 +24278,7 @@ Gives the outermost element of a document.
 
 **Errors**: The text is not well formed, has a DOCTYPE or nests deeper than 512; the message names line and column.
 
-**Error type**: `InvalidData`.
+**Error type**: `LimitReached` for too deep nesting, `InvalidData` for the other cases.
 
 ### XmlNode
 
@@ -24312,7 +24325,7 @@ The one child of this name.
 
 **Errors**: There is none, or more than one.
 
-**Error type**: `InvalidData`.
+**Error type**: `NotFound` when there is no such child, `InvalidData` when there is more than one.
 
 #### XmlNode.attribute
 
@@ -24384,7 +24397,7 @@ The element as XML, without a declaration or added white space.
 
 **Errors**: A bad name or character, invalid UTF-8, a repeated attribute or nesting over 512.
 
-**Error type**: `InvalidData`.
+**Error type**: `InvalidArgument` for a bad name or character, invalid UTF-8 or a repeated attribute, `LimitReached` for too deep nesting.
 
 ### newXmlNode
 
@@ -29768,7 +29781,7 @@ INI metnini okur. Biçim [INI](/tr/config/#ini) bölümünde anlatılır.
 
 **Hatalar**: Bir satır bozuktur ya da metinde sıfır bayt vardır; ileti satır ve sütunu söyler.
 
-**Hata tipi**: Bozuk satır için `InvalidData`, sıfır bayt için `InvalidArgument`.
+**Hata tipi**: `InvalidData`.
 
 ### Ini struct
 
@@ -30128,7 +30141,7 @@ Anahtarın değeri. `get("a.b")`, `a` içindeki `b`'yi değil `a.b` adlı anahta
 
 **Hatalar**: Değer tablo değildir ya da anahtar yoktur.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Anahtar yoksa `NotFound`, değer tablo değilse `InvalidData`.
 
 #### Toml.getString
 
@@ -30144,7 +30157,7 @@ Result<string> getString(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Anahtar yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Toml.getBool
 
@@ -30160,7 +30173,7 @@ Result<bool> getBool(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Anahtar yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Toml.getInt
 
@@ -30176,7 +30189,7 @@ Result<int> getInt(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Anahtar yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Toml.getLong
 
@@ -30192,7 +30205,7 @@ Result<long> getLong(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Anahtar yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Toml.getDouble
 
@@ -30208,7 +30221,7 @@ Result<double> getDouble(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Anahtar yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Toml.getDate
 
@@ -30224,7 +30237,7 @@ Result<string> getDate(name : string)
 
 **Hatalar**: Değer tablo değildir, anahtar yoktur ya da değeri başka türdendir.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Anahtar yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Toml.items
 
@@ -30311,7 +30324,7 @@ Değeri TOML metni yapar; tabloda önce düz anahtarlar, sonra bölümler.
 
 **Hatalar**: Metin UTF-8 değildir, ağaç 512'den derindir ya da çıktı 100 MB'ı aşar.
 
-**Hata tipi**: Fazla derin iç içelik için `LimitReached`, öteki durumlar için `InvalidData`.
+**Hata tipi**: UTF-8 olmayan metin için `InvalidArgument`; fazla derin iç içelik ya da fazla uzun metin için `LimitReached`.
 
 ### newTomlTable
 
@@ -32018,6 +32031,19 @@ Bir `Error` metninden fazlasını taşır. Ek alanlar, programınızın ne yapac
 | `stack` | `string` | hatanın yolu: oluşturulduğu yer, ardından geçtiği her `?` |
 
 `ErrorType` bir [enum](/tr/enums/)'dur; değerleri `Other`, `NotFound`, `AlreadyExists`, `PermissionDenied`, `TimedOut`, `Closed`, `ConnectionFailed`, `InvalidData`, `InvalidArgument`, `Unsupported` ve `LimitReached`. Standart kütüphanenin hataları türü doldurur; böylece iletiyi okumak yerine türe göre karar verirsiniz:
+
+Standart kütüphane türü tek bir kurala göre seçer:
+
+| Tür | Anlamı |
+|---|---|
+| `InvalidArgument` | verdiğiniz değer yanlış |
+| `InvalidData` | okunan veri bozuk |
+| `NotFound` | aranan yok |
+| `Unsupported` | burada yapılamıyor |
+| `LimitReached` | bir sınır aşıldı |
+| `Other` | yukarıdakilerin hiçbiri |
+
+Öteki adlar kendini anlatır. Hatayı işletim sistemi bildiriyorsa türü onun nedeni belirler.
 
 ```saqut title="kind.sqt"
 import { readFile } from "fs";
@@ -35016,7 +35042,7 @@ sunucularda gövde zaten `request.body` içindedir.
 - İstemci, gövde bitmeden göndermeyi bırakır ya da bağlantıyı kapatırsa.
 - Gövde geçersizse ya da `maxBody` değerinden büyükse.
 
-**Hata tipi**: Hatalı `max` için `InvalidArgument`, `streamBodies` yoksa `Other`, yanıt verilmişse ya da istemci gitmişse `Closed`; öteki durumlarda sistemin nedeni.
+**Hata tipi**: Geçersiz `max` ya da `streamBodies` olmaması durumunda `InvalidArgument`, yanıtlanmışsa ya da istemci gitmişse `Closed`; öteki durumlarda sistemin nedeni.
 
 #### HttpExchange.start
 
@@ -35071,7 +35097,7 @@ işlerini de yapar.
 - Bir başlık geçersizse.
 - İstek zaten yanıtlandıysa ya da istemci gittiyse.
 
-**Hata tipi**: Dosya yoksa ya da izin verilmeyen durum kodu veya başlık için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+**Hata tipi**: Yolda dosya yoksa `NotFound`; yol bir dosya değilse ya da durum kodu veya başlığa izin verilmiyorsa `InvalidArgument`; öteki durumlarda sistemin nedeni.
 
 #### HttpExchange.upgrade
 
@@ -35434,7 +35460,7 @@ Dosya alanı olan bir formun gövdesini parçalara böler. `request.body` üzeri
 - Gövde yarıda kesilmişse ya da bozuksa.
 - 1000'den çok parça varsa ya da bir parçanın başlıkları 8192 bayttan uzunsa.
 
-**Hata tipi**: `Other`.
+**Hata tipi**: `InvalidData`.
 
 ### HttpFetch struct
 
@@ -35579,7 +35605,7 @@ Yönlendirmeler `httpFetch` gibi izlenir. `timeout`, başlıkları beklemeyi ve 
 
 **Dönüş**: bir [`HttpIncoming`](/tr/http/#httpincoming).
 
-**Hatalar**: `maxBody` ile ilgili olan dışında [`httpFetch`](/tr/http/#httpfetch) ile aynı.
+**Hatalar**: gövdenin `maxBody`'den büyük olması dışında [`httpFetch`](/tr/http/#httpfetch) ile aynı.
 
 ## En küçük sunucu
 
@@ -37089,7 +37115,7 @@ Bir alanın değerini verir.
 
 **Hatalar**: Değer nesne değilse ya da alan yoksa.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Alan yoksa `NotFound`, değer nesne değilse `InvalidData`.
 
 #### Json.getString
 
@@ -37107,7 +37133,7 @@ Result<string> getString(name : string)
 
 **Hatalar**: Alan yoksa ya da metin değilse veya değer nesne değilse.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Alan yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Json.getBool
 
@@ -37125,7 +37151,7 @@ Result<bool> getBool(name : string)
 
 **Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asBool`](/tr/json/#jsonasbool) ile aynı.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Alan yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Json.getInt
 
@@ -37143,7 +37169,7 @@ Result<int> getInt(name : string)
 
 **Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asInt`](/tr/json/#jsonasint) ile aynı.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Alan yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Json.getLong
 
@@ -37161,7 +37187,7 @@ Result<long> getLong(name : string)
 
 **Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asLong`](/tr/json/#jsonaslong) ile aynı.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Alan yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Json.getDouble
 
@@ -37179,7 +37205,7 @@ Result<double> getDouble(name : string)
 
 **Hatalar**: [`Json.get`](/tr/json/#jsonget) ve [`Json.asDouble`](/tr/json/#jsonasdouble) ile aynı.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Alan yoksa `NotFound`, tür uyuşmuyorsa `InvalidData`.
 
 #### Json.items
 
@@ -37298,7 +37324,7 @@ Değeri boşluksuz JSON olarak yazar.
 
 **Hatalar**: Bir metin ya da ad UTF-8 değilse, bir sayı sonsuz ya da "sayı değil" ise veya 512'den çok düzey varsa (kendini içeren liste de böyledir).
 
-**Hata tipi**: 512'den çok düzey için `LimitReached`, öteki durumlar için `InvalidData`.
+**Hata tipi**: UTF-8 olmayan metin ya da yazılamayan sayı için `InvalidArgument`, 512'den çok düzey için `LimitReached`.
 
 #### Json.toPrettyString
 
@@ -37312,7 +37338,7 @@ Result<string> toPrettyString()
 
 **Hatalar**: [`Json.toString`](/tr/json/#jsontostring) ile aynı.
 
-**Hata tipi**: 512'den çok düzey için `LimitReached`, öteki durumlar için `InvalidData`.
+**Hata tipi**: UTF-8 olmayan metin ya da yazılamayan sayı için `InvalidArgument`, 512'den çok düzey için `LimitReached`.
 
 ## İlk örnek
 
@@ -42108,7 +42134,7 @@ Bu programa sinyal gönderir; onun başlattıklarına değil. Bitmişse bir şey
 
 **Hatalar**: Numara 1 ile 64 arasında değilse ya da sistem reddederse.
 
-**Hata tipi**: 1-64 dışındaki sayı için `Other`; öteki durumlarda sistemin nedeni.
+**Hata tipi**: 1-64 dışındaki sayı için `InvalidArgument`; öteki durumlarda sistemin nedeni.
 
 ### ProcessInput
 
@@ -42242,7 +42268,7 @@ Bir sürece numarasıyla sinyal gönderir. Sistem biten bir sürecin numarasın�
 
 **Hatalar**: Süreç numarası pozitif değilse, öyle bir süreç yoksa, sinyal geçersizse ya da gönderme izniniz yoksa.
 
-**Hata tipi**: Pozitif olmayan numara için `InvalidArgument`; öteki durumlarda sistemin nedeni.
+**Hata tipi**: Pozitif olmayan süreç numarası ya da geçersiz sinyal için `InvalidArgument`; öteki durumlarda sistemin nedeni.
 
 ### signals
 
@@ -44362,7 +44388,7 @@ Bayt gelir gelmez en az bir, en çok `max` bayt verir. Boş dizi girdinin bitti�
 
 **Hatalar**: `max` 1'den küçüktür ya da girdi okunamaz.
 
-**Hata tipi**: `max` 1'den küçükse `Other`; öteki durumlarda sistemin nedeni.
+**Hata tipi**: `max` 1'den küçükse `InvalidArgument`; öteki durumlarda sistemin nedeni.
 
 ### write
 
@@ -45751,7 +45777,7 @@ Terminalin şu anki boyutu.
 
 **Hatalar**: Standart çıktı, girdi ve hatanın hiçbiri terminal değildir ya da terminal boyutu söylemez.
 
-**Hata tipi**: `Other`.
+**Hata tipi**: `Unsupported`.
 
 ### Size struct
 
@@ -47114,9 +47140,9 @@ Result<DateTime> parseDateTime(
 - **pattern** (`string`): metnin biçimi
 - **names** (`DateNames`): başka adlar; varsayılan İngilizce
 
-**Hatalar**: Metin uymaz, tarih yoktur, parçalar çelişir ya da kalıptaki tırnak kapanmamıştır.
+**Hatalar**: Metin uymuyor, tarih yok, parçalar çelişiyor, kalıptaki tırnak kapanmamış ya da `h` `a` olmadan kullanılmış.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Kapanmamış tırnaklı ya da `a` olmadan `h` içeren kalıp için `InvalidArgument`; metin yanlışsa `InvalidData`.
 
 ### localOffset
 
@@ -47148,7 +47174,7 @@ Adı verilen dilimin o andaki offset'i, dakika olarak.
 
 **Hatalar**: Böyle bir dilim yoktur ya da adda `..` vardır veya `/` ile başlar.
 
-**Hata tipi**: `InvalidArgument`.
+**Hata tipi**: Bilinmeyen dilim için `NotFound`, `..` içeren ya da `/` ile başlayan ad için `InvalidArgument`, bozuk dilim dosyası için `InvalidData`.
 
 ### formatDuration
 
@@ -49099,7 +49125,7 @@ Belgenin en dıştaki elemanını verir.
 
 **Hatalar**: Metin kurallı değildir, DOCTYPE içerir ya da 512'den derindir; ileti satır ve sütunu söyler.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Fazla derin iç içelik için `LimitReached`, öteki durumlar için `InvalidData`.
 
 ### XmlNode
 
@@ -49146,7 +49172,7 @@ Bu adlı tek alt eleman.
 
 **Hatalar**: Hiç yoktur ya da birden çoktur.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Böyle bir çocuk yoksa `NotFound`, birden fazlaysa `InvalidData`.
 
 #### XmlNode.attribute
 
@@ -49218,7 +49244,7 @@ Elemanı XML yapar; bildirim ve ek boşluk koymaz.
 
 **Hatalar**: Geçersiz ad ya da karakter, geçersiz UTF-8, yinelenen nitelik ya da 512'den derinlik.
 
-**Hata tipi**: `InvalidData`.
+**Hata tipi**: Geçersiz ad ya da karakter, bozuk UTF-8 veya yinelenen öznitelik için `InvalidArgument`, fazla derin iç içelik için `LimitReached`.
 
 ### newXmlNode
 
