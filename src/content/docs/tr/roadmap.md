@@ -100,6 +100,42 @@ saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 </li>
 </ol>
 <p class="roadmap-note">Sıra değişebilir.</p>
+<h2 id="roadmap-later" class="roadmap-later">Daha sonra</h2>
+<p class="roadmap-note">Aklımızda olanlar; sırası belli değil.</p>
+<ul class="roadmap-todo" aria-label="Henüz yok">
+<li>
+<h3>Linter</h3>
+<p>Çalışan ama sonradan başını ağrıtacak kodu gösterir.</p>
+</li>
+<li>
+<h3>Formatter</h3>
+<p>Kodu tek komutla aynı düzene sokar.</p>
+</li>
+<li>
+<h3>Paket yöneticisi</h3>
+<p>Başkalarının yazdığı saQut kütüphanelerini projene eklersin.</p>
+</li>
+<li>
+<h3>Birleşik tipler</h3>
+<p>Bir değişken birkaç tipten biri olabilir, hangisi olduğunu <code>is</code> ile sorarsın.</p>
+</li>
+<li>
+<h3><code>defer</code></h3>
+<p>Fonksiyon nasıl biterse bitsin, sonunda çalışacak işi baştan yazarsın.</p>
+</li>
+<li>
+<h3>UDP</h3>
+<p>Oyun ve canlı yayın gibi hızlı, kısa iletiler için ağ bağlantısı.</p>
+</li>
+<li>
+<h3>Daha hızlı derleme</h3>
+<p>Standart kütüphane her seferinde yeniden derlenmez.</p>
+</li>
+<li>
+<h3>Grafikli iyileştirme özeti</h3>
+<p>Derleyicinin hangi fonksiyonu ne kadar iyileştirdiğini tek bakışta görürsün.</p>
+</li>
+</ul>
 </section>
 </div>
 </div>

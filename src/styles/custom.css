@@ -351,3 +351,14 @@ nav.sidebar {
 	font-size: var(--sl-text-sm);
 	line-height: 1.6;
 }
+/* ideas without an order: the same list, lighter than the planned cards */
+.roadmap .roadmap-later {
+	margin-top: 2.5rem;
+}
+.roadmap-later ~ .roadmap-todo li {
+	border-color: transparent;
+	padding-block: 0.25rem;
+}
+.roadmap-later ~ .roadmap-todo li::before {
+	top: 0.45rem;
+}

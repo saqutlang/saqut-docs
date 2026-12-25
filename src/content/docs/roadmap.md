@@ -100,6 +100,42 @@ What saQut can do today, and what it will gain if you wait a little.
 </li>
 </ol>
 <p class="roadmap-note">The order may change.</p>
+<h2 id="roadmap-later" class="roadmap-later">Later</h2>
+<p class="roadmap-note">On our minds; in no fixed order.</p>
+<ul class="roadmap-todo" aria-label="Not available yet">
+<li>
+<h3>Linter</h3>
+<p>Points at code that runs but will cause trouble later.</p>
+</li>
+<li>
+<h3>Formatter</h3>
+<p>Puts your code in one consistent layout with one command.</p>
+</li>
+<li>
+<h3>Package manager</h3>
+<p>Adds saQut libraries written by others to your project.</p>
+</li>
+<li>
+<h3>Union types</h3>
+<p>A variable can be one of several types, and <code>is</code> tells which.</p>
+</li>
+<li>
+<h3><code>defer</code></h3>
+<p>Write the cleanup first; it runs however the function ends.</p>
+</li>
+<li>
+<h3>UDP</h3>
+<p>Networking for short, fast messages, as in games and live streams.</p>
+</li>
+<li>
+<h3>Faster builds</h3>
+<p>The standard library is not compiled again every time.</p>
+</li>
+<li>
+<h3>Optimization summary with charts</h3>
+<p>See at a glance how far the compiler improved each function.</p>
+</li>
+</ul>
 </section>
 </div>
 </div>
