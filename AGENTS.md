@@ -92,6 +92,18 @@ or `text panic` with the expected result. The words `silent`, `fragment`,
 Use `fragment` only when a block cannot stand alone; the script lists them.
 One page covers one subject: a working example first, then the rule.
 
+## Reference sections
+
+A module page may have `## Reference` (`## Başvuru` under `tr/`) between its short introduction
+and its scenarios. Every export has a `###` heading there, a method `#### Type.method`. The
+`saqut signature` blocks are written by the script; descriptions are written by hand. After a
+change in `std/` or on such a page:
+
+```
+python3 scripts/reference.py --write <module>
+python3 scripts/reference.py --check
+```
+
 ## Facts
 
 The compiler repository (branch `v2`) is the source: `docs/LANGUAGE-SUMMARY.md`,
