@@ -32,8 +32,8 @@ from pathlib import Path
 # Modules that are documented on a page with another name. All others: the page has their name.
 PAGES = {
     "array": "array-members", "string": "string-members", "cli": "cli-module",
-    "thread": "thread-module", "memory": "memory-module", "set": "map", "channel": "channels",
-    "sync": "locks", "stdin": "standard-streams", "stdout": "standard-streams",
+    "thread": "thread-module", "memory": "memory-module", "set": "map", "channel": "thread-members",
+    "sync": "thread-members", "stdin": "standard-streams", "stdout": "standard-streams",
     "stderr": "standard-streams", "utf8": "encoding", "latin1": "encoding", "dotenv": "config",
     "ini": "config", "toml": "config",
 }
@@ -42,6 +42,13 @@ PAGES = {
 SHOWN_AS = {
     "__Channel": "Channel", "__Mutex": "Mutex", "__Atomic_int": "Atomic", "__Atomic_long": "Atomic",
     "__Atomic_uint": "Atomic", "__Atomic_bool": "Atomic", "__Atomic_decimal": "Atomic",
+}
+
+# How a program makes a built-in type (the std constructor is not what it writes), with what to describe.
+BUILT_IN = {
+    "Channel": ("channel<T>(capacity : int)", ["capacity"]),
+    "Mutex": ("mutex<T>(value : T)", ["value"]),
+    "Atomic": ("atomic<T>(value : T)", ["value"]),
 }
 
 LANGUAGES = (("en", "", "Reference"), ("tr", "tr", "Başvuru"))
@@ -214,6 +221,11 @@ def add_entry(entries, name, block, names):
 
 
 def read_class(entries, class_name, shown, header, body):
+    # One std class per held type stands for `atomic<T>`: the int one is shown, with `T` for `int`.
+    if shown == "Atomic":
+        if class_name != "__Atomic_int":
+            return
+        body = [Token("T", t.space) if t.text == "int" else t for t in body]
     header = [Token(shown, t.space) if t.text == class_name else t for t in header]
     fields, constructors, names, methods, i = [], [], [], [], 0
     while i < len(body):
@@ -244,7 +256,9 @@ def read_class(entries, class_name, shown, header, body):
         i = skip_statement(body, i)
     lines = fields + constructors
     text = joined(header) + (" {\n" + "\n".join(lines) + "\n}" if lines else " {}")
-    if shown not in entries:  # several std classes can stand for one built-in type
+    if shown in BUILT_IN and class_name.startswith("__"):
+        add_entry(entries, shown, *BUILT_IN[shown])
+    else:
         add_entry(entries, shown, text, names)
     for name, signature, parameters, _ in methods:
         add_entry(entries, f"{shown}.{name}", signature, parameters)

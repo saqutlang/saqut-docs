@@ -187,6 +187,15 @@ class ReferenceTest(unittest.TestCase):
         self.assertEqual(entries["Bag"].signature(),
                          "class Bag<K : Hashable> {\n    int size;\n    Bag();\n}")
 
+    def test_built_in_types(self):
+        source = "".join(
+            f"export class __Atomic_{t} {{ __Atomic_{t}({t} v) {{}} public {t} get() {{ return 0; }} }}\n"
+            for t in ("int", "long"))
+        source = source.replace("(int v)", "(v : int)").replace("(long v)", "(v : long)")
+        entries = reference.read_module(source)
+        self.assertEqual(entries["Atomic"].signature(), "atomic<T>(value : T)")
+        self.assertEqual(entries["Atomic.get"].signature(), "T get()")
+
     def test_long_signature_has_one_parameter_per_line(self):
         entries = reference.read_module(
             "export void combine(first : string, second : string) {\n}\n")
