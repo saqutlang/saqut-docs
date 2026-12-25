@@ -1,9 +1,65 @@
 ---
 title: "memory"
 description: "Döngü toplayıcıyı çalıştırın ve inceleyin."
+tableOfContents:
+  maxHeadingLevel: 4
 ---
 
 [Döngü toplayıcıya](/tr/memory/#döngüler) ait fonksiyonlar. Programların çoğunun bunlara ihtiyacı olmaz.
+
+## Başvuru
+
+Her ad `"memory"`'den import ister. Hiçbiri hata döndürmez.
+
+### collectCycles
+
+```saqut signature
+long collectCycles()
+```
+
+Erişilemeyen bütün döngüleri hemen boşaltır.
+
+**Dönüş**: Boşaltılan nesne ve dizi sayısı; metinler sayılmaz.
+
+### setCycleMode
+
+```saqut signature
+void setCycleMode(mode : int)
+```
+
+Toplayıcının ne zaman çalışacağını seçer.
+
+**Parametreler**
+
+- **mode** (`int`): 0 otomatik (varsayılan), 1 yalnız istenince, 2 hiç (döngüler sızar)
+
+### CycleStats struct
+
+```saqut signature
+struct CycleStats {
+    candidates : long;
+    collected : long;
+    runs : long;
+}
+```
+
+Toplayıcının şimdiye kadar yaptıkları.
+
+**Alanlar**
+
+- **candidates** (`long`): kaydedilen aday
+- **collected** (`long`): toplanan nesne
+- **runs** (`long`): çalışma sayısı
+
+### cycleStats
+
+```saqut signature
+CycleStats cycleStats()
+```
+
+Bu sayıları verir.
+
+## İlk örnek
 
 ```saqut title="first.sqt"
 import { collectCycles, setCycleMode, cycleStats, CycleStats } from "memory";
@@ -33,11 +89,5 @@ int main() {
 1
 1
 ```
-
-| İmza | Ne yapar |
-|---|---|
-| `long collectCycles()` | ulaşılamayan bütün döngüleri hemen temizler; serbest bırakılan nesne ve dizi sayısını döndürür |
-| `void setCycleMode(mode : int)` | 0 otomatik (varsayılan), 1 yalnız istenince, 2 hiç (döngüler sızar) |
-| `CycleStats cycleStats()` | `candidates`, `collected` ve `runs`, hepsi `long` |
 
 Hiçbiri hata döndürmez.
