@@ -77,7 +77,7 @@ saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 </li>
 <li>
 <h3>İlk kütüphaneler</h3>
-<p>Sıkıştırma için zlib, OpenSSL (önce özetler), pencere ve oyun için SDL3, bir de MySQL.</p>
+<p>Sıkıştırma için zlib, OpenSSL (önce özetler), SQLite ve MySQL.</p>
 </li>
 <li>
 <h3>SQLite</h3>

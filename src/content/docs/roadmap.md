@@ -77,7 +77,7 @@ What saQut can do today, and what it will gain if you wait a little.
 </li>
 <li>
 <h3>The first libraries</h3>
-<p>zlib for compression, OpenSSL (digests first), SDL3 for windows and games, and MySQL.</p>
+<p>zlib for compression, OpenSSL (digests first), SQLite and MySQL.</p>
 </li>
 <li>
 <h3>SQLite</h3>
