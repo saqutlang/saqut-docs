@@ -53,7 +53,7 @@ Bir thread `lock` bloğunun içinde panic verirse değer yarım değişmiş olab
 
 ## atomic
 
-**Atomic**, işlemleri yarıda kesilemeyen tek bir değerdir. Sayaç ve bayrak için kullanılır. `int`, `long`, `uint` ve `bool` için vardır.
+**Atomic**, işlemleri yarıda kesilemeyen tek bir değerdir. Sayaç ve bayrak için kullanılır. `int`, `long`, `uint`, `bool` ve [`decimal`](/tr/decimal/#threadlerle) için vardır.
 
 ```saqut title="atomic.sqt"
 void visit(counter : atomic<int>, done : channel<bool>) {
@@ -80,7 +80,7 @@ int main() {
 2000
 ```
 
-İşlemleri `get`, `set`, `add`, `sub` ve `compareExchange(expected, desired)`'dır. Sonuncusu değeri yalnız `expected`'a eşitse değiştirir ve değiştirip değiştirmediğini söyler. `bool`'da `add` ve `sub` yoktur.
+İşlemleri `get`, `set`, `add`, `sub` ve `compareExchange(expected, desired)`'dır. Sonuncusu değeri yalnız `expected`'a eşitse değiştirir ve değiştirip değiştirmediğini söyler. `bool`'da `add` ve `sub` yoktur. `decimal`'de `add` ve `sub`, sıradan `decimal` aritmetiği gibi, taşınca panic verir.
 
 ```saqut title="ops.sqt"
 int main() {

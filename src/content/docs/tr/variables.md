@@ -34,6 +34,26 @@ Her değişkenin bir de **tipi** vardır, yani tuttuğu değerin türü. `10` ta
 
 `score = 25;` aynı değişkene yeni bir değer koyar. `=` işareti "eşittir" demek değildir; "sağdaki değeri soldaki ada koy" demektir.
 
+## Adlar
+
+Bir ad İngiliz alfabesinin `a`-`z` ve `A`-`Z` harflerinden, rakamlardan ve `_` işaretinden oluşur. Rakamla başlayamaz. Büyük ve küçük harf farklıdır: `score` ile `Score` iki ayrı addır.
+
+Bazı sözcükler dile aittir ve ad olamaz. `int`, `if`, `return` gibi programda yazdığınız sözcüklerin yanında şunlar da ayrılmıştır: `interface`, `virtual`, `override`, `extends`, `implements`, `protected`, `super`, `weak`, `static`, `in`, `unsafe`, `is`, `match`, `union`, `abstract`, `constructor`, `async`, `await`, `try`, `throw`, `finally`, `operator`, `typeof`, `instanceof`, `macro`, `defer`.
+
+```saqut title="reserved.sqt"
+int main() {
+    let match = 1;
+    return 0;
+}
+```
+
+```text error
+reserved.sqt:2:9: error: `match` is a reserved word and cannot be a name [UnsupportedSyntax]
+hint: the word is reserved: choose another name
+```
+
+Bu listede `is` ile `defer` arasındaki sözcükler struct ya da class alanı, metot ve enum değeri adı olarak yine kullanılabilir.
+
 ## Sabitler
 
 `const` ile tanımlanan ada başka bir değer verilemez. Önce `const` kullanın; değer değişmesi gerekiyorsa `let` yazın.

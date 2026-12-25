@@ -46,6 +46,10 @@ If you have already written a name without importing it, the error says `import 
 
 Type `readFile(` and a small box shows the parameters and the result type. As you type commas, it marks the parameter you are on.
 
+### Find all references
+
+Put the cursor on a name, such as a function called `area`, and press Shift+F12. The list shows where the name is used, also in other files of the folder you opened, even files that are not open in the editor.
+
 ### Errors
 
 ```saqut title="bug.sqt"

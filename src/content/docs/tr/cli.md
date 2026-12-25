@@ -190,6 +190,16 @@ saqut exec 'for (let i = 0; i < 5; i += 1) { yield i * i; }'
 [0, 1, 4, 9, 16]
 ```
 
+Köşeli parantezle yazılan dizi de yazdırılır:
+
+```sh
+saqut exec '[1, 2]'
+```
+
+```text
+[1, 2]
+```
+
 Metinde `"` ya da `$` varsa metni tek tırnak içine alın; böylece terminal ona dokunmaz. Metin modül içe aktarabilir ve fonksiyon tanımlayabilir:
 
 ```sh

@@ -190,6 +190,16 @@ saqut exec 'for (let i = 0; i < 5; i += 1) { yield i * i; }'
 [0, 1, 4, 9, 16]
 ```
 
+An array written in brackets is printed too:
+
+```sh
+saqut exec '[1, 2]'
+```
+
+```text
+[1, 2]
+```
+
 Put the text in single quotes when it contains `"` or `$`, so that the terminal leaves it alone. The text can import modules and define functions:
 
 ```sh

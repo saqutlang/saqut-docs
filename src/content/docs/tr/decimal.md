@@ -197,6 +197,40 @@ gross: 95448.36
 net in double: 79540.30000000019
 ```
 
+## Thread'lerle
+
+Para çoğu zaman [thread'ler](/tr/threads/) arasında taşınır. Bir [kanal](/tr/channels/) `decimal` taşıyabilir, bir [mutex ya da atomic](/tr/locks/) de onu koruyabilir:
+
+```saqut title="threads.sqt"
+void pay(prices : channel<decimal>, total : mutex<decimal>, count : atomic<decimal>) {
+    lock (total as sum) {
+        sum += 19.90;
+    }
+    count.add(1);
+    prices.send(19.90);
+}
+
+int main() {
+    let prices : channel<decimal> = channel<decimal>(1);
+    let total : mutex<decimal> = mutex<decimal>(0.0);
+    let count : atomic<decimal> = atomic<decimal>(0.0);
+    spawn pay(prices, total, count);
+    let price : decimal = prices.receive() ?? 0.0;
+    print(price);
+    lock (total as sum) {
+        print(sum);
+    }
+    print(count.get());
+    return 0;
+}
+```
+
+```text output
+19.9
+19.9
+1
+```
+
 ## Hatalar
 
 Taşma ve sıfıra bölme her zaman panic verir. Yanlış bir para tutarı fark edilmeden kalmamalıdır; bu yüzden `decimal` başa sarmaz.

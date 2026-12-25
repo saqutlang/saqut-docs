@@ -46,6 +46,10 @@ Bir adı içe aktarmadan yazdıysanız hata `import it: import { ... } from "...
 
 `readFile(` yazın; küçük bir kutu parametreleri ve dönüş tipini gösterir. Virgül yazdıkça sıradaki parametreyi işaretler.
 
+### Kullanımları bul
+
+İmleci bir adın, örneğin `area` adlı bir fonksiyonun üstüne getirin ve Shift+F12'ye basın. Liste adın kullanıldığı yerleri gösterir: açtığınız klasörün öteki dosyaları da, editörde açık olmasalar bile, listeye girer.
+
 ### Hatalar
 
 ```saqut title="bug.sqt"

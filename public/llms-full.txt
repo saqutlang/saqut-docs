@@ -2666,6 +2666,16 @@ saqut exec 'for (let i = 0; i < 5; i += 1) { yield i * i; }'
 [0, 1, 4, 9, 16]
 ```
 
+An array written in brackets is printed too:
+
+```sh
+saqut exec '[1, 2]'
+```
+
+```text
+[1, 2]
+```
+
 Put the text in single quotes when it contains `"` or `$`, so that the terminal leaves it alone. The text can import modules and define functions:
 
 ```sh
@@ -4044,6 +4054,40 @@ gross: 95448.36
 net in double: 79540.30000000019
 ```
 
+## With threads
+
+Money often has to pass between [threads](/threads/). A [channel](/channels/) can carry a `decimal`, and a [mutex or an atomic](/locks/) can protect one:
+
+```saqut title="threads.sqt"
+void pay(prices : channel<decimal>, total : mutex<decimal>, count : atomic<decimal>) {
+    lock (total as sum) {
+        sum += 19.90;
+    }
+    count.add(1);
+    prices.send(19.90);
+}
+
+int main() {
+    let prices : channel<decimal> = channel<decimal>(1);
+    let total : mutex<decimal> = mutex<decimal>(0.0);
+    let count : atomic<decimal> = atomic<decimal>(0.0);
+    spawn pay(prices, total, count);
+    let price : decimal = prices.receive() ?? 0.0;
+    print(price);
+    lock (total as sum) {
+        print(sum);
+    }
+    print(count.get());
+    return 0;
+}
+```
+
+```text output
+19.9
+19.9
+1
+```
+
 ## Errors
 
 Overflow and division by zero always panic. A wrong amount of money must not go unnoticed, so `decimal` never wraps.
@@ -4119,6 +4163,10 @@ If you have already written a name without importing it, the error says `import 
 ### Parameter help
 
 Type `readFile(` and a small box shows the parameters and the result type. As you type commas, it marks the parameter you are on.
+
+### Find all references
+
+Put the cursor on a name, such as a function called `area`, and press Shift+F12. The list shows where the name is used, also in other files of the folder you opened, even files that are not open in the editor.
 
 ### Errors
 
@@ -8031,7 +8079,7 @@ If a thread panics inside a `lock` block, the value may be half changed. The mut
 
 ## atomic
 
-An **atomic** is a single value whose operations cannot be interrupted. It is for counters and flags. It exists for `int`, `long`, `uint` and `bool`.
+An **atomic** is a single value whose operations cannot be interrupted. It is for counters and flags. It exists for `int`, `long`, `uint`, `bool` and [`decimal`](/decimal/#with-threads).
 
 ```saqut title="atomic.sqt"
 void visit(counter : atomic<int>, done : channel<bool>) {
@@ -8058,7 +8106,7 @@ int main() {
 2000
 ```
 
-Its operations are `get`, `set`, `add`, `sub` and `compareExchange(expected, desired)`, which changes the value only if it equals `expected` and says whether it did. `bool` has no `add` and `sub`.
+Its operations are `get`, `set`, `add`, `sub` and `compareExchange(expected, desired)`, which changes the value only if it equals `expected` and says whether it did. `bool` has no `add` and `sub`. With `decimal`, `add` and `sub` panic on overflow, as ordinary `decimal` arithmetic does.
 
 ```saqut title="ops.sqt"
 int main() {
@@ -13123,7 +13171,7 @@ int main() {
 
 ## atomic
 
-`atomic<int>(0)` makes one with its first value. It exists for `int`, `long`, `uint` and `bool`.
+`atomic<int>(0)` makes one with its first value. It exists for `int`, `long`, `uint`, `bool` and `decimal`. A `decimal` atomic panics when `add` or `sub` overflows.
 
 | Signature | What it does |
 |---|---|
@@ -14443,6 +14491,26 @@ int main() {
 Every variable also has a **type**, the kind of value it holds. `10` is a whole number, so the type of `score` is `int`. It stays `int` for good.
 
 `score = 25;` puts a new value in the same variable. `=` means "put the value on the right into the name on the left", not "is equal to".
+
+## Names
+
+A name is made of the English letters `a` to `z` and `A` to `Z`, digits and `_`. It cannot start with a digit. Upper and lower case are different: `score` and `Score` are two names.
+
+Some words belong to the language and cannot be names. Besides words you write in programs, such as `int`, `if` or `return`, these are also reserved: `interface`, `virtual`, `override`, `extends`, `implements`, `protected`, `super`, `weak`, `static`, `in`, `unsafe`, `is`, `match`, `union`, `abstract`, `constructor`, `async`, `await`, `try`, `throw`, `finally`, `operator`, `typeof`, `instanceof`, `macro`, `defer`.
+
+```saqut title="reserved.sqt"
+int main() {
+    let match = 1;
+    return 0;
+}
+```
+
+```text error
+reserved.sqt:2:9: error: `match` is a reserved word and cannot be a name [UnsupportedSyntax]
+hint: the word is reserved: choose another name
+```
+
+The words from `is` to `defer` in that list are still allowed as the name of a struct or class field, a method or an enum value.
 
 ## Constants
 
@@ -18376,6 +18444,16 @@ saqut exec 'for (let i = 0; i < 5; i += 1) { yield i * i; }'
 [0, 1, 4, 9, 16]
 ```
 
+Köşeli parantezle yazılan dizi de yazdırılır:
+
+```sh
+saqut exec '[1, 2]'
+```
+
+```text
+[1, 2]
+```
+
 Metinde `"` ya da `$` varsa metni tek tırnak içine alın; böylece terminal ona dokunmaz. Metin modül içe aktarabilir ve fonksiyon tanımlayabilir:
 
 ```sh
@@ -19754,6 +19832,40 @@ gross: 95448.36
 net in double: 79540.30000000019
 ```
 
+## Thread'lerle
+
+Para çoğu zaman [thread'ler](/tr/threads/) arasında taşınır. Bir [kanal](/tr/channels/) `decimal` taşıyabilir, bir [mutex ya da atomic](/tr/locks/) de onu koruyabilir:
+
+```saqut title="threads.sqt"
+void pay(prices : channel<decimal>, total : mutex<decimal>, count : atomic<decimal>) {
+    lock (total as sum) {
+        sum += 19.90;
+    }
+    count.add(1);
+    prices.send(19.90);
+}
+
+int main() {
+    let prices : channel<decimal> = channel<decimal>(1);
+    let total : mutex<decimal> = mutex<decimal>(0.0);
+    let count : atomic<decimal> = atomic<decimal>(0.0);
+    spawn pay(prices, total, count);
+    let price : decimal = prices.receive() ?? 0.0;
+    print(price);
+    lock (total as sum) {
+        print(sum);
+    }
+    print(count.get());
+    return 0;
+}
+```
+
+```text output
+19.9
+19.9
+1
+```
+
 ## Hatalar
 
 Taşma ve sıfıra bölme her zaman panic verir. Yanlış bir para tutarı fark edilmeden kalmamalıdır; bu yüzden `decimal` başa sarmaz.
@@ -19829,6 +19941,10 @@ Bir adı içe aktarmadan yazdıysanız hata `import it: import { ... } from "...
 ### Parametre gösterme
 
 `readFile(` yazın; küçük bir kutu parametreleri ve dönüş tipini gösterir. Virgül yazdıkça sıradaki parametreyi işaretler.
+
+### Kullanımları bul
+
+İmleci bir adın, örneğin `area` adlı bir fonksiyonun üstüne getirin ve Shift+F12'ye basın. Liste adın kullanıldığı yerleri gösterir: açtığınız klasörün öteki dosyaları da, editörde açık olmasalar bile, listeye girer.
 
 ### Hatalar
 
@@ -23741,7 +23857,7 @@ Bir thread `lock` bloğunun içinde panic verirse değer yarım değişmiş olab
 
 ## atomic
 
-**Atomic**, işlemleri yarıda kesilemeyen tek bir değerdir. Sayaç ve bayrak için kullanılır. `int`, `long`, `uint` ve `bool` için vardır.
+**Atomic**, işlemleri yarıda kesilemeyen tek bir değerdir. Sayaç ve bayrak için kullanılır. `int`, `long`, `uint`, `bool` ve [`decimal`](/tr/decimal/#threadlerle) için vardır.
 
 ```saqut title="atomic.sqt"
 void visit(counter : atomic<int>, done : channel<bool>) {
@@ -23768,7 +23884,7 @@ int main() {
 2000
 ```
 
-İşlemleri `get`, `set`, `add`, `sub` ve `compareExchange(expected, desired)`'dır. Sonuncusu değeri yalnız `expected`'a eşitse değiştirir ve değiştirip değiştirmediğini söyler. `bool`'da `add` ve `sub` yoktur.
+İşlemleri `get`, `set`, `add`, `sub` ve `compareExchange(expected, desired)`'dır. Sonuncusu değeri yalnız `expected`'a eşitse değiştirir ve değiştirip değiştirmediğini söyler. `bool`'da `add` ve `sub` yoktur. `decimal`'de `add` ve `sub`, sıradan `decimal` aritmetiği gibi, taşınca panic verir.
 
 ```saqut title="ops.sqt"
 int main() {
@@ -28833,7 +28949,7 @@ int main() {
 
 ## atomic
 
-`atomic<int>(0)` ilk değeriyle bir atomik oluşturur. `int`, `long`, `uint` ve `bool` için vardır.
+`atomic<int>(0)` ilk değeriyle bir atomik oluşturur. `int`, `long`, `uint`, `bool` ve `decimal` için vardır. `decimal` atomikte `add` ya da `sub` taşarsa program panic verir.
 
 | İmza | Ne yapar |
 |---|---|
@@ -30153,6 +30269,26 @@ int main() {
 Her değişkenin bir de **tipi** vardır, yani tuttuğu değerin türü. `10` tam sayıdır; bu yüzden `score` değişkeninin tipi `int` olur. Sonradan da `int` kalır.
 
 `score = 25;` aynı değişkene yeni bir değer koyar. `=` işareti "eşittir" demek değildir; "sağdaki değeri soldaki ada koy" demektir.
+
+## Adlar
+
+Bir ad İngiliz alfabesinin `a`-`z` ve `A`-`Z` harflerinden, rakamlardan ve `_` işaretinden oluşur. Rakamla başlayamaz. Büyük ve küçük harf farklıdır: `score` ile `Score` iki ayrı addır.
+
+Bazı sözcükler dile aittir ve ad olamaz. `int`, `if`, `return` gibi programda yazdığınız sözcüklerin yanında şunlar da ayrılmıştır: `interface`, `virtual`, `override`, `extends`, `implements`, `protected`, `super`, `weak`, `static`, `in`, `unsafe`, `is`, `match`, `union`, `abstract`, `constructor`, `async`, `await`, `try`, `throw`, `finally`, `operator`, `typeof`, `instanceof`, `macro`, `defer`.
+
+```saqut title="reserved.sqt"
+int main() {
+    let match = 1;
+    return 0;
+}
+```
+
+```text error
+reserved.sqt:2:9: error: `match` is a reserved word and cannot be a name [UnsupportedSyntax]
+hint: the word is reserved: choose another name
+```
+
+Bu listede `is` ile `defer` arasındaki sözcükler struct ya da class alanı, metot ve enum değeri adı olarak yine kullanılabilir.
 
 ## Sabitler
 

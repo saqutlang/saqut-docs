@@ -85,7 +85,7 @@ int main() {
 
 ## atomic
 
-`atomic<int>(0)` makes one with its first value. It exists for `int`, `long`, `uint` and `bool`.
+`atomic<int>(0)` makes one with its first value. It exists for `int`, `long`, `uint`, `bool` and `decimal`. A `decimal` atomic panics when `add` or `sub` overflows.
 
 | Signature | What it does |
 |---|---|

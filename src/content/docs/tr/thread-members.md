@@ -85,7 +85,7 @@ int main() {
 
 ## atomic
 
-`atomic<int>(0)` ilk değeriyle bir atomik oluşturur. `int`, `long`, `uint` ve `bool` için vardır.
+`atomic<int>(0)` ilk değeriyle bir atomik oluşturur. `int`, `long`, `uint`, `bool` ve `decimal` için vardır. `decimal` atomikte `add` ya da `sub` taşarsa program panic verir.
 
 | İmza | Ne yapar |
 |---|---|
