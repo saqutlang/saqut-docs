@@ -13,7 +13,8 @@ Members of `string` need no import. The exception is [`fromCodePoint`](/string-m
 
 Two more members are part of the language:
 
-- `length : int`: the number of letters.<br />`byteLength : int`: the number of bytes.
+- `length : int`: the number of letters.
+- `byteLength : int`: the number of bytes.
 
 [`join`](/array-members/#join) belongs to `string[]`.
 

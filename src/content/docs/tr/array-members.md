@@ -13,7 +13,8 @@ Dizi üyeleri import istemez. Yalnız [`Pair`](/tr/array-members/#pair) ve [`ran
 
 İkisi daha dilin kendisindedir:
 
-- `length : int`: eleman sayısı.<br />`push(value)`: sona ekler.
+- `length : int`: eleman sayısı.
+- `push(value)`: sona ekler.
 
 Bir üye ya da `for..in` gezerken eleman sayısını değiştirmek panik verir. `T.create(n)` ve `T.create(n, value)` temel tiplerde dizi kurar; negatif `n` panik verir.
 

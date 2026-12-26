@@ -13,7 +13,8 @@ Members of an array need no import. Only [`Pair`](/array-members/#pair) and [`ra
 
 Two more are part of the language:
 
-- `length : int`: the number of elements.<br />`push(value)`: adds at the end.
+- `length : int`: the number of elements.
+- `push(value)`: adds at the end.
 
 Changing the number of elements while a member or `for..in` is walking over the array panics. `T.create(n)` and `T.create(n, value)` make an array for basic types; a negative `n` panics.
 

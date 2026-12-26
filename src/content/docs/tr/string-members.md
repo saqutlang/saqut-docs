@@ -13,7 +13,8 @@ tableOfContents:
 
 İki üye daha dilin kendisindedir:
 
-- `length : int`: harf sayısı.<br />`byteLength : int`: bayt sayısı.
+- `length : int`: harf sayısı.
+- `byteLength : int`: bayt sayısı.
 
 [`join`](/tr/array-members/#join) `string[]` üyesidir.
 
