@@ -19175,10 +19175,6 @@ What saQut can do today, and what it will gain if you wait a little.
 <p>An AI assistant can look up functions and types in your project without reading whole files.</p>
 </li>
 <li>
-<h3>Getters and setters</h3>
-<p>A class method that you read and write like a field.</p>
-</li>
-<li>
 <h3>Rename in the editor</h3>
 <p>Change a name once and every use of it changes, in other files too.</p>
 </li>
@@ -45140,10 +45136,6 @@ saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 <li>
 <h3>Yapay zekâ araçları için MCP sunucusu</h3>
 <p>Yapay zekâ yardımcısı, projendeki fonksiyon ve tipleri dosyaları baştan sona okumadan bulur.</p>
-</li>
-<li>
-<h3>Getter ve setter</h3>
-<p>Class'ta bir metodu alan gibi okuyup yazarsın.</p>
 </li>
 <li>
 <h3>Editörde yeniden adlandırma</h3>

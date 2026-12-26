@@ -86,10 +86,6 @@ What saQut can do today, and what it will gain if you wait a little.
 <p>An AI assistant can look up functions and types in your project without reading whole files.</p>
 </li>
 <li>
-<h3>Getters and setters</h3>
-<p>A class method that you read and write like a field.</p>
-</li>
-<li>
 <h3>Rename in the editor</h3>
 <p>Change a name once and every use of it changes, in other files too.</p>
 </li>

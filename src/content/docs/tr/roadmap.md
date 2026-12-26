@@ -86,10 +86,6 @@ saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 <p>Yapay zekâ yardımcısı, projendeki fonksiyon ve tipleri dosyaları baştan sona okumadan bulur.</p>
 </li>
 <li>
-<h3>Getter ve setter</h3>
-<p>Class'ta bir metodu alan gibi okuyup yazarsın.</p>
-</li>
-<li>
 <h3>Editörde yeniden adlandırma</h3>
 <p>Bir adı bir kez değiştirirsin, öteki dosyalardakiler dahil her kullanımı değişir.</p>
 </li>
