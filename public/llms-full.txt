@@ -4219,7 +4219,7 @@ The command comes first, then the file, then the flags. A flag is a word that st
 | Command | What it does |
 |---|---|
 | `saqut run app.sqt` | compiles and runs the program |
-| `saqut check app.sqt` | shows the errors, runs nothing |
+| `saqut check app.sqt` | shows the errors and warnings of the file and of the files it imports, runs nothing; the file needs no `main` |
 | `saqut build app.sqt -o app` | makes an executable file |
 | `saqut bench app.sqt` | runs the program several times and shows how long it takes |
 | `saqut ir app.sqt` | shows the code the compiler produced |
@@ -9600,21 +9600,21 @@ You need a Linux x86-64 computer with glibc 2.35 or newer. Ubuntu 22.04, Debian 
 ```sh
 mkdir -p ~/.local/share ~/.local/bin
 cd ~/.local/share
-curl -LO https://github.com/saqutlang/saqut/releases/download/v2.0.0-beta.3/saqut-2.0.0-beta.3-linux-x86_64.tar.gz
-tar -xzf saqut-2.0.0-beta.3-linux-x86_64.tar.gz
+curl -LO https://github.com/saqutlang/saqut/releases/download/v2.0.0-rc.1/saqut-2.0.0-rc.1-linux-x86_64.tar.gz
+tar -xzf saqut-2.0.0-rc.1-linux-x86_64.tar.gz
 ```
 
 ## 2. Make `saqut` a command
 
 ```sh
-ln -sfn ~/.local/share/saqut-2.0.0-beta.3-linux-x86_64/bin/saqut ~/.local/bin/saqut
+ln -sfn ~/.local/share/saqut-2.0.0-rc.1-linux-x86_64/bin/saqut ~/.local/bin/saqut
 saqut --version
 ```
 
 It prints:
 
 ```text
-saqut 2.0.0-beta.3
+saqut 2.0.0-rc.1
 ```
 
 If the shell says `saqut: command not found`, `~/.local/bin` is not in your `PATH` yet. Add it and open a new terminal:
@@ -9630,7 +9630,7 @@ On most systems `~/.profile` is read when you log in, so log out and in again if
 The archive holds the extension too:
 
 ```sh
-code --install-extension ~/.local/share/saqut-2.0.0-beta.3-linux-x86_64/saqut-lang-*.vsix
+code --install-extension ~/.local/share/saqut-2.0.0-rc.1-linux-x86_64/saqut-lang-*.vsix
 ```
 
 Open any folder and create a `.sqt` file. The ▷ button at the top right runs it, **F5** debugs it. [Editor setup](/editor-setup/) lists the rest.
@@ -9638,7 +9638,7 @@ Open any folder and create a `.sqt` file. The ▷ button at the top right runs i
 ## Remove saQut
 
 ```sh
-rm -r ~/.local/share/saqut-2.0.0-beta.3-linux-x86_64 ~/.local/bin/saqut
+rm -r ~/.local/share/saqut-2.0.0-rc.1-linux-x86_64 ~/.local/bin/saqut
 ```
 
 ## Build from source
@@ -24565,7 +24565,7 @@ main goes on
 panic: division by zero or INT_MIN / -1 at div.sqt:2:11 (thread spawned at div.sqt:6:5)
 ```
 
-Stack overflow. The **stack** is the limited memory that holds function calls; a function that keeps calling itself fills it. Today this message shows `<unknown>:0:0` instead of a line number.
+Stack overflow. The **stack** is the limited memory that holds function calls; a function that keeps calling itself fills it. This message has no line number.
 
 ```saqut title="stack.sqt" exit=0
 int endless(n : int) {
@@ -24585,7 +24585,7 @@ int main() {
 
 ```text panic
 main goes on
-panic: stack overflow at <unknown>:0:0 (thread spawned at stack.sqt:10:5)
+panic: stack overflow (thread spawned at stack.sqt:10:5)
 ```
 
 ## Panic in an onMessage callback
@@ -30177,7 +30177,7 @@ saqut [komut] [dosya] [bayraklar]
 | Komut | Ne yapar |
 |---|---|
 | `saqut run app.sqt` | programı derler ve çalıştırır |
-| `saqut check app.sqt` | hataları gösterir, bir şey çalıştırmaz |
+| `saqut check app.sqt` | dosyanın ve içe aktardığı dosyaların hatalarını ve uyarılarını gösterir, bir şey çalıştırmaz; dosyada `main` olması gerekmez |
 | `saqut build app.sqt -o app` | çalıştırılabilir dosya üretir |
 | `saqut bench app.sqt` | programı birkaç kez çalıştırıp ne kadar sürdüğünü gösterir |
 | `saqut ir app.sqt` | derleyicinin ürettiği kodu gösterir |
@@ -35558,21 +35558,21 @@ Linux x86-64 bir bilgisayar ve glibc 2.35 ya da yenisi gerekir. Ubuntu 22.04, De
 ```sh
 mkdir -p ~/.local/share ~/.local/bin
 cd ~/.local/share
-curl -LO https://github.com/saqutlang/saqut/releases/download/v2.0.0-beta.3/saqut-2.0.0-beta.3-linux-x86_64.tar.gz
-tar -xzf saqut-2.0.0-beta.3-linux-x86_64.tar.gz
+curl -LO https://github.com/saqutlang/saqut/releases/download/v2.0.0-rc.1/saqut-2.0.0-rc.1-linux-x86_64.tar.gz
+tar -xzf saqut-2.0.0-rc.1-linux-x86_64.tar.gz
 ```
 
 ## 2. `saqut`'u komut yapın
 
 ```sh
-ln -sfn ~/.local/share/saqut-2.0.0-beta.3-linux-x86_64/bin/saqut ~/.local/bin/saqut
+ln -sfn ~/.local/share/saqut-2.0.0-rc.1-linux-x86_64/bin/saqut ~/.local/bin/saqut
 saqut --version
 ```
 
 Çıktısı şudur:
 
 ```text
-saqut 2.0.0-beta.3
+saqut 2.0.0-rc.1
 ```
 
 Uçbirim `saqut: command not found` derse `~/.local/bin` henüz `PATH` içinde değildir. Ekleyin ve yeni bir uçbirim açın:
@@ -35588,7 +35588,7 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.profile
 Eklenti de arşivin içindedir:
 
 ```sh
-code --install-extension ~/.local/share/saqut-2.0.0-beta.3-linux-x86_64/saqut-lang-*.vsix
+code --install-extension ~/.local/share/saqut-2.0.0-rc.1-linux-x86_64/saqut-lang-*.vsix
 ```
 
 Herhangi bir klasörü açıp bir `.sqt` dosyası oluşturun. Sağ üstteki ▷ düğmesi dosyayı çalıştırır, **F5** hata ayıklar. Gerisi [editör kurulumunda](/tr/editor-setup/).
@@ -35596,7 +35596,7 @@ Herhangi bir klasörü açıp bir `.sqt` dosyası oluşturun. Sağ üstteki ▷ 
 ## saQut'u kaldırmak
 
 ```sh
-rm -r ~/.local/share/saqut-2.0.0-beta.3-linux-x86_64 ~/.local/bin/saqut
+rm -r ~/.local/share/saqut-2.0.0-rc.1-linux-x86_64 ~/.local/bin/saqut
 ```
 
 ## Kaynaktan derlemek
@@ -50527,7 +50527,7 @@ main goes on
 panic: division by zero or INT_MIN / -1 at div.sqt:2:11 (thread spawned at div.sqt:6:5)
 ```
 
-Yığın taşması. **Yığın**, fonksiyon çağrılarının tutulduğu sınırlı bellektir; kendini durmadan çağıran fonksiyon onu doldurur. Bu iletide bugün satır numarası yerine `<unknown>:0:0` yazar.
+Yığın taşması. **Yığın**, fonksiyon çağrılarının tutulduğu sınırlı bellektir; kendini durmadan çağıran fonksiyon onu doldurur. Bu iletide satır numarası yoktur.
 
 ```saqut title="stack.sqt" exit=0
 int endless(n : int) {
@@ -50547,7 +50547,7 @@ int main() {
 
 ```text panic
 main goes on
-panic: stack overflow at <unknown>:0:0 (thread spawned at stack.sqt:10:5)
+panic: stack overflow (thread spawned at stack.sqt:10:5)
 ```
 
 ## onMessage geri çağrısında panic
