@@ -24,7 +24,7 @@ saqut [komut] [dosya] [bayraklar]
 | Komut | Ne yapar |
 |---|---|
 | `saqut run app.sqt` | programı derler ve çalıştırır |
-| `saqut check app.sqt` | hataları gösterir, bir şey çalıştırmaz |
+| `saqut check app.sqt` | dosyanın ve içe aktardığı dosyaların hatalarını ve uyarılarını gösterir, bir şey çalıştırmaz; dosyada `main` olması gerekmez |
 | `saqut build app.sqt -o app` | çalıştırılabilir dosya üretir |
 | `saqut bench app.sqt` | programı birkaç kez çalıştırıp ne kadar sürdüğünü gösterir |
 | `saqut ir app.sqt` | derleyicinin ürettiği kodu gösterir |
