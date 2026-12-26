@@ -6139,7 +6139,7 @@ go
 
 ## Line by line
 
-`enum Color { Red, Green, Blue }` declares the type. A value is written `Color.Green`. A [`switch`](/switch/) over an enum must handle every value, so adding a value shows you every place to update.
+`enum Color { Red, Green, Blue }` declares the type. A value is written `Color.Green`. A [`switch`](/switch/) over an enum must handle every value, so adding a value shows you every place to update. Each `case` ends by itself: no `break` is needed.
 
 ## Numbers behind the names
 
@@ -6784,6 +6784,26 @@ int main() {
 **
 ***
 ```
+
+## Building a list with the loop
+
+A loop can also give an [array](/arrays/): each `yield` adds one element and the loop goes on.
+
+```saqut title="squares.sqt"
+int main() {
+    let squares : int[] = for (let i = 1; i <= 5; i += 1) {
+        yield i * i;
+    };
+    print(squares.toString());
+    return 0;
+}
+```
+
+```text output
+[1, 4, 9, 16, 25]
+```
+
+Mind the `;` in the last `};`: the loop is part of the `let squares` line here. Skip this if it is too much on a first read; [yield](/yield/) explains it in full.
 
 ## Common mistake
 
@@ -23035,6 +23055,28 @@ int main() {
 6
 ```
 
+## Building a list with the loop
+
+A loop can also give an [array](/arrays/): each `yield` adds one element and the loop goes on.
+
+```saqut title="halves.sqt"
+int main() {
+    let n = 40;
+    let halves : int[] = while (n > 1) {
+        yield n;
+        n /= 2;
+    };
+    print(halves.toString());
+    return 0;
+}
+```
+
+```text output
+[40, 20, 10, 5, 2]
+```
+
+Mind the `;` in the last `};`: the loop is part of the `let halves` line here. Skip this if it is too much on a first read; [yield](/yield/) explains it in full.
+
 ## Common mistake
 
 The variable in the condition has to change, so it cannot be a `const`:
@@ -29804,7 +29846,7 @@ go
 
 ## Satır satır
 
-`enum Color { Red, Green, Blue }` tipi tanımlar. Değer `Color.Green` diye yazılır. Enum üzerinde bir [`switch`](/tr/switch/) her değeri ele almak zorundadır; yeni bir değer eklerseniz güncellenecek her yeri derleyici gösterir.
+`enum Color { Red, Green, Blue }` tipi tanımlar. Değer `Color.Green` diye yazılır. Enum üzerinde bir [`switch`](/tr/switch/) her değeri ele almak zorundadır; yeni bir değer eklerseniz güncellenecek her yeri derleyici gösterir. Her `case` kendi satırlarıyla biter, sonuna `break` gerekmez.
 
 ## Adların arkasındaki sayılar
 
@@ -30449,6 +30491,26 @@ int main() {
 **
 ***
 ```
+
+## Döngüyle liste kurmak
+
+Döngü bir [dizi](/tr/arrays/) de verebilir: her `yield` diziye bir eleman ekler ve döngü sürer.
+
+```saqut title="squares.sqt"
+int main() {
+    let squares : int[] = for (let i = 1; i <= 5; i += 1) {
+        yield i * i;
+    };
+    print(squares.toString());
+    return 0;
+}
+```
+
+```text output
+[1, 4, 9, 16, 25]
+```
+
+Sondaki `};` işaretindeki `;` unutulmaz, çünkü döngü burada `let squares` satırının parçasıdır. İlk okuyuşta zor gelirse atlayın; ayrıntısı [yield](/tr/yield/) sayfasında.
 
 ## Sık yapılan yanlış
 
@@ -46703,6 +46765,28 @@ int main() {
 ```text output
 6
 ```
+
+## Döngüyle liste kurmak
+
+Döngü bir [dizi](/tr/arrays/) de verebilir: her `yield` diziye bir eleman ekler ve döngü sürer.
+
+```saqut title="halves.sqt"
+int main() {
+    let n = 40;
+    let halves : int[] = while (n > 1) {
+        yield n;
+        n /= 2;
+    };
+    print(halves.toString());
+    return 0;
+}
+```
+
+```text output
+[40, 20, 10, 5, 2]
+```
+
+Sondaki `};` işaretindeki `;` unutulmaz, çünkü döngü burada `let halves` satırının parçasıdır. İlk okuyuşta zor gelirse atlayın; ayrıntısı [yield](/tr/yield/) sayfasında.
 
 ## Sık yapılan yanlış
 
