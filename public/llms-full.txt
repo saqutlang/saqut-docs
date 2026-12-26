@@ -6975,7 +6975,7 @@ go
 
 ## Line by line
 
-`enum Color { Red, Green, Blue }` declares the type. A value is written `Color.Green`. A [`switch`](/switch/) over an enum must handle every value, so adding a value shows you every place to update.
+`enum Color { Red, Green, Blue }` declares the type. A value is written `Color.Green`. A [`switch`](/switch/) over an enum must handle every value, so adding a value shows you every place to update. Each `case` ends by itself: no `break` is needed.
 
 A comma after the last name is allowed: `enum Color { Red, Green, Blue, }`.
 
@@ -7729,6 +7729,26 @@ int main() {
 **
 ***
 ```
+
+## Building a list with the loop
+
+A loop can also give an [array](/arrays/): each `yield` adds one element and the loop goes on.
+
+```saqut title="squares.sqt"
+int main() {
+    let squares : int[] = for (let i = 1; i <= 5; i += 1) {
+        yield i * i;
+    };
+    print(squares.toString());
+    return 0;
+}
+```
+
+```text output
+[1, 4, 9, 16, 25]
+```
+
+Mind the `;` in the last `};`: the loop is part of the `let squares` line here. Skip this if it is too much on a first read; [yield](/yield/) explains it in full.
 
 ## Common mistake
 
@@ -9579,21 +9599,21 @@ You need a Linux x86-64 computer with glibc 2.35 or newer. Ubuntu 22.04, Debian 
 ```sh
 mkdir -p ~/.local/share ~/.local/bin
 cd ~/.local/share
-curl -LO https://github.com/saqutlang/saqut/releases/download/v2.0.0-beta.2/saqut-2.0.0-beta.2-linux-x86_64.tar.gz
-tar -xzf saqut-2.0.0-beta.2-linux-x86_64.tar.gz
+curl -LO https://github.com/saqutlang/saqut/releases/download/v2.0.0-beta.3/saqut-2.0.0-beta.3-linux-x86_64.tar.gz
+tar -xzf saqut-2.0.0-beta.3-linux-x86_64.tar.gz
 ```
 
 ## 2. Make `saqut` a command
 
 ```sh
-ln -sfn ~/.local/share/saqut-2.0.0-beta.2-linux-x86_64/bin/saqut ~/.local/bin/saqut
+ln -sfn ~/.local/share/saqut-2.0.0-beta.3-linux-x86_64/bin/saqut ~/.local/bin/saqut
 saqut --version
 ```
 
 It prints:
 
 ```text
-saqut 2.0.0-beta.2
+saqut 2.0.0-beta.3
 ```
 
 If the shell says `saqut: command not found`, `~/.local/bin` is not in your `PATH` yet. Add it and open a new terminal:
@@ -9609,7 +9629,7 @@ On most systems `~/.profile` is read when you log in, so log out and in again if
 The archive holds the extension too:
 
 ```sh
-code --install-extension ~/.local/share/saqut-2.0.0-beta.2-linux-x86_64/saqut-lang-*.vsix
+code --install-extension ~/.local/share/saqut-2.0.0-beta.3-linux-x86_64/saqut-lang-*.vsix
 ```
 
 Open any folder and create a `.sqt` file. The ▷ button at the top right runs it, **F5** debugs it. [Editor setup](/editor-setup/) lists the rest.
@@ -9617,7 +9637,7 @@ Open any folder and create a `.sqt` file. The ▷ button at the top right runs i
 ## Remove saQut
 
 ```sh
-rm -r ~/.local/share/saqut-2.0.0-beta.2-linux-x86_64 ~/.local/bin/saqut
+rm -r ~/.local/share/saqut-2.0.0-beta.3-linux-x86_64 ~/.local/bin/saqut
 ```
 
 ## Build from source
@@ -19111,10 +19131,10 @@ What saQut can do today, and what it will gain if you wait a little.
 <h4>Tools</h4>
 <ul class="roadmap-done" aria-label="Tools: available">
 <li><a href="/cli/"><code>build</code>: a single executable file</a></li>
-<li><a href="/c-libraries/">Using C libraries</a> (with the next release)</li>
-<li><a href="/sqlite/">SQLite</a>, <a href="/zlib/">zlib</a> and <a href="/openssl/">OpenSSL</a> modules (with the next release)</li>
-<li><code>--cpu</code>: choose the target processor (with the next release)</li>
-<li>Your <code>/** */</code> comments shown in the editor (with the next release)</li>
+<li><a href="/c-libraries/">Using C libraries</a></li>
+<li><a href="/sqlite/">SQLite</a>, <a href="/zlib/">zlib</a> and <a href="/openssl/">OpenSSL</a> modules</li>
+<li><code>--cpu</code>: choose the target processor</li>
+<li>Your <code>/** */</code> comments shown in the editor</li>
 <li><a href="/cli/"><code>bench --profile</code>: which functions take the time</a></li>
 <li><a href="/cli/"><code>ir --why</code>: what the compiler made faster</a></li>
 </ul>
@@ -19141,6 +19161,10 @@ What saQut can do today, and what it will gain if you wait a little.
 <h2 id="roadmap-next">Next</h2>
 <p class="roadmap-note">Coming to saQut.</p>
 <ol class="roadmap-todo" aria-label="Next features">
+<li>
+<h3>A colorful terminal screen</h3>
+<p>Type <code>saqut</code> and your folder, classes and commands open on a screen you can click.</p>
+</li>
 <li>
 <h3>HTTPS</h3>
 <p>Encrypted web connections, straight from saQut.</p>
@@ -24449,7 +24473,7 @@ syntax is frozen.
 | Debug information for gdb and lldb | Experimental |
 | Files, paths, standard input and output, encodings, system information, time, other programs and signals | Beta |
 | `Map`, `Set`, JSON, CSV, XML, regular expressions, TCP and HTTP | Beta |
-| [Calling C libraries](/c-libraries/) from saQut | Beta (with the next release) |
+| [Calling C libraries](/c-libraries/) from saQut | Beta |
 | Single-file installation | Planned |
 
 What the next release brings is on the [roadmap](/roadmap/).
@@ -25031,6 +25055,28 @@ int main() {
 ```text output
 6
 ```
+
+## Building a list with the loop
+
+A loop can also give an [array](/arrays/): each `yield` adds one element and the loop goes on.
+
+```saqut title="halves.sqt"
+int main() {
+    let n = 40;
+    let halves : int[] = while (n > 1) {
+        yield n;
+        n /= 2;
+    };
+    print(halves.toString());
+    return 0;
+}
+```
+
+```text output
+[40, 20, 10, 5, 2]
+```
+
+Mind the `;` in the last `};`: the loop is part of the `let halves` line here. Skip this if it is too much on a first read; [yield](/yield/) explains it in full.
 
 ## Common mistake
 
@@ -25813,7 +25859,7 @@ Reads at most `count` unpacked bytes.
 
 **Returns**: the bytes; an empty array at the end.
 
-**Errors**: The file is closed, damaged, cut or not a gzip file, or cannot be read.
+**Errors**: The file is closed, damaged, cut or not a gzip file, or cannot be read. If only the last few bytes of the file (its checksum) are missing, older versions of zlib do not report it; the data you get is whole.
 
 **Error type**: `Closed`, `InvalidArgument` for a negative `count`, `InvalidData` for a bad file, otherwise `Other`.
 
@@ -32889,7 +32935,7 @@ go
 
 ## Satır satır
 
-`enum Color { Red, Green, Blue }` tipi tanımlar. Değer `Color.Green` diye yazılır. Enum üzerinde bir [`switch`](/tr/switch/) her değeri ele almak zorundadır; yeni bir değer eklerseniz güncellenecek her yeri derleyici gösterir.
+`enum Color { Red, Green, Blue }` tipi tanımlar. Değer `Color.Green` diye yazılır. Enum üzerinde bir [`switch`](/tr/switch/) her değeri ele almak zorundadır; yeni bir değer eklerseniz güncellenecek her yeri derleyici gösterir. Her `case` kendi satırlarıyla biter, sonuna `break` gerekmez.
 
 Son addan sonra virgül yazılabilir: `enum Color { Red, Green, Blue, }`.
 
@@ -33643,6 +33689,26 @@ int main() {
 **
 ***
 ```
+
+## Döngüyle liste kurmak
+
+Döngü bir [dizi](/tr/arrays/) de verebilir: her `yield` diziye bir eleman ekler ve döngü sürer.
+
+```saqut title="squares.sqt"
+int main() {
+    let squares : int[] = for (let i = 1; i <= 5; i += 1) {
+        yield i * i;
+    };
+    print(squares.toString());
+    return 0;
+}
+```
+
+```text output
+[1, 4, 9, 16, 25]
+```
+
+Sondaki `};` işaretindeki `;` unutulmaz, çünkü döngü burada `let squares` satırının parçasıdır. İlk okuyuşta zor gelirse atlayın; ayrıntısı [yield](/tr/yield/) sayfasında.
 
 ## Sık yapılan yanlış
 
@@ -35493,21 +35559,21 @@ Linux x86-64 bir bilgisayar ve glibc 2.35 ya da yenisi gerekir. Ubuntu 22.04, De
 ```sh
 mkdir -p ~/.local/share ~/.local/bin
 cd ~/.local/share
-curl -LO https://github.com/saqutlang/saqut/releases/download/v2.0.0-beta.2/saqut-2.0.0-beta.2-linux-x86_64.tar.gz
-tar -xzf saqut-2.0.0-beta.2-linux-x86_64.tar.gz
+curl -LO https://github.com/saqutlang/saqut/releases/download/v2.0.0-beta.3/saqut-2.0.0-beta.3-linux-x86_64.tar.gz
+tar -xzf saqut-2.0.0-beta.3-linux-x86_64.tar.gz
 ```
 
 ## 2. `saqut`'u komut yapın
 
 ```sh
-ln -sfn ~/.local/share/saqut-2.0.0-beta.2-linux-x86_64/bin/saqut ~/.local/bin/saqut
+ln -sfn ~/.local/share/saqut-2.0.0-beta.3-linux-x86_64/bin/saqut ~/.local/bin/saqut
 saqut --version
 ```
 
 Çıktısı şudur:
 
 ```text
-saqut 2.0.0-beta.2
+saqut 2.0.0-beta.3
 ```
 
 Uçbirim `saqut: command not found` derse `~/.local/bin` henüz `PATH` içinde değildir. Ekleyin ve yeni bir uçbirim açın:
@@ -35523,7 +35589,7 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.profile
 Eklenti de arşivin içindedir:
 
 ```sh
-code --install-extension ~/.local/share/saqut-2.0.0-beta.2-linux-x86_64/saqut-lang-*.vsix
+code --install-extension ~/.local/share/saqut-2.0.0-beta.3-linux-x86_64/saqut-lang-*.vsix
 ```
 
 Herhangi bir klasörü açıp bir `.sqt` dosyası oluşturun. Sağ üstteki ▷ düğmesi dosyayı çalıştırır, **F5** hata ayıklar. Gerisi [editör kurulumunda](/tr/editor-setup/).
@@ -35531,7 +35597,7 @@ Herhangi bir klasörü açıp bir `.sqt` dosyası oluşturun. Sağ üstteki ▷ 
 ## saQut'u kaldırmak
 
 ```sh
-rm -r ~/.local/share/saqut-2.0.0-beta.2-linux-x86_64 ~/.local/bin/saqut
+rm -r ~/.local/share/saqut-2.0.0-beta.3-linux-x86_64 ~/.local/bin/saqut
 ```
 
 ## Kaynaktan derlemek
@@ -45030,10 +45096,10 @@ saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 <h4>Araçlar</h4>
 <ul class="roadmap-done" aria-label="Araçlar: hazır">
 <li><a href="/tr/cli/"><code>build</code>: tek dosyalık çalıştırılabilir program</a></li>
-<li><a href="/tr/c-libraries/">C kütüphanelerini kullanma</a> (sonraki sürümle)</li>
-<li><a href="/tr/sqlite/">SQLite</a>, <a href="/tr/zlib/">zlib</a> ve <a href="/tr/openssl/">OpenSSL</a> modülleri (sonraki sürümle)</li>
-<li><code>--cpu</code>: hedef işlemciyi seçme (sonraki sürümle)</li>
-<li><code>/** */</code> ile yazdığın açıklamalar editörde (sonraki sürümle)</li>
+<li><a href="/tr/c-libraries/">C kütüphanelerini kullanma</a></li>
+<li><a href="/tr/sqlite/">SQLite</a>, <a href="/tr/zlib/">zlib</a> ve <a href="/tr/openssl/">OpenSSL</a> modülleri</li>
+<li><code>--cpu</code>: hedef işlemciyi seçme</li>
+<li><code>/** */</code> ile yazdığın açıklamalar editörde</li>
 <li><a href="/tr/cli/"><code>bench --profile</code>: süreyi hangi fonksiyonlar alıyor</a></li>
 <li><a href="/tr/cli/"><code>ir --why</code>: derleyici neyi hızlandırdı</a></li>
 </ul>
@@ -45060,6 +45126,10 @@ saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 <h2 id="roadmap-next">Sırada</h2>
 <p class="roadmap-note">saQut'a eklenecekler.</p>
 <ol class="roadmap-todo" aria-label="Sıradaki özellikler">
+<li>
+<h3>Renkli terminal ekranı</h3>
+<p><code>saqut</code> yazınca klasörün, sınıfların ve komutların tıklanır bir ekranda açılır.</p>
+</li>
 <li>
 <h3>HTTPS</h3>
 <p>Şifreli web bağlantıları, doğrudan saQut'un içinden.</p>
@@ -50368,7 +50438,7 @@ sözdiziminin donduğu anlamına gelmez.
 | gdb ve lldb için hata ayıklama bilgisi | Deneysel |
 | Dosyalar, yollar, standart giriş ve çıkış, kodlamalar, sistem bilgisi, zaman, başka programlar ve sinyaller | Beta |
 | `Map`, `Set`, JSON, CSV, XML, düzenli ifadeler, TCP ve HTTP | Beta |
-| saQut'tan [C kütüphanesi çağırma](/tr/c-libraries/) | Beta (sonraki sürümle) |
+| saQut'tan [C kütüphanesi çağırma](/tr/c-libraries/) | Beta |
 | Tek dosyalık kurulum | Planlanıyor |
 
 Sonraki sürümle gelecekler [yol haritasında](/tr/roadmap/).
@@ -50949,6 +51019,28 @@ int main() {
 ```text output
 6
 ```
+
+## Döngüyle liste kurmak
+
+Döngü bir [dizi](/tr/arrays/) de verebilir: her `yield` diziye bir eleman ekler ve döngü sürer.
+
+```saqut title="halves.sqt"
+int main() {
+    let n = 40;
+    let halves : int[] = while (n > 1) {
+        yield n;
+        n /= 2;
+    };
+    print(halves.toString());
+    return 0;
+}
+```
+
+```text output
+[40, 20, 10, 5, 2]
+```
+
+Sondaki `};` işaretindeki `;` unutulmaz, çünkü döngü burada `let halves` satırının parçasıdır. İlk okuyuşta zor gelirse atlayın; ayrıntısı [yield](/tr/yield/) sayfasında.
 
 ## Sık yapılan yanlış
 
@@ -51731,7 +51823,7 @@ En çok `count` açılmış bayt okur.
 
 **Dönüş**: baytlar; sonda boş dizi.
 
-**Hatalar**: Dosya kapalı, bozuk, kesik, gzip değil ya da okunamıyor.
+**Hatalar**: Dosya kapalı, bozuk, kesik, gzip değil ya da okunamıyor. Dosyanın yalnız son birkaç baytı (sağlaması) eksikse eski zlib sürümleri bunu bildirmez; aldığınız veri yine tamdır.
 
 **Hata tipi**: `Closed`; eksi `count`'ta `InvalidArgument`, bozuk dosyada `InvalidData`, ötekilerde `Other`.
 

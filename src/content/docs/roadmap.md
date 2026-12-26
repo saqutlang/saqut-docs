@@ -43,10 +43,10 @@ What saQut can do today, and what it will gain if you wait a little.
 <h4>Tools</h4>
 <ul class="roadmap-done" aria-label="Tools: available">
 <li><a href="/cli/"><code>build</code>: a single executable file</a></li>
-<li><a href="/c-libraries/">Using C libraries</a> (with the next release)</li>
-<li><a href="/sqlite/">SQLite</a>, <a href="/zlib/">zlib</a> and <a href="/openssl/">OpenSSL</a> modules (with the next release)</li>
-<li><code>--cpu</code>: choose the target processor (with the next release)</li>
-<li>Your <code>/** */</code> comments shown in the editor (with the next release)</li>
+<li><a href="/c-libraries/">Using C libraries</a></li>
+<li><a href="/sqlite/">SQLite</a>, <a href="/zlib/">zlib</a> and <a href="/openssl/">OpenSSL</a> modules</li>
+<li><code>--cpu</code>: choose the target processor</li>
+<li>Your <code>/** */</code> comments shown in the editor</li>
 <li><a href="/cli/"><code>bench --profile</code>: which functions take the time</a></li>
 <li><a href="/cli/"><code>ir --why</code>: what the compiler made faster</a></li>
 </ul>
@@ -73,6 +73,10 @@ What saQut can do today, and what it will gain if you wait a little.
 <h2 id="roadmap-next">Next</h2>
 <p class="roadmap-note">Coming to saQut.</p>
 <ol class="roadmap-todo" aria-label="Next features">
+<li>
+<h3>A colorful terminal screen</h3>
+<p>Type <code>saqut</code> and your folder, classes and commands open on a screen you can click.</p>
+</li>
 <li>
 <h3>HTTPS</h3>
 <p>Encrypted web connections, straight from saQut.</p>

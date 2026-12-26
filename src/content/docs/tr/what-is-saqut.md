@@ -43,7 +43,7 @@ sözdiziminin donduğu anlamına gelmez.
 | gdb ve lldb için hata ayıklama bilgisi | Deneysel |
 | Dosyalar, yollar, standart giriş ve çıkış, kodlamalar, sistem bilgisi, zaman, başka programlar ve sinyaller | Beta |
 | `Map`, `Set`, JSON, CSV, XML, düzenli ifadeler, TCP ve HTTP | Beta |
-| saQut'tan [C kütüphanesi çağırma](/tr/c-libraries/) | Beta (sonraki sürümle) |
+| saQut'tan [C kütüphanesi çağırma](/tr/c-libraries/) | Beta |
 | Tek dosyalık kurulum | Planlanıyor |
 
 Sonraki sürümle gelecekler [yol haritasında](/tr/roadmap/).

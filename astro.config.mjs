@@ -45,8 +45,8 @@ const signatureBlocks = {
 };
 
 // A sidebar entry. Pages with `upcoming: true` in their frontmatter get the "soon" badge.
-function page(slug, label, tr) {
-	const text = readFileSync(new URL(`./src/content/docs/${slug}.md`, import.meta.url), 'utf8');
+function page(slug, label, tr, file = slug) {
+	const text = readFileSync(new URL(`./src/content/docs/${file}.md`, import.meta.url), 'utf8');
 	const upcoming = /^upcoming: true$/m.test(text.split('---')[1]);
 	return {
 		slug,
@@ -70,9 +70,21 @@ const redirects = Object.fromEntries(
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://saqut.com',
-	redirects,
+	// the addresses under which the design was tried
+	redirects: {
+		...redirects,
+		...Object.fromEntries(
+			['', 'tr/'].flatMap((folder) => [
+				[`/newdesign/${folder}`, `/${folder}`],
+				[`/newdesign/${folder}speed/`, `/${folder}benchmarks/`],
+				[`/newdesign/${folder}what-is-saqut/`, `/${folder}what-is-saqut/`],
+				[`/newdesign/${folder}roadmap/`, `/${folder}roadmap/`],
+			]),
+		),
+	},
 	integrations: [
-		sitemap(),
+		// newdesign/build.py writes these two after the build
+		sitemap({ customPages: ['https://saqut.com/benchmarks/', 'https://saqut.com/tr/benchmarks/'] }),
 		starlight({
 			title: 'saQut',
 			logo: {
@@ -148,7 +160,7 @@ export default defineConfig({
 						page('hello-world', 'First Program', 'İlk Program'),
 						page('coming-from', 'Coming from Another Language', 'Başka Dilden Gelenler'),
 						page('editor-setup', 'Editor Setup', 'Editör Kurulumu'),
-						page('benchmarks', 'Benchmarks', 'Hız Karşılaştırması'),
+						page('benchmarks/programs', 'Benchmark Programs', 'Ölçüm Programları', 'benchmarks'),
 						page('roadmap', 'Roadmap', 'Yol Haritası'),
 					],
 				},

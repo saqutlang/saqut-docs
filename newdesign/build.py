@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Writes the /newdesign/ pages (both languages) into public/newdesign/.
+"""Writes the pages that are not documentation (home, speed, "What is saQut", roadmap; both languages)
+over those of Starlight in dist/. The Markdown files of these pages stay: the search index, llms.txt and
+the `.md` addresses are made from them.
 
-usage: python3 newdesign/build.py     run it after a change in this folder, before `npm run build`
+usage: python3 newdesign/build.py     the last step of `npm run build`
 The measured times come from src/content/docs/benchmarks.md; nothing is typed twice.
 """
 import hashlib
@@ -16,7 +18,8 @@ import side_pages
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DOCS = ROOT / 'src/content/docs'
-OUT = ROOT / 'public/newdesign'
+OUT = ROOT / 'dist'
+SITE = 'https://saqut.com'
 LANGUAGES = ['C++', 'Rust', 'Go', 'Java', 'saQut', 'v1 JIT', 'v1 VM']
 RAINBOW = ['#ff2e7e', '#ff5a58', '#ff8433', '#f5a30f', '#8fb52a', '#12b395', '#1f93cf', '#3f6bff', '#5d4df8', '#7b2ff0']
 
@@ -122,21 +125,36 @@ def duel(names, times):
 
 
 def shell(t, body, page):
-    here = f'/newdesign/{t["folder"]}'
-    other = f'/newdesign/{"" if t["folder"] else "tr/"}{page}'
+    here = f'/{t["folder"]}'
+    other = f'/{"" if t["folder"] else "tr/"}{page}'
     title, about = t['titles'][page]
     return f'''<!doctype html>
 <html lang="{t['lang']}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
 <title>{title}</title>
 <meta name="description" content="{about}">
 <meta name="theme-color" content="#ffdbe6">
+<link rel="canonical" href="{SITE}{here}{page}">
+<link rel="alternate" hreflang="en" href="{SITE}/{page}">
+<link rel="alternate" hreflang="tr" href="{SITE}/tr/{page}">
+<link rel="alternate" hreflang="x-default" href="{SITE}/{page}">
+<link rel="sitemap" href="/sitemap-index.xml">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/newdesign/style.css?v={VERSIONS["style.css"]}">
-<script type="module" src="/newdesign/app.js?v={VERSIONS["app.js"]}"></script>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/favicon-32.png">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{about}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{SITE}{here}{page}">
+<meta property="og:locale" content="{t['lang']}">
+<meta property="og:site_name" content="saQut">
+<meta property="og:image" content="{SITE}/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{SITE}/og-image.png">
+<link rel="stylesheet" href="/pages/style.css?v={VERSIONS["style.css"]}">
+<script type="module" src="/pages/app.js?v={VERSIONS["app.js"]}"></script>
 </head>
 <body>
 <a class="skip" href="#main">{t['skip']}</a>
@@ -144,7 +162,7 @@ def shell(t, body, page):
 <a class="home" href="{here}">{logo('n')}saQut</a>
 <nav aria-label="{t['menu']}" style="display:contents">
 <a class="wide" href="{here}what-is-saqut/">{t['know']}</a>
-<a class="wide" href="{here}speed/">{t['speed']}</a>
+<a class="wide" href="{here}benchmarks/">{t['speed']}</a>
 <a class="wide" href="{here}roadmap/">{t['roadmap']}</a>
 <a href="{t['docs_url']}">{t['docs']}</a>
 <a class="wide" href="https://github.com/saqutlang/saqut">GitHub</a>
@@ -201,7 +219,7 @@ def home(t, data):
 
 <section class="ten wrap"><div style="display:grid;gap:1rem"><h2>{t['ten'][0]}</h2><p class="lead">{t['ten'][1]}</p></div>
 <ul class="bars">{bars}<li class="line" aria-hidden="true"><span>C++</span></li></ul>
-<div class="gos"><a class="go next" href="speed/">{t['ten'][2]}</a></div></section>
+<div class="gos"><a class="go next" href="benchmarks/">{t['ten'][2]}</a></div></section>
 
 <section class="flow" data-scene="flow"><div class="stage wrap"><div class="say"><h2>{t['flow'][0]}</h2><p class="lead">{t['flow'][1]}</p><pre class="code">{code(THREADS)}</pre></div>
 <div class="plant" role="img" aria-label="{t['flow'][2]}"><span class="pipe">jobs</span>{workers}<span class="sum"><b>0</b><span>total</span></span>{balls}</div></div></section>
@@ -237,16 +255,16 @@ def speed(t, data):
 <div class="duel"><div class="axis"></div>{rows}</div></section>
 <section class="block wrap"><h2>{t['s_one']}</h2><div class="pick" role="group" aria-label="{t['s_one']}">{names}</div>
 <div class="detail"><div><h3></h3><p class="what"></p><p class="note lead"></p></div>{lanes(LANGUAGES)}</div></section>
-<section class="how"><div class="block wrap"><h2>{t['how'][0]}</h2><p class="lead">{t['how'][1]}</p><dl>{how}</dl><div class="gos"><a class="go next" href="{t['root']}benchmarks/">{t['how'][3]}</a><a class="go next" href="https://github.com/saqutlang/saqut/tree/v2/benchmark">{t['how'][4]}</a></div></div></section>
+<section class="how"><div class="block wrap"><h2>{t['how'][0]}</h2><p class="lead">{t['how'][1]}</p><dl>{how}</dl><div class="gos"><a class="go next" href="{t['root']}benchmarks/programs/">{t['how'][3]}</a><a class="go next" href="https://github.com/saqutlang/saqut/tree/v2/benchmark">{t['how'][4]}</a></div></div></section>
 {end(t)}
 <script type="application/json" id="programs">{json.dumps(data, ensure_ascii=False)}</script>
-''', 'speed/')
+''', 'benchmarks/')
 
 
 TR = {
     'lang': 'tr', 'folder': 'tr/', 'root': '/tr/', 'percent': lambda value: f'%{value}',
     'titles': {'': ('saQut: sistem dili, yüksek seviye rahatlığında', 'saQut, Linux için statik tipli, makine koduna derlenen bir programlama dilidir. GC yoktur.'),
-               'speed/': ('saQut ne kadar hızlı?', 'On program, yedi ölçüm: saQut; C++, Rust, Go ve Java ile karşılaştırıldı.')},
+               'benchmarks/': ('saQut ne kadar hızlı?', 'On program, yedi ölçüm: saQut; C++, Rust, Go ve Java ile karşılaştırıldı.')},
     'skip': 'İçeriğe geç', 'menu': 'Ana menü', 'speed': 'Hız', 'roadmap': 'Yol haritası', 'docs': 'Belgeler', 'docs_url': '/tr/getting-started/',
     'search': 'Ara', 'ask': 'Belgelerde ara',
     'h1': 'Sistem dili, yüksek seviye rahatlığında.',
@@ -264,7 +282,7 @@ TR = {
     'keep': ('Bellek, iş biter bitmez boşalır.', 'Bir nesneyi son kullanan bıraktığı anda nesne gider; free yazmazsın. Birbirini gösteren nesneleri döngü toplayıcı temizler.'),
     'box': ('Kütüphane aramadan başla.', 'Web sunucusundan düzenli ifadelere kadar hepsi derleyiciyle birlikte gelir. Bir ada dokun, sayfası açılsın.'),
     'end': ('Bugün dene.', 'Derleyici, bağlayıcı ya da LLVM kurman gerekmez. Dört satırı uçbirime yapıştır.', 'Komutu kopyala', 'İlk programını yaz'),
-    'foot': [('Belgeler', '/tr/getting-started/'), ('saQut nedir?', '/newdesign/tr/what-is-saqut/'), ('Hız', '/newdesign/tr/speed/'), ('Yol haritası', '/newdesign/tr/roadmap/'), ('GitHub', 'https://github.com/saqutlang/saqut'), ('MIT lisansı', 'https://github.com/saqutlang/saqut/blob/v2/LICENSE')],
+    'foot': [('Belgeler', '/tr/getting-started/'), ('saQut nedir?', '/tr/what-is-saqut/'), ('Hız', '/tr/benchmarks/'), ('Yol haritası', '/tr/roadmap/'), ('GitHub', 'https://github.com/saqutlang/saqut'), ('MIT lisansı', 'https://github.com/saqutlang/saqut/blob/v2/LICENSE')],
     's_top': ('Yüksek seviye rahatlığı, makine hızı.', 'Üç işte saQut’un gücü, hemen altında on programın tamamı. Çubuk uzadıkça program hızlanır.'),
     'wins': [('collatz', 'Go', 'Tam sayı hesabında Go’nun 2 katı'), ('binarytrees', 'C++', 'Milyonlarca küçük nesnede C++’ın 1,5 katı'), ('fib', 'C++', 'Fonksiyon çağrısında C++ ile yan yana')],
     's_duel': ('Rakibini seç.', 'Sağa uzanan renkli çubuk saQut’un, sola uzanan gri çubuk rakibin kaç kat hızlı olduğunu gösterir. Ölçek logaritmiktir. Dizi döngülerinde, en çok da matmul’da saQut geride. Programa dokununca ayrıntısı açılır.'),
@@ -278,7 +296,7 @@ TR = {
 EN = {
     'lang': 'en', 'folder': '', 'root': '/', 'percent': lambda value: f'{value}%',
     'titles': {'': ('saQut: a systems language with high-level comfort', 'saQut is a statically typed language for Linux that compiles to machine code. It has no garbage collector pauses.'),
-               'speed/': ('How fast is saQut?', 'Ten programs, seven measurements: saQut compared with C++, Rust, Go and Java.')},
+               'benchmarks/': ('How fast is saQut?', 'Ten programs, seven measurements: saQut compared with C++, Rust, Go and Java.')},
     'skip': 'Skip to content', 'menu': 'Main menu', 'speed': 'Speed', 'roadmap': 'Roadmap', 'docs': 'Docs', 'docs_url': '/getting-started/',
     'search': 'Search', 'ask': 'Search the documentation',
     'h1': 'A systems language with <span>high-level</span> comfort.',
@@ -296,7 +314,7 @@ EN = {
     'keep': ('Memory is freed the moment you are done.', 'An object goes away when its last user lets go, and you never write free. Objects that point at each other are cleaned up by the cycle collector.'),
     'box': ('Start without hunting for libraries.', 'From a web server to regular expressions, everything comes with the compiler. Pick a name to open its page.'),
     'end': ('Try it today.', 'You do not need to install a compiler, a linker or LLVM. Paste these four lines into a terminal.', 'Copy the command', 'Write your first program'),
-    'foot': [('Documentation', '/getting-started/'), ('What is saQut?', '/newdesign/what-is-saqut/'), ('Speed', '/newdesign/speed/'), ('Roadmap', '/newdesign/roadmap/'), ('GitHub', 'https://github.com/saqutlang/saqut'), ('MIT licence', 'https://github.com/saqutlang/saqut/blob/v2/LICENSE')],
+    'foot': [('Documentation', '/getting-started/'), ('What is saQut?', '/what-is-saqut/'), ('Speed', '/benchmarks/'), ('Roadmap', '/roadmap/'), ('GitHub', 'https://github.com/saqutlang/saqut'), ('MIT licence', 'https://github.com/saqutlang/saqut/blob/v2/LICENSE')],
     's_top': ('High-level comfort at machine speed.', 'Three jobs where saQut is strong, and all ten programs right below. The longer the bar, the faster the program.'),
     'wins': [('collatz', 'Go', 'Twice as fast as Go in integer math'), ('binarytrees', 'C++', '1.5 times as fast as C++ with millions of small objects'), ('fib', 'C++', 'Side by side with C++ in function calls')],
     's_duel': ('Pick a rival.', 'A coloured bar to the right shows how many times faster saQut is, a grey bar to the left how many times faster the rival is. The scale is logarithmic. In loops over arrays, matmul above all, saQut trails. Pick a program for its details.'),
@@ -313,16 +331,16 @@ def main():
     for t, side in ((TR, side_pages.TR), (EN, side_pages.EN)):
         data = programs(t['folder'])
         folder = OUT / t['folder']
-        (folder / 'speed').mkdir(parents=True, exist_ok=True)
+        (folder / 'benchmarks').mkdir(exist_ok=True)
         (folder / 'index.html').write_text(home(t, data))
-        (folder / 'speed/index.html').write_text(speed(t, data))
+        (folder / 'benchmarks/index.html').write_text(speed(t, data))
         for page, words in side.items():
             t['titles'][page] = words['titles']
             body = side_pages.what(words, code, end(t)) if page == 'what-is-saqut/' else side_pages.roadmap(words, code, end(t), RAINBOW)
-            (folder / page).mkdir(exist_ok=True)
             (folder / page / 'index.html').write_text(shell(t, body, page))
     for name in ('style.css', 'app.js'):
-        shutil.copyfile(HERE / name, OUT / name)
+        (OUT / 'pages').mkdir(exist_ok=True)
+        shutil.copyfile(HERE / name, OUT / 'pages' / name)
 
 
 if __name__ == '__main__':

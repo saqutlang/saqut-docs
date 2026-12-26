@@ -43,10 +43,10 @@ saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 <h4>Araçlar</h4>
 <ul class="roadmap-done" aria-label="Araçlar: hazır">
 <li><a href="/tr/cli/"><code>build</code>: tek dosyalık çalıştırılabilir program</a></li>
-<li><a href="/tr/c-libraries/">C kütüphanelerini kullanma</a> (sonraki sürümle)</li>
-<li><a href="/tr/sqlite/">SQLite</a>, <a href="/tr/zlib/">zlib</a> ve <a href="/tr/openssl/">OpenSSL</a> modülleri (sonraki sürümle)</li>
-<li><code>--cpu</code>: hedef işlemciyi seçme (sonraki sürümle)</li>
-<li><code>/** */</code> ile yazdığın açıklamalar editörde (sonraki sürümle)</li>
+<li><a href="/tr/c-libraries/">C kütüphanelerini kullanma</a></li>
+<li><a href="/tr/sqlite/">SQLite</a>, <a href="/tr/zlib/">zlib</a> ve <a href="/tr/openssl/">OpenSSL</a> modülleri</li>
+<li><code>--cpu</code>: hedef işlemciyi seçme</li>
+<li><code>/** */</code> ile yazdığın açıklamalar editörde</li>
 <li><a href="/tr/cli/"><code>bench --profile</code>: süreyi hangi fonksiyonlar alıyor</a></li>
 <li><a href="/tr/cli/"><code>ir --why</code>: derleyici neyi hızlandırdı</a></li>
 </ul>
@@ -73,6 +73,10 @@ saQut'un bugün yapabildikleri ve biraz beklersen eklenecekler.
 <h2 id="roadmap-next">Sırada</h2>
 <p class="roadmap-note">saQut'a eklenecekler.</p>
 <ol class="roadmap-todo" aria-label="Sıradaki özellikler">
+<li>
+<h3>Renkli terminal ekranı</h3>
+<p><code>saqut</code> yazınca klasörün, sınıfların ve komutların tıklanır bir ekranda açılır.</p>
+</li>
 <li>
 <h3>HTTPS</h3>
 <p>Şifreli web bağlantıları, doğrudan saQut'un içinden.</p>

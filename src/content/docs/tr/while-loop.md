@@ -51,6 +51,28 @@ int main() {
 6
 ```
 
+## Döngüyle liste kurmak
+
+Döngü bir [dizi](/tr/arrays/) de verebilir: her `yield` diziye bir eleman ekler ve döngü sürer.
+
+```saqut title="halves.sqt"
+int main() {
+    let n = 40;
+    let halves : int[] = while (n > 1) {
+        yield n;
+        n /= 2;
+    };
+    print(halves.toString());
+    return 0;
+}
+```
+
+```text output
+[40, 20, 10, 5, 2]
+```
+
+Sondaki `};` işaretindeki `;` unutulmaz, çünkü döngü burada `let halves` satırının parçasıdır. İlk okuyuşta zor gelirse atlayın; ayrıntısı [yield](/tr/yield/) sayfasında.
+
 ## Sık yapılan yanlış
 
 Koşuldaki değişkenin değişmesi gerekir, bu yüzden `const` olamaz:
