@@ -28,7 +28,7 @@ go
 
 ## Satır satır
 
-`enum Color { Red, Green, Blue }` tipi tanımlar. Değer `Color.Green` diye yazılır. Enum üzerinde bir [`switch`](/tr/switch/) her değeri ele almak zorundadır; yeni bir değer eklerseniz güncellenecek her yeri derleyici gösterir.
+`enum Color { Red, Green, Blue }` tipi tanımlar. Değer `Color.Green` diye yazılır. Enum üzerinde bir [`switch`](/tr/switch/) her değeri ele almak zorundadır; yeni bir değer eklerseniz güncellenecek her yeri derleyici gösterir. Her `case` kendi satırlarıyla biter, sonuna `break` gerekmez.
 
 ## Adların arkasındaki sayılar
 

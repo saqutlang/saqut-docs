@@ -72,6 +72,26 @@ int main() {
 ***
 ```
 
+## Döngüyle liste kurmak
+
+Döngü bir [dizi](/tr/arrays/) de verebilir: her `yield` diziye bir eleman ekler ve döngü sürer.
+
+```saqut title="squares.sqt"
+int main() {
+    let squares : int[] = for (let i = 1; i <= 5; i += 1) {
+        yield i * i;
+    };
+    print(squares.toString());
+    return 0;
+}
+```
+
+```text output
+[1, 4, 9, 16, 25]
+```
+
+Sondaki `};` işaretindeki `;` unutulmaz, çünkü döngü burada `let squares` satırının parçasıdır. İlk okuyuşta zor gelirse atlayın; ayrıntısı [yield](/tr/yield/) sayfasında.
+
 ## Sık yapılan yanlış
 
 Başlıkta tanımlanan değişken yalnız döngünün içinde yaşar:
