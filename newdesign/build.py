@@ -203,9 +203,9 @@ def home(t, data):
     workers = ''.join(f'<span class="worker" style="--c:{RAINBOW[n]}">square</span>' for n in range(4))
     shelves = ''.join(
         f'<div class="shelf {side}">' + ''.join(
-            f'<a href="{t["root"]}{PAGES.get(name, name)}/" style="--c:{["#ff7fae", "#ffa07f", "#ffc766", "#62dcc0", "#8fb0ff", "#c09bff"][(n + row * 2) % 6]}">{name}</a>'
-            for n, name in enumerate(names)) + '</div>'
-        for row, (side, names) in enumerate(zip('abc', SHELVES)))
+            f'<a href="{t["root"]}{PAGES.get(name, name)}/">{name}</a>'
+            for name in names) + '</div>'
+        for side, names in zip('abc', SHELVES))
     acts = lambda parts: '<div class="acts">' + ''.join(
         f'<div{" class=on" if n == 0 else ""}><h2>{title}</h2><p class="lead">{text}</p></div>' for n, (title, text) in enumerate(parts)) + '</div>'
     return shell(t, f'''

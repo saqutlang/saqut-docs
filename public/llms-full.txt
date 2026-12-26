@@ -8,7 +8,8 @@ Members of an array need no import. Only [`Pair`](/array-members/#pair) and [`ra
 
 Two more are part of the language:
 
-- `length : int`: the number of elements.<br />`push(value)`: adds at the end.
+- `length : int`: the number of elements.
+- `push(value)`: adds at the end.
 
 Changing the number of elements while a member or `for..in` is walking over the array panics. `T.create(n)` and `T.create(n, value)` make an array for basic types; a negative `n` panics.
 
@@ -20512,7 +20513,8 @@ Members of `string` need no import. The exception is [`fromCodePoint`](/string-m
 
 Two more members are part of the language:
 
-- `length : int`: the number of letters.<br />`byteLength : int`: the number of bytes.
+- `length : int`: the number of letters.
+- `byteLength : int`: the number of bytes.
 
 [`join`](/array-members/#join) belongs to `string[]`.
 
@@ -25968,7 +25970,8 @@ Dizi üyeleri import istemez. Yalnız [`Pair`](/tr/array-members/#pair) ve [`ran
 
 İkisi daha dilin kendisindedir:
 
-- `length : int`: eleman sayısı.<br />`push(value)`: sona ekler.
+- `length : int`: eleman sayısı.
+- `push(value)`: sona ekler.
 
 Bir üye ya da `for..in` gezerken eleman sayısını değiştirmek panik verir. `T.create(n)` ve `T.create(n, value)` temel tiplerde dizi kurar; negatif `n` panik verir.
 
@@ -46477,7 +46480,8 @@ Akış okunamaz ya da yazılamazsa bunların hepsi hata döndürür.
 
 İki üye daha dilin kendisindedir:
 
-- `length : int`: harf sayısı.<br />`byteLength : int`: bayt sayısı.
+- `length : int`: harf sayısı.
+- `byteLength : int`: bayt sayısı.
 
 [`join`](/tr/array-members/#join) `string[]` üyesidir.
 
